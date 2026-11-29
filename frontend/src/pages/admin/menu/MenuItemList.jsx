@@ -202,15 +202,15 @@ export default function MenuItemList() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
-                  <th style={{ width: 64 }}>No</th>
-                  <th style={{ width: 72 }}>
+                  <th className="col-no">No</th>
+                  <th className="col-thumb">
                     <span className="visually-hidden">Image</span>
                   </th>
                   <th>Name</th>
                   <th>Category</th>
-                  <th className="text-end">Price</th>
-                  <th>Availability</th>
-                  <th className="text-end">Actions</th>
+                  <th className="col-price text-end">Price</th>
+                  <th className="col-status">Availability</th>
+                  <th className="col-actions text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>

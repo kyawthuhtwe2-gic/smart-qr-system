@@ -118,9 +118,9 @@ export default function Dashboard() {
                     <tr>
                       <th>Item</th>
                       <th>Category</th>
-                      <th className="text-end">Price</th>
-                      <th>Status</th>
-                      <th>Updated</th>
+                      <th className="col-price text-end">Price</th>
+                      <th className="col-status">Status</th>
+                      <th className="col-date">Updated</th>
                     </tr>
                   </thead>
                   <tbody>

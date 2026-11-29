@@ -153,11 +153,11 @@ export default function CategoryList() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
-                  <th style={{ width: 64 }}>No</th>
+                  <th className="col-no">No</th>
                   <th>Name</th>
-                  <th className="text-center">Items</th>
-                  <th>Status</th>
-                  <th className="text-end">Actions</th>
+                  <th className="col-count text-center">Items</th>
+                  <th className="col-status">Status</th>
+                  <th className="col-actions text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>

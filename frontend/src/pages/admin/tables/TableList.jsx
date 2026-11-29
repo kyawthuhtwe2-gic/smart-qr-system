@@ -196,11 +196,11 @@ export default function TableList() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
-                  <th style={{ width: 64 }}>No</th>
+                  <th className="col-no">No</th>
                   <th>Table</th>
-                  <th>Status</th>
-                  <th>QR Code / Menu Link</th>
-                  <th className="text-end">Actions</th>
+                  <th className="col-status">Status</th>
+                  <th className="col-link">QR Code / Menu Link</th>
+                  <th className="col-actions text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -213,7 +213,7 @@ export default function TableList() {
                     <td data-label="Status">
                       <StatusBadge on={table.is_active} onClick={() => toggleActive(table)} title="Click to toggle. Inactive tables reject QR scans." />
                     </td>
-                    <td data-label="Menu link">
+                    <td data-label="Menu link" className="cell-link">
                       <div className="d-flex align-items-center gap-1 menu-link-cell">
                         <a href={table.menu_url} target="_blank" rel="noopener noreferrer" className="text-truncate" title={table.menu_url}>
                           {table.menu_url}
