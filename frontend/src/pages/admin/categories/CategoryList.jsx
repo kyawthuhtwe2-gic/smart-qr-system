@@ -165,12 +165,12 @@ export default function CategoryList() {
                   <tr key={category.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <Link to={`/admin/menu-items?category_id=${category.id}`} className="fw-semibold" title={`View menu items in ${category.name}`}>
+                      <Link to={`/admin/menu-items?category_id=${category.id}`} className="plain-link plain-link-underline fw-semibold" title={`View menu items in ${category.name}`}>
                         {category.name}
                       </Link>
                     </td>
                     <td data-label="Items" className="text-md-center">
-                      <Link to={`/admin/menu-items?category_id=${category.id}`}>{category.menu_items_count}</Link>
+                      {category.menu_items_count}
                     </td>
                     <td data-label="Status">
                       <StatusBadge on={category.is_active} onClick={() => toggleActive(category)} />

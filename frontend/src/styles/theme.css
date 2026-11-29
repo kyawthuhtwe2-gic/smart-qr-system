@@ -1053,3 +1053,50 @@ body.nav-open {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Pill-style back link */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.65rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.back-link:hover {
+  background: rgb(var(--app-primary-rgb) / 8%);
+  border-color: var(--app-primary);
+  color: var(--app-primary);
+}
+
+.back-link:hover svg {
+  transform: translateX(-2px);
+}
+
+.back-link svg {
+  transition: transform 0.15s;
+}
+
+/* Clickable text that looks like normal text: no underline or colour change on hover/focus/click. */
+.plain-link,
+.plain-link:hover,
+.plain-link:focus,
+.plain-link:active,
+.plain-link:visited {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plain-link.plain-link-underline:hover,
+.plain-link.plain-link-underline:focus-visible {
+  text-decoration: underline;
+}

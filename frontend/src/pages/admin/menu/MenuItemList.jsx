@@ -120,7 +120,7 @@ export default function MenuItemList() {
   return (
     <div>
       {categoryId !== '' && (
-        <Link to="/admin/categories" className="d-inline-flex align-items-center gap-1 mb-3">
+        <Link to="/admin/categories" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
           All categories
         </Link>
