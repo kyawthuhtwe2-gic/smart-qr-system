@@ -72,7 +72,7 @@ export default function StatDialog({ stat, onClose }) {
                   <thead>
                     <tr>
                       <th className="st-no">No</th>
-                      <th className="st-name">{stat.nameLabel || 'Name'}</th>
+                      <th style={stat.hasDetail ? { width: stat.nameWidth || '35%' } : undefined}>{stat.nameLabel || 'Name'}</th>
                       {stat.hasDetail && <th>{stat.detailLabel}</th>}
                       <th className="st-status">Status</th>
                     </tr>
