@@ -1,0 +1,48 @@
+/* Print sheet mirrors the QR preview modal. Always black on white; hidden on screen. */
+.qp-print-root {
+  display: none;
+}
+
+.qp-card {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  background: #fff;
+  color: #111827;
+  text-align: center;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.qp-card .text-secondary {
+  color: #6b7280 !important;
+}
+
+.qp-restaurant {
+  font-size: 1.5rem;
+}
+
+.qp-url {
+  color: #111827;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  body > *:not(.qp-print-root) {
+    display: none !important;
+  }
+
+  .qp-print-root {
+    display: block;
+  }
+
+  .qp-card {
+    break-inside: avoid;
+  }
+}

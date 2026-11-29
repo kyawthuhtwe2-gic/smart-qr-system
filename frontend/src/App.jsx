@@ -12,9 +12,6 @@ import MenuItemList from './pages/admin/menu/MenuItemList';
 import MenuItemForm from './pages/admin/menu/MenuItemForm';
 import TableList from './pages/admin/tables/TableList';
 import TableForm from './pages/admin/tables/TableForm';
-import QrList from './pages/admin/qr/QrList';
-import QrDetail from './pages/admin/qr/QrDetail';
-import QrPrint from './pages/admin/qr/QrPrint';
 import Settings from './pages/admin/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
 
@@ -30,8 +27,6 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/admin/qr/:id/print" element={<QrPrint />} />
-
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<Dashboard />} />
           <Route path="/admin/categories" element={<CategoryList />} />
@@ -43,8 +38,6 @@ export default function App() {
           <Route path="/admin/tables" element={<TableList />} />
           <Route path="/admin/tables/new" element={<TableForm />} />
           <Route path="/admin/tables/:id/edit" element={<TableForm />} />
-          <Route path="/admin/qr" element={<QrList />} />
-          <Route path="/admin/qr/:id" element={<QrDetail />} />
           <Route path="/admin/settings" element={<Settings />} />
         </Route>
       </Route>

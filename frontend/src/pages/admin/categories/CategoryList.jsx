@@ -15,6 +15,8 @@ import Pagination from '../../../components/common/Pagination';
 import SearchInput from '../../../components/common/SearchInput';
 import StatusBadge from '../../../components/common/StatusBadge';
 
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
+
 export default function CategoryList() {
   const toast = useToast();
   const [search, setSearch] = useState('');
@@ -32,7 +34,7 @@ export default function CategoryList() {
     setLoading(true);
     setError('');
     try {
-      const params = { page, per_page: 10, sort_by: 'sort_order', sort_dir: 'asc' };
+      const params = { page, per_page: PAGE_SIZE, sort_by: 'sort_order', sort_dir: 'asc' };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -151,7 +153,7 @@ export default function CategoryList() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Order</th>
+                  <th style={{ width: 64 }}>No</th>
                   <th>Name</th>
                   <th className="text-center">Items</th>
                   <th>Status</th>
@@ -159,15 +161,17 @@ export default function CategoryList() {
                 </tr>
               </thead>
               <tbody>
-                {result.data.map((category) => (
+                {result.data.map((category, index) => (
                   <tr key={category.id}>
-                    <td data-label="Order">{category.sort_order}</td>
+                    <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <div className="fw-semibold">{category.name}</div>
+                      <Link to={`/admin/menu-items?category_id=${category.id}`} className="fw-semibold" title={`View menu items in ${category.name}`}>
+                        {category.name}
+                      </Link>
                       {category.description && <div className="text-secondary small">{category.description}</div>}
                     </td>
                     <td data-label="Items" className="text-md-center">
-                      {category.menu_items_count}
+                      <Link to={`/admin/menu-items?category_id=${category.id}`}>{category.menu_items_count}</Link>
                     </td>
                     <td data-label="Status">
                       <StatusBadge on={category.is_active} onClick={() => toggleActive(category)} />

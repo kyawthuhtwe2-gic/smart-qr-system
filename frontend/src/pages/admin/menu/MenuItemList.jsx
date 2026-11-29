@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Image as ImageIcon, Pencil, Plus, Star, Trash2, UtensilsCrossed } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Image as ImageIcon, Pencil, Plus, Star, Trash2, UtensilsCrossed } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { deleteMenuItem, listMenuItems, setMenuItemAvailability } from '../../../api/menuItems';
@@ -26,10 +26,13 @@ const SORTS = [
   { value: 'updated_at:desc', label: 'Recently updated' },
 ];
 
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_MENU_ITEMS_PAGE_SIZE, 10) || 6;
+
 export default function MenuItemList() {
   const toast = useToast();
   const currency = useCurrency();
-  const [filters, setFilters] = useState({ search: '', category_id: '', is_available: '', is_featured: '', sort: 'sort_order:asc' });
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState({ search: '', category_id: searchParams.get('category_id') || '', is_available: '', is_featured: '', sort: 'sort_order:asc' });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
   const [result, setResult] = useState({ data: [], meta: null });
@@ -53,7 +56,7 @@ export default function MenuItemList() {
     setError('');
     try {
       const [sort_by, sort_dir] = sort.split(':');
-      const params = { page, per_page: 10, sort_by, sort_dir };
+      const params = { page, per_page: PAGE_SIZE, sort_by, sort_dir };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -116,8 +119,14 @@ export default function MenuItemList() {
 
   return (
     <div>
+      {categoryId !== '' && (
+        <Link to="/admin/categories" className="d-inline-flex align-items-center gap-1 mb-3">
+          <ArrowLeft size={16} aria-hidden="true" />
+          All categories
+        </Link>
+      )}
       <PageHeader
-        title="Menu items"
+        title={categories.find((c) => String(c.id) === String(categoryId))?.name || 'Menu items'}
         subtitle="Dishes, prices and availability. Changes appear on the customer menu immediately."
         actions={
           <Link to="/admin/menu-items/new" className="btn btn-primary btn-ic">
@@ -193,6 +202,7 @@ export default function MenuItemList() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
+                  <th style={{ width: 64 }}>No</th>
                   <th style={{ width: 72 }}>
                     <span className="visually-hidden">Image</span>
                   </th>
@@ -204,8 +214,9 @@ export default function MenuItemList() {
                 </tr>
               </thead>
               <tbody>
-                {result.data.map((item) => (
+                {result.data.map((item, index) => (
                   <tr key={item.id}>
+                    <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="">
                       {item.image_url ? (
                         <img src={item.image_url} alt="" className="thumb" />

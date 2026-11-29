@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Plus, QrCode, TableProperties, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, TableProperties, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
-import { deleteTable, listTables, setTableActive } from '../../../api/tables';
+import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../api/tables';
+import { qrFilename } from '../../../utils/qr';
+import QrPreviewModal from './QrPreviewModal';
+import QrPrintSheet from './QrPrintSheet';
 import { useToast } from '../../../context/ToastContext';
 import useDebounce from '../../../hooks/useDebounce';
 import Alert from '../../../components/common/Alert';
@@ -15,6 +18,8 @@ import Pagination from '../../../components/common/Pagination';
 import SearchInput from '../../../components/common/SearchInput';
 import StatusBadge from '../../../components/common/StatusBadge';
 
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 6;
+
 export default function TableList() {
   const toast = useToast();
   const [search, setSearch] = useState('');
@@ -26,13 +31,18 @@ export default function TableList() {
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [preview, setPreview] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [printData, setPrintData] = useState(null);
+  const [printingId, setPrintingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
   const debouncedSearch = useDebounce(search);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const params = { page, per_page: 10 };
+      const params = { page, per_page: PAGE_SIZE };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -58,6 +68,42 @@ export default function TableList() {
       await load();
     } catch (err) {
       toast.error(parseApiError(err).message);
+    }
+  };
+
+  const copyLink = async (table) => {
+    try {
+      await navigator.clipboard.writeText(table.menu_url);
+      setCopiedId(table.id);
+      toast.success('Menu link copied.');
+      setTimeout(() => setCopiedId((cur) => (cur === table.id ? null : cur)), 1500);
+    } catch {
+      toast.error('Could not copy the link.');
+    }
+  };
+
+  const print = async (table) => {
+    setPrintingId(table.id);
+    try {
+      setPrintData(await getTablePrintData(table.id));
+    } catch (err) {
+      toast.error(parseApiError(err).message);
+    } finally {
+      setPrintingId(null);
+    }
+  };
+
+  const clearPrint = useCallback(() => setPrintData(null), []);
+
+  const download = async (table) => {
+    setDownloadingId(table.id);
+    try {
+      await downloadTableQr(table.id, qrFilename(table.table_number, table.id));
+      toast.success(`QR code for ${table.table_number} downloaded.`);
+    } catch (err) {
+      toast.error(parseApiError(err).message);
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -150,23 +196,53 @@ export default function TableList() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
+                  <th style={{ width: 64 }}>No</th>
                   <th>Table</th>
                   <th>Status</th>
+                  <th>QR Code / Menu Link</th>
                   <th className="text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {result.data.map((table) => (
+                {result.data.map((table, index) => (
                   <tr key={table.id}>
+                    <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Table" className="fw-semibold">
                       {table.table_number}
                     </td>
                     <td data-label="Status">
                       <StatusBadge on={table.is_active} onClick={() => toggleActive(table)} title="Click to toggle. Inactive tables reject QR scans." />
                     </td>
+                    <td data-label="Menu link">
+                      <div className="d-flex align-items-center gap-1 menu-link-cell">
+                        <a href={table.menu_url} target="_blank" rel="noopener noreferrer" className="text-truncate" title={table.menu_url}>
+                          {table.menu_url}
+                        </a>
+                        <ExternalLink size={14} className="flex-shrink-0 text-secondary" aria-hidden="true" />
+                        <IconButton
+                          icon={copiedId === table.id ? Check : Copy}
+                          label={`Copy menu link for ${table.table_number}`}
+                          size={15}
+                          className="flex-shrink-0"
+                          onClick={() => copyLink(table)}
+                        />
+                      </div>
+                    </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        <IconButton icon={QrCode} label={`QR code for ${table.table_number}`} to={`/admin/qr/${table.id}`} />
+                        <IconButton icon={Eye} label={`Preview QR for ${table.table_number}`} variant="primary" onClick={() => setPreview(table)} />
+                        <IconButton
+                          icon={printingId === table.id ? LoaderCircle : Printer}
+                          label={`Print QR for ${table.table_number}`}
+                          disabled={printingId === table.id}
+                          onClick={() => print(table)}
+                        />
+                        <IconButton
+                          icon={downloadingId === table.id ? LoaderCircle : Download}
+                          label={`Download PNG for ${table.table_number}`}
+                          disabled={downloadingId === table.id}
+                          onClick={() => download(table)}
+                        />
                         <IconButton icon={Pencil} label={`Edit ${table.table_number}`} to={`/admin/tables/${table.id}/edit`} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
@@ -188,6 +264,9 @@ export default function TableList() {
       </div>
 
       <Pagination meta={result.meta} onPage={setPage} />
+
+      {preview && <QrPreviewModal table={preview} onClose={() => setPreview(null)} />}
+      {printData && <QrPrintSheet data={printData} onDone={clearPrint} />}
 
       {toDelete && (
         <ConfirmModal title="Delete table" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>

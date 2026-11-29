@@ -46,9 +46,9 @@ export default function TableForm() {
     setError('');
     setErrors({});
     try {
-      const saved = await (editing ? updateTable(id, form) : createTable(form));
+      await (editing ? updateTable(id, form) : createTable(form));
       toast.success(editing ? 'Table updated.' : 'Table created. Its QR code is ready.');
-      navigate(editing ? '/admin/tables' : `/admin/qr/${saved.id}`);
+      navigate('/admin/tables');
     } catch (err) {
       const parsed = parseApiError(err);
       setError(parsed.message);

@@ -15,7 +15,6 @@ const QUICK_ACTIONS = [
   { to: '/admin/menu-items/new', label: 'Add menu item', icon: Plus },
   { to: '/admin/categories/new', label: 'Add category', icon: Tags },
   { to: '/admin/tables/new', label: 'Add table', icon: TableProperties },
-  { to: '/admin/qr', label: 'QR codes', icon: QrCode },
   { to: '/admin/settings', label: 'Restaurant settings', icon: Settings },
 ];
 

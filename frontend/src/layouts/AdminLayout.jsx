@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, QrCode, Settings, Tags, TableProperties, UserRound, UtensilsCrossed, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Settings, Tags, TableProperties, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -9,9 +9,7 @@ import IconButton from '../components/common/IconButton';
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/menu-items', label: 'Menu items', icon: UtensilsCrossed },
   { to: '/admin/tables', label: 'Tables', icon: TableProperties },
-  { to: '/admin/qr', label: 'QR codes', icon: QrCode },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
