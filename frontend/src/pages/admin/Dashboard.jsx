@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleX, Plus, QrCode, RefreshCw, Settings, Tags, TableProperties, UtensilsCrossed } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
+import { listCategories } from '../../api/categories';
 import { listMenuItems } from '../../api/menuItems';
+import { listTables } from '../../api/tables';
+import StatDialog from './StatDialog';
 import { parseApiError } from '../../api/client';
 import { formatPrice } from '../../utils/format';
 import Alert from '../../components/common/Alert';
@@ -20,10 +23,24 @@ const QUICK_ACTIONS = [
   { to: '/admin/settings', label: 'Restaurant settings', icon: Settings },
 ];
 
+const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
+const tableRow = (t) => ({ name: t.table_number, sub: t.menu_url, on: t.is_active });
+
+const STATS = {
+  categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/admin/categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
+  items: { title: 'Menu items', nameLabel: 'Item', hasDetail: true, detailLabel: 'Category', icon: UtensilsCrossed, to: '/admin/menu-items', fetch: listMenuItems, row: itemRow },
+  available: { title: 'Available items', nameLabel: 'Item', hasDetail: true, detailLabel: 'Category', icon: CheckCircle2, to: '/admin/menu-items', fetch: (p) => listMenuItems({ ...p, is_available: 1 }), row: itemRow },
+  unavailable: { title: 'Unavailable items', nameLabel: 'Item', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/admin/menu-items', fetch: (p) => listMenuItems({ ...p, is_available: 0 }), row: itemRow },
+  tables: { title: 'Tables', nameLabel: 'Table', hasDetail: true, detailLabel: 'Menu link', icon: TableProperties, to: '/admin/tables', fetch: listTables, row: tableRow },
+  qr: { title: 'Active QR codes', nameLabel: 'Table', hasDetail: true, detailLabel: 'Menu link', icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
+};
+
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
 
 export default function Dashboard() {
   const [page, setPage] = useState(1);
+  const [openStat, setOpenStat] = useState(null);
+  const closeStat = useCallback(() => setOpenStat(null), []);
   const [recentResult, setRecentResult] = useState(null);
   const [recentLoading, setRecentLoading] = useState(false);
 
@@ -91,22 +108,22 @@ export default function Dashboard() {
 
       <div className="row g-3 mb-4">
         <div className="col-6 col-lg-4 col-xl-2">
-          <StatCard label="Categories" value={stats.total_categories} icon={Tags} />
+          <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
         </div>
         <div className="col-6 col-lg-4 col-xl-2">
-          <StatCard label="Menu items" value={stats.total_menu_items} icon={UtensilsCrossed} />
+          <StatCard onClick={() => setOpenStat(STATS.items)} label="Menu items" value={stats.total_menu_items} icon={UtensilsCrossed} />
         </div>
         <div className="col-6 col-lg-4 col-xl-2">
-          <StatCard label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
+          <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
         </div>
         <div className="col-6 col-lg-4 col-xl-2">
-          <StatCard label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
+          <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
         </div>
         <div className="col-6 col-lg-4 col-xl-2">
-          <StatCard label="Tables" value={stats.total_tables} icon={TableProperties} />
+          <StatCard onClick={() => setOpenStat(STATS.tables)} label="Tables" value={stats.total_tables} icon={TableProperties} />
         </div>
         <div className="col-6 col-lg-4 col-xl-2">
-          <StatCard label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
+          <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
         </div>
       </div>
 
@@ -173,6 +190,8 @@ export default function Dashboard() {
           <Pagination meta={recentResult?.meta} onPage={setPage} />
         </div>
       </div>
+
+      {openStat && <StatDialog stat={openStat} onClose={closeStat} />}
     </div>
   );
 }

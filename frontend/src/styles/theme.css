@@ -1100,3 +1100,36 @@ body.nav-open {
 .plain-link.plain-link-underline:focus-visible {
   text-decoration: underline;
 }
+
+.stat-card-btn {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.stat-card-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--app-primary);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 8%);
+}
+
+.stat-card-btn:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+/* Stat dialog table: fixed layout so long menu links truncate instead of squeezing other columns. */
+.stat-table {
+  table-layout: fixed;
+}
+
+.stat-table .st-no {
+  width: 56px;
+}
+
+.stat-table .st-name {
+  width: 22%;
+}
+
+.stat-table .st-status {
+  width: 130px;
+}
