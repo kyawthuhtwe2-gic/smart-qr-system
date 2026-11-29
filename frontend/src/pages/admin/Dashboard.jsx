@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleX, Plus, QrCode, RefreshCw, Settings, Tags, TableProperties, UtensilsCrossed } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
+import { listMenuItems } from '../../api/menuItems';
 import { parseApiError } from '../../api/client';
 import { formatPrice } from '../../utils/format';
 import Alert from '../../components/common/Alert';
 import EmptyState from '../../components/common/EmptyState';
 import { LoadingBlock } from '../../components/common/Spinner';
+import Pagination from '../../components/common/Pagination';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -18,7 +20,13 @@ const QUICK_ACTIONS = [
   { to: '/admin/settings', label: 'Restaurant settings', icon: Settings },
 ];
 
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
+
 export default function Dashboard() {
+  const [page, setPage] = useState(1);
+  const [recentResult, setRecentResult] = useState(null);
+  const [recentLoading, setRecentLoading] = useState(false);
+
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
   const load = useCallback(async () => {
@@ -33,6 +41,18 @@ export default function Dashboard() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    setRecentLoading(true);
+    listMenuItems({ page, per_page: PAGE_SIZE, sort_by: 'updated_at', sort_dir: 'desc' })
+      .then((r) => active && setRecentResult(r))
+      .catch(() => active && setRecentResult(null))
+      .finally(() => active && setRecentLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [page, state.data]);
 
   if (state.loading) {
     return <LoadingBlock />;
@@ -53,7 +73,8 @@ export default function Dashboard() {
     );
   }
 
-  const { stats, recent_menu_updates: recent, restaurant } = state.data;
+  const { stats, restaurant } = state.data;
+  const recent = recentResult?.data ?? state.data.recent_menu_updates;
 
   return (
     <div>
@@ -89,9 +110,9 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="row g-3">
+      <div className="row g-3 align-items-start">
         <div className="col-12 col-lg-4">
-          <div className="card h-100">
+          <div className="card">
             <div className="card-header card-title-ic">Quick actions</div>
             <div className="list-group list-group-flush">
               {QUICK_ACTIONS.map(({ to, label, icon: Icon }) => (
@@ -105,7 +126,7 @@ export default function Dashboard() {
         </div>
 
         <div className="col-12 col-lg-8">
-          <div className="card h-100">
+          <div className="card">
             <div className="card-header card-title-ic">Recent menu updates</div>
             {recent.length === 0 ? (
               <EmptyState icon={UtensilsCrossed} title="No menu items yet" action={<Link to="/admin/menu-items/new" className="btn btn-primary btn-ic"><Plus size={16} aria-hidden="true" />Add menu item</Link>}>
@@ -116,6 +137,7 @@ export default function Dashboard() {
                 <table className="table app-table responsive-table align-middle mb-0">
                   <thead>
                     <tr>
+                      <th className="col-no">No</th>
                       <th>Item</th>
                       <th>Category</th>
                       <th className="col-price text-end">Price</th>
@@ -124,8 +146,9 @@ export default function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {recent.map((item) => (
+                    {recent.map((item, index) => (
                       <tr key={item.id}>
+                        <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                         <td data-label="Item" className="fw-semibold">
                           {item.name}
                         </td>
@@ -145,7 +168,9 @@ export default function Dashboard() {
                 </table>
               </div>
             )}
+            {recentLoading && <div className="visually-hidden" role="status">Loading</div>}
           </div>
+          <Pagination meta={recentResult?.meta} onPage={setPage} />
         </div>
       </div>
     </div>
