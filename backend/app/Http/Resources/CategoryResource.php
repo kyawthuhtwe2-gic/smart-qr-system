@@ -17,7 +17,6 @@ class CategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'description' => $this->description,
             'is_active' => $this->is_active,
             'sort_order' => $this->sort_order,
             'menu_items_count' => $this->whenCounted('menuItems'),

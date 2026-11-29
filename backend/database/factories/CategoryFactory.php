@@ -17,7 +17,6 @@ class CategoryFactory extends Factory
     {
         return [
             'name' => fake()->unique()->words(2, true),
-            'description' => fake()->sentence(),
             'is_active' => true,
             'sort_order' => fake()->numberBetween(0, 100),
         ];

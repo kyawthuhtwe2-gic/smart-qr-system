@@ -47,7 +47,7 @@ class CategoryApiTest extends TestCase
     {
         $this->actingAsAdmin();
 
-        $this->postJson('/api/v1/categories', ['name' => 'Soups', 'description' => 'Hot soups'])
+        $this->postJson('/api/v1/categories', ['name' => 'Soups'])
             ->assertStatus(201)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.name', 'Soups')
@@ -91,7 +91,7 @@ class CategoryApiTest extends TestCase
         $this->actingAsAdmin();
         $category = Category::factory()->create(['name' => 'Same']);
 
-        $this->putJson("/api/v1/categories/{$category->id}", ['name' => 'Same', 'description' => 'changed'])->assertOk();
+        $this->putJson("/api/v1/categories/{$category->id}", ['name' => 'Same'])->assertOk();
     }
 
     public function test_delete_empty_category(): void

@@ -127,7 +127,6 @@ export default function PublicMenu() {
             <h2 id={`category-title-${category.id}`} className="pm-section-title">
               {category.name}
             </h2>
-            {category.description && !searching && <p className="pm-section-text">{category.description}</p>}
             <div className="pm-grid">
               {category.items.map((item) => (
                 <MenuItemCard key={item.id} item={item} currency={restaurant.currency} />

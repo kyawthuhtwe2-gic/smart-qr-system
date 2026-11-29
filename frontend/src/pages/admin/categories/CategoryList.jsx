@@ -168,7 +168,6 @@ export default function CategoryList() {
                       <Link to={`/admin/menu-items?category_id=${category.id}`} className="fw-semibold" title={`View menu items in ${category.name}`}>
                         {category.name}
                       </Link>
-                      {category.description && <div className="text-secondary small">{category.description}</div>}
                     </td>
                     <td data-label="Items" className="text-md-center">
                       <Link to={`/admin/menu-items?category_id=${category.id}`}>{category.menu_items_count}</Link>

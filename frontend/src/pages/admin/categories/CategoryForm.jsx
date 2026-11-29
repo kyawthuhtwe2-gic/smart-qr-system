@@ -10,7 +10,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 
-const EMPTY = { name: '', description: '', is_active: true, sort_order: '' };
+const EMPTY = { name: '', is_active: true, sort_order: '' };
 
 export default function CategoryForm() {
   const { id } = useParams();
@@ -31,7 +31,7 @@ export default function CategoryForm() {
     getCategory(id)
       .then((c) => {
         if (active) {
-          setForm({ name: c.name, description: c.description || '', is_active: c.is_active, sort_order: String(c.sort_order) });
+          setForm({ name: c.name, is_active: c.is_active, sort_order: String(c.sort_order) });
         }
       })
       .catch((err) => active && setError(parseApiError(err).message))
@@ -53,7 +53,6 @@ export default function CategoryForm() {
     setErrors({});
     const payload = {
       name: form.name,
-      description: form.description || null,
       is_active: form.is_active,
       ...(form.sort_order !== '' ? { sort_order: Number(form.sort_order) } : {}),
     };
@@ -81,7 +80,6 @@ export default function CategoryForm() {
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
           <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
-          <FormField label="Description" name="description" as="textarea" rows={3} value={form.description} onChange={handleChange} errors={errors} maxLength={2000} />
           <FormField label="Sort order" name="sort_order" type="number" min="0" value={form.sort_order} onChange={handleChange} errors={errors} help="Lower numbers appear first. Leave empty to add at the end." />
           <CheckField label="Active (shown on the customer menu)" name="is_active" checked={form.is_active} onChange={handleChange} />
           <div className="d-flex gap-2">
