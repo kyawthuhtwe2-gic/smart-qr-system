@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, LogOut, Menu, Settings, Tags, TableProperties, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
+import ConfirmModal from '../components/common/ConfirmModal';
 
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -19,6 +20,8 @@ export default function AdminLayout() {
   const location = useLocation();
   const branding = useBranding();
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
@@ -36,9 +39,17 @@ export default function AdminLayout() {
   }, [open]);
 
   const handleLogout = async () => {
-    await logout();
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+      setConfirmLogout(false);
+    }
     navigate('/admin/login', { replace: true });
   };
+
+  const cancelLogout = useCallback(() => setConfirmLogout(false), []);
 
   const initial = branding.name.charAt(0).toUpperCase();
 
@@ -93,7 +104,7 @@ export default function AdminLayout() {
                 <div className="user-email">{user?.email}</div>
               </div>
             </div>
-            <IconButton icon={LogOut} label="Log out" onClick={handleLogout} />
+            <IconButton icon={LogOut} label="Log out" onClick={() => setConfirmLogout(true)} />
           </div>
         </header>
 
@@ -101,6 +112,12 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      {confirmLogout && (
+        <ConfirmModal title="Log out" confirmLabel="Log out" busy={loggingOut} onConfirm={handleLogout} onCancel={cancelLogout}>
+          Are you sure you want to log out?
+        </ConfirmModal>
+      )}
     </>
   );
 }
