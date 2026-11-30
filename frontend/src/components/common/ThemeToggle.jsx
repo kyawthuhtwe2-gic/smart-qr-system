@@ -23,7 +23,7 @@ export default function ThemeToggle() {
 
   return (
     <div className="theme-toggle" role="radiogroup" aria-label="Color theme" onKeyDown={onKeyDown}>
-      <span className="theme-toggle-thumb" style={{ transform: `translateX(${index * 30}px)` }} aria-hidden="true" />
+      <span className="theme-toggle-thumb" style={{ '--i': index }} aria-hidden="true" />
       {OPTIONS.map(({ mode: value, label, Icon }) => (
         <button
           key={value}
