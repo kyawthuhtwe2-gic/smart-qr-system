@@ -1499,11 +1499,11 @@ body.nav-open {
 
 @media (min-width: 768px) {
   /* Narrow the side columns so the item name gets the remaining width. */
-  .dash-table th.col-no { width: 44px; }
-  .dash-table th.dt-category { width: 96px; }
-  .dash-table th.col-price { width: 96px; }
-  .dash-table th.col-status { width: 112px; }
-  .dash-table th.col-date { width: 128px; }
+  .dash-table th.col-no { width: 56px; }
+  .dash-table th.dt-category { width: 18%; min-width: 120px; }
+  .dash-table th.col-price { width: 120px; }
+  .dash-table th.col-status { width: 130px; }
+  .dash-table th.col-date { width: 150px; }
 
   .dash-table thead th,
   .dash-table tbody td {

@@ -218,7 +218,7 @@ export default function Dashboard() {
                             </span>
                           </div>
                         </td>
-                        <td data-label="Category">{item.category?.name && <span className="app-badge app-badge-primary">{item.category.name}</span>}</td>
+                        <td data-label="Category">{item.category?.name}</td>
                         <td data-label="Price" className="text-end fw-semibold text-nowrap dash-price">
                           {formatPrice(item.price, shop.currency)}
                         </td>
