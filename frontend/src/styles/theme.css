@@ -956,6 +956,11 @@ body.nav-open {
   background: color-mix(in srgb, var(--app-danger) 14%, transparent);
 }
 
+.stat-icon.tone-warning {
+  color: var(--app-warning-text);
+  background: color-mix(in srgb, var(--app-warning) 16%, transparent);
+}
+
 .stat-text {
   min-width: 0;
   flex: 1;
@@ -1234,9 +1239,10 @@ body.nav-open {
   }
 }
 
-@media (min-width: 1650px) {
+/* Wide screens: 4 equal columns, so 6 cards make a row of 4 and a row of 2 at the same card width. */
+@media (min-width: 1200px) {
   .dash-stats {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

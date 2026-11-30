@@ -48,6 +48,7 @@ class DashboardApiTest extends TestCase
         Category::factory()->create()->delete();
         Item::factory()->count(3)->create(['category_id' => $category->id]);
         Item::factory()->count(2)->unavailable()->create(['category_id' => $category->id]);
+        Item::factory()->count(2)->featured()->create(['category_id' => $category->id]);
         Item::factory()->create(['category_id' => $category->id])->delete();
         ShopTable::factory()->count(2)->create();
         ShopTable::factory()->inactive()->create();
@@ -55,9 +56,11 @@ class DashboardApiTest extends TestCase
         $this->getJson('/api/v1/dashboard')->assertOk()
             ->assertJsonPath('data.stats', [
                 'total_categories' => 1,
-                'total_items' => 5,
-                'available_items' => 3,
+                'total_items' => 7,
+                'available_items' => 5,
                 'unavailable_items' => 2,
+                'featured_items' => 2,
+                'not_featured_items' => 5,
                 'total_tables' => 3,
                 'active_qr_codes' => 2,
             ])
