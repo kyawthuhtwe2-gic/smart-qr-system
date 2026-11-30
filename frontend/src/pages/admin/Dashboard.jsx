@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Star, StarOff, Tags, MapPin, Package, Zap } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Star, StarOff, Tags, MapPin, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
 import { listCategories } from '../../api/categories';
 import { listItems } from '../../api/items';
@@ -112,30 +112,40 @@ export default function Dashboard() {
       />
 
       <div className="dash-top">
-        <div className="dash-stats">
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.items)} label="Items" value={stats.total_items} icon={Package} />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.featured)} label="Featured" value={stats.featured_items} icon={Star} tone="warning" />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not featured" value={stats.not_featured_items} icon={StarOff} />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.tables)} label="Locations" value={stats.total_tables} icon={MapPin} />
-          </div>
-          <div className="dash-stat">
-            <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
+        <div className="dash-stats-wrap">
+          <div className="card dash-card">
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon">
+                <LayoutDashboard size={18} aria-hidden="true" />
+              </span>
+              <h2 className="dash-card-title">Overview</h2>
+            </div>
+            <div className="dash-stats">
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.items)} label="Items" value={stats.total_items} icon={Package} />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.featured)} label="Featured" value={stats.featured_items} icon={Star} tone="warning" />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not featured" value={stats.not_featured_items} icon={StarOff} />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.tables)} label="Locations" value={stats.total_tables} icon={MapPin} />
+              </div>
+              <div className="dash-stat">
+                <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -222,7 +232,7 @@ export default function Dashboard() {
                         <td data-label="Price" className="text-end fw-semibold text-nowrap dash-price">
                           {formatPrice(item.price, shop.currency)}
                         </td>
-                        <td data-label="Status">
+                        <td data-label="Availability">
                           <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} />
                         </td>
                         <td data-label="Updated" className="dash-date text-secondary small">
