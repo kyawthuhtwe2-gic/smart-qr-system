@@ -4,8 +4,8 @@ namespace Tests\Feature\Database;
 
 use App\Models\Category;
 use App\Models\MenuItem;
-use App\Models\Restaurant;
-use App\Models\RestaurantTable;
+use App\Models\Management;
+use App\Models\ManagementTable;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -22,10 +22,10 @@ class SchemaAndModelTest extends TestCase
     {
         $expected = [
             'users' => ['id', 'name', 'email', 'password', 'role', 'created_at', 'updated_at'],
-            'restaurants' => ['id', 'name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'created_at', 'updated_at'],
+            'Managements' => ['id', 'name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'created_at', 'updated_at'],
             'categories' => ['id', 'name', 'is_active', 'sort_order', 'created_at', 'updated_at', 'deleted_at'],
             'menu_items' => ['id', 'category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order', 'created_at', 'updated_at', 'deleted_at'],
-            'restaurant_tables' => ['id', 'table_number', 'qr_token', 'is_active', 'created_at', 'updated_at'],
+            'Management_tables' => ['id', 'table_number', 'qr_token', 'is_active', 'created_at', 'updated_at'],
             'settings' => ['id', 'key', 'value', 'created_at', 'updated_at'],
         ];
 
@@ -97,14 +97,14 @@ class SchemaAndModelTest extends TestCase
 
     public function test_table_number_and_setting_key_are_unique(): void
     {
-        RestaurantTable::factory()->create(['table_number' => 'A1']);
+        ManagementTable::factory()->create(['table_number' => 'A1']);
         Setting::create(['key' => 'theme', 'value' => 'light']);
 
         try {
-            RestaurantTable::factory()->create(['table_number' => 'A1']);
+            ManagementTable::factory()->create(['table_number' => 'A1']);
             $this->fail('Duplicate table_number was accepted.');
         } catch (QueryException) {
-            $this->assertSame(1, RestaurantTable::where('table_number', 'A1')->count());
+            $this->assertSame(1, ManagementTable::where('table_number', 'A1')->count());
         }
 
         $this->expectException(QueryException::class);
@@ -113,21 +113,21 @@ class SchemaAndModelTest extends TestCase
 
     public function test_qr_token_is_generated_unique_and_not_mass_assignable(): void
     {
-        $a = RestaurantTable::create(['table_number' => 'T1', 'qr_token' => 'attacker-chosen']);
-        $b = RestaurantTable::create(['table_number' => 'T2']);
+        $a = ManagementTable::create(['table_number' => 'T1', 'qr_token' => 'attacker-chosen']);
+        $b = ManagementTable::create(['table_number' => 'T2']);
 
         $this->assertNotSame('attacker-chosen', $a->qr_token);
-        $this->assertSame(RestaurantTable::TOKEN_LENGTH, strlen($a->qr_token));
+        $this->assertSame(ManagementTable::TOKEN_LENGTH, strlen($a->qr_token));
         $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{48}$/', $a->qr_token);
         $this->assertNotSame($a->qr_token, $b->qr_token);
     }
 
-    public function test_only_one_restaurant_record_is_allowed(): void
+    public function test_only_one_Management_record_is_allowed(): void
     {
-        Restaurant::factory()->create();
+        Management::factory()->create();
 
         $this->expectException(LogicException::class);
-        Restaurant::factory()->create();
+        Management::factory()->create();
     }
 
     public function test_setting_helpers_store_and_update_values(): void

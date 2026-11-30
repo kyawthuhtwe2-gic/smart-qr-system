@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\RestaurantTable;
+use App\Models\ManagementTable;
 use Illuminate\Database\Seeder;
 
-class RestaurantTableSeeder extends Seeder
+class ManagementTableSeeder extends Seeder
 {
     /**
      * Tokens are generated once on creation and never changed by re-seeding.
@@ -13,7 +13,7 @@ class RestaurantTableSeeder extends Seeder
     public function run(): void
     {
         foreach (range(1, 5) as $number) {
-            RestaurantTable::firstOrCreate(
+            ManagementTable::firstOrCreate(
                 ['table_number' => sprintf('Table %02d', $number)],
                 ['is_active' => true],
             );

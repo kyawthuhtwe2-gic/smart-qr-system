@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\MenuItem;
-use App\Models\Restaurant;
-use App\Models\RestaurantTable;
+use App\Models\Management;
+use App\Models\ManagementTable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,20 +17,20 @@ class PublicMenuService
     /**
      * Validate a scanned token. Returns null when the QR code must be rejected:
      * malformed, unknown or regenerated token, inactive or deleted table,
-     * or a missing or inactive restaurant.
+     * or a missing or inactive Management.
      *
-     * @return array{table: RestaurantTable, restaurant: Restaurant}|null
+     * @return array{table: ManagementTable, Management: Management}|null
      */
     public function context(string $token): ?array
     {
         $table = $this->tables->resolvePublicTable($token);
-        $restaurant = Restaurant::current();
+        $Management = Management::current();
 
-        if (! $table || ! $restaurant || ! $restaurant->is_active) {
+        if (! $table || ! $Management || ! $Management->is_active) {
             return null;
         }
 
-        return ['table' => $table, 'restaurant' => $restaurant];
+        return ['table' => $table, 'Management' => $Management];
     }
 
     /**

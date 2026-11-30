@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\RestaurantTableFactory;
+use Database\Factories\ManagementTableFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,16 +13,16 @@ use Illuminate\Support\Str;
  * (on create, and by explicit regeneration).
  */
 #[Fillable(['table_number', 'is_active'])]
-class RestaurantTable extends Model
+class ManagementTable extends Model
 {
-    /** @use HasFactory<RestaurantTableFactory> */
+    /** @use HasFactory<ManagementTableFactory> */
     use HasFactory;
 
     public const TOKEN_LENGTH = 48;
 
     protected static function booted(): void
     {
-        static::creating(function (RestaurantTable $table): void {
+        static::creating(function (ManagementTable $table): void {
             if (empty($table->qr_token)) {
                 $table->qr_token = static::generateUniqueToken();
             }

@@ -2,17 +2,17 @@
 
 namespace App\Policies;
 
-use App\Models\RestaurantTable;
+use App\Models\ManagementTable;
 use App\Models\User;
 
-class RestaurantTablePolicy
+class ManagementTablePolicy
 {
     public function viewAny(User $user): bool
     {
         return $user->isAdmin();
     }
 
-    public function view(User $user, RestaurantTable $table): bool
+    public function view(User $user, ManagementTable $table): bool
     {
         return $user->isAdmin();
     }
@@ -22,17 +22,17 @@ class RestaurantTablePolicy
         return $user->isAdmin();
     }
 
-    public function update(User $user, RestaurantTable $table): bool
+    public function update(User $user, ManagementTable $table): bool
     {
         return $user->isAdmin();
     }
 
-    public function delete(User $user, RestaurantTable $table): bool
+    public function delete(User $user, ManagementTable $table): bool
     {
         return $user->isAdmin();
     }
 
-    public function regenerateQr(User $user, RestaurantTable $table): bool
+    public function regenerateQr(User $user, ManagementTable $table): bool
     {
         return $user->isAdmin();
     }

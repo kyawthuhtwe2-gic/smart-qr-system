@@ -2,26 +2,26 @@
 
 namespace App\Models;
 
-use Database\Factories\RestaurantFactory;
+use Database\Factories\ManagementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
 /**
- * The application supports exactly one restaurant record.
+ * The application supports exactly one Management record.
  */
 #[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active'])]
-class Restaurant extends Model
+class Management extends Model
 {
-    /** @use HasFactory<RestaurantFactory> */
+    /** @use HasFactory<ManagementFactory> */
     use HasFactory;
 
     protected static function booted(): void
     {
-        static::creating(function (Restaurant $restaurant): void {
+        static::creating(function (Management $Management): void {
             if (static::query()->exists()) {
-                throw new LogicException('Only one restaurant record is supported.');
+                throw new LogicException('Only one Management record is supported.');
             }
         });
     }

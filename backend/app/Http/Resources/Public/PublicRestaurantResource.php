@@ -2,13 +2,13 @@
 
 namespace App\Http\Resources\Public;
 
-use App\Models\Restaurant;
+use App\Models\Management;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Restaurant */
-class PublicRestaurantResource extends JsonResource
+/** @mixin Management */
+class PublicManagementResource extends JsonResource
 {
     /**
      * @return array<string, mixed>

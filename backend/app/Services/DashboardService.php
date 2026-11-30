@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\MenuItem;
-use App\Models\RestaurantTable;
+use App\Models\ManagementTable;
 use Illuminate\Database\Eloquent\Collection;
 
 class DashboardService
@@ -22,8 +22,8 @@ class DashboardService
             'total_menu_items' => $total,
             'available_items' => $available,
             'unavailable_items' => $total - $available,
-            'total_tables' => RestaurantTable::query()->count(),
-            'active_qr_codes' => RestaurantTable::query()->where('is_active', true)->count(),
+            'total_tables' => ManagementTable::query()->count(),
+            'active_qr_codes' => ManagementTable::query()->where('is_active', true)->count(),
         ];
     }
 

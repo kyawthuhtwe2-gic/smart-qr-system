@@ -1,4 +1,4 @@
-/** Format a decimal-string price in the restaurant currency; falls back to "1,234.50 CODE". */
+/** Format a decimal-string price in the Management currency; falls back to "1,234.50 CODE". */
 export function formatPrice(price, currency) {
   const amount = Number(price);
   if (Number.isNaN(amount)) {

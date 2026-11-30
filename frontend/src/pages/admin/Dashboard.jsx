@@ -23,7 +23,7 @@ const QUICK_ACTIONS = [
   { to: '/admin/menu-items/new', label: 'Add menu item', icon: Plus, tone: 'primary' },
   { to: '/admin/categories/new', label: 'Add category', icon: Tags, tone: 'info' },
   { to: '/admin/tables/new', label: 'Add table', icon: TableProperties, tone: 'success' },
-  { to: '/admin/settings', label: 'Restaurant settings', icon: Settings, tone: 'warning' },
+  { to: '/admin/settings', label: 'Management settings', icon: Settings, tone: 'warning' },
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
@@ -93,14 +93,14 @@ export default function Dashboard() {
     );
   }
 
-  const { stats, restaurant } = state.data;
+  const { stats, Management } = state.data;
   const recent = recentResult?.data ?? [];
 
   return (
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle={restaurant.name ? `Overview of ${restaurant.name}` : 'Overview of your restaurant'}
+        subtitle={Management.name ? `Overview of ${Management.name}` : 'Overview of your Management'}
         actions={
           <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
             <RefreshCw size={16} aria-hidden="true" />
@@ -204,7 +204,7 @@ export default function Dashboard() {
                         </td>
                         <td data-label="Category">{item.category?.name && <span className="app-badge app-badge-primary">{item.category.name}</span>}</td>
                         <td data-label="Price" className="text-end fw-semibold text-nowrap dash-price">
-                          {formatPrice(item.price, restaurant.currency)}
+                          {formatPrice(item.price, Management.currency)}
                         </td>
                         <td data-label="Status">
                           <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} />

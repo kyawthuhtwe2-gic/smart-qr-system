@@ -96,11 +96,11 @@ export default function PublicMenu() {
     );
   }
 
-  const { restaurant, table } = data;
+  const { Management, table } = data;
 
   return (
     <div className="pm-page">
-      <MenuHeader restaurant={restaurant} tableNumber={table.table_number} />
+      <MenuHeader Management={Management} tableNumber={table.table_number} />
 
       <div className="pm-sticky">
         <MenuSearch value={search} onChange={setSearch} />
@@ -116,7 +116,7 @@ export default function PublicMenu() {
             </h2>
             <div className="pm-grid">
               {featured.map((item) => (
-                <MenuItemCard key={`featured-${item.id}`} item={item} currency={restaurant.currency} />
+                <MenuItemCard key={`featured-${item.id}`} item={item} currency={Management.currency} />
               ))}
             </div>
           </section>
@@ -129,7 +129,7 @@ export default function PublicMenu() {
             </h2>
             <div className="pm-grid">
               {category.items.map((item) => (
-                <MenuItemCard key={item.id} item={item} currency={restaurant.currency} />
+                <MenuItemCard key={item.id} item={item} currency={Management.currency} />
               ))}
             </div>
           </section>

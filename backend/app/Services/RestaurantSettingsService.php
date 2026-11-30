@@ -2,49 +2,49 @@
 
 namespace App\Services;
 
-use App\Models\Restaurant;
+use App\Models\Management;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-class RestaurantSettingsService
+class ManagementSettingsService
 {
-    public const LOGO_DIR = 'restaurant';
+    public const LOGO_DIR = 'Management';
 
     public function __construct(private readonly ImageService $images) {}
 
-    public function current(): ?Restaurant
+    public function current(): ?Management
     {
-        return Restaurant::current();
+        return Management::current();
     }
 
     /**
-     * Update (or, on a fresh install, create) the single restaurant record.
+     * Update (or, on a fresh install, create) the single Management record.
      * The old logo file is removed only after the database change commits.
      *
      * @param  array<string, mixed>  $data
      */
-    public function update(array $data, ?UploadedFile $logo = null, bool $removeLogo = false): Restaurant
+    public function update(array $data, ?UploadedFile $logo = null, bool $removeLogo = false): Management
     {
-        $restaurant = Restaurant::current();
-        $oldPath = $restaurant?->logo;
+        $Management = Management::current();
+        $oldPath = $Management?->logo;
         $newPath = $logo ? $this->images->store($logo, self::LOGO_DIR) : null;
 
         try {
-            $restaurant = DB::transaction(function () use ($restaurant, $data, $newPath, $removeLogo) {
+            $Management = DB::transaction(function () use ($Management, $data, $newPath, $removeLogo) {
                 if ($newPath) {
                     $data['logo'] = $newPath;
                 } elseif ($removeLogo) {
                     $data['logo'] = null;
                 }
 
-                if ($restaurant) {
-                    $restaurant->update($data);
+                if ($Management) {
+                    $Management->update($data);
 
-                    return $restaurant;
+                    return $Management;
                 }
 
-                return Restaurant::create($data);
+                return Management::create($data);
             });
         } catch (Throwable $e) {
             $this->images->delete($newPath, self::LOGO_DIR);
@@ -52,10 +52,10 @@ class RestaurantSettingsService
             throw $e;
         }
 
-        if ($oldPath && $oldPath !== $restaurant->logo) {
+        if ($oldPath && $oldPath !== $Management->logo) {
             $this->images->delete($oldPath, self::LOGO_DIR);
         }
 
-        return $restaurant;
+        return $Management;
     }
 }

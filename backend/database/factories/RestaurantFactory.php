@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Restaurant;
+use App\Models\Management;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Restaurant>
+ * @extends Factory<Management>
  */
-class RestaurantFactory extends Factory
+class ManagementFactory extends Factory
 {
     /**
      * @return array<string, mixed>

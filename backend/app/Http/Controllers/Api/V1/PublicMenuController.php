@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\PublicItemsRequest;
 use App\Http\Resources\Public\PublicCategoryResource;
 use App\Http\Resources\Public\PublicMenuItemResource;
-use App\Http\Resources\Public\PublicRestaurantResource;
+use App\Http\Resources\Public\PublicManagementResource;
 use App\Services\PublicMenuService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +26,7 @@ class PublicMenuController extends Controller
         }
 
         return $this->fresh(ApiResponse::success([
-            'restaurant' => new PublicRestaurantResource($context['restaurant']),
+            'Management' => new PublicManagementResource($context['Management']),
             'table' => ['table_number' => $context['table']->table_number],
             'categories' => PublicCategoryResource::collection($this->menu->categories()),
         ], 'Menu retrieved successfully'));
@@ -58,7 +58,7 @@ class PublicMenuController extends Controller
 
     /**
      * One identical response for every kind of failure, so callers cannot tell
-     * an unknown token from a deactivated table or restaurant.
+     * an unknown token from a deactivated table or Management.
      */
     private function invalid(): JsonResponse
     {

@@ -2,19 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\Restaurant;
+use App\Models\Management;
 use Illuminate\Database\Seeder;
 
-class RestaurantSeeder extends Seeder
+class ManagementSeeder extends Seeder
 {
     public function run(): void
     {
-        if (Restaurant::query()->exists()) {
+        if (Management::query()->exists()) {
             return;
         }
 
-        Restaurant::create([
-            'name' => 'Smart QR Restaurant',
+        Management::create([
+            'name' => 'Smart QR Management',
             'description' => 'Fresh food, served your way. Scan, browse and enjoy.',
             'address' => '123 Main Street',
             'phone' => '+959 XXX XXX XXX',

@@ -4,8 +4,8 @@ namespace Tests\Feature\Public;
 
 use App\Models\Category;
 use App\Models\MenuItem;
-use App\Models\Restaurant;
-use App\Models\RestaurantTable;
+use App\Models\Management;
+use App\Models\ManagementTable;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,16 +16,16 @@ class PublicMenuApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private Restaurant $restaurant;
+    private Management $Management;
 
-    private RestaurantTable $table;
+    private ManagementTable $table;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->restaurant = Restaurant::factory()->create(['name' => 'Golden Spoon', 'currency' => 'USD']);
-        $this->table = RestaurantTable::factory()->create(['table_number' => 'Table 01']);
+        $this->Management = Management::factory()->create(['name' => 'Golden Spoon', 'currency' => 'USD']);
+        $this->table = ManagementTable::factory()->create(['table_number' => 'Table 01']);
     }
 
     private function menuUrl(?string $token = null, string $suffix = ''): string
@@ -49,8 +49,8 @@ class PublicMenuApiTest extends TestCase
         $this->getJson($this->menuUrl())
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.restaurant.name', 'Golden Spoon')
-            ->assertJsonPath('data.restaurant.currency', 'USD')
+            ->assertJsonPath('data.Management.name', 'Golden Spoon')
+            ->assertJsonPath('data.Management.currency', 'USD')
             ->assertJsonPath('data.table.table_number', 'Table 01')
             ->assertJsonPath('data.categories.0.name', 'Rice')
             ->assertJsonPath('data.categories.0.items.0.name', 'Fried Rice')
@@ -119,18 +119,18 @@ class PublicMenuApiTest extends TestCase
         $this->assertInvalidQr($this->getJson($this->menuUrl($token)));
     }
 
-    public function test_inactive_restaurant_returns_404_on_every_endpoint(): void
+    public function test_inactive_Management_returns_404_on_every_endpoint(): void
     {
-        $this->restaurant->update(['is_active' => false]);
+        $this->Management->update(['is_active' => false]);
 
         $this->assertInvalidQr($this->getJson($this->menuUrl()));
         $this->assertInvalidQr($this->getJson($this->menuUrl(null, '/categories')));
         $this->assertInvalidQr($this->getJson($this->menuUrl(null, '/items')));
     }
 
-    public function test_missing_restaurant_returns_404(): void
+    public function test_missing_Management_returns_404(): void
     {
-        $this->restaurant->delete();
+        $this->Management->delete();
 
         $this->assertInvalidQr($this->getJson($this->menuUrl()));
     }
@@ -247,11 +247,11 @@ class PublicMenuApiTest extends TestCase
         $this->getJson($this->menuUrl(null, '/items'))->assertJsonCount(1, 'data');
     }
 
-    public function test_restaurant_changes_appear_immediately(): void
+    public function test_Management_changes_appear_immediately(): void
     {
-        $this->restaurant->update(['name' => 'Renamed Bistro', 'currency' => 'EUR']);
+        $this->Management->update(['name' => 'Renamed Bistro', 'currency' => 'EUR']);
 
-        $this->getJson($this->menuUrl())->assertJsonPath('data.restaurant.name', 'Renamed Bistro')->assertJsonPath('data.restaurant.currency', 'EUR');
+        $this->getJson($this->menuUrl())->assertJsonPath('data.Management.name', 'Renamed Bistro')->assertJsonPath('data.Management.currency', 'EUR');
     }
 
     // ------------------------------------------------------------ search & pagination

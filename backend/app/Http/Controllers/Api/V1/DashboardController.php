@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MenuItemResource;
-use App\Models\Restaurant;
+use App\Models\Management;
 use App\Services\DashboardService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -21,9 +21,9 @@ class DashboardController extends Controller
         return ApiResponse::success([
             'stats' => $this->dashboard->stats(),
             'recent_menu_updates' => MenuItemResource::collection($this->dashboard->recentMenuUpdates()),
-            'restaurant' => [
-                'name' => Restaurant::current()?->name,
-                'currency' => Restaurant::current()?->currency,
+            'Management' => [
+                'name' => Management::current()?->name,
+                'currency' => Management::current()?->currency,
             ],
         ], 'Dashboard retrieved successfully');
     }
