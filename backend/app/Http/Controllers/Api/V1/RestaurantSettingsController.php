@@ -3,39 +3,39 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\UpdateManagementSettingsRequest;
-use App\Http\Resources\ManagementSettingsResource;
-use App\Models\Management;
-use App\Services\ManagementSettingsService;
+use App\Http\Requests\Settings\UpdateRestaurantSettingsRequest;
+use App\Http\Resources\RestaurantSettingsResource;
+use App\Models\Restaurant;
+use App\Services\RestaurantSettingsService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
-class ManagementSettingsController extends Controller
+class RestaurantSettingsController extends Controller
 {
-    public function __construct(private readonly ManagementSettingsService $settings) {}
+    public function __construct(private readonly RestaurantSettingsService $settings) {}
 
     public function show(): JsonResponse
     {
-        Gate::authorize('view', Management::class);
+        Gate::authorize('view', Restaurant::class);
 
-        $Management = $this->settings->current();
+        $restaurant = $this->settings->current();
 
         return ApiResponse::success([
-            'Management' => $Management ? new ManagementSettingsResource($Management) : null,
-        ], 'Management settings retrieved successfully');
+            'restaurant' => $restaurant ? new RestaurantSettingsResource($restaurant) : null,
+        ], 'Restaurant settings retrieved successfully');
     }
 
-    public function update(UpdateManagementSettingsRequest $request): JsonResponse
+    public function update(UpdateRestaurantSettingsRequest $request): JsonResponse
     {
-        Gate::authorize('update', Management::class);
+        Gate::authorize('update', Restaurant::class);
 
-        $Management = $this->settings->update(
+        $restaurant = $this->settings->update(
             $request->attributesForModel(),
             $request->file('logo'),
             $request->boolean('remove_logo'),
         );
 
-        return ApiResponse::success(['Management' => new ManagementSettingsResource($Management)], 'Management settings updated successfully');
+        return ApiResponse::success(['restaurant' => new RestaurantSettingsResource($restaurant)], 'Restaurant settings updated successfully');
     }
 }

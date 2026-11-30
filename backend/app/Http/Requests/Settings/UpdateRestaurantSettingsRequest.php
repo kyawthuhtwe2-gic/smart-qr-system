@@ -4,7 +4,7 @@ namespace App\Http\Requests\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateManagementSettingsRequest extends FormRequest
+class UpdateRestaurantSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {

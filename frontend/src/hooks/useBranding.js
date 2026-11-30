@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { getManagementSettings } from '../api/settings';
+import { getRestaurantSettings } from '../api/settings';
 
-/** Management name + logo for the admin shell. Falls back to the product name. */
+/** Restaurant name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
   const [branding, setBranding] = useState({ name: 'Smart QR Menu', logoUrl: '' });
 
   useEffect(() => {
     let active = true;
-    getManagementSettings()
-      .then((Management) => {
-        if (active && Management) {
-          setBranding({ name: Management.name, logoUrl: Management.logo_url || '' });
+    getRestaurantSettings()
+      .then((restaurant) => {
+        if (active && restaurant) {
+          setBranding({ name: restaurant.name, logoUrl: restaurant.logo_url || '' });
         }
       })
       .catch(() => {});

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ManagementTableResource;
-use App\Models\Management;
-use App\Models\ManagementTable;
+use App\Http\Resources\RestaurantTableResource;
+use App\Models\Restaurant;
+use App\Models\RestaurantTable;
 use App\Services\QrCodeService;
 use App\Services\TableService;
 use App\Support\ApiResponse;
@@ -24,7 +24,7 @@ class TableQrController extends Controller
     /**
      * QR preview: public URL plus an SVG image.
      */
-    public function show(ManagementTable $table): JsonResponse
+    public function show(RestaurantTable $table): JsonResponse
     {
         Gate::authorize('view', $table);
 
@@ -38,21 +38,21 @@ class TableQrController extends Controller
     }
 
     /**
-     * Data for the printable layout: Management name, table number and QR.
+     * Data for the printable layout: restaurant name, table number and QR.
      */
-    public function printData(ManagementTable $table): JsonResponse
+    public function printData(RestaurantTable $table): JsonResponse
     {
         Gate::authorize('view', $table);
 
         return ApiResponse::success([
-            'Management_name' => Management::current()?->name ?? config('app.name'),
+            'restaurant_name' => Restaurant::current()?->name ?? config('app.name'),
             'table_number' => $table->table_number,
             'menu_url' => $table->menuUrl(),
             'qr_svg' => $this->qr->svg($table->menuUrl(), 400),
         ], 'Print data retrieved successfully');
     }
 
-    public function download(ManagementTable $table): Response
+    public function download(RestaurantTable $table): Response
     {
         Gate::authorize('view', $table);
 
@@ -66,12 +66,12 @@ class TableQrController extends Controller
         ]);
     }
 
-    public function regenerate(ManagementTable $table): JsonResponse
+    public function regenerate(RestaurantTable $table): JsonResponse
     {
         Gate::authorize('regenerateQr', $table);
 
         $table = $this->tables->regenerateQr($table);
 
-        return ApiResponse::success(new ManagementTableResource($table), 'QR code regenerated. The previous QR code no longer works.');
+        return ApiResponse::success(new RestaurantTableResource($table), 'QR code regenerated. The previous QR code no longer works.');
     }
 }

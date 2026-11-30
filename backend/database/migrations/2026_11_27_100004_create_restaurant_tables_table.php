@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('Management_tables', function (Blueprint $table) {
+        Schema::create('restaurant_tables', function (Blueprint $table) {
             $table->id();
             $table->string('table_number', 50)->unique();
             $table->string('qr_token', 64)->unique();
@@ -19,6 +19,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('Management_tables');
+        Schema::dropIfExists('restaurant_tables');
     }
 };

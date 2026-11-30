@@ -25,7 +25,7 @@ class UpdateTableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'table_number' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('Management_tables', 'table_number')->ignore($this->route('table'))],
+            'table_number' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('restaurant_tables', 'table_number')->ignore($this->route('table'))],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

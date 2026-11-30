@@ -2,17 +2,17 @@
 
 namespace App\Policies;
 
-use App\Models\Management;
+use App\Models\Restaurant;
 use App\Models\User;
 
-class ManagementPolicy
+class RestaurantPolicy
 {
-    public function view(User $user, ?Management $Management = null): bool
+    public function view(User $user, ?Restaurant $restaurant = null): bool
     {
         return $user->isAdmin();
     }
 
-    public function update(User $user, ?Management $Management = null): bool
+    public function update(User $user, ?Restaurant $restaurant = null): bool
     {
         return $user->isAdmin();
     }

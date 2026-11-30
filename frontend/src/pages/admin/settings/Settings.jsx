@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Coins, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
-import { getManagementSettings, updateManagementSettings } from '../../../api/settings';
+import { getRestaurantSettings, updateRestaurantSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
 import { LoadingBlock } from '../../../components/common/Spinner';
@@ -35,25 +35,25 @@ export default function Settings() {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
-  const apply = (Management) => {
-    if (!Management) {
+  const apply = (restaurant) => {
+    if (!restaurant) {
       return;
     }
     setForm({
-      name: Management.name,
-      description: Management.description || '',
-      address: Management.address || '',
-      phone: Management.phone || '',
-      currency: Management.currency,
-      is_active: Management.is_active,
+      name: restaurant.name,
+      description: restaurant.description || '',
+      address: restaurant.address || '',
+      phone: restaurant.phone || '',
+      currency: restaurant.currency,
+      is_active: restaurant.is_active,
     });
-    setLogoUrl(Management.logo_url || '');
+    setLogoUrl(restaurant.logo_url || '');
   };
 
   useEffect(() => {
     let active = true;
-    getManagementSettings()
-      .then((Management) => active && apply(Management))
+    getRestaurantSettings()
+      .then((restaurant) => active && apply(restaurant))
       .catch((err) => active && setError(parseApiError(err).message))
       .finally(() => active && setLoading(false));
     return () => {
@@ -72,12 +72,12 @@ export default function Settings() {
     setError('');
     setErrors({});
     try {
-      const Management = await updateManagementSettings({
+      const restaurant = await updateRestaurantSettings({
         ...form,
         ...(file ? { logo: file } : {}),
         ...(removeLogo && !file ? { remove_logo: true } : {}),
       });
-      apply(Management);
+      apply(restaurant);
       setFile(null);
       setRemoveLogo(false);
       toast.success('Settings saved. The customer menu is updated.');
@@ -96,13 +96,13 @@ export default function Settings() {
 
   return (
     <div style={{ maxWidth: 720 }}>
-      <PageHeader title="Management settings" subtitle="Shown to customers at the top of the menu." />
+      <PageHeader title="Restaurant settings" subtitle="Shown to customers at the top of the menu." />
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
 
           <Section icon={Store} title="Profile">
-            <FormField label="Management name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
+            <FormField label="Restaurant name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
             <FormField label="Description" name="description" as="textarea" rows={3} value={form.description} onChange={handleChange} errors={errors} maxLength={2000} />
             <ImageField
               label="Logo"
@@ -141,7 +141,7 @@ export default function Settings() {
           </Section>
 
           <Section icon={Store} title="Visibility">
-            <CheckField label="Management active" name="is_active" checked={form.is_active} onChange={handleChange} help="When off, every customer QR code shows as invalid." />
+            <CheckField label="Restaurant active" name="is_active" checked={form.is_active} onChange={handleChange} help="When off, every customer QR code shows as invalid." />
           </Section>
 
           <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>

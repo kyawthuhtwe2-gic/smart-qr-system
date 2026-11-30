@@ -4,8 +4,8 @@ namespace Tests\Feature\Dashboard;
 
 use App\Models\Category;
 use App\Models\MenuItem;
-use App\Models\Management;
-use App\Models\ManagementTable;
+use App\Models\Restaurant;
+use App\Models\RestaurantTable;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -43,14 +43,14 @@ class DashboardApiTest extends TestCase
     public function test_stats_are_accurate_and_ignore_soft_deleted_rows(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        Management::factory()->create(['name' => 'Golden Spoon', 'currency' => 'EUR']);
+        Restaurant::factory()->create(['name' => 'Golden Spoon', 'currency' => 'EUR']);
         $category = Category::factory()->create();
         Category::factory()->create()->delete();
         MenuItem::factory()->count(3)->create(['category_id' => $category->id]);
         MenuItem::factory()->count(2)->unavailable()->create(['category_id' => $category->id]);
         MenuItem::factory()->create(['category_id' => $category->id])->delete();
-        ManagementTable::factory()->count(2)->create();
-        ManagementTable::factory()->inactive()->create();
+        RestaurantTable::factory()->count(2)->create();
+        RestaurantTable::factory()->inactive()->create();
 
         $this->getJson('/api/v1/dashboard')->assertOk()
             ->assertJsonPath('data.stats', [
@@ -61,8 +61,8 @@ class DashboardApiTest extends TestCase
                 'total_tables' => 3,
                 'active_qr_codes' => 2,
             ])
-            ->assertJsonPath('data.Management.name', 'Golden Spoon')
-            ->assertJsonPath('data.Management.currency', 'EUR');
+            ->assertJsonPath('data.restaurant.name', 'Golden Spoon')
+            ->assertJsonPath('data.restaurant.currency', 'EUR');
     }
 
     public function test_recent_updates_are_newest_first_and_capped(): void

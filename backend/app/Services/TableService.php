@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Management;
-use App\Models\ManagementTable;
+use App\Models\Restaurant;
+use App\Models\RestaurantTable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +14,7 @@ class TableService
      */
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $query = ManagementTable::query();
+        $query = RestaurantTable::query();
 
         if (filled($filters['search'] ?? null)) {
             $query->where('table_number', 'like', '%'.addcslashes($filters['search'], '%_\\').'%');
@@ -30,11 +30,11 @@ class TableService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data): ManagementTable
+    public function create(array $data): RestaurantTable
     {
         $data['is_active'] ??= true;
 
-        return ManagementTable::create($data);
+        return RestaurantTable::create($data);
     }
 
     /**
@@ -42,14 +42,14 @@ class TableService
      *
      * @param  array<string, mixed>  $data
      */
-    public function update(ManagementTable $table, array $data): ManagementTable
+    public function update(RestaurantTable $table, array $data): RestaurantTable
     {
         $table->update($data);
 
         return $table;
     }
 
-    public function setActive(ManagementTable $table, bool $active): ManagementTable
+    public function setActive(RestaurantTable $table, bool $active): RestaurantTable
     {
         $table->update(['is_active' => $active]);
 
@@ -59,16 +59,16 @@ class TableService
     /**
      * Issue a new token inside a row lock so concurrent calls cannot interleave.
      */
-    public function regenerateQr(ManagementTable $table): ManagementTable
+    public function regenerateQr(RestaurantTable $table): RestaurantTable
     {
         return DB::transaction(function () use ($table) {
-            $locked = ManagementTable::query()->whereKey($table->getKey())->lockForUpdate()->firstOrFail();
+            $locked = RestaurantTable::query()->whereKey($table->getKey())->lockForUpdate()->firstOrFail();
 
             return $locked->regenerateToken();
         });
     }
 
-    public function delete(ManagementTable $table): void
+    public function delete(RestaurantTable $table): void
     {
         $table->delete();
     }
@@ -76,17 +76,17 @@ class TableService
     /**
      * Resolve a scanned token to a table the public may use.
      * Returns null for malformed, unknown (including regenerated) or inactive tokens,
-     * or when the Management itself is inactive or missing.
+     * or when the restaurant itself is inactive or missing.
      */
-    public function resolvePublicTable(string $token): ?ManagementTable
+    public function resolvePublicTable(string $token): ?RestaurantTable
     {
-        if (! ManagementTable::isWellFormedToken($token)) {
+        if (! RestaurantTable::isWellFormedToken($token)) {
             return null;
         }
 
-        $table = ManagementTable::query()->where('qr_token', $token)->where('is_active', true)->first();
+        $table = RestaurantTable::query()->where('qr_token', $token)->where('is_active', true)->first();
 
-        if (! $table || ! Management::current()?->is_active) {
+        if (! $table || ! Restaurant::current()?->is_active) {
             return null;
         }
 
