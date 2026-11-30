@@ -84,7 +84,7 @@ export default function MenuItemForm() {
     };
     try {
       await (editing ? updateMenuItem(id, payload) : createMenuItem(payload));
-      toast.success(editing ? 'Menu item updated.' : 'Menu item created.');
+      toast.success(editing ? 'Item updated.' : 'Item created.');
       navigate('/admin/menu-items');
     } catch (err) {
       const parsed = parseApiError(err);
@@ -101,7 +101,7 @@ export default function MenuItemForm() {
 
   return (
     <div style={{ maxWidth: 680 }}>
-      <PageHeader title={editing ? 'Edit menu item' : 'Add menu item'} />
+      <PageHeader title={editing ? 'Edit item' : 'Add item'} />
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
@@ -117,7 +117,7 @@ export default function MenuItemForm() {
           <FormField label="Description" name="description" as="textarea" rows={3} value={form.description} onChange={handleChange} errors={errors} maxLength={2000} />
           <FormField label="Price" name="price" type="number" step="0.01" min="0" value={form.price} onChange={handleChange} errors={errors} required />
           <ImageField
-            label="Food image"
+            label="Item image"
             name="image"
             currentUrl={currentImage}
             file={file}
@@ -132,7 +132,7 @@ export default function MenuItemForm() {
             errors={errors}
           />
           <FormField label="Sort order" name="sort_order" type="number" min="0" value={form.sort_order} onChange={handleChange} errors={errors} help="Lower numbers appear first within the category. Leave empty to add at the end." />
-          <CheckField label="Available (shown on the customer menu)" name="is_available" checked={form.is_available} onChange={handleChange} />
+          <CheckField label="Available (shown to customers)" name="is_available" checked={form.is_available} onChange={handleChange} />
           <CheckField label="Featured" name="is_featured" checked={form.is_featured} onChange={handleChange} />
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Image as ImageIcon, Pencil, Plus, Star, Trash2, UtensilsCrossed } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Pencil, Plus, Star, Trash2, Package } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { deleteMenuItem, listMenuItems, setMenuItemAvailability } from '../../../api/menuItems';
@@ -19,7 +19,7 @@ import SearchInput from '../../../components/common/SearchInput';
 import StatusBadge from '../../../components/common/StatusBadge';
 
 const SORTS = [
-  { value: 'sort_order:asc', label: 'Menu order' },
+  { value: 'sort_order:asc', label: 'Item order' },
   { value: 'name:asc', label: 'Name A–Z' },
   { value: 'price:asc', label: 'Price low–high' },
   { value: 'price:desc', label: 'Price high–low' },
@@ -126,12 +126,12 @@ export default function MenuItemList() {
         </Link>
       )}
       <PageHeader
-        title={categories.find((c) => String(c.id) === String(categoryId))?.name || 'Menu items'}
-        subtitle="Dishes, prices and availability. Changes appear on the customer menu immediately."
+        title={categories.find((c) => String(c.id) === String(categoryId))?.name || 'Items'}
+        subtitle="Items, prices and availability. Changes appear to customers immediately."
         actions={
           <Link to="/admin/menu-items/new" className="btn btn-primary btn-ic">
             <Plus size={17} aria-hidden="true" />
-            Add menu item
+            Add item
           </Link>
         }
       />
@@ -184,18 +184,18 @@ export default function MenuItemList() {
           <LoadingBlock />
         ) : result.data.length === 0 ? (
           <EmptyState
-            icon={UtensilsCrossed}
-            title={filtered ? 'No matching menu items' : 'No menu items yet'}
+            icon={Package}
+            title={filtered ? 'No matching items' : 'No items yet'}
             action={
               !filtered && (
                 <Link to="/admin/menu-items/new" className="btn btn-primary btn-ic">
                   <Plus size={16} aria-hidden="true" />
-                  Add menu item
+                  Add item
                 </Link>
               )
             }
           >
-            {filtered ? 'Try changing or clearing the filters.' : 'Add your first dish to build the menu.'}
+            {filtered ? 'Try changing or clearing the filters.' : 'Add your first item to get started.'}
           </EmptyState>
         ) : (
           <div className="table-responsive">
@@ -267,7 +267,7 @@ export default function MenuItemList() {
       <Pagination meta={result.meta} onPage={setPage} />
 
       {toDelete && (
-        <ConfirmModal title="Delete menu item" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
+        <ConfirmModal title="Delete item" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
           Delete <strong>{toDelete.name}</strong>? Its image will also be removed.
         </ConfirmModal>
       )}

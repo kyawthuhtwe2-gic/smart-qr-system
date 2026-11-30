@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getRestaurantSettings } from '../api/settings';
 
-/** Restaurant currency code for formatting prices in admin screens. */
+/** Shop currency code for formatting prices in admin screens. */
 export default function useCurrency() {
   const [currency, setCurrency] = useState('USD');
 

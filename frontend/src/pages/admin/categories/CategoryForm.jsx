@@ -81,7 +81,7 @@ export default function CategoryForm() {
           {error && <Alert>{error}</Alert>}
           <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
           <FormField label="Sort order" name="sort_order" type="number" min="0" value={form.sort_order} onChange={handleChange} errors={errors} help="Lower numbers appear first. Leave empty to add at the end." />
-          <CheckField label="Active (shown on the customer menu)" name="is_active" checked={form.is_active} onChange={handleChange} />
+          <CheckField label="Active (shown to customers)" name="is_active" checked={form.is_active} onChange={handleChange} />
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>
               {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}

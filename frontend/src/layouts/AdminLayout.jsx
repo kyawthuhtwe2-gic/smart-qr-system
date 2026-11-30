@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, Settings, Tags, TableProperties, UtensilsCrossed, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Settings, Tags, MapPin, Package, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -10,8 +10,8 @@ import ConfirmModal from '../components/common/ConfirmModal';
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/menu-items', label: 'Menu items', icon: UtensilsCrossed },
-  { to: '/admin/tables', label: 'Tables', icon: TableProperties },
+  { to: '/admin/menu-items', label: 'Items', icon: Package },
+  { to: '/admin/tables', label: 'Locations', icon: MapPin },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -63,7 +63,7 @@ export default function AdminLayout() {
           </span>
           <div className="brand-text">
             <div className="brand-name">{branding.name}</div>
-            <div className="brand-sub">Menu manager</div>
+            <div className="brand-sub">Manager</div>
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
         </div>

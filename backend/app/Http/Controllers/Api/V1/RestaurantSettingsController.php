@@ -23,7 +23,7 @@ class RestaurantSettingsController extends Controller
 
         return ApiResponse::success([
             'restaurant' => $restaurant ? new RestaurantSettingsResource($restaurant) : null,
-        ], 'Restaurant settings retrieved successfully');
+        ], 'Shop settings retrieved successfully');
     }
 
     public function update(UpdateRestaurantSettingsRequest $request): JsonResponse
@@ -36,6 +36,6 @@ class RestaurantSettingsController extends Controller
             $request->boolean('remove_logo'),
         );
 
-        return ApiResponse::success(['restaurant' => new RestaurantSettingsResource($restaurant)], 'Restaurant settings updated successfully');
+        return ApiResponse::success(['restaurant' => new RestaurantSettingsResource($restaurant)], 'Shop settings updated successfully');
     }
 }

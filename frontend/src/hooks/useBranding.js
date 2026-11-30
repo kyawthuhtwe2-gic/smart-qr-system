@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getRestaurantSettings } from '../api/settings';
 
-/** Restaurant name + logo for the admin shell. Falls back to the product name. */
+/** Shop name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
   const [branding, setBranding] = useState({ name: 'Smart QR Menu', logoUrl: '' });
 

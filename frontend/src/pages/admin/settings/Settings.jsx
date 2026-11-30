@@ -80,7 +80,7 @@ export default function Settings() {
       apply(restaurant);
       setFile(null);
       setRemoveLogo(false);
-      toast.success('Settings saved. The customer menu is updated.');
+      toast.success('Settings saved. Customers now see the update.');
     } catch (err) {
       const parsed = parseApiError(err);
       setError(parsed.message);
@@ -96,13 +96,13 @@ export default function Settings() {
 
   return (
     <div style={{ maxWidth: 720 }}>
-      <PageHeader title="Restaurant settings" subtitle="Shown to customers at the top of the menu." />
+      <PageHeader title="Shop settings" subtitle="Shown to customers at the top of the page." />
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
 
           <Section icon={Store} title="Profile">
-            <FormField label="Restaurant name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
+            <FormField label="Shop name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
             <FormField label="Description" name="description" as="textarea" rows={3} value={form.description} onChange={handleChange} errors={errors} maxLength={2000} />
             <ImageField
               label="Logo"
@@ -141,7 +141,7 @@ export default function Settings() {
           </Section>
 
           <Section icon={Store} title="Visibility">
-            <CheckField label="Restaurant active" name="is_active" checked={form.is_active} onChange={handleChange} help="When off, every customer QR code shows as invalid." />
+            <CheckField label="Shop active" name="is_active" checked={form.is_active} onChange={handleChange} help="When off, every customer QR code shows as invalid." />
           </Section>
 
           <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>

@@ -8,7 +8,7 @@ export default function CategoryNav({ categories, activeId, onSelect }) {
   }, [activeId]);
 
   return (
-    <nav className="pm-nav" aria-label="Menu categories">
+    <nav className="pm-nav" aria-label="Categories">
       <ul className="pm-nav-list">
         {categories.map((category) => {
           const active = category.id === activeId;

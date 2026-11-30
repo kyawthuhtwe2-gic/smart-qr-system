@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Star, UtensilsCrossed } from 'lucide-react';
+import { Star, Package } from 'lucide-react';
 import { formatPrice } from '../../utils/format';
 
 export default function MenuItemCard({ item, currency }) {
@@ -12,7 +12,7 @@ export default function MenuItemCard({ item, currency }) {
         <img src={item.image_url} alt={item.name} className="pm-card-img" loading="lazy" onError={() => setImageFailed(true)} />
       ) : (
         <div className="pm-card-img pm-card-img-empty" aria-hidden="true">
-          <UtensilsCrossed size={28} />
+          <Package size={28} />
         </div>
       )}
       <div className="pm-card-body">

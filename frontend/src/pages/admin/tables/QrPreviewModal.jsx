@@ -48,7 +48,7 @@ export default function QrPreviewModal({ table, onClose }) {
               {!qr && !error && <LoadingBlock />}
               {qr && (
                 <>
-                  {!qr.is_active && <Alert type="warning">This table is inactive, so customers who scan this QR code are rejected.</Alert>}
+                  {!qr.is_active && <Alert type="warning">This location is inactive, so customers who scan this QR code are rejected.</Alert>}
                   <div className="fw-semibold">{branding.name}</div>
                   <div className="text-secondary mb-3">{qr.table_number}</div>
                   <div className="qr-tile">

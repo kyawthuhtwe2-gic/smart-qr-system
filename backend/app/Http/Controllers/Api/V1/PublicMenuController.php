@@ -58,7 +58,7 @@ class PublicMenuController extends Controller
 
     /**
      * One identical response for every kind of failure, so callers cannot tell
-     * an unknown token from a deactivated table or restaurant.
+     * an unknown token from a deactivated table or shop.
      */
     private function invalid(): JsonResponse
     {

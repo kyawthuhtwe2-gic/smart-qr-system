@@ -7,8 +7,8 @@ export default function MenuSearch({ value, onChange }) {
       <input
         type="search"
         className="form-control form-control-lg has-icon has-trailing"
-        placeholder="Search the menu"
-        aria-label="Search the menu"
+        placeholder="Search items"
+        aria-label="Search items"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         maxLength={100}

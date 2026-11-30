@@ -14,7 +14,7 @@ class RestaurantSeeder extends Seeder
         }
 
         Restaurant::create([
-            'name' => 'Smart QR Restaurant',
+            'name' => 'Smart QR Shop',
             'description' => 'Fresh food, served your way. Scan, browse and enjoy.',
             'address' => '123 Main Street',
             'phone' => '+959 XXX XXX XXX',

@@ -89,7 +89,7 @@ export default function CategoryList() {
     <div>
       <PageHeader
         title="Categories"
-        subtitle="Group your dishes. Inactive categories are hidden from customers."
+        subtitle="Group your items. Inactive categories are hidden from customers."
         actions={
           <Link to="/admin/categories/new" className="btn btn-primary btn-ic">
             <Plus size={17} aria-hidden="true" />
@@ -146,7 +146,7 @@ export default function CategoryList() {
               )
             }
           >
-            {filtered ? 'Try a different search or status filter.' : 'Create your first category to start building the menu.'}
+            {filtered ? 'Try a different search or status filter.' : 'Create your first category to start adding items.'}
           </EmptyState>
         ) : (
           <div className="table-responsive">
@@ -165,7 +165,7 @@ export default function CategoryList() {
                   <tr key={category.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <Link to={`/admin/menu-items?category_id=${category.id}`} className="plain-link plain-link-underline fw-semibold" title={`View menu items in ${category.name}`}>
+                      <Link to={`/admin/menu-items?category_id=${category.id}`} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
                         {category.name}
                       </Link>
                     </td>
@@ -204,7 +204,7 @@ export default function CategoryList() {
           Delete <strong>{toDelete.name}</strong>?
           {toDelete.menu_items_count > 0 && (
             <div className="text-secondary small mt-2">
-              This category has {toDelete.menu_items_count} menu item(s). The server will refuse to delete it until they are moved or removed.
+              This category has {toDelete.menu_items_count} item(s). The server will refuse to delete it until they are moved or removed.
             </div>
           )}
         </ConfirmModal>

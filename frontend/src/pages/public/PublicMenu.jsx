@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { QrCode, RefreshCw, SearchX, Star, TriangleAlert, UtensilsCrossed } from 'lucide-react';
+import { QrCode, RefreshCw, SearchX, Star, TriangleAlert, Package } from 'lucide-react';
 import usePublicMenu from '../../hooks/usePublicMenu';
 import { matchesSearch } from '../../utils/format';
 import Spinner from '../../components/common/Spinner';
@@ -91,7 +91,7 @@ export default function PublicMenu() {
           </button>
         }
       >
-        We could not load the menu. Check your connection and try again.
+        We could not load this page. Check your connection and try again.
       </Notice>
     );
   }
@@ -137,8 +137,8 @@ export default function PublicMenu() {
 
         {visibleCategories.length === 0 && (
           <div className="text-center text-secondary py-5">
-            {searching ? <SearchX size={36} className="mb-2" aria-hidden="true" /> : <UtensilsCrossed size={36} className="mb-2" aria-hidden="true" />}
-            <p className="mb-0">{searching ? `No dishes match "${search.trim()}".` : 'The menu is being updated. Please check back soon.'}</p>
+            {searching ? <SearchX size={36} className="mb-2" aria-hidden="true" /> : <Package size={36} className="mb-2" aria-hidden="true" />}
+            <p className="mb-0">{searching ? `No items match "${search.trim()}".` : 'Items are being updated. Please check back soon.'}</p>
           </div>
         )}
       </main>
