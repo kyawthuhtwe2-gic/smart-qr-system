@@ -126,9 +126,7 @@
 }
 
 .cz-frame-wrap {
-  overflow-x: hidden;
-  overflow-y: auto;
-  max-height: 78vh;
+  overflow: hidden;
   padding: 0.75rem;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
@@ -139,10 +137,16 @@
   overflow: hidden;
 }
 
+.cz-scale-box {
+  margin: 0 auto;
+  overflow: hidden;
+}
+
 .cz-frame {
   transform-origin: top left;
   max-width: none;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border-radius: 14px;
   border: 1px solid var(--app-border);
   box-shadow: var(--app-shadow-lg);
@@ -152,6 +156,28 @@
 .cz-frame .pm-page {
   min-height: 0;
   max-width: none;
+}
+
+/* Media queries in publicMenu.css read the browser window, not the frame, so pin columns per device. */
+.cz-frame.cz-frame--mobile .pm-design-grid .pm-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cz-frame.cz-frame--mobile .pm-design-list .pm-grid,
+.cz-frame.cz-frame--mobile .pm-design-showcase .pm-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cz-frame.cz-frame--tablet .pm-design-grid .pm-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cz-frame.cz-frame--tablet .pm-design-list .pm-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cz-frame.cz-frame--tablet .pm-design-showcase .pm-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .cz-frame .pm-sticky {

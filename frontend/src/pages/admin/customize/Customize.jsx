@@ -32,9 +32,11 @@ const SAMPLE_CATEGORIES = [
 ];
 
 const VIEWPORTS = [
-  { value: 'mobile', label: 'Mobile', width: 390 },
-  { value: 'tablet', label: 'Tablet', width: 768 },
-  { value: 'desktop', label: 'Desktop', width: 1100 },
+  // Mobile = iPhone 14/15 logical size (19.5:9). Tablet = iPad portrait (4:3). Desktop = 16:10 laptop.
+  // maxScale caps on-screen size so each device fits the screen (mobile ~254x549, tablet ~461x614).
+  { value: 'mobile', label: 'Mobile', width: 390, height: 844, maxScale: 0.65 },
+  { value: 'tablet', label: 'Tablet', width: 768, height: 1024, maxScale: 0.6 },
+  { value: 'desktop', label: 'Desktop', width: 1100, height: 700, maxScale: 1 },
 ];
 
 function ColorField({ label, name, value, onChange, errors }) {
@@ -52,29 +54,28 @@ function ColorField({ label, name, value, onChange, errors }) {
   );
 }
 
-/** Fits a fixed-width preview into its container by scaling it down (never up). */
-function ScaledFrame({ width, children }) {
+/** Fixed-size device frame (real screen ratio), scaled down to fit its container (never up). Content scrolls inside. */
+function ScaledFrame({ width, height, maxScale = 1, device, children }) {
   const wrapRef = useRef(null);
-  const innerRef = useRef(null);
-  const [fit, setFit] = useState({ scale: 1, height: 0 });
+  const [scale, setScale] = useState(1);
 
   useLayoutEffect(() => {
     const measure = () => {
       const available = wrapRef.current ? wrapRef.current.clientWidth : width;
-      const scale = Math.min(1, available / width);
-      setFit({ scale, height: innerRef.current ? innerRef.current.offsetHeight * scale : 0 });
+      setScale(Math.min(maxScale, available / width));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(wrapRef.current);
-    observer.observe(innerRef.current);
     return () => observer.disconnect();
-  }, [width]);
+  }, [width, maxScale]);
 
   return (
-    <div ref={wrapRef} className="cz-scale-wrap" style={{ height: fit.height || undefined }}>
-      <div ref={innerRef} className="cz-frame" style={{ width, transform: `scale(${fit.scale})` }}>
-        {children}
+    <div ref={wrapRef} className="cz-scale-wrap">
+      <div className="cz-scale-box" style={{ width: width * scale, height: height * scale }}>
+        <div className={`cz-frame cz-frame--${device}`} style={{ width, height, transform: `scale(${scale})` }}>
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -139,7 +140,7 @@ export default function Customize() {
     return <LoadingBlock />;
   }
 
-  const width = VIEWPORTS.find((v) => v.value === viewport).width;
+  const { width, height, maxScale } = VIEWPORTS.find((v) => v.value === viewport);
   const shop = {
     name: shopInfo?.name || 'Your shop',
     logo_url: shopInfo?.logo_url || '',
@@ -242,7 +243,7 @@ export default function Customize() {
             </div>
           </div>
           <div className="cz-frame-wrap">
-            <ScaledFrame width={width}>
+            <ScaledFrame width={width} height={height} maxScale={maxScale} device={viewport}>
               <MenuView shop={shop} table={{ table_number: 'Table 01' }} categories={SAMPLE_CATEGORIES} theme={theme} preview />
             </ScaledFrame>
           </div>
