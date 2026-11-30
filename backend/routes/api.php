@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MenuThemeController;
+use App\Http\Controllers\Api\V1\PublicBrandingController;
 use App\Http\Controllers\Api\V1\PublicMenuController;
 use App\Http\Controllers\Api\V1\ShopSettingsController;
 use App\Http\Controllers\Api\V1\ShopTableController;
@@ -18,6 +19,9 @@ Route::prefix('v1')->group(function () {
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:password-reset');
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset');
     });
+
+    // Shop name + logo for the login screen (no login, rate limited)
+    Route::get('public/branding', [PublicBrandingController::class, 'show'])->middleware('throttle:public-menu');
 
     // Public customer menu (no login, rate limited)
     Route::prefix('public/menu/{token}')->middleware('throttle:public-menu')->group(function () {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -141,5 +142,21 @@ class AuthTest extends TestCase
         $this->getJson('/api/v1/does-not-exist')
             ->assertStatus(404)
             ->assertJsonPath('success', false);
+    }
+
+    public function test_public_branding_exposes_only_name_and_logo(): void
+    {
+        Shop::factory()->create(['name' => 'Golden Spoon', 'phone' => '555-0100']);
+
+        $this->getJson('/api/v1/public/branding')
+            ->assertOk()
+            ->assertJsonPath('data.shop.name', 'Golden Spoon')
+            ->assertJsonStructure(['data' => ['shop' => ['name', 'logo_url']]])
+            ->assertJsonMissingPath('data.shop.phone');
+    }
+
+    public function test_public_branding_is_null_without_a_shop(): void
+    {
+        $this->getJson('/api/v1/public/branding')->assertOk()->assertJsonPath('data.shop', null);
     }
 }

@@ -13,3 +13,6 @@ export const updateShopSettings = (payload) => {
   });
   return client.post('/settings/shop', form).then((r) => r.data.data.shop);
 };
+
+/** Shop name + logo only. No login needed, used by the login screen. */
+export const getPublicBranding = () => client.get('/public/branding').then((r) => r.data.data.shop);
