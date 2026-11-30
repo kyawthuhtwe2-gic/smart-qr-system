@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, CircleX, Plus, QrCode, RefreshCw, Settings, Tags, TableProperties, UtensilsCrossed } from 'lucide-react';
+import { ChevronRight, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Tags, TableProperties, UtensilsCrossed, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
 import { listCategories } from '../../api/categories';
 import { listMenuItems } from '../../api/menuItems';
@@ -16,11 +16,14 @@ import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
 
+const formatUpdated = (value) =>
+  new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
 const QUICK_ACTIONS = [
-  { to: '/admin/menu-items/new', label: 'Add menu item', icon: Plus },
-  { to: '/admin/categories/new', label: 'Add category', icon: Tags },
-  { to: '/admin/tables/new', label: 'Add table', icon: TableProperties },
-  { to: '/admin/settings', label: 'Restaurant settings', icon: Settings },
+  { to: '/admin/menu-items/new', label: 'Add menu item', icon: Plus, tone: 'primary' },
+  { to: '/admin/categories/new', label: 'Add category', icon: Tags, tone: 'info' },
+  { to: '/admin/tables/new', label: 'Add table', icon: TableProperties, tone: 'success' },
+  { to: '/admin/settings', label: 'Restaurant settings', icon: Settings, tone: 'warning' },
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
@@ -106,45 +109,62 @@ export default function Dashboard() {
         }
       />
 
-      <div className="row g-3 mb-4">
-        <div className="col-6 col-lg-4 col-xl-2">
+      <div className="dash-stats">
+        <div className="dash-stat">
           <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
         </div>
-        <div className="col-6 col-lg-4 col-xl-2">
+        <div className="dash-stat">
           <StatCard onClick={() => setOpenStat(STATS.items)} label="Menu items" value={stats.total_menu_items} icon={UtensilsCrossed} />
         </div>
-        <div className="col-6 col-lg-4 col-xl-2">
+        <div className="dash-stat">
           <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
         </div>
-        <div className="col-6 col-lg-4 col-xl-2">
+        <div className="dash-stat">
           <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
         </div>
-        <div className="col-6 col-lg-4 col-xl-2">
+        <div className="dash-stat">
           <StatCard onClick={() => setOpenStat(STATS.tables)} label="Tables" value={stats.total_tables} icon={TableProperties} />
         </div>
-        <div className="col-6 col-lg-4 col-xl-2">
+        <div className="dash-stat">
           <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
         </div>
       </div>
 
-      <div className="row g-3 align-items-start">
-        <div className="col-12 col-lg-4">
-          <div className="card">
-            <div className="card-header card-title-ic">Quick actions</div>
-            <div className="list-group list-group-flush">
-              {QUICK_ACTIONS.map(({ to, label, icon: Icon }) => (
-                <Link key={to} to={to} className="list-group-item list-group-item-action d-flex align-items-center gap-3 bg-transparent">
-                  <Icon size={18} className="text-primary" aria-hidden="true" />
-                  {label}
+      <div className="row g-3 g-xl-4 align-items-start dash-main">
+        <div className="col-12 col-xl-4">
+          <div className="card dash-card">
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon">
+                <Zap size={18} aria-hidden="true" />
+              </span>
+              <h2 className="dash-card-title">Quick actions</h2>
+            </div>
+            <div className="dash-actions">
+              {QUICK_ACTIONS.map(({ to, label, icon: Icon, tone }) => (
+                <Link key={to} to={to} className="dash-action">
+                  <span className={`dash-action-icon tone-${tone}`}>
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <span className="dash-action-label">{label}</span>
+                  <ChevronRight size={18} className="dash-action-chevron" aria-hidden="true" />
                 </Link>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="col-12 col-lg-8">
-          <div className="card">
-            <div className="card-header card-title-ic">Recent menu updates</div>
+        <div className="col-12 col-xl-8">
+          <div className="card dash-card">
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon">
+                <ListChecks size={18} aria-hidden="true" />
+              </span>
+              <h2 className="dash-card-title">Recent menu updates</h2>
+              <Link to="/admin/menu-items" className="dash-view-all">
+                View all
+                <ChevronRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
             {!recentResult && recentLoading ? (
               <LoadingBlock />
             ) : recent.length === 0 ? (
@@ -153,12 +173,12 @@ export default function Dashboard() {
               </EmptyState>
             ) : (
               <div className="table-responsive">
-                <table className="table app-table responsive-table align-middle mb-0">
+                <table className="table app-table dash-table responsive-table align-middle mb-0">
                   <thead>
                     <tr>
                       <th className="col-no">No</th>
                       <th>Item</th>
-                      <th>Category</th>
+                      <th className="dt-category">Category</th>
                       <th className="col-price text-end">Price</th>
                       <th className="col-status">Status</th>
                       <th className="col-date">Updated</th>
@@ -168,18 +188,29 @@ export default function Dashboard() {
                     {recent.map((item, index) => (
                       <tr key={item.id}>
                         <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                        <td data-label="Item" className="fw-semibold">
-                          {item.name}
+                        <td data-label="Item">
+                          <div className="dash-item">
+                            {item.image_url ? (
+                              <img src={item.image_url} alt="" className="dash-thumb" />
+                            ) : (
+                              <span className="dash-thumb dash-thumb-empty" aria-hidden="true">
+                                <ImageIcon size={16} />
+                              </span>
+                            )}
+                            <span className="dash-item-name" title={item.name}>
+                              {item.name}
+                            </span>
+                          </div>
                         </td>
-                        <td data-label="Category">{item.category?.name}</td>
-                        <td data-label="Price" className="text-end">
+                        <td data-label="Category">{item.category?.name && <span className="app-badge app-badge-primary">{item.category.name}</span>}</td>
+                        <td data-label="Price" className="text-end fw-semibold text-nowrap dash-price">
                           {formatPrice(item.price, restaurant.currency)}
                         </td>
                         <td data-label="Status">
                           <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} />
                         </td>
-                        <td data-label="Updated" className="text-nowrap text-secondary">
-                          {new Date(item.updated_at).toLocaleString()}
+                        <td data-label="Updated" className="dash-date text-secondary small">
+                          {formatUpdated(item.updated_at)}
                         </td>
                       </tr>
                     ))}

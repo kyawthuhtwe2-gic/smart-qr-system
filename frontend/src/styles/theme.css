@@ -901,13 +901,14 @@ body.nav-open {
 .stat-card .card-body {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 1rem;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  min-height: 92px;
 }
 
 .stat-icon {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   display: grid;
   place-items: center;
@@ -929,18 +930,26 @@ body.nav-open {
   background: color-mix(in srgb, var(--app-danger) 14%, transparent);
 }
 
+.stat-text {
+  min-width: 0;
+  flex: 1;
+}
+
 .stat-label {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--app-muted);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .stat-value {
-  font-size: 1.7rem;
+  font-size: 2rem;
   font-weight: 700;
   line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .empty-state {
@@ -1169,6 +1178,260 @@ body.nav-open {
 
 @media (max-width: 359.98px) {
   .user-chip {
+    display: none;
+  }
+}
+
+/* ---- Dashboard ----------------------------------------------------------- */
+.dash-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dash-stat {
+  min-width: 0;
+}
+
+/* Columns are chosen by viewport width (the sidebar takes 264px from 992px up) so every
+   label, including "Active QR codes", fits on one line. */
+@media (min-width: 576px) {
+  .dash-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .dash-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1650px) {
+  .dash-stats {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.dash-card {
+  overflow: hidden;
+}
+
+.dash-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.1rem;
+  background: transparent;
+}
+
+.dash-card-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--app-primary);
+  background: rgb(var(--app-primary-rgb) / 12%);
+  flex-shrink: 0;
+}
+
+.dash-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.dash-view-all {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-view-all:hover {
+  text-decoration: underline;
+}
+
+/* Quick actions */
+.dash-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.dash-action {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 56px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--app-ease), border-color var(--app-ease), transform var(--app-ease);
+}
+
+.dash-action:hover {
+  background: var(--app-surface-2);
+  border-color: rgb(var(--app-primary-rgb) / 45%);
+  color: var(--app-text);
+}
+
+.dash-action:active {
+  transform: scale(0.99);
+}
+
+.dash-action:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+.dash-action-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.dash-action-icon.tone-primary {
+  color: var(--app-primary);
+  background: rgb(var(--app-primary-rgb) / 14%);
+}
+
+.dash-action-icon.tone-info {
+  color: #2563eb;
+  background: rgb(37 99 235 / 12%);
+}
+
+.dash-action-icon.tone-success {
+  color: var(--app-success-text);
+  background: color-mix(in srgb, var(--app-success) 15%, transparent);
+}
+
+.dash-action-icon.tone-warning {
+  color: var(--app-warning-text);
+  background: color-mix(in srgb, var(--app-warning) 16%, transparent);
+}
+
+:root[data-theme='dark'] .dash-action-icon.tone-info {
+  color: #93c5fd;
+  background: rgb(147 197 253 / 14%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dash-action-icon.tone-info {
+    color: #93c5fd;
+    background: rgb(147 197 253 / 14%);
+  }
+}
+
+.dash-action-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-action-chevron {
+  color: var(--app-muted);
+  flex-shrink: 0;
+  transition: transform var(--app-ease), color var(--app-ease);
+}
+
+.dash-action:hover .dash-action-chevron {
+  color: var(--app-primary);
+  transform: translateX(2px);
+}
+
+/* Recent updates table */
+.dash-table thead th {
+  padding: 0.7rem 0.9rem;
+}
+
+.dash-table tbody td {
+  padding: 0.7rem 0.9rem;
+}
+
+.dash-table tbody tr {
+  transition: background-color var(--app-ease);
+}
+
+.dash-table tbody tr:hover > * {
+  background: rgb(var(--app-primary-rgb) / 5%);
+}
+
+.dash-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.dash-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--app-surface-2);
+}
+
+.dash-thumb-empty {
+  display: grid;
+  place-items: center;
+  color: var(--app-muted);
+}
+
+.dash-item-name {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere; /* long names wrap instead of being cut off */
+}
+
+.dash-price {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  /* Narrow the side columns so the item name gets the remaining width. */
+  .dash-table th.col-no { width: 44px; }
+  .dash-table th.dt-category { width: 96px; }
+  .dash-table th.col-price { width: 96px; }
+  .dash-table th.col-status { width: 112px; }
+  .dash-table th.col-date { width: 128px; }
+
+  .dash-table thead th,
+  .dash-table tbody td {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+
+  .dash-table .app-badge {
+    padding: 0.18rem 0.5rem;
+    font-size: 0.74rem;
+  }
+
+  .dash-table td.dash-date {
+    white-space: normal; /* date and time wrap onto two lines instead of widening the column */
+  }
+}
+
+@media (max-width: 767.98px) {
+  .dash-table .dash-item {
+    justify-content: flex-end;
+  }
+
+  .dash-table .dt-category {
     display: none;
   }
 }
