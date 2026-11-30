@@ -17,7 +17,7 @@ class ShopSeeder extends Seeder
             'name' => 'Smart QR Shop',
             'description' => 'Fresh food, served your way. Scan, browse and enjoy.',
             'address' => '123 Main Street',
-            'phone' => '+959 677288053',
+            'phone' => '+959677288053',
             'currency' => 'MMK',
             'is_active' => true,
         ]);
