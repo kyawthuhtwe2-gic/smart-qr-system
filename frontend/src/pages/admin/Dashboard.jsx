@@ -91,7 +91,7 @@ export default function Dashboard() {
   }
 
   const { stats, restaurant } = state.data;
-  const recent = recentResult?.data ?? state.data.recent_menu_updates;
+  const recent = recentResult?.data ?? [];
 
   return (
     <div>
@@ -145,7 +145,9 @@ export default function Dashboard() {
         <div className="col-12 col-lg-8">
           <div className="card">
             <div className="card-header card-title-ic">Recent menu updates</div>
-            {recent.length === 0 ? (
+            {!recentResult && recentLoading ? (
+              <LoadingBlock />
+            ) : recent.length === 0 ? (
               <EmptyState icon={UtensilsCrossed} title="No menu items yet" action={<Link to="/admin/menu-items/new" className="btn btn-primary btn-ic"><Plus size={16} aria-hidden="true" />Add menu item</Link>}>
                 Items you add will show up here.
               </EmptyState>
