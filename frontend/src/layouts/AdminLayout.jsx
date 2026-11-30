@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, Settings, Tags, TableProperties, UserRound, UtensilsCrossed, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Settings, Tags, TableProperties, UtensilsCrossed, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -61,11 +61,11 @@ export default function AdminLayout() {
           <span className="brand-mark" aria-hidden="true">
             {branding.logoUrl ? <img src={branding.logoUrl} alt="" /> : initial}
           </span>
-          <div className="min-w-0">
+          <div className="brand-text">
             <div className="brand-name">{branding.name}</div>
             <div className="brand-sub">Menu manager</div>
           </div>
-          <IconButton icon={X} label="Close menu" variant="outline-secondary" className="ms-auto d-lg-none" onClick={() => setOpen(false)} />
+          <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
         </div>
 
         <nav className="sidebar-nav">
@@ -76,37 +76,47 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-theme">
+            <span className="sidebar-theme-label">Theme</span>
+            <ThemeToggle />
+          </div>
+
+          <div className="sidebar-user">
+            <span className="user-avatar" aria-hidden="true">
+              {(user?.name || user?.email || '?').charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <div className="user-name text-truncate">{user?.name}</div>
+              <div className="user-email text-truncate" title={user?.email}>
+                {user?.email}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" className="btn btn-outline-danger btn-ic sidebar-logout" onClick={() => setConfirmLogout(true)}>
+            <LogOut size={17} aria-hidden="true" />
+            Log out
+          </button>
+        </div>
       </aside>
 
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
       <div className="app-main">
-        <header className="app-topbar">
+        <header className="app-topbar d-lg-none">
           <div className="d-flex align-items-center gap-2 min-w-0">
             <IconButton
               icon={Menu}
               label="Open menu"
-              className="d-lg-none"
               aria-expanded={open}
               aria-controls="admin-sidebar"
               onClick={() => setOpen(true)}
             />
-            <span className="topbar-brand d-lg-none">{branding.name}</span>
+            <span className="topbar-brand">{branding.name}</span>
           </div>
 
-          <div className="d-flex align-items-center gap-2 gap-sm-3">
-            <ThemeToggle />
-            <div className="user-chip">
-              <span className="user-avatar" aria-hidden="true">
-                <UserRound size={18} />
-              </span>
-              <div className="d-none d-md-block">
-                <div className="user-name">{user?.name}</div>
-                <div className="user-email">{user?.email}</div>
-              </div>
-            </div>
-            <IconButton icon={LogOut} label="Log out" onClick={() => setConfirmLogout(true)} />
-          </div>
         </header>
 
         <main className="app-content">

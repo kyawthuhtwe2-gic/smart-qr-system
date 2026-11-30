@@ -744,43 +744,70 @@ button.app-badge:hover {
 }
 
 .sidebar-brand {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1.1rem 1.1rem 0.9rem;
-  min-height: 64px;
+  gap: 0.7rem;
+  padding: 1.5rem 1.1rem 1.15rem;
+  margin-bottom: 0.4rem;
+  text-align: center;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   color: var(--app-on-primary);
   background: var(--app-primary);
+  font-size: 2rem;
   font-weight: 700;
   overflow: hidden;
+  box-shadow: var(--app-shadow);
+}
+
+/* Uploaded logos: show the whole image on white, never cropped. */
+.brand-mark:has(img) {
+  background: #ffffff;
+  border: 1px solid var(--app-border);
+  padding: 6px;
 }
 
 .brand-mark img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.brand-text {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .brand-name {
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 1.15;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .brand-sub {
+  margin-top: 0.1rem;
   font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--app-muted);
+}
+
+.sidebar-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
 }
 
 .sidebar-nav {
@@ -1432,6 +1459,74 @@ body.nav-open {
   }
 
   .dash-table .dt-category {
+    display: none;
+  }
+}
+
+/* ---- Sidebar footer (theme, user, log out) ------------------------------- */
+.sidebar-footer {
+  margin-top: auto;
+  padding: 0.9rem 0.9rem 1rem;
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sidebar-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.15rem;
+}
+
+.sidebar-theme-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface-2);
+}
+
+.sidebar-user .user-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--app-on-primary);
+  background: var(--app-primary);
+}
+
+.sidebar-user .user-name {
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.sidebar-user .user-email {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.sidebar-logout {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Top bar is mobile-only now: it just holds the menu button and brand. */
+@media (min-width: 992px) {
+  .app-topbar {
     display: none;
   }
 }
