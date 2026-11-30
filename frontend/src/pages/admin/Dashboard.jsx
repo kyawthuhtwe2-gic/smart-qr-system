@@ -111,35 +111,35 @@ export default function Dashboard() {
         }
       />
 
-      <div className="dash-stats">
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
+      <div className="dash-top">
+        <div className="dash-stats">
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.items)} label="Items" value={stats.total_items} icon={Package} />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.featured)} label="Featured" value={stats.featured_items} icon={Star} tone="warning" />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not featured" value={stats.not_featured_items} icon={StarOff} />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.tables)} label="Locations" value={stats.total_tables} icon={MapPin} />
+          </div>
+          <div className="dash-stat">
+            <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
+          </div>
         </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.items)} label="Items" value={stats.total_items} icon={Package} />
-        </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
-        </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
-        </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.featured)} label="Featured" value={stats.featured_items} icon={Star} tone="warning" />
-        </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not featured" value={stats.not_featured_items} icon={StarOff} />
-        </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.tables)} label="Locations" value={stats.total_tables} icon={MapPin} />
-        </div>
-        <div className="dash-stat">
-          <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
-        </div>
-      </div>
 
-      <div className="row g-3 g-xl-4 align-items-start dash-main">
-        <div className="col-12 col-xl-4">
+        <div className="dash-quick">
           <div className="card dash-card">
             <div className="card-header dash-card-head">
               <span className="dash-card-icon">
@@ -160,8 +160,10 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="col-12 col-xl-8">
+      <div className="row g-3 g-xl-4 align-items-start dash-main">
+        <div className="col-12">
           <div className="card dash-card">
             <div className="card-header dash-card-head">
               <span className="dash-card-icon">
@@ -207,6 +209,12 @@ export default function Dashboard() {
                             )}
                             <span className="dash-item-name" title={item.name}>
                               {item.name}
+                              {item.is_featured && (
+                                <span className="app-badge app-badge-warning ms-2">
+                                  <Star size={13} aria-hidden="true" />
+                                  Featured
+                                </span>
+                              )}
                             </span>
                           </div>
                         </td>
