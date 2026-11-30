@@ -27,15 +27,15 @@ const QUICK_ACTIONS = [
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
-const tableRow = (t) => ({ name: t.table_number, sub: t.menu_url, on: t.is_active });
+const tableRow = (t) => ({ name: t.table_number, on: t.is_active });
 
 const STATS = {
   categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/admin/categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
   items: { title: 'Menu items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: UtensilsCrossed, to: '/admin/menu-items', fetch: listMenuItems, row: itemRow },
   available: { title: 'Available items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CheckCircle2, to: '/admin/menu-items', fetch: (p) => listMenuItems({ ...p, is_available: 1 }), row: itemRow },
   unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/admin/menu-items', fetch: (p) => listMenuItems({ ...p, is_available: 0 }), row: itemRow },
-  tables: { title: 'Tables', nameLabel: 'Table', nameWidth: '22%', hasDetail: true, detailLabel: 'Menu link', icon: TableProperties, to: '/admin/tables', fetch: listTables, row: tableRow },
-  qr: { title: 'Active QR codes', nameLabel: 'Table', nameWidth: '22%', hasDetail: true, detailLabel: 'Menu link', icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
+  tables: { title: 'Tables', nameLabel: 'Table', nameWidth: '22%', hasDetail: true, icon: TableProperties, to: '/admin/tables', fetch: listTables, row: tableRow },
+  qr: { title: 'Active QR codes', nameLabel: 'Table', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
 };
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
