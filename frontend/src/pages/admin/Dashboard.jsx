@@ -169,7 +169,7 @@ export default function Dashboard() {
               <span className="dash-card-icon">
                 <ListChecks size={18} aria-hidden="true" />
               </span>
-              <h2 className="dash-card-title">Recent menu updates</h2>
+              <h2 className="dash-card-title">Recent item updates</h2>
               <Link to="/admin/items" className="dash-view-all">
                 View all
                 <ChevronRight size={16} aria-hidden="true" />
@@ -190,7 +190,7 @@ export default function Dashboard() {
                       <th>Item</th>
                       <th className="dt-category">Category</th>
                       <th className="col-price text-end">Price</th>
-                      <th className="col-status">Status</th>
+                      <th className="col-status">Availability</th>
                       <th className="col-date">Updated</th>
                     </tr>
                   </thead>
