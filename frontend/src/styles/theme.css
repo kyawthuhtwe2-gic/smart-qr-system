@@ -758,7 +758,7 @@ button.app-badge:hover {
 .brand-mark {
   width: 84px;
   height: 84px;
-  border-radius: 20px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -770,17 +770,16 @@ button.app-badge:hover {
   box-shadow: var(--app-shadow);
 }
 
-/* Uploaded logos: show the whole image on white, never cropped. */
+/* Uploaded logos: circle, image fills it (centered crop). */
 .brand-mark:has(img) {
   background: #ffffff;
   border: 1px solid var(--app-border);
-  padding: 6px;
 }
 
 .brand-mark img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .brand-text {
@@ -1085,7 +1084,7 @@ body.nav-open {
 .auth-brand .brand-mark {
   width: 52px;
   height: 52px;
-  border-radius: 15px;
+  border-radius: 50%;
 }
 
 .menu-link-cell {

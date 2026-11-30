@@ -9,6 +9,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
+import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: 'USD', is_active: true };
 
@@ -78,6 +79,7 @@ export default function Settings() {
         ...(removeLogo && !file ? { remove_logo: true } : {}),
       });
       apply(shop);
+      notifyBrandingUpdated(shop);
       setFile(null);
       setRemoveLogo(false);
       toast.success('Settings saved. Customers now see the update.');

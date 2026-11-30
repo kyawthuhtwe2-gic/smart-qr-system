@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { getShopSettings } from '../api/settings';
 
+const BRANDING_EVENT = 'branding:updated';
+
+const toBranding = (shop) => ({ name: shop.name, logoUrl: shop.logo_url || '' });
+
+/** Call after shop settings are saved so the sidebar, topbar and QR modal update without a reload. */
+export function notifyBrandingUpdated(shop) {
+  if (shop) {
+    window.dispatchEvent(new CustomEvent(BRANDING_EVENT, { detail: toBranding(shop) }));
+  }
+}
+
 /** Shop name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
   const [branding, setBranding] = useState({ name: 'Smart QR Menu', logoUrl: '' });
@@ -10,12 +21,17 @@ export default function useBranding() {
     getShopSettings()
       .then((shop) => {
         if (active && shop) {
-          setBranding({ name: shop.name, logoUrl: shop.logo_url || '' });
+          setBranding(toBranding(shop));
         }
       })
       .catch(() => {});
+
+    const onUpdated = (e) => active && setBranding(e.detail);
+    window.addEventListener(BRANDING_EVENT, onUpdated);
+
     return () => {
       active = false;
+      window.removeEventListener(BRANDING_EVENT, onUpdated);
     };
   }, []);
 
