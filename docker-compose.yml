@@ -41,6 +41,10 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api/v1}
+        VITE_TABLES_PAGE_SIZE: ${VITE_TABLES_PAGE_SIZE:-6}
+        VITE_CATEGORIES_PAGE_SIZE: ${VITE_CATEGORIES_PAGE_SIZE:-6}
+        VITE_ITEMS_PAGE_SIZE: ${VITE_ITEMS_PAGE_SIZE:-6}
+        VITE_DASHBOARD_PAGE_SIZE: ${VITE_DASHBOARD_PAGE_SIZE:-3}
     restart: unless-stopped
     depends_on:
       - backend
