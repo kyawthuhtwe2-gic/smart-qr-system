@@ -1,8 +1,6 @@
 @echo off
 rem Starts backend (http://localhost:8000) and frontend (http://localhost:5173) in separate windows.
 rem Usage: run.bat            -> start both
-rem        run.bat backend    -> internal: backend only
-rem        run.bat frontend   -> internal: frontend only
 setlocal
 cd /d "%~dp0"
 
