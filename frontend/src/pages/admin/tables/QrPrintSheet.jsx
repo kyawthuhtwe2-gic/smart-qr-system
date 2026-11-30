@@ -17,7 +17,7 @@ export default function QrPrintSheet({ data, onDone }) {
   return createPortal(
     <div className="qp-print-root" aria-hidden="true">
       <div className="qp-card">
-        <div className="fw-semibold qp-restaurant">{data.restaurant_name}</div>
+        <div className="fw-semibold qp-shop">{data.shop_name}</div>
         <div className="text-secondary mb-3">{data.table_number}</div>
         <div className="qr-tile">
           <SafeSvg svg={data.qr_svg} alt={`QR code for ${data.table_number}`} size={360} />

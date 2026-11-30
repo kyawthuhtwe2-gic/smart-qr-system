@@ -3,7 +3,7 @@
 namespace Tests\Feature\Category;
 
 use App\Models\Category;
-use App\Models\MenuItem;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -108,7 +108,7 @@ class CategoryApiTest extends TestCase
     {
         $this->actingAsAdmin();
         $category = Category::factory()->create();
-        MenuItem::factory()->create(['category_id' => $category->id]);
+        Item::factory()->create(['category_id' => $category->id]);
 
         $this->deleteJson("/api/v1/categories/{$category->id}")
             ->assertStatus(422)
@@ -179,13 +179,13 @@ class CategoryApiTest extends TestCase
         $this->getJson('/api/v1/categories?sort_by=password')->assertStatus(422);
     }
 
-    public function test_list_includes_menu_item_counts(): void
+    public function test_list_includes_item_counts(): void
     {
         $this->actingAsAdmin();
         $category = Category::factory()->create();
-        MenuItem::factory()->count(3)->create(['category_id' => $category->id]);
+        Item::factory()->count(3)->create(['category_id' => $category->id]);
 
-        $this->getJson('/api/v1/categories')->assertOk()->assertJsonPath('data.0.menu_items_count', 3);
+        $this->getJson('/api/v1/categories')->assertOk()->assertJsonPath('data.0.items_count', 3);
     }
 
     public function test_reorder_categories(): void

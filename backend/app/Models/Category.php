@@ -28,11 +28,11 @@ class Category extends Model
     }
 
     /**
-     * @return HasMany<MenuItem, $this>
+     * @return HasMany<Item, $this>
      */
-    public function menuItems(): HasMany
+    public function items(): HasMany
     {
-        return $this->hasMany(MenuItem::class);
+        return $this->hasMany(Item::class);
     }
 
     /**

@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\PublicItemsRequest;
 use App\Http\Resources\Public\PublicCategoryResource;
-use App\Http\Resources\Public\PublicMenuItemResource;
-use App\Http\Resources\Public\PublicRestaurantResource;
+use App\Http\Resources\Public\PublicItemResource;
+use App\Http\Resources\Public\PublicShopResource;
+use App\Services\MenuThemeService;
 use App\Services\PublicMenuService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +16,7 @@ class PublicMenuController extends Controller
 {
     private const INVALID_QR = 'Invalid or inactive QR code';
 
-    public function __construct(private readonly PublicMenuService $menu) {}
+    public function __construct(private readonly PublicMenuService $menu, private readonly MenuThemeService $themes) {}
 
     public function show(string $token): JsonResponse
     {
@@ -26,8 +27,9 @@ class PublicMenuController extends Controller
         }
 
         return $this->fresh(ApiResponse::success([
-            'restaurant' => new PublicRestaurantResource($context['restaurant']),
+            'shop' => new PublicShopResource($context['shop']),
             'table' => ['table_number' => $context['table']->table_number],
+            'theme' => $this->themes->current(),
             'categories' => PublicCategoryResource::collection($this->menu->categories()),
         ], 'Menu retrieved successfully'));
     }
@@ -51,8 +53,8 @@ class PublicMenuController extends Controller
 
         return $this->fresh(ApiResponse::paginated(
             $this->menu->items($request->filters()),
-            PublicMenuItemResource::class,
-            'Menu items retrieved successfully',
+            PublicItemResource::class,
+            'Items retrieved successfully',
         ));
     }
 

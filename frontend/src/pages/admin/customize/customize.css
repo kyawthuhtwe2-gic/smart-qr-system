@@ -1,0 +1,264 @@
+.cz-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .cz-layout {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+
+  .cz-panel {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.cz-designs {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.cz-design {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.65rem;
+  text-align: left;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border: 2px solid var(--app-border);
+  border-radius: var(--app-radius);
+  transition: border-color var(--app-ease), background-color var(--app-ease);
+}
+
+.cz-design:hover {
+  border-color: var(--app-primary);
+}
+
+.cz-design.selected {
+  border-color: var(--app-primary);
+  background: rgb(var(--app-primary-rgb) / 8%);
+}
+
+.cz-design-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-right: 1.4rem;
+}
+
+.cz-design-text small {
+  color: var(--app-muted);
+}
+
+.cz-check {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  color: var(--app-primary);
+}
+
+/* Mini wireframes of each layout */
+.cz-thumb {
+  flex: 0 0 64px;
+  height: 52px;
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--app-surface-2);
+}
+
+.cz-thumb i {
+  display: block;
+  border-radius: 3px;
+  background: rgb(var(--app-primary-rgb) / 45%);
+}
+
+.cz-thumb-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cz-thumb-list {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.cz-thumb-list i:nth-child(n + 4) {
+  display: none;
+}
+
+.cz-thumb-showcase {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1.6fr 1fr;
+}
+
+.cz-thumb-showcase i:nth-child(n + 3) {
+  display: none;
+}
+
+.cz-color {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cz-color .form-control-color {
+  flex: 0 0 52px;
+  padding: 0.25rem;
+}
+
+.cz-preview {
+  min-width: 0;
+}
+
+.cz-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.cz-frame-wrap {
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 78vh;
+  padding: 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface-2);
+}
+
+.cz-scale-wrap {
+  overflow: hidden;
+}
+
+.cz-frame {
+  transform-origin: top left;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow-lg);
+}
+
+/* Inside the preview frame the page must fit the frame, not the browser window. */
+.cz-frame .pm-page {
+  min-height: 0;
+  max-width: none;
+}
+
+.cz-frame .pm-sticky {
+  position: static;
+}
+
+/* ---------- Tabs + sticky actions (below the two-column breakpoint) ---------- */
+.cz-tabs {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  margin-bottom: 1rem;
+  background: var(--app-surface-2);
+  border-radius: 12px;
+}
+
+.cz-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--app-muted);
+  font-weight: 600;
+}
+
+.cz-tabs button.active {
+  background: var(--app-surface);
+  color: var(--app-primary);
+  box-shadow: var(--app-shadow);
+}
+
+.cz-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-warning);
+}
+
+.cz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -1.5rem -1.5rem;
+  padding: 0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-border);
+  border-radius: 0 0 var(--app-radius) var(--app-radius);
+}
+
+.cz-actions .btn {
+  min-height: 44px;
+  flex: 1 1 140px;
+  justify-content: center;
+}
+
+@media (max-width: 1099.98px) {
+  .cz-show-design .cz-preview,
+  .cz-show-preview .cz-panel {
+    display: none;
+  }
+
+  .cz-frame-wrap {
+    max-height: none;
+    padding: 0.5rem;
+  }
+
+  .cz-preview-bar .btn-group {
+    width: 100%;
+  }
+
+  .cz-preview-bar .btn-group .btn {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .cz-panel .card-body {
+    padding: 1rem !important;
+  }
+
+  .cz-actions {
+    margin: 0 -1rem -1rem;
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .cz-tabs {
+    display: none;
+  }
+
+  .cz-actions {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .cz-actions .btn {
+    flex: 0 0 auto;
+  }
+}

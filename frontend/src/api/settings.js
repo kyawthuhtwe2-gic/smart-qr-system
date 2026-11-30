@@ -1,9 +1,9 @@
 import client from './client';
 
-export const getRestaurantSettings = () => client.get('/settings/restaurant').then((r) => r.data.data.restaurant);
+export const getShopSettings = () => client.get('/settings/shop').then((r) => r.data.data.shop);
 
 /** Multipart update (logo), sent as POST with _method=PUT. */
-export const updateRestaurantSettings = (payload) => {
+export const updateShopSettings = (payload) => {
   const form = new FormData();
   Object.entries({ ...payload, _method: 'PUT' }).forEach(([key, value]) => {
     if (value === undefined || value === null) {
@@ -11,5 +11,5 @@ export const updateRestaurantSettings = (payload) => {
     }
     form.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
   });
-  return client.post('/settings/restaurant', form).then((r) => r.data.data.restaurant);
+  return client.post('/settings/shop', form).then((r) => r.data.data.shop);
 };

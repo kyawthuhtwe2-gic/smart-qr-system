@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\RestaurantTableResource;
-use App\Models\Restaurant;
-use App\Models\RestaurantTable;
+use App\Http\Resources\ShopTableResource;
+use App\Models\Shop;
+use App\Models\ShopTable;
 use App\Services\QrCodeService;
 use App\Services\TableService;
 use App\Support\ApiResponse;
@@ -24,7 +24,7 @@ class TableQrController extends Controller
     /**
      * QR preview: public URL plus an SVG image.
      */
-    public function show(RestaurantTable $table): JsonResponse
+    public function show(ShopTable $table): JsonResponse
     {
         Gate::authorize('view', $table);
 
@@ -38,21 +38,21 @@ class TableQrController extends Controller
     }
 
     /**
-     * Data for the printable layout: restaurant name, table number and QR.
+     * Data for the printable layout: shop name, table number and QR.
      */
-    public function printData(RestaurantTable $table): JsonResponse
+    public function printData(ShopTable $table): JsonResponse
     {
         Gate::authorize('view', $table);
 
         return ApiResponse::success([
-            'restaurant_name' => Restaurant::current()?->name ?? config('app.name'),
+            'shop_name' => Shop::current()?->name ?? config('app.name'),
             'table_number' => $table->table_number,
             'menu_url' => $table->menuUrl(),
             'qr_svg' => $this->qr->svg($table->menuUrl(), 400),
         ], 'Print data retrieved successfully');
     }
 
-    public function download(RestaurantTable $table): Response
+    public function download(ShopTable $table): Response
     {
         Gate::authorize('view', $table);
 
@@ -66,12 +66,12 @@ class TableQrController extends Controller
         ]);
     }
 
-    public function regenerate(RestaurantTable $table): JsonResponse
+    public function regenerate(ShopTable $table): JsonResponse
     {
         Gate::authorize('regenerateQr', $table);
 
         $table = $this->tables->regenerateQr($table);
 
-        return ApiResponse::success(new RestaurantTableResource($table), 'QR code regenerated. The previous QR code no longer works.');
+        return ApiResponse::success(new ShopTableResource($table), 'QR code regenerated. The previous QR code no longer works.');
     }
 }

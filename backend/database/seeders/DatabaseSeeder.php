@@ -10,10 +10,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             AdminSeeder::class,
-            RestaurantSeeder::class,
+            ShopSeeder::class,
             CategorySeeder::class,
-            MenuItemSeeder::class,
-            RestaurantTableSeeder::class,
+            ItemSeeder::class,
+            ShopTableSeeder::class,
         ]);
     }
 }

@@ -17,7 +17,7 @@ class PublicCategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'items' => PublicMenuItemResource::collection($this->whenLoaded('menuItems')),
+            'items' => PublicItemResource::collection($this->whenLoaded('items')),
         ];
     }
 }

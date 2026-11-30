@@ -38,7 +38,7 @@ class CategoryController extends Controller
     {
         Gate::authorize('view', $category);
 
-        return ApiResponse::success(new CategoryResource($category->loadCount('menuItems')), 'Category retrieved successfully');
+        return ApiResponse::success(new CategoryResource($category->loadCount('items')), 'Category retrieved successfully');
     }
 
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
@@ -52,9 +52,9 @@ class CategoryController extends Controller
     {
         Gate::authorize('delete', $category);
 
-        if ($this->categories->hasMenuItems($category)) {
-            return ApiResponse::error('Category contains menu items and cannot be deleted', 422, [
-                'category' => ['Move or delete its menu items first.'],
+        if ($this->categories->hasItems($category)) {
+            return ApiResponse::error('Category contains items and cannot be deleted', 422, [
+                'category' => ['Move or delete its items first.'],
             ]);
         }
 

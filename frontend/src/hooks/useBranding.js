@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getRestaurantSettings } from '../api/settings';
+import { getShopSettings } from '../api/settings';
 
 /** Shop name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
@@ -7,10 +7,10 @@ export default function useBranding() {
 
   useEffect(() => {
     let active = true;
-    getRestaurantSettings()
-      .then((restaurant) => {
-        if (active && restaurant) {
-          setBranding({ name: restaurant.name, logoUrl: restaurant.logo_url || '' });
+    getShopSettings()
+      .then((shop) => {
+        if (active && shop) {
+          setBranding({ name: shop.name, logoUrl: shop.logo_url || '' });
         }
       })
       .catch(() => {});

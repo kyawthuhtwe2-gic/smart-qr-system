@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, Settings, Tags, MapPin, Package, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Paintbrush, Settings, Tags, MapPin, Package, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -10,8 +10,9 @@ import ConfirmModal from '../components/common/ConfirmModal';
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/menu-items', label: 'Items', icon: Package },
+  { to: '/admin/items', label: 'Items', icon: Package },
   { to: '/admin/tables', label: 'Locations', icon: MapPin },
+  { to: '/admin/customize', label: 'Customize', icon: Paintbrush },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

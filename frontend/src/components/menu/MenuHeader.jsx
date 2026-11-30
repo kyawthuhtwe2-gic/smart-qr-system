@@ -1,34 +1,34 @@
 import { MapPin, Phone } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
 
-export default function MenuHeader({ restaurant, tableNumber }) {
+export default function MenuHeader({ shop, tableNumber }) {
   return (
     <header className="pm-header">
       <div className="pm-theme">
         <ThemeToggle />
       </div>
-      {restaurant.logo_url ? (
-        <img src={restaurant.logo_url} alt={`${restaurant.name} logo`} className="pm-logo" />
+      {shop.logo_url ? (
+        <img src={shop.logo_url} alt={`${shop.name} logo`} className="pm-logo" />
       ) : (
         <div className="pm-logo pm-logo-fallback" aria-hidden="true">
-          {restaurant.name.charAt(0).toUpperCase()}
+          {shop.name.charAt(0).toUpperCase()}
         </div>
       )}
-      <h1 className="pm-title">{restaurant.name}</h1>
-      {restaurant.description && <p className="pm-subtitle">{restaurant.description}</p>}
+      <h1 className="pm-title">{shop.name}</h1>
+      {shop.description && <p className="pm-subtitle">{shop.description}</p>}
       <span className="pm-table-badge">{tableNumber}</span>
-      {(restaurant.address || restaurant.phone) && (
+      {(shop.address || shop.phone) && (
         <div className="pm-contact">
-          {restaurant.address && (
+          {shop.address && (
             <span>
               <MapPin size={14} aria-hidden="true" />
-              {restaurant.address}
+              {shop.address}
             </span>
           )}
-          {restaurant.phone && (
+          {shop.phone && (
             <span>
               <Phone size={14} aria-hidden="true" />
-              {restaurant.phone}
+              {shop.phone}
             </span>
           )}
         </div>

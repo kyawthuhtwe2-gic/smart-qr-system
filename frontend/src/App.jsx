@@ -8,11 +8,12 @@ import ResetPassword from './pages/auth/ResetPassword';
 import Dashboard from './pages/admin/Dashboard';
 import CategoryList from './pages/admin/categories/CategoryList';
 import CategoryForm from './pages/admin/categories/CategoryForm';
-import MenuItemList from './pages/admin/menu/MenuItemList';
-import MenuItemForm from './pages/admin/menu/MenuItemForm';
+import ItemList from './pages/admin/menu/ItemList';
+import ItemForm from './pages/admin/menu/ItemForm';
 import TableList from './pages/admin/tables/TableList';
 import TableForm from './pages/admin/tables/TableForm';
 import Settings from './pages/admin/settings/Settings';
+import Customize from './pages/admin/customize/Customize';
 import PublicMenu from './pages/public/PublicMenu';
 
 export default function App() {
@@ -32,12 +33,13 @@ export default function App() {
           <Route path="/admin/categories" element={<CategoryList />} />
           <Route path="/admin/categories/new" element={<CategoryForm />} />
           <Route path="/admin/categories/:id/edit" element={<CategoryForm />} />
-          <Route path="/admin/menu-items" element={<MenuItemList />} />
-          <Route path="/admin/menu-items/new" element={<MenuItemForm />} />
-          <Route path="/admin/menu-items/:id/edit" element={<MenuItemForm />} />
+          <Route path="/admin/items" element={<ItemList />} />
+          <Route path="/admin/items/new" element={<ItemForm />} />
+          <Route path="/admin/items/:id/edit" element={<ItemForm />} />
           <Route path="/admin/tables" element={<TableList />} />
           <Route path="/admin/tables/new" element={<TableForm />} />
           <Route path="/admin/tables/:id/edit" element={<TableForm />} />
+          <Route path="/admin/customize" element={<Customize />} />
           <Route path="/admin/settings" element={<Settings />} />
         </Route>
       </Route>

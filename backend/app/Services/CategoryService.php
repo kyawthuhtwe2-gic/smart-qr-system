@@ -13,7 +13,7 @@ class CategoryService
      */
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $query = Category::query()->withCount('menuItems');
+        $query = Category::query()->withCount('items');
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes($filters['search'], '%_\\').'%';
@@ -37,7 +37,7 @@ class CategoryService
         $data['is_active'] ??= true;
         $data['sort_order'] ??= ((int) Category::query()->max('sort_order')) + 1;
 
-        return Category::create($data)->loadCount('menuItems');
+        return Category::create($data)->loadCount('items');
     }
 
     /**
@@ -47,12 +47,12 @@ class CategoryService
     {
         $category->update($data);
 
-        return $category->loadCount('menuItems');
+        return $category->loadCount('items');
     }
 
-    public function hasMenuItems(Category $category): bool
+    public function hasItems(Category $category): bool
     {
-        return $category->menuItems()->exists();
+        return $category->items()->exists();
     }
 
     public function delete(Category $category): void

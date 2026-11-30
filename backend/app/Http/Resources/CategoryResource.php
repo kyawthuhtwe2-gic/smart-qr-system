@@ -19,7 +19,7 @@ class CategoryResource extends JsonResource
             'name' => $this->name,
             'is_active' => $this->is_active,
             'sort_order' => $this->sort_order,
-            'menu_items_count' => $this->whenCounted('menuItems'),
+            'items_count' => $this->whenCounted('items'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

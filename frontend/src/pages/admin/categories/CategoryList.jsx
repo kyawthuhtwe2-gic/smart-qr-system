@@ -165,12 +165,12 @@ export default function CategoryList() {
                   <tr key={category.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <Link to={`/admin/menu-items?category_id=${category.id}`} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
+                      <Link to={`/admin/items?category_id=${category.id}`} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
                         {category.name}
                       </Link>
                     </td>
                     <td data-label="Items" className="text-md-center">
-                      {category.menu_items_count}
+                      {category.items_count}
                     </td>
                     <td data-label="Status">
                       <StatusBadge on={category.is_active} onClick={() => toggleActive(category)} />
@@ -202,9 +202,9 @@ export default function CategoryList() {
       {toDelete && (
         <ConfirmModal title="Delete category" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
           Delete <strong>{toDelete.name}</strong>?
-          {toDelete.menu_items_count > 0 && (
+          {toDelete.items_count > 0 && (
             <div className="text-secondary small mt-2">
-              This category has {toDelete.menu_items_count} item(s). The server will refuse to delete it until they are moved or removed.
+              This category has {toDelete.items_count} item(s). The server will refuse to delete it until they are moved or removed.
             </div>
           )}
         </ConfirmModal>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Coins, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
-import { getRestaurantSettings, updateRestaurantSettings } from '../../../api/settings';
+import { getShopSettings, updateShopSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
 import { LoadingBlock } from '../../../components/common/Spinner';
@@ -35,25 +35,25 @@ export default function Settings() {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
-  const apply = (restaurant) => {
-    if (!restaurant) {
+  const apply = (shop) => {
+    if (!shop) {
       return;
     }
     setForm({
-      name: restaurant.name,
-      description: restaurant.description || '',
-      address: restaurant.address || '',
-      phone: restaurant.phone || '',
-      currency: restaurant.currency,
-      is_active: restaurant.is_active,
+      name: shop.name,
+      description: shop.description || '',
+      address: shop.address || '',
+      phone: shop.phone || '',
+      currency: shop.currency,
+      is_active: shop.is_active,
     });
-    setLogoUrl(restaurant.logo_url || '');
+    setLogoUrl(shop.logo_url || '');
   };
 
   useEffect(() => {
     let active = true;
-    getRestaurantSettings()
-      .then((restaurant) => active && apply(restaurant))
+    getShopSettings()
+      .then((shop) => active && apply(shop))
       .catch((err) => active && setError(parseApiError(err).message))
       .finally(() => active && setLoading(false));
     return () => {
@@ -72,12 +72,12 @@ export default function Settings() {
     setError('');
     setErrors({});
     try {
-      const restaurant = await updateRestaurantSettings({
+      const shop = await updateShopSettings({
         ...form,
         ...(file ? { logo: file } : {}),
         ...(removeLogo && !file ? { remove_logo: true } : {}),
       });
-      apply(restaurant);
+      apply(shop);
       setFile(null);
       setRemoveLogo(false);
       toast.success('Settings saved. Customers now see the update.');

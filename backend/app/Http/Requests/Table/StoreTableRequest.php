@@ -24,7 +24,7 @@ class StoreTableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'table_number' => ['required', 'string', 'max:50', 'unique:restaurant_tables,table_number'],
+            'table_number' => ['required', 'string', 'max:50', 'unique:shop_tables,table_number'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

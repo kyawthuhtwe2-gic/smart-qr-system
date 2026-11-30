@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getRestaurantSettings } from '../api/settings';
+import { getShopSettings } from '../api/settings';
 
 /** Shop currency code for formatting prices in admin screens. */
 export default function useCurrency() {
@@ -7,8 +7,8 @@ export default function useCurrency() {
 
   useEffect(() => {
     let active = true;
-    getRestaurantSettings()
-      .then((restaurant) => active && restaurant?.currency && setCurrency(restaurant.currency))
+    getShopSettings()
+      .then((shop) => active && shop?.currency && setCurrency(shop.currency))
       .catch(() => {});
     return () => {
       active = false;

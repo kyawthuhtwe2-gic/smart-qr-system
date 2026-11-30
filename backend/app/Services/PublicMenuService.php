@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Models\Category;
-use App\Models\MenuItem;
-use App\Models\Restaurant;
-use App\Models\RestaurantTable;
+use App\Models\Item;
+use App\Models\Shop;
+use App\Models\ShopTable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,20 +17,20 @@ class PublicMenuService
     /**
      * Validate a scanned token. Returns null when the QR code must be rejected:
      * malformed, unknown or regenerated token, inactive or deleted table,
-     * or a missing or inactive restaurant.
+     * or a missing or inactive shop.
      *
-     * @return array{table: RestaurantTable, restaurant: Restaurant}|null
+     * @return array{table: ShopTable, shop: Shop}|null
      */
     public function context(string $token): ?array
     {
         $table = $this->tables->resolvePublicTable($token);
-        $restaurant = Restaurant::current();
+        $shop = Shop::current();
 
-        if (! $table || ! $restaurant || ! $restaurant->is_active) {
+        if (! $table || ! $shop || ! $shop->is_active) {
             return null;
         }
 
-        return ['table' => $table, 'restaurant' => $restaurant];
+        return ['table' => $table, 'shop' => $shop];
     }
 
     /**
@@ -44,8 +44,8 @@ class PublicMenuService
         return Category::query()
             ->active()
             ->ordered()
-            ->whereHas('menuItems', fn (Builder $q) => $q->available())
-            ->with(['menuItems' => fn ($q) => $q->available()->ordered()])
+            ->whereHas('items', fn (Builder $q) => $q->available())
+            ->with(['items' => fn ($q) => $q->available()->ordered()])
             ->get();
     }
 
@@ -54,7 +54,7 @@ class PublicMenuService
      */
     public function items(array $filters): LengthAwarePaginator
     {
-        $query = MenuItem::query()
+        $query = Item::query()
             ->available()
             ->whereHas('category', fn (Builder $q) => $q->active());
 
