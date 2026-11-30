@@ -18,7 +18,7 @@ class RestaurantSeeder extends Seeder
             'description' => 'Fresh food, served your way. Scan, browse and enjoy.',
             'address' => '123 Main Street',
             'phone' => '+959 XXX XXX XXX',
-            'currency' => 'USD',
+            'currency' => 'MMK',
             'is_active' => true,
         ]);
     }
