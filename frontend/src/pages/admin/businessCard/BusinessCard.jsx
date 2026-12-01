@@ -1,6 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Download, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
+import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
@@ -8,7 +9,7 @@ import { LoadingBlock } from '../../../components/common/Spinner';
 import './businessCard.css';
 import BusinessCardPrintSheet from '../../../components/businessCard/BusinessCardPrintSheet';
 import { CardBack, CardFront } from '../../../components/businessCard/BusinessCardFaces';
-import { DEFAULT_THEME, cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';
+import { DEFAULT_THEME, blobToDataUri, cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';
 
 /** Business card preview/print panel. `shop` is the saved shop settings (single source of truth). */
 const THEME_KEY = 'businessCard:theme';
@@ -96,9 +97,11 @@ function BusinessCard({ shop }) {
     setLogo('');
     setLogoWarning('');
     if (logoUrl) {
-      imageToDataUri(logoUrl)
+      getShopLogoBlob()
+        .then(blobToDataUri)
+        .catch(() => imageToDataUri(logoUrl)) // fall back to a direct fetch
         .then((d) => active && setLogo(d))
-        .catch(() => active && setLogoWarning('Logo could not be embedded (the image server blocks cross-origin reads), so the card shows the shop initial instead.'));
+        .catch(() => active && setLogoWarning('Logo could not be embedded (it could not be read from the server), so the card shows the shop initial instead.'));
     }
     return () => {
       active = false;

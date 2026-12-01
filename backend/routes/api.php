@@ -38,6 +38,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('settings/shop', [ShopSettingsController::class, 'show']);
         Route::put('settings/shop', [ShopSettingsController::class, 'update']);
+        Route::get('settings/shop/logo', [ShopSettingsController::class, 'logo']);
         Route::get('settings/menu-theme', [MenuThemeController::class, 'show']);
         Route::put('settings/menu-theme', [MenuThemeController::class, 'update']);
 

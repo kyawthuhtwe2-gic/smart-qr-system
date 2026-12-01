@@ -9,7 +9,10 @@ use App\Models\Shop;
 use App\Services\ShopSettingsService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use App\Services\ImageService;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 
 class ShopSettingsController extends Controller
 {
@@ -24,6 +27,24 @@ class ShopSettingsController extends Controller
         return ApiResponse::success([
             'shop' => $shop ? new ShopSettingsResource($shop) : null,
         ], 'Shop settings retrieved successfully');
+    }
+
+    /**
+     * Streams the logo through the API so the admin SPA can read it with CORS headers
+     * (needed to embed it in the exported business card PNG).
+     */
+    public function logo(): Response
+    {
+        Gate::authorize('view', Shop::class);
+
+        $path = $this->settings->current()?->logo;
+        $disk = Storage::disk(ImageService::DISK);
+
+        if (blank($path) || ! $disk->exists($path)) {
+            return ApiResponse::error('No logo has been uploaded.', 404);
+        }
+
+        return $disk->response($path);
     }
 
     public function update(UpdateShopSettingsRequest $request): JsonResponse

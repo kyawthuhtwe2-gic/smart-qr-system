@@ -64,6 +64,15 @@ export function wrapText(text, maxChars, maxLines) {
 
 export const svgToDataUri = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
+export function blobToDataUri(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 /** Fetch an image and return a data URI so the exported canvas is never tainted. */
 export async function imageToDataUri(url) {
   const res = await fetch(url, { mode: 'cors' });

@@ -14,5 +14,8 @@ export const updateShopSettings = (payload) => {
   return client.post('/settings/shop', form).then((r) => r.data.data.shop);
 };
 
+/** Logo bytes via the API (auth + CORS headers), so the business card can embed it. */
+export const getShopLogoBlob = () => client.get('/settings/shop/logo', { responseType: 'blob' }).then((r) => r.data);
+
 /** Shop name + logo only. No login needed, used by the login screen. */
 export const getPublicBranding = () => client.get('/public/branding').then((r) => r.data.data.shop);
