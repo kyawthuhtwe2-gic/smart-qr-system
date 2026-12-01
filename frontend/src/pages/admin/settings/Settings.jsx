@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Coins, IdCard, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
@@ -10,8 +10,9 @@ import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
 import { notifyBrandingUpdated } from '../../../hooks/useBranding';
-import BusinessCard from '../businessCard/BusinessCard';
-import Customize from '../customize/Customize';
+// Heavy tabs load on first visit only.
+const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
+const Customize = lazy(() => import('../customize/Customize'));
 
 const TABS = [
   { id: 'general', label: 'General info', icon: Store },
@@ -38,6 +39,7 @@ export default function Settings() {
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [tab, setTab] = useState('general');
+  const [visited, setVisited] = useState({ general: true }); // keep visited tabs mounted: no refetch or rebuild on switch
   const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -73,10 +75,11 @@ export default function Settings() {
     };
   }, []);
 
-  const handleChange = (e) => {
+  // Stable handler + functional update so memoized fields skip re-rendering while typing.
+  const handleChange = useCallback((e) => {
     const { name, type, checked, value } = e.target;
-    setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
-  };
+    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -120,7 +123,10 @@ export default function Settings() {
               aria-selected={tab === id}
               aria-controls={`panel-${id}`}
               className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
-              onClick={() => setTab(id)}
+              onClick={() => {
+                setTab(id);
+                setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
+              }}
             >
               <Icon size={16} aria-hidden="true" />
               {label}
@@ -185,15 +191,17 @@ export default function Settings() {
       </div>
       </div>
 
-      {tab === 'card' && (
-        <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" style={{ maxWidth: 720 }}>
-          {saved && <BusinessCard shop={saved} />}
+      {visited.card && (
+        <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'} style={{ maxWidth: 720 }}>
+          <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} />}</Suspense>
         </div>
       )}
 
-      {tab === 'customize' && (
-        <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize">
-          <Customize embedded />
+      {visited.customize && (
+        <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
+          <Suspense fallback={<LoadingBlock />}>
+            <Customize embedded />
+          </Suspense>
         </div>
       )}
     </div>

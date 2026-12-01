@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 /**
  * Labelled input/select/textarea with validation message.
  * Props: `icon` (Lucide component, leading glyph), password fields get a show/hide toggle.
  */
-export default function FormField({ label, name, type = 'text', value, onChange, errors = {}, as = 'input', children, help, icon: Icon, ...rest }) {
+function FormField({ label, name, type = 'text', value, onChange, errors = {}, as = 'input', children, help, icon: Icon, ...rest }) {
   const [revealed, setRevealed] = useState(false);
   const error = errors[name]?.[0];
   const Tag = as;
@@ -60,3 +60,5 @@ export default function FormField({ label, name, type = 'text', value, onChange,
     </div>
   );
 }
+
+export default memo(FormField);
