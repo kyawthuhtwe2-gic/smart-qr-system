@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, memo, useMemo } from 'react';
 import { Coins, MapPin, Phone, QrCode, Store } from 'lucide-react';
 import { CARD, COLORS, DEFAULT_THEME, FONT, mix, svgToDataUri, wrapText } from '../../utils/businessCard';
 
@@ -38,11 +38,12 @@ function Logo({ id, cx, cy, r, logo, name, ring }) {
 }
 
 function QrTile({ x, y, size, qrSvg }) {
+  const qrHref = useMemo(() => (qrSvg ? svgToDataUri(qrSvg) : ''), [qrSvg]);
   return (
     <g>
       <rect x={x} y={y} width={size} height={size} rx="28" fill={white} />
       {qrSvg ? (
-        <image href={svgToDataUri(qrSvg)} x={x + 22} y={y + 22} width={size - 44} height={size - 44} />
+        <image href={qrHref} x={x + 22} y={y + 22} width={size - 44} height={size - 44} />
       ) : (
         <g>
           <rect x={x + 22} y={y + 22} width={size - 44} height={size - 44} rx="12" fill={gray} stroke="#CBD5E1" strokeWidth="3" strokeDasharray="12 8" />
@@ -56,7 +57,7 @@ function QrTile({ x, y, size, qrSvg }) {
 }
 
 /** Front face. Shop name is the focal point; the QR is the real table menu link. */
-export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guides, colors = DEFAULT_THEME.front }, ref) {
+export const CardFront = memo(forwardRef(function CardFront({ shop, logo, qrSvg, guides, colors = DEFAULT_THEME.front }, ref) {
   const { bg, text } = colors;
   const nameLen = (shop.name || '').length;
   const nameSize = nameLen > 28 ? 48 : nameLen > 18 ? 56 : 66;
@@ -114,10 +115,10 @@ export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guid
       {guides && <Guides />}
     </svg>
   );
-});
+}));
 
 /** Back face. Only fields that have a value are drawn. */
-export const CardBack = forwardRef(function CardBack({ shop, logo, guides, colors = DEFAULT_THEME.back }, ref) {
+export const CardBack = memo(forwardRef(function CardBack({ shop, logo, guides, colors = DEFAULT_THEME.back }, ref) {
   const { bg, text } = colors;
   const descLines = wrapText(shop.description, 52, 2);
   const rows = [
@@ -184,4 +185,4 @@ export const CardBack = forwardRef(function CardBack({ shop, logo, guides, color
       {guides && <Guides />}
     </svg>
   );
-});
+}));

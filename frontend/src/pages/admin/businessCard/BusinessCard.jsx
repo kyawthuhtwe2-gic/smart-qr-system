@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Download, LoaderCircle, Printer, RotateCcw } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getTableQr, listTables } from '../../../api/tables';
@@ -25,7 +25,7 @@ function loadTheme() {
   }
 }
 
-export default function BusinessCard({ shop }) {
+function BusinessCard({ shop }) {
   const toast = useToast();
   const frontRef = useRef(null);
   const backRef = useRef(null);
@@ -52,12 +52,18 @@ export default function BusinessCard({ shop }) {
 
   // Auto-save color choices (this browser only).
   useEffect(() => {
-    try {
-      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
-    } catch {
-      /* storage blocked: colors just won't persist */
-    }
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      } catch {
+        /* storage blocked: colors just won't persist */
+      }
+    }, 300);
+    return () => clearTimeout(t);
   }, [theme]);
+
+  // Dragging a color picker fires many changes; render the cards at lower priority.
+  const cardTheme = useDeferredValue(theme);
 
   // Active tables for the QR picker.
   useEffect(() => {
@@ -220,8 +226,8 @@ export default function BusinessCard({ shop }) {
           </div>
 
           {[
-            { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={theme.front} /> },
-            { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={theme.back} /> },
+            { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
+            { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
           ].map(({ side, el }) => (
             <div key={side} className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-2">
@@ -241,3 +247,6 @@ export default function BusinessCard({ shop }) {
     </div>
   );
 }
+
+// Memoized: typing in the shop form must not re-render the card.
+export default memo(BusinessCard);
