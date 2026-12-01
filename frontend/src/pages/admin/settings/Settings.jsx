@@ -129,7 +129,7 @@ export default function Settings() {
           </Section>
 
           <Section icon={MapPin} title="Contact information">
-            <FormField label="Address" name="address" icon={MapPin} value={form.address} onChange={handleChange} errors={errors} maxLength={255} />
+            <FormField label="Address" name="address" as="textarea" rows={3} icon={MapPin} value={form.address} onChange={handleChange} errors={errors} maxLength={255} />
             <FormField label="Phone" name="phone" type="tel" icon={Phone} value={form.phone} onChange={handleChange} errors={errors} maxLength={50} />
           </Section>
 

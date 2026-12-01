@@ -1631,3 +1631,8 @@ body.nav-open {
     display: none;
   }
 }
+
+/* Icon on a textarea sits at the first line, not the vertical middle. */
+.input-icon:has(textarea) .input-icon-glyph {
+  top: 19px;
+}
