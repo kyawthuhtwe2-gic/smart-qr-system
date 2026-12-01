@@ -14,6 +14,7 @@ import TableList from './pages/admin/tables/TableList';
 import TableForm from './pages/admin/tables/TableForm';
 import Settings from './pages/admin/settings/Settings';
 import Customize from './pages/admin/customize/Customize';
+import BusinessCard from './pages/admin/businessCard/BusinessCard';
 import PublicMenu from './pages/public/PublicMenu';
 
 export default function App() {
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/admin/tables/:id/edit" element={<TableForm />} />
           <Route path="/admin/customize" element={<Customize />} />
           <Route path="/admin/settings" element={<Settings />} />
+          <Route path="/admin/business-card" element={<BusinessCard />} />
         </Route>
       </Route>
 

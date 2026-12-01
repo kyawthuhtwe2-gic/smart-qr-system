@@ -1,0 +1,38 @@
+/* Print layout for the business card: one 3.5 x 2 in page per side. Hidden on screen. */
+.bc-print-root {
+  display: none;
+}
+
+@page bc {
+  size: 3.5in 2in;
+  margin: 0;
+}
+
+@media print {
+  body > *:not(.bc-print-root):not(.qp-print-root) {
+    display: none !important;
+  }
+
+  /* Higher specificity + !important: qrPrint.css hides every body child except .qp-print-root. */
+  body > div.bc-print-root {
+    display: block !important;
+    page: bc;
+  }
+
+  .bc-print-page {
+    width: 3.5in;
+    height: 2in;
+    break-after: page;
+    overflow: hidden;
+  }
+
+  .bc-print-page:last-child {
+    break-after: auto;
+  }
+
+  .bc-print-page img {
+    display: block;
+    width: 3.5in;
+    height: 2in;
+  }
+}
