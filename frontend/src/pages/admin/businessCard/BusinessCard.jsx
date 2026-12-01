@@ -1,22 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, LoaderCircle, Printer } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
-import { getShopSettings } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import PageHeader from '../../../components/common/PageHeader';
+import './businessCard.css';
 import BusinessCardPrintSheet from '../../../components/businessCard/BusinessCardPrintSheet';
 import { CardBack, CardFront } from '../../../components/businessCard/BusinessCardFaces';
 import { cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';
 
-export default function BusinessCard() {
+/** Business card preview/print panel. `shop` is the saved shop settings (single source of truth). */
+export default function BusinessCard({ shop }) {
   const toast = useToast();
   const frontRef = useRef(null);
   const backRef = useRef(null);
 
-  const [shop, setShop] = useState(null);
   const [logo, setLogo] = useState('');
   const [logoWarning, setLogoWarning] = useState('');
   const [tables, setTables] = useState([]);
@@ -36,34 +35,40 @@ export default function BusinessCard() {
     });
   }, []);
 
-  // Shop settings (single source of truth), logo and active tables.
+  // Active tables for the QR picker.
   useEffect(() => {
     let active = true;
-    (async () => {
-      try {
-        const [s, t] = await Promise.all([getShopSettings(), listTables({ status: 'active', per_page: 100 })]);
+    listTables({ status: 'active', per_page: 100 })
+      .then((t) => {
         if (!active) {
           return;
         }
-        setShop(s);
         const list = (t.data || []).filter((x) => x.is_active);
         setTables(list);
         setTableId(list[0] ? String(list[0].id) : '');
-        if (s?.logo_url) {
-          imageToDataUri(s.logo_url)
-            .then((d) => active && setLogo(d))
-            .catch(() => active && setLogoWarning('Logo could not be embedded (the image server blocks cross-origin reads), so the card shows the shop initial instead.'));
-        }
-      } catch (err) {
-        active && setError(parseApiError(err).message);
-      } finally {
-        active && setLoading(false);
-      }
-    })();
+      })
+      .catch((err) => active && setError(parseApiError(err).message))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
   }, []);
+
+  // Embed the logo so PNG export is not blocked by a tainted canvas.
+  const logoUrl = shop?.logo_url || '';
+  useEffect(() => {
+    let active = true;
+    setLogo('');
+    setLogoWarning('');
+    if (logoUrl) {
+      imageToDataUri(logoUrl)
+        .then((d) => active && setLogo(d))
+        .catch(() => active && setLogoWarning('Logo could not be embedded (the image server blocks cross-origin reads), so the card shows the shop initial instead.'));
+    }
+    return () => {
+      active = false;
+    };
+  }, [logoUrl]);
 
   // Real QR for the chosen table.
   useEffect(() => {
@@ -112,20 +117,21 @@ export default function BusinessCard() {
   }
 
   return (
-    <div style={{ maxWidth: 900 }}>
-      <PageHeader title="Business card" subtitle="Built from your shop settings. Preview, then export print-ready PNGs (3.5 × 2 in, 300 DPI)." />
+    <div className="bc-page">
+      <h2 className="h6 text-secondary text-uppercase mb-1">Business card</h2>
+      <p className="page-subtitle mb-3">Built from your saved shop settings. Export print-ready PNGs (3.5 × 2 in, 300 DPI).</p>
       {error && <Alert>{error}</Alert>}
       {logoWarning && <Alert type="warning">{logoWarning}</Alert>}
-      {shop && !tables.length && <Alert type="warning">Add an active location (table) first. The QR on the card links to that location&apos;s menu.</Alert>}
+      {shop && !tables.length && <Alert type="warning">Add an active QR code (table) first. The QR on the card links to that table&apos;s menu.</Alert>}
 
       {shop && (
         <>
-          <div className="card mb-4">
-            <div className="card-body d-flex flex-wrap align-items-end gap-4">
-              <div>
+          <div className="card mb-3">
+            <div className="card-body d-flex flex-wrap align-items-end gap-3 gap-md-4">
+              <div className="bc-field">
                 <label htmlFor="bc-table" className="form-label">QR points to</label>
                 <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
-                  {!tables.length && <option value="">No active location</option>}
+                  {!tables.length && <option value="">No active QR code</option>}
                   {tables.map((t) => (
                     <option key={t.id} value={t.id}>{t.table_number}</option>
                   ))}
@@ -139,12 +145,12 @@ export default function BusinessCard() {
                 <input id="bc-bleed" type="checkbox" className="form-check-input" checked={withBleed} onChange={(e) => setWithBleed(e.target.checked)} />
                 <label htmlFor="bc-bleed" className="form-check-label">Export with 0.125 in bleed</label>
               </div>
-              <div className="d-flex gap-2 ms-auto">
-                <button type="button" className="btn btn-primary btn-ic" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
-                  {busy === 'download' ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
+              <div className="d-flex gap-2 ms-md-auto">
+                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
+                  {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
                 </button>
-                <button type="button" className="btn btn-outline-primary btn-ic" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
-                  {busy === 'print' ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Printer size={16} aria-hidden="true" />}
+                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
+                  {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
                 </button>
               </div>
             </div>
@@ -154,9 +160,9 @@ export default function BusinessCard() {
             { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} /> },
             { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} /> },
           ].map(({ side, el }) => (
-            <div key={side} className="mb-4">
+            <div key={side} className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <h2 className="h6 text-secondary text-uppercase mb-0">{side}</h2>
+                <h3 className="small text-secondary text-uppercase mb-0">{side}</h3>
               </div>
               <div style={{ borderRadius: 8, overflow: 'hidden', boxShadow: '0 6px 24px rgba(15,23,42,.18)' }}>{el}</div>
             </div>

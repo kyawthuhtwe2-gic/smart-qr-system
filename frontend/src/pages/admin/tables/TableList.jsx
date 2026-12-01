@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, MapPin, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../api/tables';
 import { qrFilename } from '../../../utils/qr';
@@ -131,12 +131,12 @@ export default function TableList() {
   return (
     <div>
       <PageHeader
-        title="Locations"
-        subtitle="Each location (table, counter or shelf) has its own QR code. Inactive locations reject QR scans."
+        title="QR Codes"
+        subtitle="Each table, counter or shelf has its own QR code. Inactive QR codes reject scans."
         actions={
           <Link to="/admin/tables/new" className="btn btn-primary btn-ic">
             <Plus size={17} aria-hidden="true" />
-            Add location
+            Add QR code
           </Link>
         }
       />
@@ -178,18 +178,18 @@ export default function TableList() {
           <LoadingBlock />
         ) : result.data.length === 0 ? (
           <EmptyState
-            icon={MapPin}
+            icon={QrCode}
             title={filtered ? 'No matching tables' : 'No tables yet'}
             action={
               !filtered && (
                 <Link to="/admin/tables/new" className="btn btn-primary btn-ic">
                   <Plus size={16} aria-hidden="true" />
-                  Add location
+                  Add QR code
                 </Link>
               )
             }
           >
-            {filtered ? 'Try a different search or status filter.' : 'Add a location to generate its QR code.'}
+            {filtered ? 'Try a different search or status filter.' : 'Add a QR code for a table, counter or shelf.'}
           </EmptyState>
         ) : (
           <div className="table-responsive">
@@ -197,7 +197,7 @@ export default function TableList() {
               <thead>
                 <tr>
                   <th className="col-no">No</th>
-                  <th>Location</th>
+                  <th>QR Code</th>
                   <th className="col-status">Status</th>
                   <th className="col-link">QR Code / Menu Link</th>
                   <th className="col-actions text-end">Actions</th>

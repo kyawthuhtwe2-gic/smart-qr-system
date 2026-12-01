@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, Paintbrush, Settings, IdCard, Tags, MapPin, Package, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Paintbrush, Settings, Tags, QrCode, Package, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -11,9 +11,8 @@ const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/items', label: 'Items', icon: Package },
-  { to: '/admin/tables', label: 'Locations', icon: MapPin },
+  { to: '/admin/tables', label: 'QR Codes', icon: QrCode },
   { to: '/admin/customize', label: 'Customize', icon: Paintbrush },
-  { to: '/admin/business-card', label: 'Business card', icon: IdCard },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

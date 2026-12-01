@@ -1,0 +1,37 @@
+.bc-page {
+  max-width: 100%;
+}
+
+/* Square icon-only action buttons. */
+.bc-square {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.bc-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.bc-field .form-select {
+  max-width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .bc-page .card-body {
+    padding: 1rem;
+  }
+
+  /* Option checkboxes full width, action buttons below them. */
+  .bc-page .card-body > .form-check {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .bc-page .card-body > .d-flex {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}

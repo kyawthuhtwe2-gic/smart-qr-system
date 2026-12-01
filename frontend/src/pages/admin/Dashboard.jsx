@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Star, StarOff, Tags, MapPin, Package, Zap } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Star, StarOff, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
 import { listCategories } from '../../api/categories';
 import { listItems } from '../../api/items';
@@ -22,7 +22,7 @@ const formatUpdated = (value) =>
 const QUICK_ACTIONS = [
   { to: '/admin/items/new', label: 'Add item', icon: Plus, tone: 'primary' },
   { to: '/admin/categories/new', label: 'Add category', icon: Tags, tone: 'info' },
-  { to: '/admin/tables/new', label: 'Add location', icon: MapPin, tone: 'success' },
+  { to: '/admin/tables/new', label: 'Add QR code', icon: QrCode, tone: 'success' },
   { to: '/admin/settings', label: 'Shop settings', icon: Settings, tone: 'warning' },
 ];
 
@@ -36,8 +36,8 @@ const STATS = {
   unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/admin/items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
   featured: { title: 'Featured items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
   notFeatured: { title: 'Not featured items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: StarOff, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 0 }), row: itemRow },
-  tables: { title: 'Locations', nameLabel: 'Location', nameWidth: '22%', hasDetail: true, icon: MapPin, to: '/admin/tables', fetch: listTables, row: tableRow },
-  qr: { title: 'Active QR codes', nameLabel: 'Location', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
+  tables: { title: 'QR Codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: listTables, row: tableRow },
+  qr: { title: 'Active QR codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
 };
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
@@ -140,7 +140,7 @@ export default function Dashboard() {
                 <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not featured" value={stats.not_featured_items} icon={StarOff} />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.tables)} label="Locations" value={stats.total_tables} icon={MapPin} />
+                <StatCard onClick={() => setOpenStat(STATS.tables)} label="QR Codes" value={stats.total_tables} icon={QrCode} />
               </div>
               <div className="dash-stat">
                 <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />

@@ -47,7 +47,7 @@ export default function TableForm() {
     setErrors({});
     try {
       await (editing ? updateTable(id, form) : createTable(form));
-      toast.success(editing ? 'Location updated.' : 'Location created. Its QR code is ready.');
+      toast.success(editing ? 'QR code updated.' : 'QR code created. Its QR code is ready.');
       navigate('/admin/tables');
     } catch (err) {
       const parsed = parseApiError(err);
@@ -64,12 +64,12 @@ export default function TableForm() {
 
   return (
     <div style={{ maxWidth: 520 }}>
-      <PageHeader title={editing ? 'Edit location' : 'Add location'} />
+      <PageHeader title={editing ? 'Edit QR code' : 'Add QR code'} />
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
-          <FormField label="Location name or number" name="table_number" value={form.table_number} onChange={handleChange} errors={errors} maxLength={50} placeholder="Table 06, Counter 1" required />
-          <CheckField label="Active" name="is_active" checked={form.is_active} onChange={handleChange} help="Inactive locations reject QR scans. Renaming a location keeps its QR code." />
+          <FormField label="QR code name or number" name="table_number" value={form.table_number} onChange={handleChange} errors={errors} maxLength={50} placeholder="Table 06, Counter 1" required />
+          <CheckField label="Active" name="is_active" checked={form.is_active} onChange={handleChange} help="Inactive QR codes reject scans. Renaming keeps the same QR code." />
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>
               {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
@@ -80,7 +80,7 @@ export default function TableForm() {
               Cancel
             </Link>
           </div>
-          {!editing && <p className="text-secondary small mt-3 mb-0">A unique QR code is generated automatically when the location is created.</p>}
+          {!editing && <p className="text-secondary small mt-3 mb-0">A unique QR code is generated automatically when the QR code is created.</p>}
         </form>
       </div>
     </div>
