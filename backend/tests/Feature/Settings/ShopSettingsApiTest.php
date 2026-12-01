@@ -131,6 +131,30 @@ class ShopSettingsApiTest extends TestCase
         $this->assertStringContainsString($path, $response->json('data.shop.logo_url'));
     }
 
+    public function test_logo_endpoint_streams_the_file_for_admins_only(): void
+    {
+        Shop::factory()->create();
+        $this->actingAsAdmin();
+        $this->multipartPut($this->payload(['logo' => UploadedFile::fake()->image('logo.png', 120, 120)]))->assertOk();
+
+        $this->get('/api/v1/settings/shop/logo')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+
+        $user = User::factory()->create();
+        $user->forceFill(['role' => 'guest'])->save();
+        Sanctum::actingAs($user);
+        $this->getJson('/api/v1/settings/shop/logo')->assertStatus(403);
+    }
+
+    public function test_logo_endpoint_returns_404_without_a_logo(): void
+    {
+        Shop::factory()->create(['logo' => null]);
+        $this->actingAsAdmin();
+
+        $this->getJson('/api/v1/settings/shop/logo')->assertStatus(404);
+    }
+
     public function test_invalid_logo_files_are_rejected(): void
     {
         $this->actingAsAdmin();

@@ -1,16 +1,67 @@
-# React + Vite
+# Smart QR Menu: Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite 8 admin and customer app. See the [root README](../README.md) for the full system and the [user guide](../USER_GUIDE.md) for usage.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build
+npm run lint       # Oxlint
+```
 
-## React Compiler
+Or use `run.bat frontend` from the repo root.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Environment
 
-## Expanding the Oxlint configuration
+`frontend/.env`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```env
+VITE_API_URL=http://localhost:8000/api/v1
+# Optional rows per page
+VITE_TABLES_PAGE_SIZE=6
+VITE_CATEGORIES_PAGE_SIZE=6
+VITE_ITEMS_PAGE_SIZE=6
+VITE_DASHBOARD_PAGE_SIZE=3
+```
+
+## Structure
+
+```
+src/
+├── api/          Axios services, one file per resource
+├── components/   common, forms, menu (customer view), businessCard
+├── context/      Auth, Theme, Toast
+├── hooks/        useBranding, usePublicMenu, useDebounce, ...
+├── layouts/      AdminLayout, AuthLayout
+├── pages/
+│   ├── admin/    dashboard, categories, menu (items), tables (QR codes),
+│   │             settings (tabs: General info, Business card, Customize),
+│   │             businessCard, customize
+│   ├── auth/     login, forgot and reset password
+│   └── public/   customer menu (/menu/:token)
+├── routes/       ProtectedRoute
+├── styles/       theme.css (design tokens, light and dark)
+└── utils/        format, menuTheme, qr, businessCard
+```
+
+Convention: Page → Component → Service (`src/api`) → Backend API.
+
+## Routes
+
+| Path | Page |
+|---|---|
+| `/menu/:token` | Customer menu |
+| `/admin/login` | Login |
+| `/admin` | Dashboard |
+| `/admin/categories` | Categories |
+| `/admin/items` | Items |
+| `/admin/tables` | QR Codes |
+| `/admin/settings` | Settings (General info, Business card, Customize) |
+| `/admin/customize` | Redirects to `/admin/settings` |
+
+## Notes
+
+- Business card: SVG rendered in `components/businessCard`, exported to PNG by `utils/businessCard.js`. Colors persist in `localStorage` (`businessCard:theme`).
+- Theme tokens live in `src/styles/theme.css`. Use them, not hard-coded colors, so dark mode works.

@@ -4,6 +4,7 @@ A QR-code menu for shops. Every table gets its own QR code. Customers scan it an
 
 ## Contents
 
+- [User guide](USER_GUIDE.md)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Quick start (Docker)](#quick-start-docker)
@@ -24,10 +25,13 @@ A QR-code menu for shops. Every table gets its own QR code. Customers scan it an
 - Dashboard with shop overview.
 - Categories: create, edit, reorder.
 - Items: create, edit, set availability, mark featured.
-- Tables: create, edit, change status.
-- QR codes: view, print, download, regenerate per table.
-- Customize: choose design (Modern Grid, List View, Modern Showcase), colors, font and card style. Live preview in Mobile, Tablet and Desktop device frames.
-- Shop settings, secure login, password reset.
+- QR Codes (one per table, counter or shelf): create, edit, change status, preview, print, download, regenerate.
+- Settings, in three tabs:
+  - **General info**: shop name, description, logo, address (3 lines), phone, currency, shop active.
+  - **Business card**: two-sided 3.5 × 2 in card (300 DPI) built from shop settings with a real menu QR code. Editable colors with Save and Reset, print, and PNG download with optional 0.125 in bleed.
+  - **Customize**: design (Modern Grid, List View, Modern Showcase), colors, font and card style. Live preview in Mobile, Tablet and Desktop device frames.
+- Secure login, password reset.
+- Responsive admin UI for phone, tablet and desktop.
 
 ## Tech stack
 
@@ -149,6 +153,18 @@ VITE_DASHBOARD_PAGE_SIZE=3
 
 **Root `.env`** (Docker only): holds `DB_PASSWORD`, same value as in `backend/.env`. `dockerwithrun.bat` creates it from `backend/.env` when missing.
 
+## Business card
+
+Settings > Business card builds the card from the saved shop settings. Nothing is duplicated or stored in the database.
+
+- The QR code is the real customer menu link of the table you pick (`/menu/{token}`), taken from `GET /tables/{id}/qr`.
+- The card is drawn as SVG and exported to PNG in the browser: no extra dependencies.
+- The logo is fetched through `GET /settings/shop/logo` so the PNG export is not blocked by CORS.
+- Card colors are saved in the browser (`localStorage`, key `businessCard:theme`), not on the server.
+- Print uses a 3.5 × 2 in page with no margin. Download can include 0.125 in bleed (1125 × 675 px) or be trimmed (1050 × 600 px).
+
+Main files: `frontend/src/pages/admin/businessCard/`, `frontend/src/components/businessCard/`, `frontend/src/utils/businessCard.js`.
+
 ## Project structure
 
 ```
@@ -157,6 +173,7 @@ smart-qr-system/
 ├── frontend/            React + Vite app
 ├── docker-compose.yml   MySQL, backend, frontend
 ├── dockerwithrun.bat    Docker helper
+├── USER_GUIDE.md        Guide for shop owners and staff
 ├── run.bat              Local dev launcher
 └── initialize.bat       Seed database in Docker
 ```
@@ -184,6 +201,7 @@ Base path: `/api/v1`
 | GET | `/auth/me` | Current user |
 | GET | `/dashboard` | Dashboard data |
 | GET, PUT | `/settings/shop` | Shop settings |
+| GET | `/settings/shop/logo` | Logo file with CORS headers (used by the business card export) |
 | GET, PUT | `/settings/menu-theme` | Menu design and colors |
 | CRUD | `/categories` | Categories |
 | POST | `/categories/reorder` | Reorder categories |
@@ -202,6 +220,8 @@ Base path: `/api/v1`
 |---|---|
 | `Composer dependencies require a PHP version ">= 8.4.1"` | PHP too old. Backend image must be `php:8.4-cli-alpine` or newer. Run `docker compose build --no-cache backend`. |
 | Backend container keeps restarting | Run `docker compose logs backend`. Check `backend/.env` has `APP_KEY`, `DB_PASSWORD`, `ADMIN_PASSWORD`. |
+| Business card shows a letter, not the logo | Upload a logo in Settings > General info, save, then reload. The backend must be running so `/settings/shop/logo` works. |
+| Business card colors reset | Colors live in browser storage. Another browser, device or cleared site data starts from the defaults. |
 | Frontend change not showing | Docker frontend needs rebuild, or use `run.bat frontend`. |
 | Login or CORS error | `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS` must match the frontend URL. |
 | Need a clean database | `dockerwithrun.bat reset`, then `dockerwithrun.bat detach` and `initialize.bat`. |
