@@ -14,6 +14,19 @@ export const CARD = {
 
 export const COLORS = { navy: '#0F172A', emerald: '#10B981', white: '#FFFFFF', gray: '#F1F5F9' };
 
+/** Default card colors per face. Users can override bg + text. */
+export const DEFAULT_THEME = {
+  front: { bg: COLORS.navy, text: COLORS.white },
+  back: { bg: COLORS.gray, text: COLORS.navy },
+};
+
+/** Blend hex color `a` toward `b` by t (0..1). */
+export function mix(a, b, t) {
+  const n = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [n(a), n(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+
 export const FONT = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
 
 /** Greedy word wrap by character count. Clamps to maxLines and adds an ellipsis when cut. */

@@ -150,7 +150,7 @@ export default function TableList() {
                 setSearch(v);
                 setPage(1);
               }}
-              placeholder="Search tables"
+              placeholder="Search QR codes name"
             />
           </div>
           <div className="col-12 col-md-3">

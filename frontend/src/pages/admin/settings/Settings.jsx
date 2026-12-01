@@ -10,6 +10,7 @@ import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
 import { notifyBrandingUpdated } from '../../../hooks/useBranding';
+import BusinessCard from '../businessCard/BusinessCard';
 
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: 'USD', is_active: true };
 
@@ -29,6 +30,7 @@ export default function Settings() {
   const toast = useToast();
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
+  const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
   const [removeLogo, setRemoveLogo] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -49,6 +51,7 @@ export default function Settings() {
       is_active: shop.is_active,
     });
     setLogoUrl(shop.logo_url || '');
+    setSaved(shop);
   };
 
   useEffect(() => {
@@ -97,8 +100,10 @@ export default function Settings() {
   }
 
   return (
-    <div style={{ maxWidth: 720 }}>
+    <div>
       <PageHeader title="Shop settings" subtitle="Shown to customers at the top of the page." />
+      <div className="row g-4 align-items-start">
+        <div className="col-12 col-xl-6">
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
@@ -151,6 +156,9 @@ export default function Settings() {
             {submitting ? 'Saving...' : 'Save settings'}
           </button>
         </form>
+      </div>
+        </div>
+        <div className="col-12 col-xl-6">{saved && <BusinessCard shop={saved} />}</div>
       </div>
     </div>
   );

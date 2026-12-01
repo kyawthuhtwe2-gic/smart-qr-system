@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, LoaderCircle, Printer } from 'lucide-react';
+import { Download, LoaderCircle, Printer, RotateCcw } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getTableQr, listTables } from '../../../api/tables';
 import { useToast } from '../../../context/ToastContext';
@@ -8,9 +8,23 @@ import { LoadingBlock } from '../../../components/common/Spinner';
 import './businessCard.css';
 import BusinessCardPrintSheet from '../../../components/businessCard/BusinessCardPrintSheet';
 import { CardBack, CardFront } from '../../../components/businessCard/BusinessCardFaces';
-import { cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';
+import { DEFAULT_THEME, cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';
 
 /** Business card preview/print panel. `shop` is the saved shop settings (single source of truth). */
+const THEME_KEY = 'businessCard:theme';
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Saved colors from this browser, validated; falls back to defaults. */
+function loadTheme() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(THEME_KEY));
+    const ok = ['front', 'back'].every((k) => HEX.test(saved?.[k]?.bg) && HEX.test(saved?.[k]?.text));
+    return ok ? saved : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
 export default function BusinessCard({ shop }) {
   const toast = useToast();
   const frontRef = useRef(null);
@@ -25,6 +39,7 @@ export default function BusinessCard({ shop }) {
   const [error, setError] = useState('');
   const [guides, setGuides] = useState(true);
   const [withBleed, setWithBleed] = useState(true);
+  const [theme, setTheme] = useState(loadTheme);
   const [busy, setBusy] = useState('');
   const [printImages, setPrintImages] = useState(null);
 
@@ -34,6 +49,15 @@ export default function BusinessCard({ shop }) {
       return null;
     });
   }, []);
+
+  // Auto-save color choices (this browser only).
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+    } catch {
+      /* storage blocked: colors just won't persist */
+    }
+  }, [theme]);
 
   // Active tables for the QR picker.
   useEffect(() => {
@@ -85,6 +109,9 @@ export default function BusinessCard({ shop }) {
     };
   }, [tableId]);
 
+  const setColor = (side, key) => (e) => setTheme((t) => ({ ...t, [side]: { ...t[side], [key]: e.target.value } }));
+  const isDefault = JSON.stringify(theme) === JSON.stringify(DEFAULT_THEME);
+
   const handleDownload = async () => {
     setBusy('download');
     try {
@@ -118,34 +145,19 @@ export default function BusinessCard({ shop }) {
 
   return (
     <div className="bc-page">
-      <h2 className="h6 text-secondary text-uppercase mb-1">Business card</h2>
-      <p className="page-subtitle mb-3">Built from your saved shop settings. Export print-ready PNGs (3.5 × 2 in, 300 DPI).</p>
       {error && <Alert>{error}</Alert>}
       {logoWarning && <Alert type="warning">{logoWarning}</Alert>}
       {shop && !tables.length && <Alert type="warning">Add an active QR code (table) first. The QR on the card links to that table&apos;s menu.</Alert>}
 
       {shop && (
         <>
-          <div className="card mb-3">
-            <div className="card-body d-flex flex-wrap align-items-end gap-3 gap-md-4">
-              <div className="bc-field">
-                <label htmlFor="bc-table" className="form-label">QR points to</label>
-                <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
-                  {!tables.length && <option value="">No active QR code</option>}
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>{t.table_number}</option>
-                  ))}
-                </select>
+          <div className="card bc-panel mb-3">
+            <div className="bc-head">
+              <div className="min-w-0">
+                <h2 className="bc-title">Business card</h2>
+                <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
               </div>
-              <div className="form-check">
-                <input id="bc-guides" type="checkbox" className="form-check-input" checked={guides} onChange={(e) => setGuides(e.target.checked)} />
-                <label htmlFor="bc-guides" className="form-check-label">Show trim / safe guides</label>
-              </div>
-              <div className="form-check">
-                <input id="bc-bleed" type="checkbox" className="form-check-input" checked={withBleed} onChange={(e) => setWithBleed(e.target.checked)} />
-                <label htmlFor="bc-bleed" className="form-check-label">Export with 0.125 in bleed</label>
-              </div>
-              <div className="d-flex gap-2 ms-md-auto">
+              <div className="d-flex gap-2 flex-shrink-0">
                 <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
                   {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
                 </button>
@@ -154,11 +166,62 @@ export default function BusinessCard({ shop }) {
                 </button>
               </div>
             </div>
+
+            <div className="bc-section">
+              <label htmlFor="bc-table" className="bc-label">QR points to</label>
+              <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
+                {!tables.length && <option value="">No active QR code</option>}
+                {tables.map((t) => (
+                  <option key={t.id} value={t.id}>{t.table_number}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="bc-section">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="bc-label mb-0">Colors</span>
+                <button type="button" className="btn btn-link btn-sm bc-reset" onClick={() => setTheme(DEFAULT_THEME)} disabled={isDefault}>
+                  <RotateCcw size={14} aria-hidden="true" /> Reset
+                </button>
+              </div>
+              {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
+                <div key={side} className="bc-color-row">
+                  <span className="bc-side">{label}</span>
+                  {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
+                    <label key={key} className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
+                      <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
+                      <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
+                      <span className="bc-swatch-text">
+                        <span className="bc-swatch-name">{name}</span>
+                        <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className="bc-section bc-options">
+              <div className="form-check form-switch">
+                <input id="bc-guides" type="checkbox" role="switch" className="form-check-input" checked={guides} onChange={(e) => setGuides(e.target.checked)} />
+                <label htmlFor="bc-guides" className="form-check-label">
+                  Show trim / safe guides
+                  <span className="bc-hint">Preview only. Never printed or exported.</span>
+                </label>
+              </div>
+              <div className="form-check form-switch">
+                <input id="bc-bleed" type="checkbox" role="switch" className="form-check-input" checked={withBleed} onChange={(e) => setWithBleed(e.target.checked)} />
+                <label htmlFor="bc-bleed" className="form-check-label">
+                  Export with 0.125 in bleed
+                  <span className="bc-hint">Extra edge so cutting leaves no white line.</span>
+                </label>
+              </div>
+            </div>
           </div>
 
           {[
-            { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} /> },
-            { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} /> },
+            { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={theme.front} /> },
+            { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={theme.back} /> },
           ].map(({ side, el }) => (
             <div key={side} className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-2">

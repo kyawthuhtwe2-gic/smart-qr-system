@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { Coins, MapPin, Phone, QrCode, Store } from 'lucide-react';
-import { CARD, COLORS, FONT, svgToDataUri, wrapText } from '../../utils/businessCard';
+import { CARD, COLORS, DEFAULT_THEME, FONT, mix, svgToDataUri, wrapText } from '../../utils/businessCard';
 
 const { navy, emerald, white, gray } = COLORS;
 const B = CARD.bleed;
@@ -56,7 +56,8 @@ function QrTile({ x, y, size, qrSvg }) {
 }
 
 /** Front face. Shop name is the focal point; the QR is the real table menu link. */
-export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guides }, ref) {
+export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guides, colors = DEFAULT_THEME.front }, ref) {
+  const { bg, text } = colors;
   const nameLen = (shop.name || '').length;
   const nameSize = nameLen > 28 ? 48 : nameLen > 18 ? 56 : 66;
   const nameLines = wrapText(shop.name, Math.floor(600 / (nameSize * 0.56)), 2);
@@ -70,8 +71,8 @@ export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guid
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${CARD.fullW} ${CARD.fullH}`} width="100%" role="img" aria-label="Business card front">
       <defs>
         <linearGradient id="bf-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#16223F" />
-          <stop offset="1" stopColor={navy} />
+          <stop offset="0" stopColor={mix(bg, '#FFFFFF', 0.08)} />
+          <stop offset="1" stopColor={bg} />
         </linearGradient>
         <radialGradient id="bf-glow" cx="0.85" cy="0.1" r="0.7">
           <stop offset="0" stopColor={emerald} stopOpacity="0.35" />
@@ -85,12 +86,12 @@ export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guid
       <Logo id="bf-clip" cx={SAFE + 44} cy={SAFE + 44} r={44} logo={logo} name={shop.name} ring={emerald} />
 
       {nameLines.map((line, i) => (
-        <text key={i} x={SAFE} y={(y += i === 0 ? 0 : nameSize * 1.1)} fontFamily={FONT} fontWeight="800" fontSize={nameSize} fill={white}>
+        <text key={i} x={SAFE} y={(y += i === 0 ? 0 : nameSize * 1.1)} fontFamily={FONT} fontWeight="800" fontSize={nameSize} fill={text}>
           {line}
         </text>
       ))}
       {descLines.map((line, i) => (
-        <text key={i} x={SAFE} y={(y += i === 0 ? 46 : 30)} fontFamily={FONT} fontSize="24" fill="#CBD5E1">
+        <text key={i} x={SAFE} y={(y += i === 0 ? 46 : 30)} fontFamily={FONT} fontSize="24" fill={text} fillOpacity="0.8">
           {line}
         </text>
       ))}
@@ -99,14 +100,14 @@ export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guid
         Scan. Explore. Enjoy.
       </text>
       <g>
-        <QrCode x={SAFE} y={BOTTOM - 28} size="26" color="#94A3B8" strokeWidth="2" />
-        <text x={SAFE + 36} y={BOTTOM - 7} fontFamily={FONT} fontSize="20" letterSpacing="3" fill="#94A3B8">
+        <QrCode x={SAFE} y={BOTTOM - 28} size="26" color={text} strokeWidth="2" />
+        <text x={SAFE + 36} y={BOTTOM - 7} fontFamily={FONT} fontSize="20" letterSpacing="3" fill={text} fillOpacity="0.65">
           SMART QR MENU
         </text>
       </g>
 
       <QrTile x={tileX} y={tileY} size={tile} qrSvg={qrSvg} />
-      <text x={tileX + tile / 2} y={tileY + tile + 36} textAnchor="middle" fontFamily={FONT} fontWeight="600" fontSize="22" letterSpacing="2" fill="#94A3B8">
+      <text x={tileX + tile / 2} y={tileY + tile + 36} textAnchor="middle" fontFamily={FONT} fontWeight="600" fontSize="22" letterSpacing="2" fill={text} fillOpacity="0.65">
         SCAN FOR MENU
       </text>
 
@@ -116,7 +117,8 @@ export const CardFront = forwardRef(function CardFront({ shop, logo, qrSvg, guid
 });
 
 /** Back face. Only fields that have a value are drawn. */
-export const CardBack = forwardRef(function CardBack({ shop, logo, guides }, ref) {
+export const CardBack = forwardRef(function CardBack({ shop, logo, guides, colors = DEFAULT_THEME.back }, ref) {
+  const { bg, text } = colors;
   const descLines = wrapText(shop.description, 52, 2);
   const rows = [
     shop.address && { icon: MapPin, lines: wrapText(shop.address, 40, 2) },
@@ -133,15 +135,15 @@ export const CardBack = forwardRef(function CardBack({ shop, logo, guides }, ref
   let ry = rowsTop;
   return (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${CARD.fullW} ${CARD.fullH}`} width="100%" role="img" aria-label="Business card back">
-      <rect width={CARD.fullW} height={CARD.fullH} fill={gray} />
-      <rect width={B + 150} height={CARD.fullH} fill={navy} />
+      <rect width={CARD.fullW} height={CARD.fullH} fill={bg} />
+      <rect width={B + 150} height={CARD.fullH} fill={text} />
       <rect x={B + 150} width="10" height={CARD.fullH} fill={emerald} />
 
       <Logo id="bb-clip" cx={B + 75} cy={B + CARD.trimH / 2 - 40} r={52} logo={logo} name={shop.name} ring={emerald} />
       <g transform={`translate(${B + 75} ${B + CARD.trimH / 2 + 60})`}>
         <QrCode x="-18" y="-18" size="36" color={emerald} strokeWidth="2" />
       </g>
-      <text x={B + 75} y={B + CARD.trimH / 2 + 110} textAnchor="middle" fontFamily={FONT} fontSize="15" letterSpacing="2" fill="#94A3B8">
+      <text x={B + 75} y={B + CARD.trimH / 2 + 110} textAnchor="middle" fontFamily={FONT} fontSize="15" letterSpacing="2" fill={bg}>
         SMART QR
       </text>
 
@@ -149,7 +151,7 @@ export const CardBack = forwardRef(function CardBack({ shop, logo, guides }, ref
         <circle cx={B + 195 + 26} cy={SAFE + 40} r="26" fill={emerald} />
         <Store x={B + 195 + 13} y={SAFE + 27} size="26" color={white} strokeWidth="2.2" />
       </g>
-      <text x={B + 195 + 70} y={SAFE + 52} fontFamily={FONT} fontWeight="800" fontSize="44" fill={navy}>
+      <text x={B + 195 + 70} y={SAFE + 52} fontFamily={FONT} fontWeight="800" fontSize="44" fill={text}>
         {nameLines[0]}
       </text>
       <text x={B + 195 + 70} y={SAFE + 92} fontFamily={FONT} fontWeight="600" fontSize="22" letterSpacing="2" fill={emerald}>
@@ -157,7 +159,7 @@ export const CardBack = forwardRef(function CardBack({ shop, logo, guides }, ref
       </text>
 
       {descLines.map((line, i) => (
-        <text key={i} x={B + 195} y={descStart + i * 30} fontFamily={FONT} fontSize="23" fill="#475569">
+        <text key={i} x={B + 195} y={descStart + i * 30} fontFamily={FONT} fontSize="23" fill={text} fillOpacity="0.75">
           {line}
         </text>
       ))}
@@ -168,10 +170,10 @@ export const CardBack = forwardRef(function CardBack({ shop, logo, guides }, ref
         ry += Math.max(1, row.lines.length) * 32 + 34;
         return (
           <g key={i}>
-            <circle cx={B + 195 + 24} cy={top + 6} r="24" fill={navy} />
+            <circle cx={B + 195 + 24} cy={top + 6} r="24" fill={text} />
             <Icon x={B + 195 + 12} y={top - 6} size="24" color={emerald} strokeWidth="2.2" />
             {row.lines.map((line, j) => (
-              <text key={j} x={B + 195 + 64} y={top + 14 + j * 32} fontFamily={FONT} fontWeight="600" fontSize="28" fill={navy}>
+              <text key={j} x={B + 195 + 64} y={top + 14 + j * 32} fontFamily={FONT} fontWeight="600" fontSize="28" fill={text}>
                 {line}
               </text>
             ))}

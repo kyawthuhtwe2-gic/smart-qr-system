@@ -68,7 +68,7 @@ export default function TableForm() {
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
-          <FormField label="QR code name or number" name="table_number" value={form.table_number} onChange={handleChange} errors={errors} maxLength={50} placeholder="Table 06, Counter 1" required />
+          <FormField label="QR code name" name="table_number" value={form.table_number} onChange={handleChange} errors={errors} maxLength={50} placeholder="Table 06, Counter 1" required />
           <CheckField label="Active" name="is_active" checked={form.is_active} onChange={handleChange} help="Inactive QR codes reject scans. Renaming keeps the same QR code." />
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>

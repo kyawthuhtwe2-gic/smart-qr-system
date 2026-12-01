@@ -2,6 +2,49 @@
   max-width: 100%;
 }
 
+.bc-panel {
+  overflow: hidden;
+}
+
+.bc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bc-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.bc-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+
+.bc-section {
+  padding: 1rem 1.25rem;
+}
+
+.bc-section + .bc-section {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.bc-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
 /* Square icon-only action buttons. */
 .bc-square {
   width: 44px;
@@ -10,28 +53,118 @@
   border-radius: 8px;
 }
 
-.bc-field {
-  flex: 1 1 200px;
+.bc-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+/* Color rows: side name + two swatch chips. */
+.bc-color-row {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.bc-color-row + .bc-color-row {
+  margin-top: 0.6rem;
+}
+
+.bc-side {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.bc-swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.bc-swatch:hover {
+  border-color: #10b981;
+}
+
+.bc-swatch:focus-within {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+/* Real picker sits invisibly over the whole chip so the full area is clickable. */
+.bc-swatch input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.bc-chip {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+}
+
+.bc-swatch-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
   min-width: 0;
 }
 
-.bc-field .form-select {
-  max-width: 100%;
+.bc-swatch-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bc-swatch-hex {
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.bc-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.bc-options .form-check {
+  margin-bottom: 0;
+}
+
+.bc-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
 }
 
 @media (max-width: 575.98px) {
-  .bc-page .card-body {
-    padding: 1rem;
+  .bc-head,
+  .bc-section {
+    padding: 0.9rem 1rem;
   }
 
-  /* Option checkboxes full width, action buttons below them. */
-  .bc-page .card-body > .form-check {
-    flex: 1 1 100%;
-    margin: 0;
+  .bc-color-row {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .bc-page .card-body > .d-flex {
-    flex: 1 1 100%;
-    justify-content: flex-start;
+  .bc-side {
+    grid-column: 1 / -1;
   }
 }
