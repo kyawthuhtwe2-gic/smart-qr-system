@@ -39,8 +39,8 @@ A QR-code menu for shops. Every table gets its own QR code. Customers scan it an
 |---|---|
 | Backend | Laravel 13, PHP 8.4+, Sanctum, simple-qrcode |
 | Frontend | React 19, Vite 8, React Router 7, Bootstrap 5, lucide-react |
-| Database | MySQL 8.4 |
-| Deployment | Docker Compose (MySQL, backend, nginx frontend) |
+| Database | PostgreSQL 17 |
+| Deployment | Docker Compose (PostgreSQL, backend, nginx frontend) |
 
 ## Quick start (Docker)
 
@@ -82,7 +82,7 @@ The Docker frontend is a prebuilt nginx image with no hot reload. After a fronte
 
 ## Local development
 
-Needs PHP 8.4.1+, Composer, Node.js 22+ and a running MySQL 8 with database `smart_qr_menu`.
+Needs PHP 8.4.1+, Composer, Node.js 22+ and a running PostgreSQL 17 with database `smart_qr_menu`.
 
 ```bat
 run.bat              :: backend and frontend in two windows
@@ -121,11 +121,11 @@ There is no `.env.example`. Create the files below.
 APP_URL=http://localhost:8000
 APP_KEY=                         # php artisan key:generate
 
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE=smart_qr_menu
-DB_USERNAME=root
+DB_USERNAME=postgres
 DB_PASSWORD=your_db_password
 
 FRONTEND_URL=http://localhost:5173
@@ -171,7 +171,7 @@ Main files: `frontend/src/pages/admin/businessCard/`, `frontend/src/components/b
 smart-qr-system/
 ├── backend/             Laravel API
 ├── frontend/            React + Vite app
-├── docker-compose.yml   MySQL, backend, frontend
+├── docker-compose.yml   PostgreSQL, backend, frontend
 ├── dockerwithrun.bat    Docker helper
 ├── USER_GUIDE.md        Guide for shop owners and staff
 ├── run.bat              Local dev launcher

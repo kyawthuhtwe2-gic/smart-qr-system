@@ -1,5 +1,5 @@
 @echo off
-rem Runs the whole app (MySQL + backend + frontend) in Docker.
+rem Runs the whole app (PostgreSQL + backend + frontend) in Docker.
 rem Usage: dockerwithrun.bat          -> build and start (foreground logs)
 rem        dockerwithrun.bat detach   -> build and start in background
 rem        dockerwithrun.bat stop     -> stop containers

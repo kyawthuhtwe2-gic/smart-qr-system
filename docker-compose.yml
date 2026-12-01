@@ -1,17 +1,18 @@
 
 services:
   db:
-    image: mysql:8.4
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: smart_qr_menu
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: smart_qr_menu
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     volumes:
-      - db_data:/var/lib/mysql
+      - db_data:/var/lib/postgresql/data
     healthcheck:
       test:
         - CMD-SHELL
-        - mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+        - pg_isready -U postgres -d smart_qr_menu
       interval: 5s
       timeout: 5s
       retries: 20
@@ -22,11 +23,11 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      DB_CONNECTION: mysql
+      DB_CONNECTION: pgsql
       DB_HOST: db
-      DB_PORT: 3306
+      DB_PORT: 5432
       DB_DATABASE: smart_qr_menu
-      DB_USERNAME: root
+      DB_USERNAME: postgres
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     depends_on:
       db:

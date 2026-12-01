@@ -124,7 +124,7 @@ php artisan migrate --force
 if errorlevel 1 (
     echo.
     echo [ERROR] Database migration failed.
-    echo Check MySQL configuration in backend\.env.
+    echo Check PostgreSQL configuration in backend\.env.
     pause
     exit /b 1
 )
