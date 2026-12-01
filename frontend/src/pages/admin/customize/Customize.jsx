@@ -232,7 +232,7 @@ export default function Customize({ embedded = false }) {
             <div className="cz-actions">
               <button type="submit" className="btn btn-primary btn-ic" disabled={submitting || !dirty}>
                 {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
-                {submitting ? 'Saving...' : 'Save design'}
+                {submitting ? 'Saving...' : 'Save'}
               </button>
               <button type="button" className="btn btn-outline-secondary btn-ic" disabled={submitting || !dirty} onClick={() => setTheme(saved)}>
                 <RotateCcw size={17} aria-hidden="true" />

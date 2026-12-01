@@ -380,3 +380,70 @@
     flex: 0 0 auto;
   }
 }
+
+/* Phone / tablet (single column): lighter inner switch, no duplicate "Preview" header. */
+@media (max-width: 1099.98px) {
+  .cz-tabs {
+    gap: 0;
+    padding: 0;
+    margin-bottom: 1rem;
+    background: transparent;
+    border-radius: 0;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .cz-tabs button {
+    position: relative;
+    min-height: 44px;
+    border-radius: 0;
+    font-size: 0.9rem;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .cz-tabs button.active {
+    background: transparent;
+    box-shadow: none;
+    color: var(--app-primary);
+  }
+
+  /* Active underline sits on the divider line. */
+  .cz-tabs button.active::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--app-primary);
+  }
+
+  /* The tab already says "Preview"; keep only the device switch. */
+  .cz-preview-bar .cz-head {
+    display: none;
+  }
+
+  .cz-preview-bar {
+    margin-bottom: 0.75rem;
+  }
+
+  .cz-seg button span {
+    font-size: 0.8rem;
+  }
+
+  .cz-frame-wrap {
+    padding: 0.5rem;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cz-panel .cz-head {
+    margin-bottom: 0.85rem;
+  }
+
+  .cz-head-hint {
+    font-size: 0.75rem;
+  }
+}

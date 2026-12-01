@@ -168,3 +168,22 @@
     grid-column: 1 / -1;
   }
 }
+
+.bc-unsaved {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-warning-text);
+}
+
+.bc-color-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .bc-color-actions .btn {
+    flex: 1;
+    min-height: 44px;
+  }
+}

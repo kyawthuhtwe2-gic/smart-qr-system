@@ -179,7 +179,7 @@ export default function Settings() {
 
           <button type="submit" className="btn btn-primary btn-ic settings-save" disabled={submitting}>
             {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
-            {submitting ? 'Saving...' : 'Save settings'}
+            {submitting ? 'Saving...' : 'Save'}
           </button>
         </form>
       </div>

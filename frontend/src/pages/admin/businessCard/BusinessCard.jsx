@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { Download, LoaderCircle, Printer, RotateCcw } from 'lucide-react';
+import { Download, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getTableQr, listTables } from '../../../api/tables';
 import { useToast } from '../../../context/ToastContext';
@@ -25,6 +25,8 @@ function loadTheme() {
   }
 }
 
+const sameTheme = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 function BusinessCard({ shop }) {
   const toast = useToast();
   const frontRef = useRef(null);
@@ -39,7 +41,8 @@ function BusinessCard({ shop }) {
   const [error, setError] = useState('');
   const [guides, setGuides] = useState(true);
   const [withBleed, setWithBleed] = useState(true);
-  const [theme, setTheme] = useState(loadTheme);
+  const [savedTheme, setSavedTheme] = useState(loadTheme); // last saved colors
+  const [theme, setTheme] = useState(savedTheme); // colors being edited
   const [busy, setBusy] = useState('');
   const [printImages, setPrintImages] = useState(null);
 
@@ -50,17 +53,19 @@ function BusinessCard({ shop }) {
     });
   }, []);
 
-  // Auto-save color choices (this browser only).
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(THEME_KEY, JSON.stringify(theme));
-      } catch {
-        /* storage blocked: colors just won't persist */
-      }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [theme]);
+  // Save the edited colors (this browser only).
+  const handleSaveColors = () => {
+    try {
+      localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      setSavedTheme(theme);
+      toast.success('Card colors saved.');
+    } catch {
+      toast.error('Could not save: browser storage is blocked.');
+    }
+  };
+
+  // Reset: back to the default colors. Save afterwards to keep them.
+  const handleResetColors = () => setTheme(DEFAULT_THEME);
 
   // Dragging a color picker fires many changes; render the cards at lower priority.
   const cardTheme = useDeferredValue(theme);
@@ -116,7 +121,8 @@ function BusinessCard({ shop }) {
   }, [tableId]);
 
   const setColor = (side, key) => (e) => setTheme((t) => ({ ...t, [side]: { ...t[side], [key]: e.target.value } }));
-  const isDefault = JSON.stringify(theme) === JSON.stringify(DEFAULT_THEME);
+  const dirty = !sameTheme(theme, savedTheme);
+  const isDefault = sameTheme(theme, DEFAULT_THEME);
 
   const handleDownload = async () => {
     setBusy('download');
@@ -186,9 +192,7 @@ function BusinessCard({ shop }) {
             <div className="bc-section">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <span className="bc-label mb-0">Colors</span>
-                <button type="button" className="btn btn-link btn-sm bc-reset" onClick={() => setTheme(DEFAULT_THEME)} disabled={isDefault}>
-                  <RotateCcw size={14} aria-hidden="true" /> Reset
-                </button>
+                {dirty && <span className="bc-unsaved">Unsaved changes</span>}
               </div>
               {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
                 <div key={side} className="bc-color-row">
@@ -205,6 +209,16 @@ function BusinessCard({ shop }) {
                   ))}
                 </div>
               ))}
+              <div className="bc-color-actions">
+                <button type="button" className="btn btn-primary btn-ic" onClick={handleSaveColors} disabled={!dirty}>
+                  <Save size={16} aria-hidden="true" />
+                  Save
+                </button>
+                <button type="button" className="btn btn-outline-secondary btn-ic" onClick={handleResetColors} disabled={isDefault}>
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Reset
+                </button>
+              </div>
             </div>
 
             <div className="bc-section bc-options">
