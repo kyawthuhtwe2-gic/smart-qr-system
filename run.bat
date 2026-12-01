@@ -178,7 +178,7 @@ echo Node.js version:
 node -v
 
 echo npm version:
-npm -v
+call npm -v
 
 rem Install npm dependencies
 if not exist "node_modules" (
