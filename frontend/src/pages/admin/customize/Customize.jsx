@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, LayoutTemplate, LoaderCircle, Palette, RotateCcw, Save, SlidersHorizontal } from 'lucide-react';
+import { Check, Eye, LayoutTemplate, LoaderCircle, Palette, Monitor, RotateCcw, Save, SlidersHorizontal, Smartphone, Tablet } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getMenuTheme, updateMenuTheme } from '../../../api/menuTheme';
 import { getShopSettings } from '../../../api/settings';
@@ -30,6 +30,22 @@ const SAMPLE_CATEGORIES = [
     ],
   },
 ];
+
+const VIEWPORT_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
+
+function SectionHead({ icon: Icon, title, hint }) {
+  return (
+    <div className="cz-head">
+      <span className="cz-head-icon" aria-hidden="true">
+        <Icon size={18} />
+      </span>
+      <div className="min-w-0">
+        <h2 className="cz-head-title">{title}</h2>
+        {hint && <p className="cz-head-hint">{hint}</p>}
+      </div>
+    </div>
+  );
+}
 
 const VIEWPORTS = [
   // Mobile = iPhone 14/15 logical size (19.5:9). Tablet = iPad portrait (4:3). Desktop = 16:10 laptop.
@@ -170,10 +186,7 @@ export default function Customize({ embedded = false }) {
       <div className={`cz-layout cz-show-${tab}`}>
         <form onSubmit={handleSave} noValidate className="card cz-panel">
           <div className="card-body p-4">
-            <h2 className="h6 card-title-ic text-secondary text-uppercase mb-3">
-              <LayoutTemplate size={17} aria-hidden="true" />
-              Design
-            </h2>
+            <SectionHead icon={LayoutTemplate} title="Design" hint="Pick the layout customers see." />
             <div className="cz-designs" role="radiogroup" aria-label="Menu design">
               {DESIGNS.map((design) => {
                 const selected = theme.design === design.value;
@@ -196,10 +209,8 @@ export default function Customize({ embedded = false }) {
             </div>
             {errors.design?.[0] && <div className="invalid-feedback d-block mb-3">{errors.design[0]}</div>}
 
-            <h2 className="h6 card-title-ic text-secondary text-uppercase mt-4 mb-3">
-              <Palette size={17} aria-hidden="true" />
-              Appearance
-            </h2>
+            <div className="cz-divider" />
+            <SectionHead icon={Palette} title="Appearance" hint="Colors, font and card style." />
             <ColorField label="Primary color" name="primary_color" value={theme.primary_color} onChange={set} errors={errors} />
             <ColorField label="Background color" name="background_color" value={theme.background_color} onChange={set} errors={errors} />
             <FormField label="Font style" name="font" as="select" value={theme.font} onChange={handleSelect} errors={errors}>
@@ -225,7 +236,7 @@ export default function Customize({ embedded = false }) {
               </button>
               <button type="button" className="btn btn-outline-secondary btn-ic" disabled={submitting || !dirty} onClick={() => setTheme(saved)}>
                 <RotateCcw size={17} aria-hidden="true" />
-                Discard changes
+                Reset
               </button>
             </div>
           </div>
@@ -233,13 +244,17 @@ export default function Customize({ embedded = false }) {
 
         <section className="cz-preview" aria-label="Preview">
           <div className="cz-preview-bar">
-            <span className="fw-semibold">Preview</span>
-            <div className="btn-group btn-group-sm" role="group" aria-label="Preview size">
-              {VIEWPORTS.map((v) => (
-                <button key={v.value} type="button" className={`btn ${viewport === v.value ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setViewport(v.value)}>
-                  {v.label}
-                </button>
-              ))}
+            <SectionHead icon={Eye} title="Preview" hint="How the menu looks on a device." />
+            <div className="cz-seg" role="group" aria-label="Preview size">
+              {VIEWPORTS.map((v) => {
+                const Icon = VIEWPORT_ICONS[v.value];
+                return (
+                  <button key={v.value} type="button" aria-pressed={viewport === v.value} className={viewport === v.value ? 'active' : ''} onClick={() => setViewport(v.value)} title={v.label}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{v.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
           <div className="cz-frame-wrap">

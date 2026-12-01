@@ -119,10 +119,93 @@
 .cz-preview-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Section header: icon tile + title + hint. Shared by Design, Appearance and Preview. */
+.cz-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cz-preview-bar .cz-head {
+  margin-bottom: 0;
+}
+
+.cz-head-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--app-primary);
+  background: rgb(var(--app-primary-rgb) / 12%);
+}
+
+.cz-head-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cz-head-hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.cz-divider {
+  height: 1px;
+  margin: 1.5rem 0;
+  background: var(--app-border);
+}
+
+/* Segmented device switch */
+.cz-seg {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface-2);
+}
+
+.cz-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background var(--app-ease), color var(--app-ease), box-shadow var(--app-ease);
+}
+
+.cz-seg button:hover {
+  color: var(--app-text);
+}
+
+.cz-seg button.active {
+  background: var(--app-surface);
+  color: var(--app-primary);
+  box-shadow: var(--app-shadow);
+}
+
+.cz-seg button:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 1px;
 }
 
 .cz-frame-wrap {
@@ -252,13 +335,22 @@
     padding: 0.5rem;
   }
 
-  .cz-preview-bar .btn-group {
+  .cz-preview-bar .cz-seg {
     width: 100%;
   }
 
-  .cz-preview-bar .btn-group .btn {
+  .cz-preview-bar .cz-seg button {
     flex: 1;
     min-height: 40px;
+  }
+
+  .cz-head-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cz-divider {
+    margin: 1.25rem 0;
   }
 
   .cz-panel .card-body {
