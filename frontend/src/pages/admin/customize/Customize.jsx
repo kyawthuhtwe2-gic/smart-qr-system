@@ -81,7 +81,7 @@ function ScaledFrame({ width, height, maxScale = 1, device, children }) {
   );
 }
 
-export default function Customize() {
+export default function Customize({ embedded = false }) {
   const toast = useToast();
   const [saved, setSaved] = useState(DEFAULT_THEME);
   const [theme, setTheme] = useState(DEFAULT_THEME);
@@ -152,7 +152,7 @@ export default function Customize() {
 
   return (
     <div>
-      <PageHeader title="Customize" subtitle="Choose how customers see your menu after scanning the QR code." />
+      {!embedded && <PageHeader title="Customize" subtitle="Choose how customers see your menu after scanning the QR code." />}
       {error && <Alert>{error}</Alert>}
 
       <div className="cz-tabs" role="tablist" aria-label="Customize sections">

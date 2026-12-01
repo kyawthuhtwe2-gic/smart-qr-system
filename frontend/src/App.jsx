@@ -13,7 +13,6 @@ import ItemForm from './pages/admin/menu/ItemForm';
 import TableList from './pages/admin/tables/TableList';
 import TableForm from './pages/admin/tables/TableForm';
 import Settings from './pages/admin/settings/Settings';
-import Customize from './pages/admin/customize/Customize';
 import PublicMenu from './pages/public/PublicMenu';
 
 export default function App() {
@@ -39,7 +38,7 @@ export default function App() {
           <Route path="/admin/tables" element={<TableList />} />
           <Route path="/admin/tables/new" element={<TableForm />} />
           <Route path="/admin/tables/:id/edit" element={<TableForm />} />
-          <Route path="/admin/customize" element={<Customize />} />
+          <Route path="/admin/customize" element={<Navigate to="/admin/settings" replace />} />
           <Route path="/admin/settings" element={<Settings />} />
         </Route>
       </Route>

@@ -1636,3 +1636,20 @@ body.nav-open {
 .input-icon:has(textarea) .input-icon-glyph {
   top: 19px;
 }
+
+/* Settings tabs: scroll sideways instead of wrapping on narrow screens. */
+.settings-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.settings-tabs .nav-link {
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--app-muted);
+}
+
+.settings-tabs .nav-link.active {
+  font-weight: 600;
+}

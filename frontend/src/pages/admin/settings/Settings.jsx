@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Coins, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
+import { Coins, IdCard, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
@@ -11,6 +11,13 @@ import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
 import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 import BusinessCard from '../businessCard/BusinessCard';
+import Customize from '../customize/Customize';
+
+const TABS = [
+  { id: 'general', label: 'General info', icon: Store },
+  { id: 'card', label: 'Business card', icon: IdCard },
+  { id: 'customize', label: 'Customize', icon: Paintbrush },
+];
 
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: 'USD', is_active: true };
 
@@ -30,6 +37,7 @@ export default function Settings() {
   const toast = useToast();
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
+  const [tab, setTab] = useState('general');
   const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -102,8 +110,26 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title="Shop settings" subtitle="Shown to customers at the top of the page." />
-      <div className="row g-4 align-items-start">
-        <div className="col-12 col-xl-6">
+      <ul className="nav nav-tabs settings-tabs mb-4" role="tablist">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <li key={id} className="nav-item" role="presentation">
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`panel-${id}`}
+              className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
+              onClick={() => setTab(id)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body p-4">
           {error && <Alert>{error}</Alert>}
@@ -157,9 +183,19 @@ export default function Settings() {
           </button>
         </form>
       </div>
-        </div>
-        <div className="col-12 col-xl-6">{saved && <BusinessCard shop={saved} />}</div>
       </div>
+
+      {tab === 'card' && (
+        <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" style={{ maxWidth: 720 }}>
+          {saved && <BusinessCard shop={saved} />}
+        </div>
+      )}
+
+      {tab === 'customize' && (
+        <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize">
+          <Customize embedded />
+        </div>
+      )}
     </div>
   );
 }
