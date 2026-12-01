@@ -110,7 +110,7 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title="Shop settings" subtitle="Shown to customers at the top of the page." />
-      <ul className="nav nav-tabs settings-tabs mb-4" role="tablist">
+      <ul className="nav settings-tabs mb-4" role="tablist">
         {TABS.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item" role="presentation">
             <button
@@ -131,7 +131,7 @@ export default function Settings() {
 
       <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
       <div className="card">
-        <form onSubmit={handleSubmit} noValidate className="card-body p-4">
+        <form onSubmit={handleSubmit} noValidate className="card-body settings-form">
           {error && <Alert>{error}</Alert>}
 
           <Section icon={Store} title="Profile">
@@ -177,7 +177,7 @@ export default function Settings() {
             <CheckField label="Shop active" name="is_active" checked={form.is_active} onChange={handleChange} help="When off, every customer QR code shows as invalid." />
           </Section>
 
-          <button type="submit" className="btn btn-primary btn-ic" disabled={submitting}>
+          <button type="submit" className="btn btn-primary btn-ic settings-save" disabled={submitting}>
             {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
             {submitting ? 'Saving...' : 'Save settings'}
           </button>

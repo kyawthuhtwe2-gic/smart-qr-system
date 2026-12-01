@@ -1637,19 +1637,101 @@ body.nav-open {
   top: 19px;
 }
 
-/* Settings tabs: scroll sideways instead of wrapping on narrow screens. */
+/* Settings tabs: segmented pill bar. Scrolls sideways (never vertically) on narrow screens. */
 .settings-tabs {
+  display: flex;
   flex-wrap: nowrap;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface-2, var(--app-bg));
   overflow-x: auto;
+  overflow-y: hidden;
   white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.settings-tabs .nav-item {
+  flex: 0 0 auto;
 }
 
 .settings-tabs .nav-link {
   align-items: center;
   gap: 0.5rem;
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--app-muted);
+  font-weight: 600;
+  transition: background var(--app-ease), color var(--app-ease), box-shadow var(--app-ease);
+}
+
+.settings-tabs .nav-link:hover {
+  color: var(--app-text);
+  background: rgba(var(--app-muted-rgb), 0.12);
 }
 
 .settings-tabs .nav-link.active {
-  font-weight: 600;
+  background: var(--app-surface);
+  color: var(--app-primary);
+  box-shadow: var(--app-shadow);
+}
+
+.settings-tabs .nav-link.active svg {
+  color: var(--app-primary);
+}
+
+.settings-tabs .nav-link:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 1px;
+}
+
+@media (max-width: 575.98px) {
+  .settings-tabs {
+    width: 100%;
+  }
+
+  .settings-tabs .nav-item {
+    flex: 1 0 auto;
+  }
+
+  .settings-tabs .nav-link {
+    width: 100%;
+    justify-content: center;
+    padding: 0 0.85rem;
+  }
+}
+
+/* Settings page: roomy on desktop, compact on phones. */
+.settings-form {
+  padding: 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .settings-form {
+    padding: 1rem;
+  }
+
+  .settings-save {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  /* Nested Customize/Preview switch sits right under the main tabs; keep it tight. */
+  .settings-tabs + [role='tabpanel'] .cz-tabs {
+    margin-top: 0;
+  }
+
+  .settings-tabs .nav-link {
+    font-size: 0.9rem;
+    min-height: 40px;
+    gap: 0.4rem;
+  }
 }
