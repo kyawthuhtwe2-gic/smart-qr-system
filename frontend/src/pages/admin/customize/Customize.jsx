@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, LayoutTemplate, LoaderCircle, Palette, Monitor, RotateCcw, Save, SlidersHorizontal, Smartphone, Tablet } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getMenuTheme, updateMenuTheme } from '../../../api/menuTheme';
@@ -78,7 +78,8 @@ function ScaledFrame({ width, height, maxScale = 1, device, children }) {
   useLayoutEffect(() => {
     const measure = () => {
       const available = wrapRef.current ? wrapRef.current.clientWidth : width;
-      setScale(Math.min(maxScale, available / width));
+      const next = Math.min(maxScale, available / width);
+      setScale((prev) => (Math.abs(prev - next) < 0.005 ? prev : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -108,6 +109,7 @@ export default function Customize({ embedded = false }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
+  const previewTheme = useDeferredValue(theme);
 
   useEffect(() => {
     let active = true;
@@ -259,7 +261,7 @@ export default function Customize({ embedded = false }) {
           </div>
           <div className="cz-frame-wrap">
             <ScaledFrame width={width} height={height} maxScale={maxScale} device={viewport}>
-              <MenuView shop={shop} table={{ table_number: 'Table 01' }} categories={SAMPLE_CATEGORIES} theme={theme} preview />
+              <MenuView shop={shop} table={{ table_number: 'Table 01' }} categories={SAMPLE_CATEGORIES} theme={previewTheme} preview />
             </ScaledFrame>
           </div>
           <p className="text-secondary small mt-2 mb-0">Preview uses sample items. Your real items appear for customers.</p>

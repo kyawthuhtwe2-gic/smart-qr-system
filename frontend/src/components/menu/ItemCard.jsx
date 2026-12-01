@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Star, Package } from 'lucide-react';
 import { formatPrice } from '../../utils/format';
 
-export default function ItemCard({ item, currency, design = 'grid' }) {
+function ItemCard({ item, currency, design = 'grid' }) {
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = item.image_url && !imageFailed;
   const overlayPrice = design === 'showcase';
@@ -36,3 +36,5 @@ export default function ItemCard({ item, currency, design = 'grid' }) {
     </article>
   );
 }
+
+export default memo(ItemCard);

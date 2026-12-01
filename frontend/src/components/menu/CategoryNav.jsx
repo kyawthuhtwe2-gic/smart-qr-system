@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { useEffect, useRef } from 'react';
 
-export default function CategoryNav({ categories, activeId, onSelect }) {
+function CategoryNav({ categories, activeId, onSelect }) {
   const activeRef = useRef(null);
 
   useEffect(() => {
@@ -30,3 +31,5 @@ export default function CategoryNav({ categories, activeId, onSelect }) {
     </nav>
   );
 }
+
+export default memo(CategoryNav);

@@ -89,9 +89,11 @@
 
 /* ---- Theme switch transition (class is present only while toggling) ------ */
 html.theme-transition,
-html.theme-transition *,
-html.theme-transition *::before,
-html.theme-transition *::after {
+html.theme-transition body,
+html.theme-transition .card,
+html.theme-transition .app-sidebar,
+html.theme-transition .app-topbar,
+html.theme-transition .pm-page {
   transition:
     background-color var(--app-ease),
     color var(--app-ease),

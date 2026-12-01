@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
 
-export default function MenuHeader({ shop, tableNumber }) {
+function MenuHeader({ shop, tableNumber }) {
   return (
     <header className="pm-header">
       <div className="pm-theme">
@@ -36,3 +37,5 @@ export default function MenuHeader({ shop, tableNumber }) {
     </header>
   );
 }
+
+export default memo(MenuHeader);
