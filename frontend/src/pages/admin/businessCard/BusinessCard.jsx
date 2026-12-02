@@ -173,7 +173,6 @@ function BusinessCard({ shop }) {
                 <span className="bc-head-icon" aria-hidden="true"><IdCard size={17} className="text-primary" /></span>
                 <div className="min-w-0">
                   <h2 className="bc-title">Business card</h2>
-                  <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
                 </div>
               </div>
 
