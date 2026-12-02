@@ -12,12 +12,12 @@ export const CARD = {
   safe: 38, // safe margin inside the trim line
 };
 
-export const COLORS = { navy: '#0F172A', emerald: '#10B981', white: '#FFFFFF', gray: '#F1F5F9' };
+export const COLORS = { navy: '#0F172A', emerald: '#10B981', white: '#FFFFFF', gray: '#F1F5F9', charcoal: '#3F3F41' };
 
 /** Default card colors per face. Users can override bg + text. */
 export const DEFAULT_THEME = {
-  front: { bg: COLORS.navy, text: COLORS.white },
-  back: { bg: COLORS.gray, text: COLORS.navy },
+  front: { bg: COLORS.charcoal, text: COLORS.white },
+  back: { bg: COLORS.charcoal, text: COLORS.white },
 };
 
 /** Blend hex color `a` toward `b` by t (0..1). */
