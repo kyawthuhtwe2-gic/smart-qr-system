@@ -170,10 +170,10 @@ function BusinessCard({ shop }) {
           <div className="card bc-controls">
             <div className="card-body settings-form">
               <div className="bc-head">
-                <span className="bc-head-icon" aria-hidden="true"><IdCard size={17} className="text-primary" /></span>
-                <div className="min-w-0">
-                  <h2 className="bc-title">Business card</h2>
-                </div>
+                <h2 className="h6 card-title-ic text-secondary text-uppercase mb-0">
+                  <IdCard size={17} className="text-primary" aria-hidden="true" />
+                  Business card
+                </h2>
               </div>
 
               <div className="bc-section">

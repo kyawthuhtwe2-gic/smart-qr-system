@@ -33,16 +33,25 @@ const SAMPLE_CATEGORIES = [
 
 const VIEWPORT_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
 
-function SectionHead({ icon: Icon, title, hint }) {
+function SectionHead({ icon: Icon, title, hint, standard = false }) {
   return (
-    <div className="cz-head">
-      <span className="cz-head-icon" aria-hidden="true">
-        <Icon size={18} />
-      </span>
-      <div className="min-w-0">
-        <h2 className="cz-head-title">{title}</h2>
-        {hint && <p className="cz-head-hint">{hint}</p>}
-      </div>
+    <div className={`cz-head${standard ? ' cz-head-standard' : ''}`}>
+      {standard ? (
+        <h2 className="h6 card-title-ic text-secondary text-uppercase mb-0">
+          <Icon size={17} className="text-primary" aria-hidden="true" />
+          {title}
+        </h2>
+      ) : (
+        <>
+          <span className="cz-head-icon" aria-hidden="true">
+            <Icon size={18} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="cz-head-title">{title}</h2>
+            {hint && <p className="cz-head-hint">{hint}</p>}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -188,7 +197,7 @@ export default function Customize({ embedded = false }) {
       <div className={`cz-layout cz-show-${tab}`}>
         <form onSubmit={handleSave} noValidate className="card cz-panel">
           <div className="card-body p-4">
-            <SectionHead icon={LayoutTemplate} title="Design" />
+            <SectionHead icon={LayoutTemplate} title="Design" standard />
             <div className="cz-designs" role="radiogroup" aria-label="Menu design">
               {DESIGNS.map((design) => {
                 const selected = theme.design === design.value;
