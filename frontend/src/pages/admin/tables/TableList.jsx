@@ -199,7 +199,6 @@ export default function TableList() {
                   <th className="col-no">No</th>
                   <th>QR Code</th>
                   <th className="col-status">Status</th>
-                  <th className="col-link">QR Code / Menu Link</th>
                   <th className="col-actions text-end">Actions</th>
                 </tr>
               </thead>
@@ -213,23 +212,23 @@ export default function TableList() {
                     <td data-label="Status">
                       <StatusBadge on={table.is_active} onClick={() => toggleActive(table)} title="Click to toggle. Inactive tables reject QR scans." />
                     </td>
-                    <td data-label="Menu link" className="cell-link">
-                      <div className="d-flex align-items-center gap-1 menu-link-cell">
-                        <a href={table.menu_url} target="_blank" rel="noopener noreferrer" className="text-truncate" title={table.menu_url}>
-                          {table.menu_url}
+                    <td data-label="" className="text-end text-nowrap cell-actions">
+                      <div className="d-inline-flex gap-2">
+                        <a
+                          href={table.menu_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-outline-secondary btn-sm btn-icon"
+                          aria-label={`Open menu link for ${table.table_number}`}
+                          title={`Open menu link for ${table.table_number}`}
+                        >
+                          <ExternalLink size={17} aria-hidden="true" />
                         </a>
-                        <ExternalLink size={14} className="flex-shrink-0 text-secondary" aria-hidden="true" />
                         <IconButton
                           icon={copiedId === table.id ? Check : Copy}
                           label={`Copy menu link for ${table.table_number}`}
-                          size={15}
-                          className="flex-shrink-0"
                           onClick={() => copyLink(table)}
                         />
-                      </div>
-                    </td>
-                    <td data-label="" className="text-end text-nowrap cell-actions">
-                      <div className="d-inline-flex gap-2">
                         <IconButton icon={Eye} label={`Preview QR for ${table.table_number}`} variant="primary" onClick={() => setPreview(table)} />
                         <IconButton
                           icon={printingId === table.id ? LoaderCircle : Printer}

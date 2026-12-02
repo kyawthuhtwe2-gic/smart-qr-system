@@ -39,7 +39,7 @@ export default function QrPreviewModal({ table, onClose }) {
           <div className="modal-content">
             <div className="modal-header">
               <h2 className="modal-title h5" id="qr-modal-title">
-                {table.table_number}
+                QR Code
               </h2>
               <button type="button" className="btn-close" aria-label="Close" onClick={onClose} />
             </div>
