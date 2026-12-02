@@ -188,21 +188,7 @@
   }
 }
 
-/* Controls on the left, front and back cards on the right (stacked on narrow screens). */
-.bc-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-@media (min-width: 992px) {
-  .bc-layout {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-  }
-
-  .bc-controls {
-    position: sticky;
-    top: 1rem;
-  }
+/* Controls on top, front and back cards below at full page width. */
+.bc-cards {
+  width: 100%;
 }

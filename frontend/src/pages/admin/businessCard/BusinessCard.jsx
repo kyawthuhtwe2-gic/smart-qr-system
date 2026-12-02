@@ -40,8 +40,8 @@ function BusinessCard({ shop }) {
   const [qr, setQr] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [guides, setGuides] = useState(true);
-  const [withBleed, setWithBleed] = useState(true);
+  const guides = false; // trim/safe guides are no longer shown
+  const withBleed = true; // PNG download keeps the 0.125 in bleed
   const [savedTheme, setSavedTheme] = useState(loadTheme); // last saved colors
   const [theme, setTheme] = useState(savedTheme); // colors being edited
   const [busy, setBusy] = useState('');
@@ -221,23 +221,6 @@ function BusinessCard({ shop }) {
                   <RotateCcw size={16} aria-hidden="true" />
                   Reset
                 </button>
-              </div>
-            </div>
-
-            <div className="bc-section bc-options">
-              <div className="form-check form-switch">
-                <input id="bc-guides" type="checkbox" role="switch" className="form-check-input" checked={guides} onChange={(e) => setGuides(e.target.checked)} />
-                <label htmlFor="bc-guides" className="form-check-label">
-                  Show trim / safe guides
-                  <span className="bc-hint">Preview only. Never printed or exported.</span>
-                </label>
-              </div>
-              <div className="form-check form-switch">
-                <input id="bc-bleed" type="checkbox" role="switch" className="form-check-input" checked={withBleed} onChange={(e) => setWithBleed(e.target.checked)} />
-                <label htmlFor="bc-bleed" className="form-check-label">
-                  Export with 0.125 in bleed
-                  <span className="bc-hint">Extra edge so cutting leaves no white line.</span>
-                </label>
               </div>
             </div>
           </div>
