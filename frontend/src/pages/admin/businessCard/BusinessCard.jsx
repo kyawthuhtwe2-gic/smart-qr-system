@@ -106,22 +106,14 @@ function BusinessCard({ shop }) {
     });
   }, []);
 
-  // Save the edited colors (this browser only).
-  const handleSaveColors = () => {
+  // Save the selected QR target and edited colors in this browser.
+  const handleSave = () => {
     try {
       localStorage.setItem(THEME_KEY, JSON.stringify(theme));
-      setSavedTheme(theme);
-      toast.success('Card colors saved.');
-    } catch {
-      toast.error('Could not save: browser storage is blocked.');
-    }
-  };
-
-  const handleSaveTable = () => {
-    try {
       localStorage.setItem(QR_TABLE_KEY, tableId);
+      setSavedTheme(theme);
       setSavedTableId(tableId);
-      toast.success('QR target saved.');
+      toast.success('Business card settings saved.');
     } catch {
       toast.error('Could not save: browser storage is blocked.');
     }
@@ -193,6 +185,7 @@ function BusinessCard({ shop }) {
 
   const setColor = (side, key) => (e) => setTheme((t) => ({ ...t, [side]: { ...t[side], [key]: e.target.value } }));
   const dirty = !sameTheme(theme, savedTheme);
+  const tableDirty = tableId !== savedTableId;
   const isDefault = sameTheme(theme, DEFAULT_THEME);
 
   const handleDownload = async () => {
@@ -251,10 +244,6 @@ function BusinessCard({ shop }) {
                     <option key={t.id} value={t.id}>{t.table_number}</option>
                   ))}
                 </select>
-                <button type="button" className="btn btn-primary btn-ic mt-2" onClick={handleSaveTable} disabled={!tableId || tableId === savedTableId}>
-                  <Save size={16} aria-hidden="true" />
-                  Save
-                </button>
               </div>
 
               <div className="bc-section">
@@ -279,7 +268,7 @@ function BusinessCard({ shop }) {
                   </div>
                 ))}
                 <div className="bc-color-actions">
-                  <button type="button" className="btn btn-primary btn-ic" onClick={handleSaveColors} disabled={!dirty}>
+                  <button type="button" className="btn btn-primary btn-ic" onClick={handleSave} disabled={!dirty && !tableDirty}>
                     <Save size={16} aria-hidden="true" />
                     Save
                   </button>
