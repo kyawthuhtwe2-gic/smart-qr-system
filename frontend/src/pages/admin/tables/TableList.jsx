@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, CircleCheck, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Check, CircleCheck, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../api/tables';
 import { qrFilename } from '../../../utils/qr';
@@ -19,6 +19,8 @@ import Pagination from '../../../components/common/Pagination';
 import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 
+const DEFAULT_SORT = 'table_number:asc';
+
 const FILTERS = [
   { key: 'search', label: 'QR code name', type: 'text', pinned: true, placeholder: 'Search QR codes name' },
   {
@@ -32,9 +34,22 @@ const FILTERS = [
       { value: '0', label: 'Inactive' },
     ],
   },
+  {
+    key: 'sort',
+    label: 'Sort',
+    icon: ArrowUpDown,
+    type: 'select',
+    empty: DEFAULT_SORT,
+    options: [
+      { value: 'table_number:asc', label: 'Name A–Z' },
+      { value: 'table_number:desc', label: 'Name Z–A' },
+      { value: 'created_at:desc', label: 'Newest first' },
+      { value: 'created_at:asc', label: 'Oldest first' },
+    ],
+  },
 ];
 
-const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 6;
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 6;
 
 export default function TableList() {
   const toast = useToast();
@@ -43,6 +58,7 @@ export default function TableList() {
   const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
@@ -61,7 +77,8 @@ export default function TableList() {
     setLoading(true);
     setError('');
     try {
-      const params = { page, per_page: PAGE_SIZE };
+      const [sort_by, sort_dir] = sort.split(':');
+      const params = { page, per_page: PAGE_SIZE, sort_by, sort_dir };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -74,7 +91,7 @@ export default function TableList() {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, status]);
+  }, [page, debouncedSearch, status, sort]);
 
   useEffect(() => {
     load();
@@ -174,9 +191,9 @@ export default function TableList() {
 
       <FilterBar
         filters={FILTERS}
-        values={{ search, status }}
+        values={{ search, status, sort }}
         onChange={(key, v) => {
-          (key === 'search' ? setSearch : setStatus)(v);
+          ({ search: setSearch, status: setStatus, sort: setSort })[key](v);
           setPage(1);
         }}
       />

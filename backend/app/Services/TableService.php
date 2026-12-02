@@ -24,7 +24,7 @@ class TableService
             $query->where('is_active', $filters['is_active']);
         }
 
-        return $query->orderBy('table_number')->orderBy('id')->paginate($filters['per_page'] ?? 15);
+        return $query->orderBy($filters['sort_by'] ?? 'table_number', $filters['sort_dir'] ?? 'asc')->orderBy('id')->paginate($filters['per_page'] ?? 15);
     }
 
     /**

@@ -130,6 +130,17 @@ class TableApiTest extends TestCase
         $this->getJson('/api/v1/tables?search=%25')->assertOk()->assertJsonCount(0, 'data');
     }
 
+    public function test_list_sorting(): void
+    {
+        $this->actingAsAdmin();
+        ShopTable::factory()->create(['table_number' => 'A']);
+        ShopTable::factory()->create(['table_number' => 'B']);
+
+        $this->getJson('/api/v1/tables')->assertOk()->assertJsonPath('data.0.table_number', 'A');
+        $this->getJson('/api/v1/tables?sort_by=table_number&sort_dir=desc')->assertOk()->assertJsonPath('data.0.table_number', 'B');
+        $this->getJson('/api/v1/tables?sort_by=token')->assertStatus(422);
+    }
+
     public function test_activate_and_deactivate_table(): void
     {
         $this->actingAsAdmin();

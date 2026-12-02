@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CircleCheck, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CircleCheck, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
 import { deleteCategory, listCategories, updateCategory } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -16,6 +16,8 @@ import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 import CategoryForm from './CategoryForm';
 
+const DEFAULT_SORT = 'sort_order:asc';
+
 const FILTERS = [
   { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search categories' },
   {
@@ -29,9 +31,23 @@ const FILTERS = [
       { value: '0', label: 'Inactive' },
     ],
   },
+  {
+    key: 'sort',
+    label: 'Sort',
+    icon: ArrowUpDown,
+    type: 'select',
+    empty: DEFAULT_SORT,
+    options: [
+      { value: 'sort_order:asc', label: 'Category order' },
+      { value: 'name:asc', label: 'Name A–Z' },
+      { value: 'name:desc', label: 'Name Z–A' },
+      { value: 'created_at:desc', label: 'Newest first' },
+      { value: 'created_at:asc', label: 'Oldest first' },
+    ],
+  },
 ];
 
-const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
 
 export default function CategoryList() {
   const toast = useToast();
@@ -40,6 +56,7 @@ export default function CategoryList() {
   const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
@@ -53,7 +70,8 @@ export default function CategoryList() {
     setLoading(true);
     setError('');
     try {
-      const params = { page, per_page: PAGE_SIZE, sort_by: 'sort_order', sort_dir: 'asc' };
+      const [sort_by, sort_dir] = sort.split(':');
+      const params = { page, per_page: PAGE_SIZE, sort_by, sort_dir };
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
@@ -66,7 +84,7 @@ export default function CategoryList() {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, status]);
+  }, [page, debouncedSearch, status, sort]);
 
   useEffect(() => {
     load();
@@ -131,9 +149,9 @@ export default function CategoryList() {
 
       <FilterBar
         filters={FILTERS}
-        values={{ search, status }}
+        values={{ search, status, sort }}
         onChange={(key, v) => {
-          (key === 'search' ? setSearch : setStatus)(v);
+          ({ search: setSearch, status: setStatus, sort: setSort })[key](v);
           setPage(1);
         }}
       />
