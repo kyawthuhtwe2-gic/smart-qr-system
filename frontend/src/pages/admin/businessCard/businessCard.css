@@ -273,3 +273,12 @@
 .bc-card-item[hidden] {
   display: none !important;
 }
+
+/* Download and print icons, top right of the cards column. */
+.bc-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}

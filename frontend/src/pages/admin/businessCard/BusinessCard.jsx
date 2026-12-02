@@ -173,14 +173,6 @@ function BusinessCard({ shop }) {
                 <h2 className="bc-title">Business card</h2>
                 <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
               </div>
-              <div className="d-flex gap-2 flex-shrink-0">
-                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
-                  {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
-                </button>
-                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
-                  {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
-                </button>
-              </div>
             </div>
 
             <div className="bc-section">
@@ -227,9 +219,17 @@ function BusinessCard({ shop }) {
           </div>
 
           <div className="bc-cards">
+            <div className="bc-actions">
+            <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
+              {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
+            </button>
+            <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
+              {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
+            </button>
+            </div>
             {[
-              { side: 'Front', el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
-              { side: 'Back', el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
+              { side: 'Front', el: <CardBack ref={frontRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.front} /> },
+              { side: 'Back', el: <CardFront ref={backRef} shop={shop} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.back} /> },
             ].map(({ side, el }) => (
               <div key={side} className="mb-3 bc-card-item" hidden={activeSide !== side}>
                 <div className="d-flex justify-content-center align-items-center mb-2">
