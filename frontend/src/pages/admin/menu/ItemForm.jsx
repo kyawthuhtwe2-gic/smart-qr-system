@@ -94,20 +94,10 @@ export default function ItemForm({ id = null, defaultCategoryId = '', onClose, o
   return (
     <FormDialog title={editing ? 'Edit item' : 'Add item'} size="lg" loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
-      <FormField label="Category" name="category_id" as="select" value={form.category_id} onChange={handleChange} errors={errors} required>
-        <option value="">Select a category</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </FormField>
-      <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
-      <FormField label="Description" name="description" as="textarea" rows={3} value={form.description} onChange={handleChange} errors={errors} maxLength={2000} />
-      <FormField label="Price" name="price" type="number" step="0.01" min="0" value={form.price} onChange={handleChange} errors={errors} required />
       <ImageField
         label="Item image"
         name="image"
+        centered
         currentUrl={currentImage}
         file={file}
         removed={removeImage}
@@ -120,9 +110,26 @@ export default function ItemForm({ id = null, defaultCategoryId = '', onClose, o
         onRemove={() => setRemoveImage(true)}
         errors={errors}
       />
+      <FormField label="Category" name="category_id" as="select" value={form.category_id} onChange={handleChange} errors={errors} required>
+        <option value="">Select a category</option>
+        {categories.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </FormField>
+      <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={255} required />
+      <FormField label="Description" name="description" as="textarea" rows={3} value={form.description} onChange={handleChange} errors={errors} maxLength={2000} />
+      <FormField label="Price" name="price" type="number" step="0.01" min="0" value={form.price} onChange={handleChange} errors={errors} required />
       <FormField label="Sort order" name="sort_order" type="number" min="0" value={form.sort_order} onChange={handleChange} errors={errors} help="Lower numbers appear first within the category. Leave empty to add at the end." />
-      <CheckField label="Available (shown to customers)" name="is_available" checked={form.is_available} onChange={handleChange} />
-      <CheckField label="Featured" name="is_featured" checked={form.is_featured} onChange={handleChange} />
+      <div className="row g-2">
+        <div className="col-6">
+          <CheckField label="Available" name="is_available" checked={form.is_available} onChange={handleChange} />
+        </div>
+        <div className="col-6">
+          <CheckField label="Featured" name="is_featured" checked={form.is_featured} onChange={handleChange} />
+        </div>
+      </div>
     </FormDialog>
   );
 }

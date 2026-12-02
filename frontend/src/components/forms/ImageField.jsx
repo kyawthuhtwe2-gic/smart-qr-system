@@ -8,7 +8,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
  * Image picker with preview. `currentUrl` is the saved image; choosing a file replaces it,
  * and "Remove" asks the parent to clear it. Client checks are a convenience: the API re-validates.
  */
-export default function ImageField({ label, name, currentUrl, file, removed, onFile, onRemove, errors = {} }) {
+export default function ImageField({ label, name, currentUrl, file, removed, onFile, onRemove, errors = {}, centered = false }) {
   const [preview, setPreview] = useState('');
   const [localError, setLocalError] = useState('');
   const error = localError || errors[name]?.[0];
@@ -37,7 +37,7 @@ export default function ImageField({ label, name, currentUrl, file, removed, onF
   const shown = preview || (!removed && currentUrl) || '';
 
   return (
-    <div className="mb-3 image-field">
+    <div className={`mb-3 image-field${centered ? ' image-field-center' : ''}`}>
       <div className="form-label">{label}</div>
       <div className="image-preview">
         {shown ? (
