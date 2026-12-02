@@ -30,7 +30,7 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  color: var(--app-primary);
+  color: var(--bs-secondary-color);
   background: rgb(var(--app-primary-rgb) / 12%);
 }
 
@@ -84,18 +84,18 @@
 }
 
 /* Color rows: side name + two swatch chips. */
-.bc-color-row {
-  display: grid;
-  grid-template-columns: 3.5rem 1fr 1fr;
-  align-items: center;
-  gap: 0.6rem;
+.bc-color-group + .bc-color-group {
+  margin-top: 1rem;
 }
 
-.bc-color-row + .bc-color-row {
-  margin-top: 0.6rem;
+.bc-color-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
 }
 
 .bc-side {
+  margin: 0 0 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -181,13 +181,6 @@
     padding: 1rem;
   }
 
-  .bc-color-row {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .bc-side {
-    grid-column: 1 / -1;
-  }
 }
 
 .bc-unsaved {

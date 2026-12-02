@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, CreditCard, Download, LoaderCircle, Palette, Printer, QrCode, RotateCcw, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CreditCard, Download, IdCard, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
@@ -170,7 +170,7 @@ function BusinessCard({ shop }) {
           <div className="card bc-controls">
             <div className="card-body settings-form">
               <div className="bc-head">
-                <span className="bc-head-icon" aria-hidden="true"><CreditCard size={22} /></span>
+                <span className="bc-head-icon" aria-hidden="true"><IdCard size={22} /></span>
                 <div className="min-w-0">
                   <h2 className="bc-title">Business card</h2>
                   <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
@@ -178,10 +178,6 @@ function BusinessCard({ shop }) {
               </div>
 
               <div className="bc-section">
-                <h3 className="h6 card-title-ic text-secondary text-uppercase mb-3">
-                  <QrCode size={17} aria-hidden="true" />
-                  QR code
-                </h3>
                 <label htmlFor="bc-table" className="form-label">QR points to</label>
                 <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
                   {!tables.length && <option value="">No active QR code</option>}
@@ -192,26 +188,22 @@ function BusinessCard({ shop }) {
               </div>
 
               <div className="bc-section">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h3 className="h6 card-title-ic text-secondary text-uppercase mb-0">
-                    <Palette size={17} aria-hidden="true" />
-                    Colors
-                  </h3>
-                  {dirty && <span className="bc-unsaved">Unsaved changes</span>}
-                </div>
+                {dirty && <div className="d-flex justify-content-end mb-2"><span className="bc-unsaved">Unsaved changes</span></div>}
                 {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
-                  <div key={side} className="bc-color-row">
-                    <span className="bc-side">{label}</span>
-                    {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
-                      <label key={key} className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
-                        <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
-                        <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
-                        <span className="bc-swatch-text">
-                          <span className="bc-swatch-name">{name}</span>
-                          <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
-                        </span>
-                      </label>
-                    ))}
+                  <div key={side} className="bc-color-group">
+                    <h3 className="bc-side">{label}</h3>
+                    <div className="bc-color-fields">
+                      {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
+                        <label key={key} className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
+                          <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
+                          <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
+                          <span className="bc-swatch-text">
+                            <span className="bc-swatch-name">{name}</span>
+                            <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
                 ))}
                 <div className="bc-color-actions">
