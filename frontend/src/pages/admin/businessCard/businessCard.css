@@ -108,15 +108,29 @@
 }
 
 .bc-color-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.bc-color-field .form-label {
+  margin-bottom: 0.5rem;
 }
 
 .bc-side {
   margin: 0 0 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.bc-color {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bc-color .form-control-color {
+  flex: 0 0 52px;
+  width: 52px;
+  padding: 0.25rem;
 }
 
 .bc-swatch {
@@ -206,14 +220,16 @@
 
 .bc-color-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
 }
 
 @media (max-width: 575.98px) {
   .bc-color-actions .btn {
-    flex: 1;
+    flex: 1 1 140px;
     min-height: 44px;
+    justify-content: center;
   }
 }
 

@@ -28,6 +28,46 @@ function loadTheme() {
 
 const sameTheme = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Label + color picker + editable hex input. Hex commits only when valid (#rrggbb). */
+function ColorField({ id, label, ariaLabel, value, onChange }) {
+  const [draft, setDraft] = useState(value);
+
+  // Keep the text in sync when the value changes elsewhere (picker, reset).
+  useEffect(() => setDraft(value), [value]);
+
+  const handleText = (e) => {
+    let v = e.target.value.trim();
+    if (v && !v.startsWith('#')) {
+      v = `#${v}`;
+    }
+    setDraft(v);
+    if (HEX.test(v)) {
+      onChange({ target: { value: v.toLowerCase() } });
+    }
+  };
+
+  const invalid = !HEX.test(draft);
+
+  return (
+    <div className="bc-color-field">
+      <label htmlFor={id} className="form-label">{label}</label>
+      <div className="bc-color">
+        <input type="color" className="form-control form-control-color" value={value} onChange={onChange} aria-label={`${ariaLabel} picker`} />
+        <input
+          type="text"
+          id={id}
+          className={`form-control${invalid ? ' is-invalid' : ''}`}
+          value={draft}
+          maxLength={7}
+          spellCheck={false}
+          onChange={handleText}
+          onBlur={() => setDraft(value)}
+        />
+      </div>
+    </div>
+  );
+}
+
 function BusinessCard({ shop }) {
   const toast = useToast();
   const frontRef = useRef(null);
@@ -194,7 +234,7 @@ function BusinessCard({ shop }) {
                   </span>
                   <div className="min-w-0">
                     <h2 className="bc-appearance-title">Appearance</h2>
-                    <p className="bc-appearance-hint">Colors for the front and back of your business card.</p>
+                    <p className="bc-appearance-hint">Colors for the front and back of the card.</p>
                   </div>
                 </div>
                 {dirty && <div className="d-flex justify-content-end mb-2"><span className="bc-unsaved">Unsaved changes</span></div>}
@@ -203,14 +243,7 @@ function BusinessCard({ shop }) {
                     <h3 className="bc-side">{label}</h3>
                     <div className="bc-color-fields">
                       {[['text', 'Primary color'], ['bg', 'Background color']].map(([key, name]) => (
-                      <div key={key} className="bc-color-field">
-                        <span className="bc-swatch-name">{name}</span>
-                        <label className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
-                          <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
-                          <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
-                          <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
-                        </label>
-                      </div>
+                      <ColorField key={key} id={`bc-${side}-${key}`} label={name} ariaLabel={`${label} ${name.toLowerCase()}`} value={theme[side][key]} onChange={setColor(side, key)} />
                       ))}
                     </div>
                   </div>
