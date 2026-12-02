@@ -27,7 +27,7 @@ A QR-code for shops. Every table gets its own QR code. Customers scan it and bro
 - Items: create, edit, set availability, mark featured.
 - QR Codes (one per table, counter or shelf): create, edit, change status, preview, print, download, regenerate.
 - Settings, in three tabs:
-  - **General info**: shop name, description, logo, address (3 lines), phone, currency, shop active.
+  - **Profile**: shop name, description, logo, address (3 lines), phone, currency, shop active.
   - **Business card**: two-sided 3.5 × 2 in card (300 DPI) built from shop settings with a real menu QR code. Editable colors with Save and Reset, print, and PNG download with optional 0.125 in bleed.
   - **Customize**: design (Modern Grid, List View, Modern Showcase), colors, font and card style. Live preview in Mobile, Tablet and Desktop device frames.
 - Secure login, password reset.
@@ -220,7 +220,7 @@ Base path: `/api/v1`
 |---|---|
 | `Composer dependencies require a PHP version ">= 8.4.1"` | PHP too old. Backend image must be `php:8.4-cli-alpine` or newer. Run `docker compose build --no-cache backend`. |
 | Backend container keeps restarting | Run `docker compose logs backend`. Check `backend/.env` has `APP_KEY`, `DB_PASSWORD`, `ADMIN_PASSWORD`. |
-| Business card shows a letter, not the logo | Upload a logo in Settings > General info, save, then reload. The backend must be running so `/settings/shop/logo` works. |
+| Business card shows a letter, not the logo | Upload a logo in Settings > Profile, save, then reload. The backend must be running so `/settings/shop/logo` works. |
 | Business card colors reset | Colors live in browser storage. Another browser, device or cleared site data starts from the defaults. |
 | Frontend change not showing | Docker frontend needs rebuild, or use `run.bat frontend`. |
 | Login or CORS error | `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS` must match the frontend URL. |

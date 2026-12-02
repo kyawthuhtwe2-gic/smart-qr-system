@@ -15,7 +15,7 @@ const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
 
 const TABS = [
-  { id: 'general', label: 'General info', icon: Store },
+  { id: 'general', label: 'Profile', icon: Store },
   { id: 'card', label: 'Business card', icon: IdCard },
   { id: 'customize', label: 'Customize', icon: Paintbrush },
 ];

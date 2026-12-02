@@ -37,7 +37,7 @@ src/
 ├── layouts/      AdminLayout, AuthLayout
 ├── pages/
 │   ├── admin/    dashboard, categories, menu (items), tables (QR codes),
-│   │             settings (tabs: General info, Business card, Customize),
+│   │             settings (tabs: Profile, Business card, Customize),
 │   │             businessCard, customize
 │   ├── auth/     login, forgot and reset password
 │   └── public/   customer menu (/menu/:token)
@@ -58,7 +58,7 @@ Convention: Page → Component → Service (`src/api`) → Backend API.
 | `/admin/categories` | Categories |
 | `/admin/items` | Items |
 | `/admin/tables` | QR Codes |
-| `/admin/settings` | Settings (General info, Business card, Customize) |
+| `/admin/settings` | Settings (Profile, Business card, Customize) |
 | `/admin/customize` | Redirects to `/admin/settings` |
 
 ## Notes

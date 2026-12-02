@@ -11,7 +11,7 @@ For shop owners and staff. No technical knowledge needed.
 - [Items](#items)
 - [QR Codes](#qr-codes)
 - [Settings](#settings)
-  - [General info](#general-info)
+  - [Profile](#profile)
   - [Business card](#business-card)
   - [Customize](#customize)
 - [What customers see](#what-customers-see)
@@ -103,9 +103,9 @@ Renaming a QR code keeps the same code. Deleting it, or regenerating its token, 
 
 ## Settings
 
-Open **Settings**. It has three tabs: **General info**, **Business card** and **Customize**.
+Open **Settings**. It has three tabs: **Profile**, **Business card** and **Customize**.
 
-### General info
+### Profile
 
 Your shop details, shown to customers at the top of the menu.
 
@@ -125,7 +125,7 @@ Click **Save settings** to apply. Empty fields are not shown to customers.
 
 Makes a printable two-sided business card from your shop details.
 
-The card uses your **saved** settings. Save General info first, then open this tab.
+The card uses your **saved** settings. Save Profile first, then open this tab.
 
 **Front**: logo, shop name, description, "Scan. Explore. Enjoy." and a QR code.
 **Back**: shop name, description, address, phone and currency. Empty fields are left out.
@@ -186,13 +186,13 @@ Only **active** categories and **available** items are shown.
 ## Common questions
 
 **The customer sees "invalid" after scanning.**
-The QR code is inactive, the shop is not active, or the code was deleted or regenerated. Check **QR Codes** and **Settings > General info**.
+The QR code is inactive, the shop is not active, or the code was deleted or regenerated. Check **QR Codes** and **Settings > Profile**.
 
 **My changes do not show.**
 Click Save. Customers see changes right away, but they may need to refresh their page.
 
 **The business card shows a letter instead of my logo.**
-Upload a logo in **General info** and save. If it still fails, reload the page.
+Upload a logo in **Profile** and save. If it still fails, reload the page.
 
 **My card colors are gone.**
 Colors are saved per browser. Clearing browser data or using another device resets them.
