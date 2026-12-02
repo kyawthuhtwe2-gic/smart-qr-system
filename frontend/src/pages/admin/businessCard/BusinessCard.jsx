@@ -229,10 +229,10 @@ function BusinessCard({ shop }) {
                 </h2>
                 <div className="bc-actions">
                   <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
-                    {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
+                    {busy === 'download' ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Download size={18} aria-hidden="true" />}
                   </button>
                   <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
-                    {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
+                    {busy === 'print' ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Printer size={18} aria-hidden="true" />}
                   </button>
                 </div>
               </div>
