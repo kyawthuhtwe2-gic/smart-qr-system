@@ -167,91 +167,106 @@ function BusinessCard({ shop }) {
 
       {shop && (
         <div className="bc-layout">
-          <div className="card bc-panel mb-3 bc-controls">
-            <div className="bc-head">
-              <span className="bc-head-icon" aria-hidden="true"><CreditCard size={22} /></span>
-              <div className="min-w-0">
-                <h2 className="bc-title">Business card</h2>
-                <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
-              </div>
-            </div>
-
-            <div className="bc-section">
-              <label htmlFor="bc-table" className="bc-label"><QrCode size={14} aria-hidden="true" />QR points to</label>
-              <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
-                {!tables.length && <option value="">No active QR code</option>}
-                {tables.map((t) => (
-                  <option key={t.id} value={t.id}>{t.table_number}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="bc-section">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <span className="bc-label mb-0"><Palette size={14} aria-hidden="true" />Colors</span>
-                {dirty && <span className="bc-unsaved">Unsaved changes</span>}
-              </div>
-              {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
-                <div key={side} className="bc-color-row">
-                  <span className="bc-side">{label}</span>
-                  {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
-                    <label key={key} className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
-                      <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
-                      <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
-                      <span className="bc-swatch-text">
-                        <span className="bc-swatch-name">{name}</span>
-                        <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
-                      </span>
-                    </label>
-                  ))}
+          <div className="card bc-controls">
+            <div className="card-body settings-form">
+              <div className="bc-head">
+                <span className="bc-head-icon" aria-hidden="true"><CreditCard size={22} /></span>
+                <div className="min-w-0">
+                  <h2 className="bc-title">Business card</h2>
+                  <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
                 </div>
-              ))}
-              <div className="bc-color-actions">
-                <button type="button" className="btn btn-primary btn-ic" onClick={handleSaveColors} disabled={!dirty}>
-                  <Save size={16} aria-hidden="true" />
-                  Save
-                </button>
-                <button type="button" className="btn btn-outline-secondary btn-ic" onClick={handleResetColors} disabled={isDefault}>
-                  <RotateCcw size={16} aria-hidden="true" />
-                  Reset
-                </button>
+              </div>
+
+              <div className="bc-section">
+                <h3 className="h6 card-title-ic text-secondary text-uppercase mb-3">
+                  <QrCode size={17} aria-hidden="true" />
+                  QR code
+                </h3>
+                <label htmlFor="bc-table" className="form-label">QR points to</label>
+                <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
+                  {!tables.length && <option value="">No active QR code</option>}
+                  {tables.map((t) => (
+                    <option key={t.id} value={t.id}>{t.table_number}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="bc-section">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <h3 className="h6 card-title-ic text-secondary text-uppercase mb-0">
+                    <Palette size={17} aria-hidden="true" />
+                    Colors
+                  </h3>
+                  {dirty && <span className="bc-unsaved">Unsaved changes</span>}
+                </div>
+                {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
+                  <div key={side} className="bc-color-row">
+                    <span className="bc-side">{label}</span>
+                    {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
+                      <label key={key} className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
+                        <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
+                        <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
+                        <span className="bc-swatch-text">
+                          <span className="bc-swatch-name">{name}</span>
+                          <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                ))}
+                <div className="bc-color-actions">
+                  <button type="button" className="btn btn-primary btn-ic" onClick={handleSaveColors} disabled={!dirty}>
+                    <Save size={16} aria-hidden="true" />
+                    Save
+                  </button>
+                  <button type="button" className="btn btn-outline-secondary btn-ic" onClick={handleResetColors} disabled={isDefault}>
+                    <RotateCcw size={16} aria-hidden="true" />
+                    Reset
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="bc-cards">
-            <div className="bc-actions">
-            <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
-              {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
-            </button>
-            <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
-              {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
-            </button>
-            </div>
-            {[
-              { side: 'Front', el: <CardBack ref={frontRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.front} /> },
-              { side: 'Back', el: <CardFront ref={backRef} shop={shop} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.back} /> },
-            ].map(({ side, el }) => (
-              <div key={side} className="mb-3 bc-card-item" hidden={activeSide !== side}>
-                <div className="d-flex justify-content-center align-items-center mb-2">
-                  <h3 className="small text-secondary text-uppercase mb-0" aria-live="polite">{side}</h3>
-                </div>
-                <div className="bc-slide">
-                  <button type="button" className="btn btn-outline-secondary btn-icon bc-arrow" onClick={() => setActiveSide(side === 'Front' ? 'Back' : 'Front')} aria-label={`Show ${side === 'Front' ? 'back' : 'front'} card`} title={side === 'Front' ? 'Show back' : 'Show front'}>
-                    <ChevronLeft size={22} aria-hidden="true" />
-                  </button>
-                  <div className="bc-face">{el}</div>
-                  <button type="button" className="btn btn-outline-secondary btn-icon bc-arrow" onClick={() => setActiveSide(side === 'Front' ? 'Back' : 'Front')} aria-label={`Show ${side === 'Front' ? 'back' : 'front'} card`} title={side === 'Front' ? 'Show back' : 'Show front'}>
-                    <ChevronRight size={22} aria-hidden="true" />
-                  </button>
-                </div>
+          <div className="bc-cards card">
+            <div className="card-body bc-preview-body">
+              <h2 className="h6 card-title-ic text-secondary text-uppercase mb-3">
+                <CreditCard size={17} aria-hidden="true" />
+                Preview
+              </h2>
+              <div className="bc-actions">
+                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
+                  {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
+                </button>
+                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
+                  {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
+                </button>
               </div>
-            ))}
-            {qr && (
-              <p className="small text-secondary text-break bc-target">
-                QR target: <a href={qr.menu_url} target="_blank" rel="noopener noreferrer">{qr.menu_url}</a>
-              </p>
-            )}
+              {[
+                { side: 'Front', el: <CardBack ref={frontRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.front} /> },
+                { side: 'Back', el: <CardFront ref={backRef} shop={shop} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.back} /> },
+              ].map(({ side, el }) => (
+                <div key={side} className="mb-3 bc-card-item" hidden={activeSide !== side}>
+                  <div className="d-flex justify-content-center align-items-center mb-2">
+                    <h3 className="small text-secondary text-uppercase mb-0" aria-live="polite">{side}</h3>
+                  </div>
+                  <div className="bc-slide">
+                    <button type="button" className="btn btn-outline-secondary btn-icon bc-arrow" onClick={() => setActiveSide(side === 'Front' ? 'Back' : 'Front')} aria-label={`Show ${side === 'Front' ? 'back' : 'front'} card`} title={side === 'Front' ? 'Show back' : 'Show front'}>
+                      <ChevronLeft size={22} aria-hidden="true" />
+                    </button>
+                    <div className="bc-face">{el}</div>
+                    <button type="button" className="btn btn-outline-secondary btn-icon bc-arrow" onClick={() => setActiveSide(side === 'Front' ? 'Back' : 'Front')} aria-label={`Show ${side === 'Front' ? 'back' : 'front'} card`} title={side === 'Front' ? 'Show back' : 'Show front'}>
+                      <ChevronRight size={22} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {qr && (
+                <p className="small text-secondary text-break bc-target">
+                  QR target: <a href={qr.menu_url} target="_blank" rel="noopener noreferrer">{qr.menu_url}</a>
+                </p>
+              )}
+            </div>
           </div>
         </div>
       )}
