@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, LayoutTemplate, LoaderCircle, Palette, Monitor, RotateCcw, Save, SlidersHorizontal, Smartphone, Tablet } from 'lucide-react';
+import { Check, Eye, LoaderCircle, Paintbrush, Palette, Monitor, RotateCcw, Save, SlidersHorizontal, Smartphone, Tablet } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getMenuTheme, updateMenuTheme } from '../../../api/menuTheme';
 import { getShopSettings } from '../../../api/settings';
@@ -197,7 +197,7 @@ export default function Customize({ embedded = false }) {
       <div className={`cz-layout cz-show-${tab}`}>
         <form onSubmit={handleSave} noValidate className="card cz-panel">
           <div className="card-body p-4">
-            <SectionHead icon={LayoutTemplate} title="Design" standard />
+            <SectionHead icon={Paintbrush} title="Customize" standard />
             <div className="cz-designs" role="radiogroup" aria-label="Menu design">
               {DESIGNS.map((design) => {
                 const selected = theme.design === design.value;
