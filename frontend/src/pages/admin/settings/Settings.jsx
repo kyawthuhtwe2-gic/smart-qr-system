@@ -192,7 +192,7 @@ export default function Settings() {
       </div>
 
       {visited.card && (
-        <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'} style={{ maxWidth: 720 }}>
+        <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'}>
           <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} />}</Suspense>
         </div>
       )}
