@@ -13,7 +13,16 @@ import { DEFAULT_THEME, blobToDataUri, cardFilename, downloadBlob, imageToDataUr
 
 /** Business card preview/print panel. `shop` is the saved Settings (single source of truth). */
 const THEME_KEY = 'businessCard:theme';
+const QR_TABLE_KEY = 'businessCard:qrTable';
 const HEX = /^#[0-9a-f]{6}$/i;
+
+function loadSavedTableId() {
+  try {
+    return localStorage.getItem(QR_TABLE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
 
 /** Saved colors from this browser, validated; falls back to defaults. */
 function loadTheme() {
@@ -78,6 +87,8 @@ function BusinessCard({ shop }) {
   const [logoWarning, setLogoWarning] = useState('');
   const [tables, setTables] = useState([]);
   const [tableId, setTableId] = useState('');
+  const [savedTableId, setSavedTableId] = useState(loadSavedTableId);
+  const initialSavedTableId = useRef(savedTableId);
   const [qr, setQr] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -106,6 +117,16 @@ function BusinessCard({ shop }) {
     }
   };
 
+  const handleSaveTable = () => {
+    try {
+      localStorage.setItem(QR_TABLE_KEY, tableId);
+      setSavedTableId(tableId);
+      toast.success('QR target saved.');
+    } catch {
+      toast.error('Could not save: browser storage is blocked.');
+    }
+  };
+
   // Reset: back to the default colors. Save afterwards to keep them.
   const handleResetColors = () => setTheme(DEFAULT_THEME);
 
@@ -122,7 +143,13 @@ function BusinessCard({ shop }) {
         }
         const list = (t.data || []).filter((x) => x.is_active);
         setTables(list);
-        setTableId(list[0] ? String(list[0].id) : '');
+        setTableId((current) => (
+          list.some((x) => String(x.id) === current)
+            ? current
+            : list.some((x) => String(x.id) === initialSavedTableId.current)
+              ? initialSavedTableId.current
+              : list[0] ? String(list[0].id) : ''
+        ));
       })
       .catch((err) => active && setError(parseApiError(err).message))
       .finally(() => active && setLoading(false));
@@ -224,6 +251,10 @@ function BusinessCard({ shop }) {
                     <option key={t.id} value={t.id}>{t.table_number}</option>
                   ))}
                 </select>
+                <button type="button" className="btn btn-primary btn-ic mt-2" onClick={handleSaveTable} disabled={!tableId || tableId === savedTableId}>
+                  <Save size={16} aria-hidden="true" />
+                  Save
+                </button>
               </div>
 
               <div className="bc-section">
