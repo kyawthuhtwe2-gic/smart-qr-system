@@ -13,10 +13,13 @@ export default function Spinner({ fullPage = false, label = 'Loading' }) {
   return <div className="d-flex justify-content-center align-items-center vh-100">{spinner}</div>;
 }
 
-/** Centered loading block for cards and tables. */
-export function LoadingBlock() {
+/**
+ * Loading block centered on both axes of its container.
+ * `page` fills the admin content area (use when the whole page is loading); default suits cards, tables and dialogs.
+ */
+export function LoadingBlock({ page = false }) {
   return (
-    <div className="text-center py-5">
+    <div className={`loading-block${page ? ' loading-block-page' : ''}`}>
       <Spinner />
     </div>
   );

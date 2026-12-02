@@ -905,6 +905,26 @@ body.nav-open {
   overflow: hidden;
 }
 
+/* Loading spinner: centered horizontally and vertically in its container. */
+.loading-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 2rem 0;
+}
+
+/* Whole page loading: fill the content area below the mobile topbar. */
+.loading-block-page {
+  min-height: calc(100vh - 9rem);
+}
+
+@media (min-width: 992px) {
+  .loading-block-page {
+    min-height: calc(100vh - 8rem);
+  }
+}
+
 @media (min-width: 992px) {
   .app-sidebar {
     transform: none;

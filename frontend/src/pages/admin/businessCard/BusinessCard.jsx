@@ -196,7 +196,7 @@ function BusinessCard({ shop }) {
   };
 
   if (loading) {
-    return <LoadingBlock />;
+    return <LoadingBlock page />;
   }
 
   return (

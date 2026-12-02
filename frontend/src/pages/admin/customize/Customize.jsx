@@ -164,7 +164,7 @@ export default function Customize({ embedded = false }) {
   };
 
   if (loading) {
-    return <LoadingBlock />;
+    return <LoadingBlock page />;
   }
 
   const { width, height, maxScale } = VIEWPORTS.find((v) => v.value === viewport);

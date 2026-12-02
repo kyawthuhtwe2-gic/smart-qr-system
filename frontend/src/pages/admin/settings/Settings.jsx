@@ -107,7 +107,7 @@ export default function Settings() {
   };
 
   if (loading) {
-    return <LoadingBlock />;
+    return <LoadingBlock page />;
   }
 
   return (

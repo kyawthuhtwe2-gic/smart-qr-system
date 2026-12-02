@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Star, StarOff, Tags, Package, Zap } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, StarOff, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
 import { listCategories } from '../../api/categories';
 import { listItems } from '../../api/items';
@@ -23,7 +23,6 @@ const QUICK_ACTIONS = [
   { to: '/admin/items?new=1', label: 'Add item', icon: Plus, tone: 'primary' },
   { to: '/admin/categories?new=1', label: 'Add category', icon: Tags, tone: 'info' },
   { to: '/admin/tables?new=1', label: 'Add QR code', icon: QrCode, tone: 'success' },
-  { to: '/admin/settings', label: 'Settings', icon: Settings, tone: 'warning' },
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
@@ -119,7 +118,7 @@ export default function Dashboard() {
   }, [page, state.data]);
 
   if (state.loading) {
-    return <LoadingBlock />;
+    return <LoadingBlock page />;
   }
 
   if (state.error) {
