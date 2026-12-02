@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Eye, IdCard, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Eye, IdCard, LoaderCircle, Palette, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
@@ -187,12 +187,22 @@ function BusinessCard({ shop }) {
               </div>
 
               <div className="bc-section">
+                <div className="bc-divider" />
+                <div className="bc-appearance-head">
+                  <span className="bc-appearance-icon" aria-hidden="true">
+                    <Palette size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="bc-appearance-title">Appearance</h2>
+                    <p className="bc-appearance-hint">Colors for the front and back of your business card.</p>
+                  </div>
+                </div>
                 {dirty && <div className="d-flex justify-content-end mb-2"><span className="bc-unsaved">Unsaved changes</span></div>}
                 {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
                   <div key={side} className="bc-color-group">
                     <h3 className="bc-side">{label}</h3>
                     <div className="bc-color-fields">
-                      {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
+                      {[['text', 'Primary color'], ['bg', 'Background color']].map(([key, name]) => (
                       <div key={key} className="bc-color-field">
                         <span className="bc-swatch-name">{name}</span>
                         <label className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
