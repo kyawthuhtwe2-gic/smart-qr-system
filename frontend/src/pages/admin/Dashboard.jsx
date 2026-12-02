@@ -20,9 +20,9 @@ const formatUpdated = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const QUICK_ACTIONS = [
-  { to: '/admin/items/new', label: 'Add item', icon: Plus, tone: 'primary' },
-  { to: '/admin/categories/new', label: 'Add category', icon: Tags, tone: 'info' },
-  { to: '/admin/tables/new', label: 'Add QR code', icon: QrCode, tone: 'success' },
+  { to: '/admin/items?new=1', label: 'Add item', icon: Plus, tone: 'primary' },
+  { to: '/admin/categories?new=1', label: 'Add category', icon: Tags, tone: 'info' },
+  { to: '/admin/tables?new=1', label: 'Add QR code', icon: QrCode, tone: 'success' },
   { to: '/admin/settings', label: 'Settings', icon: Settings, tone: 'warning' },
 ];
 
@@ -188,7 +188,7 @@ export default function Dashboard() {
             {!recentResult && recentLoading ? (
               <LoadingBlock />
             ) : recent.length === 0 ? (
-              <EmptyState icon={Package} title="No items yet" action={<Link to="/admin/items/new" className="btn btn-primary btn-ic"><Plus size={16} aria-hidden="true" />Add item</Link>}>
+              <EmptyState icon={Package} title="No items yet" action={<Link to="/admin/items?new=1" className="btn btn-primary btn-ic"><Plus size={16} aria-hidden="true" />Add item</Link>}>
                 Items you add will show up here.
               </EmptyState>
             ) : (

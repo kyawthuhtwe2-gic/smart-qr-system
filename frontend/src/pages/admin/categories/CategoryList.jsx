@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Tags, Trash2 } from 'lucide-react';
 import { deleteCategory, listCategories, updateCategory } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
@@ -14,11 +14,15 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import SearchInput from '../../../components/common/SearchInput';
 import StatusBadge from '../../../components/common/StatusBadge';
+import CategoryForm from './CategoryForm';
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
 
 export default function CategoryList() {
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
+  const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -52,6 +56,18 @@ export default function CategoryList() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (searchParams.get('new')) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const handleSaved = () => {
+    setDialog(null);
+    load();
+  };
 
   const toggleActive = async (category) => {
     try {
@@ -91,10 +107,10 @@ export default function CategoryList() {
         title="Categories"
         subtitle="Group your items. Inactive categories are hidden from customers."
         actions={
-          <Link to="/admin/categories/new" className="btn btn-primary btn-ic">
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add category
-          </Link>
+          </button>
         }
       />
 
@@ -139,10 +155,10 @@ export default function CategoryList() {
             title={filtered ? 'No matching categories' : 'No categories yet'}
             action={
               !filtered && (
-                <Link to="/admin/categories/new" className="btn btn-primary btn-ic">
+                <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add category
-                </Link>
+                </button>
               )
             }
           >
@@ -177,7 +193,7 @@ export default function CategoryList() {
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        <IconButton icon={Pencil} label={`Edit ${category.name}`} to={`/admin/categories/${category.id}/edit`} variant="outline-primary" />
+                        <IconButton icon={Pencil} label={`Edit ${category.name}`} onClick={() => setDialog(category.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
                           label={`Delete ${category.name}`}
@@ -198,6 +214,8 @@ export default function CategoryList() {
       </div>
 
       <Pagination meta={result.meta} onPage={setPage} />
+
+      {dialog && <CategoryForm id={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
 
       {toDelete && (
         <ConfirmModal title="Delete category" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>

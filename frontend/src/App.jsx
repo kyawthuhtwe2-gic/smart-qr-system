@@ -7,11 +7,8 @@ import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import Dashboard from './pages/admin/Dashboard';
 import CategoryList from './pages/admin/categories/CategoryList';
-import CategoryForm from './pages/admin/categories/CategoryForm';
 import ItemList from './pages/admin/menu/ItemList';
-import ItemForm from './pages/admin/menu/ItemForm';
 import TableList from './pages/admin/tables/TableList';
-import TableForm from './pages/admin/tables/TableForm';
 import Settings from './pages/admin/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
 
@@ -30,14 +27,8 @@ export default function App() {
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<Dashboard />} />
           <Route path="/admin/categories" element={<CategoryList />} />
-          <Route path="/admin/categories/new" element={<CategoryForm />} />
-          <Route path="/admin/categories/:id/edit" element={<CategoryForm />} />
           <Route path="/admin/items" element={<ItemList />} />
-          <Route path="/admin/items/new" element={<ItemForm />} />
-          <Route path="/admin/items/:id/edit" element={<ItemForm />} />
           <Route path="/admin/tables" element={<TableList />} />
-          <Route path="/admin/tables/new" element={<TableForm />} />
-          <Route path="/admin/tables/:id/edit" element={<TableForm />} />
           <Route path="/admin/customize" element={<Navigate to="/admin/settings" replace />} />
           <Route path="/admin/settings" element={<Settings />} />
         </Route>

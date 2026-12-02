@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Check, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../api/tables';
 import { qrFilename } from '../../../utils/qr';
 import QrPreviewModal from './QrPreviewModal';
 import QrPrintSheet from './QrPrintSheet';
+import TableForm from './TableForm';
 import { useToast } from '../../../context/ToastContext';
 import useDebounce from '../../../hooks/useDebounce';
 import Alert from '../../../components/common/Alert';
@@ -22,6 +23,9 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 
 
 export default function TableList() {
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
+  const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -60,6 +64,18 @@ export default function TableList() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (searchParams.get('new')) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const handleSaved = () => {
+    setDialog(null);
+    load();
+  };
 
   const toggleActive = async (table) => {
     try {
@@ -134,10 +150,10 @@ export default function TableList() {
         title="QR Codes"
         subtitle="Each table, counter or shelf has its own QR code. Inactive QR codes reject scans."
         actions={
-          <Link to="/admin/tables/new" className="btn btn-primary btn-ic">
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add QR code
-          </Link>
+          </button>
         }
       />
 
@@ -182,10 +198,10 @@ export default function TableList() {
             title={filtered ? 'No matching tables' : 'No tables yet'}
             action={
               !filtered && (
-                <Link to="/admin/tables/new" className="btn btn-primary btn-ic">
+                <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add QR code
-                </Link>
+                </button>
               )
             }
           >
@@ -242,7 +258,7 @@ export default function TableList() {
                           disabled={downloadingId === table.id}
                           onClick={() => download(table)}
                         />
-                        <IconButton icon={Pencil} label={`Edit ${table.table_number}`} to={`/admin/tables/${table.id}/edit`} variant="outline-primary" />
+                        <IconButton icon={Pencil} label={`Edit ${table.table_number}`} onClick={() => setDialog(table.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
                           label={`Delete ${table.table_number}`}
@@ -264,6 +280,7 @@ export default function TableList() {
 
       <Pagination meta={result.meta} onPage={setPage} />
 
+      {dialog && <TableForm id={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
       {preview && <QrPreviewModal table={preview} onClose={() => setPreview(null)} />}
       {printData && <QrPrintSheet data={printData} onDone={clearPrint} />}
 
