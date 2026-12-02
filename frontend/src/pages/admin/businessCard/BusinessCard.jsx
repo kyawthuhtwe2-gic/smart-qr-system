@@ -231,7 +231,7 @@ function BusinessCard({ shop }) {
               { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
             ].map(({ side, el }) => (
               <div key={side} className="mb-3 bc-card-item">
-                <div className="d-flex justify-content-between align-items-center mb-2">
+                <div className="d-flex justify-content-center align-items-center mb-2">
                   <h3 className="small text-secondary text-uppercase mb-0">{side}</h3>
                 </div>
                 <div style={{ borderRadius: 8, overflow: 'hidden', boxShadow: '0 6px 24px rgba(15,23,42,.18)' }}>{el}</div>

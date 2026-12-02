@@ -188,12 +188,13 @@
   }
 }
 
-/* Left: controls. Right: front, back and QR target, filling the remaining width. */
+/* Left: controls. Right: front, back and QR target, using the full remaining width. */
 .bc-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
+  width: 100%;
 }
 
 .bc-cards {
@@ -201,17 +202,26 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
 }
 
 .bc-card-item {
   width: 100%;
-  max-width: 760px;
+}
+
+.bc-card-item > div:last-child,
+.bc-card-item svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .bc-cards .bc-target {
   width: 100%;
-  max-width: 760px;
+  text-align: center;
+}
+
+.bc-card-item h3 {
   text-align: center;
 }
 
