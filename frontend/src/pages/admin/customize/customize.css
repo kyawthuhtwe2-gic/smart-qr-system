@@ -269,14 +269,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  margin: 0 -1.5rem -1.5rem;
-  padding: 0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background: var(--app-surface);
-  border-top: 1px solid var(--app-border);
-  border-radius: 0 0 var(--app-radius) var(--app-radius);
+  margin-top: 1rem;
 }
 
 .cz-unsaved {
@@ -286,10 +279,12 @@
   color: var(--app-warning-text);
 }
 
-.cz-actions .btn {
-  min-height: 44px;
-  flex: 1 1 140px;
-  justify-content: center;
+@media (max-width: 575.98px) {
+  .cz-actions .btn {
+    flex: 1 1 140px;
+    min-height: 44px;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 1099.98px) {
@@ -324,28 +319,11 @@
   .cz-panel .card-body {
     padding: 1rem !important;
   }
-
-  .cz-actions {
-    margin: 0 -1rem -1rem;
-    padding-inline: 1rem;
-  }
 }
 
 @media (min-width: 1100px) {
   .cz-tabs {
     display: none;
-  }
-
-  .cz-actions {
-    position: static;
-    margin: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-
-  .cz-actions .btn {
-    flex: 0 0 auto;
   }
 }
 
