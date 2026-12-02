@@ -17,5 +17,6 @@ RUN npm run build
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY proxy_api.inc /etc/nginx/conf.d/proxy_api.inc
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

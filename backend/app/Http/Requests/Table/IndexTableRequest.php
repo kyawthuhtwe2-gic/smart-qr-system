@@ -20,7 +20,7 @@ class IndexTableRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:50'],
             'is_active' => ['nullable', 'in:0,1,true,false'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'page' => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:10000'],
         ];
     }
 

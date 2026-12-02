@@ -18,6 +18,12 @@ return [
     'default' => env('CACHE_STORE', 'database'),
 
     /*
+    | Store used by the rate limiter. Set RATE_LIMIT_STORE=redis so counters are
+    | shared by every app instance. Empty = use the default cache store.
+    */
+    'limiter' => env('RATE_LIMIT_STORE') ?: null,
+
+    /*
     |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------

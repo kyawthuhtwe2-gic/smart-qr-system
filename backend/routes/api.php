@@ -12,7 +12,7 @@ use App\Http\Controllers\Api\V1\ShopTableController;
 use App\Http\Controllers\Api\V1\TableQrController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->middleware('throttle:global')->group(function () {
     // Auth (public)
     Route::prefix('auth')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -31,13 +31,13 @@ Route::prefix('v1')->group(function () {
     });
 
     // Admin (protected)
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
-        Route::get('dashboard', [DashboardController::class, 'index']);
+        Route::get('dashboard', [DashboardController::class, 'index'])->middleware('throttle:heavy');
 
         Route::get('settings/shop', [ShopSettingsController::class, 'show']);
-        Route::put('settings/shop', [ShopSettingsController::class, 'update']);
+        Route::put('settings/shop', [ShopSettingsController::class, 'update'])->middleware('throttle:uploads');
         Route::get('settings/shop/logo', [ShopSettingsController::class, 'logo']);
         Route::get('settings/menu-theme', [MenuThemeController::class, 'show']);
         Route::put('settings/menu-theme', [MenuThemeController::class, 'update']);
@@ -46,13 +46,15 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('categories', CategoryController::class);
 
         Route::patch('tables/{table}/status', [ShopTableController::class, 'updateStatus']);
-        Route::get('tables/{table}/qr', [TableQrController::class, 'show']);
-        Route::get('tables/{table}/qr/print', [TableQrController::class, 'printData']);
-        Route::get('tables/{table}/qr/download', [TableQrController::class, 'download']);
+        Route::get('tables/{table}/qr', [TableQrController::class, 'show'])->middleware('throttle:heavy');
+        Route::get('tables/{table}/qr/print', [TableQrController::class, 'printData'])->middleware('throttle:heavy');
+        Route::get('tables/{table}/qr/download', [TableQrController::class, 'download'])->middleware('throttle:heavy');
         Route::post('tables/{table}/qr/regenerate', [TableQrController::class, 'regenerate'])->middleware('throttle:30,1');
         Route::apiResource('tables', ShopTableController::class);
 
         Route::patch('items/{item}/availability', [ItemController::class, 'updateAvailability']);
-        Route::apiResource('items', ItemController::class)->parameters(['items' => 'item']);
+        Route::post('items', [ItemController::class, 'store'])->middleware('throttle:uploads')->name('items.store');
+        Route::match(['put', 'patch'], 'items/{item}', [ItemController::class, 'update'])->middleware('throttle:uploads')->name('items.update');
+        Route::apiResource('items', ItemController::class)->except(['store', 'update'])->parameters(['items' => 'item']);
     });
 });

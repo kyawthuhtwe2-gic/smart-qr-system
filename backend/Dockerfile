@@ -7,6 +7,10 @@ FROM php:8.4-cli-alpine
 RUN apk add --no-cache libpng-dev libjpeg-turbo-dev freetype-dev libzip-dev oniguruma-dev libpq-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql gd zip mbstring bcmath pcntl
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
 WORKDIR /var/www/html
 COPY . .
 COPY --from=vendor /app/vendor ./vendor

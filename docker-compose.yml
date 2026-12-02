@@ -17,6 +17,16 @@ services:
       timeout: 5s
       retries: 20
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -26,10 +36,18 @@ services:
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_CLIENT: phpredis
+      RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-redis}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
       DB_DATABASE: smart_qr_menu
       DB_USERNAME: postgres
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     depends_on:
+      redis:
+        condition: service_healthy
       db:
         condition: service_healthy
     ports:

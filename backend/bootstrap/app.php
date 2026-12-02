@@ -21,7 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Behind a reverse proxy the client IP comes from X-Forwarded-For. Without
+        // this every client shares the proxy IP and rate limits hit everyone at once.
+        $proxies = env('TRUSTED_PROXIES');
+        if (filled($proxies)) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $isApi = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
@@ -44,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ? ApiResponse::error('Resource not found', 404) : null);
 
         $exceptions->render(fn (ThrottleRequestsException $e, Request $request) => $isApi($request)
-            ? ApiResponse::error('Too many requests', 429) : null);
+            ? ApiResponse::error('Too many requests', 429)->withHeaders($e->getHeaders()) : null);
 
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($isApi) {
             if (! $isApi($request)) {
