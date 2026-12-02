@@ -17,7 +17,7 @@ import StatusBadge from '../../../components/common/StatusBadge';
 import CategoryForm from './CategoryForm';
 
 const FILTERS = [
-  { key: 'search', label: 'Name', type: 'text', placeholder: 'Search categories' },
+  { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search categories' },
   {
     key: 'status',
     label: 'Status',

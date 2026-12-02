@@ -152,7 +152,7 @@ export default function ItemList() {
 
       <FilterBar
         filters={[
-          { key: 'search', label: 'Name', type: 'text', placeholder: 'Search by name' },
+          { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search by name' },
           { key: 'category_id', label: 'Category', type: 'select', options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
           { key: 'is_available', label: 'Availability', type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
           { key: 'is_featured', label: 'Featured', type: 'select', options: [{ value: '', label: 'Featured or not' }, { value: '1', label: 'Featured' }, { value: '0', label: 'Not featured' }] },

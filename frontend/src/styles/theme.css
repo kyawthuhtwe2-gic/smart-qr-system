@@ -1193,6 +1193,16 @@ body.nav-open {
   width: auto;
 }
 
+.fb-search {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+.fb-search-icon {
+  background: var(--app-surface-2);
+  color: var(--app-muted);
+}
+
 .fb-remove {
   display: inline-grid;
   place-items: center;

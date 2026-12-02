@@ -20,7 +20,7 @@ import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 
 const FILTERS = [
-  { key: 'search', label: 'QR code name', type: 'text', placeholder: 'Search QR codes name' },
+  { key: 'search', label: 'QR code name', type: 'text', pinned: true, placeholder: 'Search QR codes name' },
   {
     key: 'status',
     label: 'Status',
