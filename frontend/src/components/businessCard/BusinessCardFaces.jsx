@@ -103,13 +103,13 @@ export const CardFront = memo(forwardRef(function CardFront({ shop, logo, qrSvg,
       <g>
         <QrCode x={SAFE} y={BOTTOM - 28} size="26" color={text} strokeWidth="2" />
         <text x={SAFE + 36} y={BOTTOM - 7} fontFamily={FONT} fontSize="20" letterSpacing="3" fill={text} fillOpacity="0.65">
-          SMART QR MENU
+          SMART QR
         </text>
       </g>
 
       <QrTile x={tileX} y={tileY} size={tile} qrSvg={qrSvg} />
       <text x={tileX + tile / 2} y={tileY + tile + 36} textAnchor="middle" fontFamily={FONT} fontWeight="600" fontSize="22" letterSpacing="2" fill={text} fillOpacity="0.65">
-        SCAN FOR MENU
+        SCAN FOR PAGE
       </text>
 
       {guides && <Guides />}

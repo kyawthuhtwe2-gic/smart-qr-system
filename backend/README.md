@@ -1,4 +1,4 @@
-# Smart QR Menu: Backend
+# Smart QR System: Backend
 
 Laravel 13 API (PHP 8.4+, Sanctum, PostgreSQL). See the [root README](../README.md) for the full system.
 

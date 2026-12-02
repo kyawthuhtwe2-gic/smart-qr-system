@@ -1,4 +1,4 @@
-# Smart QR Menu System: User Guide
+# Smart QR System: User Guide
 
 For shop owners and staff. No technical knowledge needed.
 

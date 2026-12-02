@@ -14,7 +14,7 @@ export function notifyBrandingUpdated(shop) {
 
 /** Shop name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
-  const [branding, setBranding] = useState({ name: 'Smart QR Menu', logoUrl: '' });
+  const [branding, setBranding] = useState({ name: 'Smart QR System', logoUrl: '' });
 
   useEffect(() => {
     let active = true;

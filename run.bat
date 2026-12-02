@@ -22,8 +22,8 @@ echo   Starting Local Development Environment
 echo ============================================
 echo.
 
-start "Smart QR Menu - Backend" cmd /k ""%~f0" backend"
-start "Smart QR Menu - Frontend" cmd /k ""%~f0" frontend"
+start "Smart QR System - Backend" cmd /k ""%~f0" backend"
+start "Smart QR System - Frontend" cmd /k ""%~f0" frontend"
 
 exit /b 0
 
@@ -34,7 +34,7 @@ rem ============================================
 
 :backend
 
-title Smart QR Menu - Laravel Backend
+title Smart QR System - Laravel Backend
 
 cd /d "%~dp0backend"
 
@@ -148,7 +148,7 @@ rem ============================================
 
 :frontend
 
-title Smart QR Menu - React Frontend
+title Smart QR System - React Frontend
 
 cd /d "%~dp0frontend"
 

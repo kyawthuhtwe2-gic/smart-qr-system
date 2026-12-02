@@ -1,4 +1,4 @@
-# Smart QR Menu: Frontend
+# Smart QR System: Frontend
 
 React 19 + Vite 8 admin and customer app. See the [root README](../README.md) for the full system and the [user guide](../USER_GUIDE.md) for usage.
 

@@ -1,4 +1,4 @@
-# Smart QR Menu System
+# Smart QR System
 
 A QR-code menu for shops. Every table gets its own QR code. Customers scan it and browse the shop menu on their phone. Admins manage the menu, tables and the look of the customer page.
 
