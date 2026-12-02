@@ -25,7 +25,7 @@ class ShopSettingsController extends Controller
 
         return ApiResponse::success([
             'shop' => $shop ? new ShopSettingsResource($shop) : null,
-        ], 'Shop settings retrieved successfully');
+        ], 'Settings retrieved successfully');
     }
 
     /**
@@ -59,6 +59,6 @@ class ShopSettingsController extends Controller
             $request->boolean('remove_logo'),
         );
 
-        return ApiResponse::success(['shop' => new ShopSettingsResource($shop)], 'Shop settings updated successfully');
+        return ApiResponse::success(['shop' => new ShopSettingsResource($shop)], 'Settings updated successfully');
     }
 }

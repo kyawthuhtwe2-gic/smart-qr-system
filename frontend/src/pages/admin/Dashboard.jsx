@@ -23,7 +23,7 @@ const QUICK_ACTIONS = [
   { to: '/admin/items/new', label: 'Add item', icon: Plus, tone: 'primary' },
   { to: '/admin/categories/new', label: 'Add category', icon: Tags, tone: 'info' },
   { to: '/admin/tables/new', label: 'Add QR code', icon: QrCode, tone: 'success' },
-  { to: '/admin/settings', label: 'Shop settings', icon: Settings, tone: 'warning' },
+  { to: '/admin/settings', label: 'Settings', icon: Settings, tone: 'warning' },
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });

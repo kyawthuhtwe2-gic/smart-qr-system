@@ -28,7 +28,7 @@ A QR-code for shops. Every table gets its own QR code. Customers scan it and bro
 - QR Codes (one per table, counter or shelf): create, edit, change status, preview, print, download, regenerate.
 - Settings, in three tabs:
   - **Profile**: shop name, description, logo, address (3 lines), phone, currency, shop active.
-  - **Business card**: two-sided 3.5 × 2 in card (300 DPI) built from shop settings with a real menu QR code. Editable colors with Save and Reset, print, and PNG download with optional 0.125 in bleed.
+  - **Business card**: two-sided 3.5 × 2 in card (300 DPI) built from Settings with a real menu QR code. Editable colors with Save and Reset, print, and PNG download with optional 0.125 in bleed.
   - **Customize**: design (Modern Grid, List View, Modern Showcase), colors, font and card style. Live preview in Mobile, Tablet and Desktop device frames.
 - Secure login, password reset.
 - Responsive admin UI for phone, tablet and desktop.
@@ -155,7 +155,7 @@ VITE_DASHBOARD_PAGE_SIZE=3
 
 ## Business card
 
-Settings > Business card builds the card from the saved shop settings. Nothing is duplicated or stored in the database.
+Settings > Business card builds the card from the saved Settings. Nothing is duplicated or stored in the database.
 
 - The QR code is the real customer menu link of the table you pick (`/menu/{token}`), taken from `GET /tables/{id}/qr`.
 - The card is drawn as SVG and exported to PNG in the browser: no extra dependencies.
@@ -200,7 +200,7 @@ Base path: `/api/v1`
 | POST | `/auth/logout` | Log out |
 | GET | `/auth/me` | Current user |
 | GET | `/dashboard` | Dashboard data |
-| GET, PUT | `/settings/shop` | Shop settings |
+| GET, PUT | `/settings/shop` | Settings |
 | GET | `/settings/shop/logo` | Logo file with CORS headers (used by the business card export) |
 | GET, PUT | `/settings/menu-theme` | Menu design and colors |
 | CRUD | `/categories` | Categories |

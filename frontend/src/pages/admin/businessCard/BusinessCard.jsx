@@ -11,7 +11,7 @@ import BusinessCardPrintSheet from '../../../components/businessCard/BusinessCar
 import { CardBack, CardFront } from '../../../components/businessCard/BusinessCardFaces';
 import { DEFAULT_THEME, blobToDataUri, cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';
 
-/** Business card preview/print panel. `shop` is the saved shop settings (single source of truth). */
+/** Business card preview/print panel. `shop` is the saved Settings (single source of truth). */
 const THEME_KEY = 'businessCard:theme';
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -222,7 +222,7 @@ function BusinessCard({ shop }) {
           <div className="bc-cards card">
             <div className="card-body bc-preview-body">
               <div className="bc-preview-header">
-                <h2 className="h6 card-title-ic text-secondary mb-0">
+                <h2 className="h6 card-title-ic bc-preview-title mb-0">
                   <Eye size={17} className="text-primary" aria-hidden="true" />
                   Preview
                 </h2>

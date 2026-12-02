@@ -20,11 +20,11 @@ Or use `run.bat backend` from the repo root. Configuration is in `backend/.env`,
 
 Base path `/api/v1`. Routes are in `routes/api.php`. Admin routes need a Sanctum token.
 
-Shop settings:
+Settings:
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET, PUT | `/settings/shop` | Read and update shop settings |
+| GET, PUT | `/settings/shop` | Read and update Settings |
 | GET | `/settings/shop/logo` | Streams the logo file through the API with CORS headers. Used by the frontend business card export. Returns 404 when no logo exists. |
 
 The full route list is in the root README, or run `php artisan route:list`.

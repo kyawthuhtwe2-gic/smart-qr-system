@@ -278,6 +278,11 @@
   margin-bottom: 0.75rem;
 }
 
+.bc-preview-title {
+  color: var(--app-text);
+  font-weight: 700;
+}
+
 .bc-actions {
   display: flex;
   justify-content: flex-end;

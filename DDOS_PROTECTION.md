@@ -10,7 +10,7 @@ Layered, app-level protection. It reduces abuse and resource exhaustion. It does
 | Laravel | Uniform 429 body + `Retry-After` | `bootstrap/app.php` |
 | Laravel | Trusted-proxy support (real client IP) | `bootstrap/app.php`, `TRUSTED_PROXIES` |
 | Laravel | `page` capped at 10000, `per_page` max 100, search max length | `Http/Requests/*/Index*Request.php` |
-| Laravel | Image upload max 2 MB and 6000x6000 px | Store/Update item + shop settings requests |
+| Laravel | Image upload max 2 MB and 6000x6000 px | Store/Update item + Settings requests |
 | Nginx | Request-rate, connection limits, body size, timeouts | `frontend/nginx.conf`, `frontend/proxy_api.inc` |
 | Compose | Redis for shared counters, multi-worker PHP server | `docker-compose.yml`, `backend/docker-entrypoint.sh` |
 

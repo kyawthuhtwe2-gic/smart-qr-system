@@ -5,7 +5,7 @@ const BRANDING_EVENT = 'branding:updated';
 
 const toBranding = (shop) => ({ name: shop.name, logoUrl: shop.logo_url || '' });
 
-/** Call after shop settings are saved so the sidebar, topbar and QR modal update without a reload. */
+/** Call after Settings are saved so the sidebar, topbar and QR modal update without a reload. */
 export function notifyBrandingUpdated(shop) {
   if (shop) {
     window.dispatchEvent(new CustomEvent(BRANDING_EVENT, { detail: toBranding(shop) }));

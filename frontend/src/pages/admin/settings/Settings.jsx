@@ -112,7 +112,7 @@ export default function Settings() {
 
   return (
     <div>
-      <PageHeader title="Shop settings" subtitle="Shown to customers at the top of the page." />
+      <PageHeader title="Settings" subtitle="Shown to customers at the top of the page." />
       <ul className="nav settings-tabs mb-4" role="tablist">
         {TABS.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item" role="presentation">
