@@ -188,7 +188,40 @@
   }
 }
 
-/* Controls on top, front and back cards below at full page width. */
+/* Left: controls. Right: front, back and QR target, filling the remaining width. */
+.bc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
 .bc-cards {
   width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bc-card-item {
+  width: 100%;
+  max-width: 760px;
+}
+
+.bc-cards .bc-target {
+  width: 100%;
+  max-width: 760px;
+  text-align: center;
+}
+
+@media (min-width: 992px) {
+  .bc-layout {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  }
+
+  .bc-controls {
+    position: sticky;
+    top: 1rem;
+  }
 }

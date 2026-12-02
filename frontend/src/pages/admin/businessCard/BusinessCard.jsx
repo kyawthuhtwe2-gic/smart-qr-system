@@ -230,7 +230,7 @@ function BusinessCard({ shop }) {
               { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
               { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
             ].map(({ side, el }) => (
-              <div key={side} className="mb-3">
+              <div key={side} className="mb-3 bc-card-item">
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <h3 className="small text-secondary text-uppercase mb-0">{side}</h3>
                 </div>
@@ -238,7 +238,7 @@ function BusinessCard({ shop }) {
               </div>
             ))}
             {qr && (
-              <p className="small text-secondary text-break">
+              <p className="small text-secondary text-break bc-target">
                 QR target: <a href={qr.menu_url} target="_blank" rel="noopener noreferrer">{qr.menu_url}</a>
               </p>
             )}
