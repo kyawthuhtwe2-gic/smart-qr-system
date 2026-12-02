@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, CreditCard, Download, Eye, IdCard, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Eye, IdCard, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';

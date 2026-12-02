@@ -188,7 +188,7 @@ export default function Customize({ embedded = false }) {
       <div className={`cz-layout cz-show-${tab}`}>
         <form onSubmit={handleSave} noValidate className="card cz-panel">
           <div className="card-body p-4">
-            <SectionHead icon={LayoutTemplate} title="Design" hint="Pick the layout customers see." />
+            <SectionHead icon={LayoutTemplate} title="Design" />
             <div className="cz-designs" role="radiogroup" aria-label="Menu design">
               {DESIGNS.map((design) => {
                 const selected = theme.design === design.value;

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { QrCode, RefreshCw, TriangleAlert } from 'lucide-react';
 import usePublicMenu from '../../hooks/usePublicMenu';
@@ -25,6 +26,14 @@ function Notice({ icon: Icon, title, children, action }) {
 export default function PublicMenu() {
   const { token } = useParams();
   const { status, data, retry } = usePublicMenu(token);
+
+  useEffect(() => {
+    document.title = status === 'ready' && data?.shop?.name ? `${data.shop.name} | Menu` : 'Smart QR System';
+    return () => {
+      document.title = 'Smart QR System';
+    };
+  }, [data?.shop?.name, status]);
+
   if (status === 'loading') {
     return <Spinner fullPage />;
   }
