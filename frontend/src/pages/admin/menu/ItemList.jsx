@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Image as ImageIcon, Pencil, Plus, Star, Trash2, Package } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, CircleCheck, Image as ImageIcon, Pencil, Plus, Star, Tags, Trash2, Package } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { deleteItem, listItems, setItemAvailability } from '../../../api/items';
@@ -153,10 +153,10 @@ export default function ItemList() {
       <FilterBar
         filters={[
           { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search by name' },
-          { key: 'category_id', label: 'Category', type: 'select', options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
-          { key: 'is_available', label: 'Availability', type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
-          { key: 'is_featured', label: 'Featured', type: 'select', options: [{ value: '', label: 'Featured or not' }, { value: '1', label: 'Featured' }, { value: '0', label: 'Not featured' }] },
-          { key: 'sort', label: 'Sort', type: 'select', empty: DEFAULT_SORT, options: SORTS },
+          { key: 'category_id', label: 'Category', icon: Tags, type: 'select', options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
+          { key: 'is_available', label: 'Availability', icon: CircleCheck, type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
+          { key: 'is_featured', label: 'Featured', icon: Star, type: 'select', options: [{ value: '', label: 'Featured or not' }, { value: '1', label: 'Featured' }, { value: '0', label: 'Not featured' }] },
+          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
         values={filters}
         onChange={(key, v) => {

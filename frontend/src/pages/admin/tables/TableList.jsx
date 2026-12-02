@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
+import { Check, CircleCheck, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../api/tables';
 import { qrFilename } from '../../../utils/qr';
@@ -24,6 +24,7 @@ const FILTERS = [
   {
     key: 'status',
     label: 'Status',
+    icon: CircleCheck,
     type: 'select',
     options: [
       { value: '', label: 'All statuses' },

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Pencil, Plus, Tags, Trash2 } from 'lucide-react';
+import { CircleCheck, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
 import { deleteCategory, listCategories, updateCategory } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -21,6 +21,7 @@ const FILTERS = [
   {
     key: 'status',
     label: 'Status',
+    icon: CircleCheck,
     type: 'select',
     options: [
       { value: '', label: 'All statuses' },

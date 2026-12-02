@@ -1135,11 +1135,20 @@ body.nav-open {
 
 .fb-trigger,
 .fb-clear {
-  width: 40px;
-  height: 40px;
-  padding: 0;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.fb-count {
   display: inline-grid;
   place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 25%);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .fb-popup {
@@ -1193,6 +1202,14 @@ body.nav-open {
   width: auto;
 }
 
+.fb-group {
+  flex-wrap: nowrap;
+}
+
+.fb-item.selected {
+  background: rgb(var(--app-primary-rgb) / 10%);
+}
+
 .fb-search {
   flex: 1 1 240px;
   max-width: 420px;
@@ -1214,6 +1231,11 @@ body.nav-open {
   .fb-field {
     flex: 1 1 100%;
     max-width: none;
+  }
+
+  /* Popup stays inside the screen when the button is near the right edge. */
+  .fb-popup {
+    max-width: calc(100vw - 2rem);
   }
 }
 
