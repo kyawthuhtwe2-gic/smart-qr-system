@@ -202,11 +202,14 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
+  justify-content: center;
 }
 
 .bc-card-item {
   width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
 }
 
 .bc-card-item > div:last-child,
@@ -218,6 +221,8 @@
 
 .bc-cards .bc-target {
   width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
   text-align: center;
 }
 
