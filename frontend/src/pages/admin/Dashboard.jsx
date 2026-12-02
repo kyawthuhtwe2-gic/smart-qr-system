@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Settings, Star, StarOff, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
@@ -40,7 +40,49 @@ const STATS = {
   qr: { title: 'Active QR codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
 };
 
-const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
+/** "Quick actions" button that opens a popup list of shortcuts. Closes on outside click, Escape or choosing one. */
+function QuickActionsMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+    const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="dash-menu" ref={ref}>
+      <button type="button" className="btn btn-primary btn-ic" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Zap size={16} aria-hidden="true" />
+        Quick actions
+      </button>
+      {open && (
+        <div className="dash-menu-list" role="menu">
+          {QUICK_ACTIONS.map(({ to, label, icon: Icon, tone }) => (
+            <Link key={to} to={to} role="menuitem" className="dash-action" onClick={() => setOpen(false)}>
+              <span className={`dash-action-icon tone-${tone}`}>
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span className="dash-action-label">{label}</span>
+              <ChevronRight size={18} className="dash-action-chevron" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
 
 export default function Dashboard() {
   const [page, setPage] = useState(1);
@@ -104,10 +146,13 @@ export default function Dashboard() {
         title="Dashboard"
         subtitle={shop.name ? `Overview of ${shop.name}` : 'Overview of your shop'}
         actions={
-          <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
-            <RefreshCw size={16} aria-hidden="true" />
-            Refresh
-          </button>
+          <div className="d-flex flex-wrap gap-2">
+            <QuickActionsMenu />
+            <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
+              <RefreshCw size={16} aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
         }
       />
 
@@ -149,27 +194,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="dash-quick">
-          <div className="card dash-card">
-            <div className="card-header dash-card-head">
-              <span className="dash-card-icon">
-                <Zap size={18} aria-hidden="true" />
-              </span>
-              <h2 className="dash-card-title">Quick actions</h2>
-            </div>
-            <div className="dash-actions">
-              {QUICK_ACTIONS.map(({ to, label, icon: Icon, tone }) => (
-                <Link key={to} to={to} className="dash-action">
-                  <span className={`dash-action-icon tone-${tone}`}>
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                  <span className="dash-action-label">{label}</span>
-                  <ChevronRight size={18} className="dash-action-chevron" aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="row g-3 g-xl-4 align-items-start dash-main">
