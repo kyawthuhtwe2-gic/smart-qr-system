@@ -116,9 +116,11 @@
 }
 
 .bc-side {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .bc-color {
