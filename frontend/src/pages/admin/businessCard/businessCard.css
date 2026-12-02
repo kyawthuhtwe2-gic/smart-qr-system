@@ -212,7 +212,7 @@
   margin-inline: auto;
 }
 
-.bc-card-item > div:last-child,
+.bc-face,
 .bc-card-item svg {
   display: block;
   width: 100%;
@@ -244,8 +244,11 @@
 /* Slider: arrows left and right of the visible card. */
 .bc-slide {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  width: 100%;
 }
 
 .bc-face {
