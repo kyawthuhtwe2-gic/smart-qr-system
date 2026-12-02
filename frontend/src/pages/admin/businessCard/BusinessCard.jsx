@@ -184,8 +184,7 @@ function BusinessCard({ shop }) {
   }, [tableId]);
 
   const setColor = (side, key) => (e) => setTheme((t) => ({ ...t, [side]: { ...t[side], [key]: e.target.value } }));
-  const dirty = !sameTheme(theme, savedTheme);
-  const tableDirty = tableId !== savedTableId;
+  const dirty = !sameTheme(theme, savedTheme) || tableId !== savedTableId;
   const isDefault = sameTheme(theme, DEFAULT_THEME);
 
   const handleDownload = async () => {
@@ -268,7 +267,7 @@ function BusinessCard({ shop }) {
                   </div>
                 ))}
                 <div className="bc-color-actions">
-                  <button type="button" className="btn btn-primary btn-ic" onClick={handleSave} disabled={!dirty && !tableDirty}>
+                  <button type="button" className="btn btn-primary btn-ic" onClick={handleSave} disabled={!dirty}>
                     <Save size={16} aria-hidden="true" />
                     Save
                   </button>
