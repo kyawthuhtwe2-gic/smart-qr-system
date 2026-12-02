@@ -62,45 +62,6 @@
   color: var(--app-primary);
 }
 
-/* Mini wireframes of each layout */
-.cz-thumb {
-  flex: 0 0 64px;
-  height: 52px;
-  display: grid;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 8px;
-  background: var(--app-surface-2);
-}
-
-.cz-thumb i {
-  display: block;
-  border-radius: 3px;
-  background: rgb(var(--app-primary-rgb) / 45%);
-}
-
-.cz-thumb-grid {
-  grid-template-columns: 1fr 1fr;
-}
-
-.cz-thumb-list {
-  grid-template-columns: 1fr;
-  grid-template-rows: repeat(4, 1fr);
-}
-
-.cz-thumb-list i:nth-child(n + 4) {
-  display: none;
-}
-
-.cz-thumb-showcase {
-  grid-template-columns: 1fr;
-  grid-template-rows: 1.6fr 1fr;
-}
-
-.cz-thumb-showcase i:nth-child(n + 3) {
-  display: none;
-}
-
 .cz-color {
   display: flex;
   gap: 0.5rem;

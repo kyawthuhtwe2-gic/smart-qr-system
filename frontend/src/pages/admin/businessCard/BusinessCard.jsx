@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CreditCard, Download, LoaderCircle, Palette, Printer, QrCode, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
@@ -169,6 +169,7 @@ function BusinessCard({ shop }) {
         <div className="bc-layout">
           <div className="card bc-panel mb-3 bc-controls">
             <div className="bc-head">
+              <span className="bc-head-icon" aria-hidden="true"><CreditCard size={22} /></span>
               <div className="min-w-0">
                 <h2 className="bc-title">Business card</h2>
                 <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
@@ -176,7 +177,7 @@ function BusinessCard({ shop }) {
             </div>
 
             <div className="bc-section">
-              <label htmlFor="bc-table" className="bc-label">QR points to</label>
+              <label htmlFor="bc-table" className="bc-label"><QrCode size={14} aria-hidden="true" />QR points to</label>
               <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
                 {!tables.length && <option value="">No active QR code</option>}
                 {tables.map((t) => (
@@ -187,7 +188,7 @@ function BusinessCard({ shop }) {
 
             <div className="bc-section">
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <span className="bc-label mb-0">Colors</span>
+                <span className="bc-label mb-0"><Palette size={14} aria-hidden="true" />Colors</span>
                 {dirty && <span className="bc-unsaved">Unsaved changes</span>}
               </div>
               {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (

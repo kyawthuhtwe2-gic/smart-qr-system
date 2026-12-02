@@ -9,10 +9,21 @@
 .bc-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bc-head-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: var(--app-primary);
+  background: rgb(var(--app-primary-rgb) / 12%);
 }
 
 .bc-title {
@@ -36,7 +47,9 @@
 }
 
 .bc-label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   margin-bottom: 0.4rem;
   font-size: 0.72rem;
   font-weight: 700;
