@@ -26,7 +26,7 @@ function Section({ icon: Icon, title, children }) {
   return (
     <section className="mb-4">
       <h2 className="h6 card-title-ic text-secondary text-uppercase mb-3">
-        <Icon size={17} aria-hidden="true" />
+        <Icon size={17} className="text-primary" aria-hidden="true" />
         {title}
       </h2>
       {children}

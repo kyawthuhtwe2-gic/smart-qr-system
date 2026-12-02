@@ -240,7 +240,7 @@ export default function Customize({ embedded = false }) {
 
         <section className="cz-preview" aria-label="Preview">
           <div className="cz-preview-bar">
-            <SectionHead icon={Eye} title="Preview" hint="How the menu looks on a device." />
+            <SectionHead icon={Eye} title="Preview" />
             <div className="cz-seg" role="group" aria-label="Preview size">
               {VIEWPORTS.map((v) => {
                 const Icon = VIEWPORT_ICONS[v.value];

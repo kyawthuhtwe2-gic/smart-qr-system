@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, CreditCard, Download, IdCard, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CreditCard, Download, Eye, IdCard, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
@@ -170,7 +170,7 @@ function BusinessCard({ shop }) {
           <div className="card bc-controls">
             <div className="card-body settings-form">
               <div className="bc-head">
-                <span className="bc-head-icon" aria-hidden="true"><IdCard size={22} /></span>
+                <span className="bc-head-icon" aria-hidden="true"><IdCard size={17} className="text-primary" /></span>
                 <div className="min-w-0">
                   <h2 className="bc-title">Business card</h2>
                   <p className="bc-sub">3.5 × 2 in, 300 DPI. Built from your saved shop settings.</p>
@@ -223,8 +223,8 @@ function BusinessCard({ shop }) {
           <div className="bc-cards card">
             <div className="card-body bc-preview-body">
               <div className="bc-preview-header">
-                <h2 className="h6 card-title-ic text-secondary text-uppercase mb-0">
-                  <CreditCard size={17} aria-hidden="true" />
+                <h2 className="h6 card-title-ic text-secondary mb-0">
+                  <Eye size={17} className="text-primary" aria-hidden="true" />
                   Preview
                 </h2>
                 <div className="bc-actions">
