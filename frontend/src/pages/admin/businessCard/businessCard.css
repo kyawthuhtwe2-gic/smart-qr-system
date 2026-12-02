@@ -258,7 +258,7 @@
 
 @media (min-width: 992px) {
   .bc-layout {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
   }
 
   .bc-controls {
@@ -300,16 +300,17 @@
   display: none !important;
 }
 
-/* Download and print icons, top right of the cards column. */
-.bc-actions {
+.bc-preview-header {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   width: 100%;
   margin-bottom: 0.75rem;
 }
 
-.bc-preview-body > .card-title-ic {
-  align-self: flex-start;
-  width: 100%;
+.bc-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }

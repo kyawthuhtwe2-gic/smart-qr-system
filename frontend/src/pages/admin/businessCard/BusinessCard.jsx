@@ -230,17 +230,19 @@ function BusinessCard({ shop }) {
 
           <div className="bc-cards card">
             <div className="card-body bc-preview-body">
-              <h2 className="h6 card-title-ic text-secondary text-uppercase mb-3">
-                <CreditCard size={17} aria-hidden="true" />
-                Preview
-              </h2>
-              <div className="bc-actions">
-                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
-                  {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
-                </button>
-                <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
-                  {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
-                </button>
+              <div className="bc-preview-header">
+                <h2 className="h6 card-title-ic text-secondary text-uppercase mb-0">
+                  <CreditCard size={17} aria-hidden="true" />
+                  Preview
+                </h2>
+                <div className="bc-actions">
+                  <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={handleDownload} aria-label="Download front and back PNG" title="Download">
+                    {busy === 'download' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
+                  </button>
+                  <button type="button" className="btn btn-outline-secondary btn-icon bc-square" disabled={!!busy} onClick={() => handlePrint([frontRef, backRef], 'print')} aria-label="Print front and back" title="Print">
+                    {busy === 'print' ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Printer size={20} aria-hidden="true" />}
+                  </button>
+                </div>
               </div>
               {[
                 { side: 'Front', el: <CardBack ref={frontRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.front} /> },
