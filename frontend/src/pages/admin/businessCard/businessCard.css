@@ -67,7 +67,13 @@
 .bc-color-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: 0.65rem;
+}
+
+.bc-color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .bc-side {
@@ -80,23 +86,25 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.7rem;
   margin: 0;
-  padding: 0.4rem 0.6rem;
+  min-height: 40px;
+  padding: 5px 6px;
   border: 1px solid var(--bs-border-color);
   border-radius: 10px;
+  background: var(--app-surface-2);
   cursor: pointer;
   min-width: 0;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
 .bc-swatch:hover {
-  border-color: #10b981;
+  border-color: var(--app-primary);
 }
 
 .bc-swatch:focus-within {
-  border-color: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 3px rgba(var(--app-primary-rgb), 0.2);
 }
 
 /* Real picker sits invisibly over the whole chip so the full area is clickable. */
@@ -111,17 +119,10 @@
 
 .bc-chip {
   flex: 0 0 auto;
-  width: 28px;
+  width: 42px;
   height: 28px;
   border-radius: 8px;
   border: 1px solid rgba(100, 116, 139, 0.4);
-}
-
-.bc-swatch-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
 }
 
 .bc-swatch-name {
@@ -130,8 +131,9 @@
 }
 
 .bc-swatch-hex {
-  font-size: 0.7rem;
-  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  color: var(--app-text);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 

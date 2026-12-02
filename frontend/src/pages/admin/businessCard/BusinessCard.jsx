@@ -193,14 +193,14 @@ function BusinessCard({ shop }) {
                     <h3 className="bc-side">{label}</h3>
                     <div className="bc-color-fields">
                       {[['bg', 'Background'], ['text', 'Text']].map(([key, name]) => (
-                        <label key={key} className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
+                      <div key={key} className="bc-color-field">
+                        <span className="bc-swatch-name">{name}</span>
+                        <label className="bc-swatch" title={`${label} ${name.toLowerCase()}`}>
                           <input type="color" value={theme[side][key]} onChange={setColor(side, key)} aria-label={`${label} ${name.toLowerCase()} color`} />
                           <span className="bc-chip" style={{ background: theme[side][key] }} aria-hidden="true" />
-                          <span className="bc-swatch-text">
-                            <span className="bc-swatch-name">{name}</span>
-                            <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
-                          </span>
+                          <span className="bc-swatch-hex">{theme[side][key].toUpperCase()}</span>
                         </label>
+                      </div>
                       ))}
                     </div>
                   </div>
