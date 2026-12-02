@@ -14,6 +14,15 @@ return [
     |
     */
 
+    // Where uploaded images live: 'public' (local disk) or 'cloudinary'.
+    'image_driver' => env('IMAGE_DRIVER', 'public'),
+
+    'cloudinary' => [
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+        'api_key' => env('CLOUDINARY_API_KEY'),
+        'api_secret' => env('CLOUDINARY_API_SECRET'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
