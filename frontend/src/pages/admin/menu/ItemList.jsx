@@ -15,7 +15,7 @@ import IconButton from '../../../components/common/IconButton';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
-import SearchInput from '../../../components/common/SearchInput';
+import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 import ItemForm from './ItemForm';
 
@@ -27,7 +27,9 @@ const SORTS = [
   { value: 'updated_at:desc', label: 'Recently updated' },
 ];
 
-const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_ITEMS_PAGE_SIZE, 10) || 6;
+const DEFAULT_SORT = 'sort_order:asc';
+
+const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_ITEMS_PAGE_SIZE, 10) || 6;
 
 export default function ItemList() {
   const toast = useToast();
@@ -98,11 +100,6 @@ export default function ItemList() {
     load();
   };
 
-  const setFilter = (name) => (e) => {
-    setFilters({ ...filters, [name]: e.target.value });
-    setPage(1);
-  };
-
   const toggleAvailability = async (item) => {
     try {
       await setItemAvailability(item.id, !item.is_available);
@@ -153,46 +150,24 @@ export default function ItemList() {
         }
       />
 
-      <div className="card toolbar-card">
-        <div className="row g-2">
-          <div className="col-12 col-lg-3">
-            <SearchInput value={filters.search} onChange={(v) => { setFilters({ ...filters, search: v }); setPage(1); }} placeholder="Search by name" />
-          </div>
-          <div className="col-6 col-lg-2">
-            <select className="form-select" aria-label="Category" value={filters.category_id} onChange={setFilter('category_id')}>
-              <option value="">All categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="col-6 col-lg-2">
-            <select className="form-select" aria-label="Availability" value={filters.is_available} onChange={setFilter('is_available')}>
-              <option value="">Any availability</option>
-              <option value="1">Available</option>
-              <option value="0">Unavailable</option>
-            </select>
-          </div>
-          <div className="col-6 col-lg-2">
-            <select className="form-select" aria-label="Featured" value={filters.is_featured} onChange={setFilter('is_featured')}>
-              <option value="">Featured or not</option>
-              <option value="1">Featured</option>
-              <option value="0">Not featured</option>
-            </select>
-          </div>
-          <div className="col-6 col-lg-3">
-            <select className="form-select" aria-label="Sort" value={filters.sort} onChange={setFilter('sort')}>
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
+      <FilterBar
+        filters={[
+          { key: 'search', label: 'Name', type: 'text', placeholder: 'Search by name' },
+          { key: 'category_id', label: 'Category', type: 'select', options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
+          { key: 'is_available', label: 'Availability', type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
+          { key: 'is_featured', label: 'Featured', type: 'select', options: [{ value: '', label: 'Featured or not' }, { value: '1', label: 'Featured' }, { value: '0', label: 'Not featured' }] },
+          { key: 'sort', label: 'Sort', type: 'select', empty: DEFAULT_SORT, options: SORTS },
+        ]}
+        values={filters}
+        onChange={(key, v) => {
+          setFilters((f) => ({ ...f, [key]: v }));
+          setPage(1);
+        }}
+        onClear={() => {
+          setFilters({ search: '', category_id: '', is_available: '', is_featured: '', sort: DEFAULT_SORT });
+          setPage(1);
+        }}
+      />
 
       {error && <Alert>{error}</Alert>}
 

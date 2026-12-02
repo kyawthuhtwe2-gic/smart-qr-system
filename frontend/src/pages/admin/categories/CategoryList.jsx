@@ -12,11 +12,25 @@ import IconButton from '../../../components/common/IconButton';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
-import SearchInput from '../../../components/common/SearchInput';
+import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 import CategoryForm from './CategoryForm';
 
-const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
+const FILTERS = [
+  { key: 'search', label: 'Name', type: 'text', placeholder: 'Search categories' },
+  {
+    key: 'status',
+    label: 'Status',
+    type: 'select',
+    options: [
+      { value: '', label: 'All statuses' },
+      { value: '1', label: 'Active' },
+      { value: '0', label: 'Inactive' },
+    ],
+  },
+];
+
+const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
 
 export default function CategoryList() {
   const toast = useToast();
@@ -114,35 +128,19 @@ export default function CategoryList() {
         }
       />
 
-      <div className="card toolbar-card">
-        <div className="row g-2">
-          <div className="col-12 col-md-6">
-            <SearchInput
-              value={search}
-              onChange={(v) => {
-                setSearch(v);
-                setPage(1);
-              }}
-              placeholder="Search categories"
-            />
-          </div>
-          <div className="col-12 col-md-3">
-            <select
-              className="form-select"
-              aria-label="Filter by status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All statuses</option>
-              <option value="1">Active</option>
-              <option value="0">Inactive</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <FilterBar
+        filters={FILTERS}
+        values={{ search, status }}
+        onChange={(key, v) => {
+          (key === 'search' ? setSearch : setStatus)(v);
+          setPage(1);
+        }}
+        onClear={() => {
+          setSearch('');
+          setStatus('');
+          setPage(1);
+        }}
+      />
 
       {error && <Alert>{error}</Alert>}
 
