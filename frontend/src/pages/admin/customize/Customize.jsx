@@ -242,6 +242,7 @@ export default function Customize({ embedded = false }) {
                 Reset
               </button>
             </div>
+            {dirty && <p className="cz-unsaved" role="status">Unsaved changes</p>}
           </div>
         </form>
 

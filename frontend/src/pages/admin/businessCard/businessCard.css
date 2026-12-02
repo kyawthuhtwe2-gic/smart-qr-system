@@ -213,6 +213,7 @@
 }
 
 .bc-unsaved {
+  margin: 0.6rem 0 0;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--app-warning-text);

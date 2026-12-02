@@ -237,7 +237,6 @@ function BusinessCard({ shop }) {
                     <p className="bc-appearance-hint">Colors for the front and back of the card.</p>
                   </div>
                 </div>
-                {dirty && <div className="d-flex justify-content-end mb-2"><span className="bc-unsaved">Unsaved changes</span></div>}
                 {[['front', 'Front'], ['back', 'Back']].map(([side, label]) => (
                   <div key={side} className="bc-color-group">
                     <h3 className="bc-side">{label}</h3>
@@ -258,6 +257,7 @@ function BusinessCard({ shop }) {
                     Reset
                   </button>
                 </div>
+                {dirty && <p className="bc-unsaved" role="status">Unsaved changes</p>}
               </div>
             </div>
           </div>

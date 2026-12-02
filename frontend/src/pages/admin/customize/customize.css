@@ -279,6 +279,13 @@
   border-radius: 0 0 var(--app-radius) var(--app-radius);
 }
 
+.cz-unsaved {
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-warning-text);
+}
+
 .cz-actions .btn {
   min-height: 44px;
   flex: 1 1 140px;
