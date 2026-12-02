@@ -165,8 +165,8 @@ function BusinessCard({ shop }) {
       {shop && !tables.length && <Alert type="warning">Add an active QR code (table) first. The QR on the card links to that table&apos;s menu.</Alert>}
 
       {shop && (
-        <>
-          <div className="card bc-panel mb-3">
+        <div className="bc-layout">
+          <div className="card bc-panel mb-3 bc-controls">
             <div className="bc-head">
               <div className="min-w-0">
                 <h2 className="bc-title">Business card</h2>
@@ -242,23 +242,25 @@ function BusinessCard({ shop }) {
             </div>
           </div>
 
-          {[
-            { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
-            { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
-          ].map(({ side, el }) => (
-            <div key={side} className="mb-3">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <h3 className="small text-secondary text-uppercase mb-0">{side}</h3>
+          <div className="bc-cards">
+            {[
+              { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
+              { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
+            ].map(({ side, el }) => (
+              <div key={side} className="mb-3">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <h3 className="small text-secondary text-uppercase mb-0">{side}</h3>
+                </div>
+                <div style={{ borderRadius: 8, overflow: 'hidden', boxShadow: '0 6px 24px rgba(15,23,42,.18)' }}>{el}</div>
               </div>
-              <div style={{ borderRadius: 8, overflow: 'hidden', boxShadow: '0 6px 24px rgba(15,23,42,.18)' }}>{el}</div>
-            </div>
-          ))}
-          {qr && (
-            <p className="small text-secondary text-break">
-              QR target: <a href={qr.menu_url} target="_blank" rel="noopener noreferrer">{qr.menu_url}</a>
-            </p>
-          )}
-        </>
+            ))}
+            {qr && (
+              <p className="small text-secondary text-break">
+                QR target: <a href={qr.menu_url} target="_blank" rel="noopener noreferrer">{qr.menu_url}</a>
+              </p>
+            )}
+          </div>
+        </div>
       )}
       {printImages && <BusinessCardPrintSheet images={printImages} onDone={clearPrint} />}
     </div>
