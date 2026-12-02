@@ -29,9 +29,8 @@ export const CardFront = memo(forwardRef(function CardFront({ shop, qrSvg, guide
 
   const stripW = B + 300;
   const nameLines = wrapText(shop.name, 14, 2);
-  const descLines = wrapText(shop.description, 26, 1);
   const lineGap = 66;
-  const blockH = (nameLines.length - 1) * lineGap + (descLines.length ? 54 : 0);
+  const blockH = (nameLines.length - 1) * lineGap;
   const firstY = -blockH / 2 + 18;
 
   const cx = stripW + 215;
@@ -55,11 +54,6 @@ export const CardFront = memo(forwardRef(function CardFront({ shop, qrSvg, guide
         {nameLines.map((line, i) => (
           <text key={i} x="0" y={firstY + i * lineGap} fontSize="58" fontWeight={i === 0 ? '800' : '300'} letterSpacing={i === 0 ? '3' : '8'}>
             {line.toUpperCase()}
-          </text>
-        ))}
-        {descLines.map((line, i) => (
-          <text key={`d${i}`} x="0" y={firstY + (nameLines.length - 1) * lineGap + 54} fontSize="22" letterSpacing="3" fillOpacity="0.8">
-            {line}
           </text>
         ))}
       </g>
@@ -108,9 +102,10 @@ export const CardBack = memo(forwardRef(function CardBack({ shop, logo, guides, 
   const cy = MID_Y - 30;
   const r = 185;
   const nameLines = wrapText(shop.name, 18, 1);
-  const subLines = wrapText(shop.description, 30, 1);
-  const footer = String(shop.name || '').trim().toUpperCase();
-  const [firstWord, ...restWords] = footer.split(/\s+/);
+  // Full description, never cut: font shrinks and lines wrap as the text grows.
+  const description = String(shop.description || '').trim();
+  const footerSize = description.length > 260 ? 15 : description.length > 130 ? 18 : 22;
+  const footerLines = wrapText(description, Math.floor(900 / (footerSize * 0.55)), 99);
 
   return (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${CARD.fullW} ${CARD.fullH}`} width="100%" role="img" aria-label="Business card back">
@@ -127,20 +122,21 @@ export const CardBack = memo(forwardRef(function CardBack({ shop, logo, guides, 
       <text x={cx} y={cy + 72} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="38" fill={bg}>
         {nameLines[0]}
       </text>
-      {subLines[0] && (
-        <text x={cx} y={cy + 110} textAnchor="middle" fontFamily={FONT} fontSize="22" letterSpacing="2" fill={bg} fillOpacity="0.75">
-          {subLines[0]}
+      {footerLines.map((line, i) => (
+        <text
+          key={i}
+          x={cx}
+          y={BOTTOM - 6 - (footerLines.length - 1 - i) * footerSize * 1.35}
+          textAnchor="middle"
+          fontFamily={FONT}
+          fontSize={footerSize}
+          letterSpacing="1"
+          fill={text}
+          fillOpacity="0.9"
+        >
+          {line}
         </text>
-      )}
-
-      {footer && (
-        <text x={cx} y={BOTTOM - 6} textAnchor="middle" fontFamily={FONT} fontSize="24" letterSpacing="2" fill={text} fillOpacity="0.9">
-          <tspan fontStyle="italic" fontWeight="700">{'// '}</tspan>
-          <tspan fontWeight="800">{firstWord}</tspan>
-          {restWords.length > 0 && <tspan>{` ${restWords.join(' ')}`}</tspan>}
-          <tspan fontStyle="italic" fontWeight="700">{' //'}</tspan>
-        </text>
-      )}
+      ))}
 
       {guides && <Guides />}
     </svg>
