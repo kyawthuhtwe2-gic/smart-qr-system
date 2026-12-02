@@ -136,11 +136,6 @@ export default function CategoryList() {
           (key === 'search' ? setSearch : setStatus)(v);
           setPage(1);
         }}
-        onClear={() => {
-          setSearch('');
-          setStatus('');
-          setPage(1);
-        }}
       />
 
       {error && <Alert>{error}</Alert>}

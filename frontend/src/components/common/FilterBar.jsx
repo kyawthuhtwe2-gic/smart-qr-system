@@ -6,12 +6,12 @@ import { Check, Filter, FilterX, Search, X } from 'lucide-react';
  * - `pinned` text filters are always visible as an input box; their X clears the text.
  * - Every select filter is its own icon + label button. Clicking it opens a list of choices.
  *   Picking a non-empty choice highlights the button, shows the choice on it, and adds an X to remove it.
- * - Clear appears while any filter has a value.
+ * - Clear appears while any icon (select) filter has a value and resets only those; the search box is not affected.
  *
  * filters: [{ key, label, icon, type: 'text' | 'select', pinned, placeholder, options: [{ value, label }], empty = '' }]
  * `empty` is the "no filter" value for that key. values: { [key]: value }.
  */
-export default function FilterBar({ filters, values, onChange, onClear }) {
+export default function FilterBar({ filters, values, onChange }) {
   const [openKey, setOpenKey] = useState(null);
   const barRef = useRef(null);
 
@@ -19,7 +19,7 @@ export default function FilterBar({ filters, values, onChange, onClear }) {
   const hasValueOf = (f) => String(values[f.key] ?? '') !== String(emptyOf(f));
   const texts = filters.filter((f) => f.type === 'text');
   const selects = filters.filter((f) => f.type !== 'text');
-  const anyActive = filters.some(hasValueOf);
+  const activeSelects = selects.filter(hasValueOf); // typing in the search box does not count
 
   useEffect(() => {
     if (!openKey) {
@@ -105,8 +105,8 @@ export default function FilterBar({ filters, values, onChange, onClear }) {
           );
         })}
 
-        {anyActive && (
-          <button type="button" className="btn btn-outline-danger btn-ic fb-clear" onClick={onClear}>
+        {activeSelects.length > 0 && (
+          <button type="button" className="btn btn-outline-danger btn-ic fb-clear" onClick={() => activeSelects.forEach((f) => onChange(f.key, emptyOf(f)))}>
             <FilterX size={17} aria-hidden="true" />
             Clear
           </button>

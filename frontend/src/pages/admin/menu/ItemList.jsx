@@ -163,10 +163,6 @@ export default function ItemList() {
           setFilters((f) => ({ ...f, [key]: v }));
           setPage(1);
         }}
-        onClear={() => {
-          setFilters({ search: '', category_id: '', is_available: '', is_featured: '', sort: DEFAULT_SORT });
-          setPage(1);
-        }}
       />
 
       {error && <Alert>{error}</Alert>}

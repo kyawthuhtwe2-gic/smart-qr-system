@@ -179,11 +179,6 @@ export default function TableList() {
           (key === 'search' ? setSearch : setStatus)(v);
           setPage(1);
         }}
-        onClear={() => {
-          setSearch('');
-          setStatus('');
-          setPage(1);
-        }}
       />
 
       {error && <Alert>{error}</Alert>}
