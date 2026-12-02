@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
-import { Download, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, LoaderCircle, Printer, RotateCcw, Save } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopLogoBlob } from '../../../api/settings';
 import { getTableQr, listTables } from '../../../api/tables';
@@ -33,6 +33,7 @@ function BusinessCard({ shop }) {
   const frontRef = useRef(null);
   const backRef = useRef(null);
 
+  const [activeSide, setActiveSide] = useState('Front');
   const [logo, setLogo] = useState('');
   const [logoWarning, setLogoWarning] = useState('');
   const [tables, setTables] = useState([]);
@@ -227,14 +228,22 @@ function BusinessCard({ shop }) {
 
           <div className="bc-cards">
             {[
-              { side: 'Front', ref: frontRef, el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
-              { side: 'Back', ref: backRef, el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
+              { side: 'Front', el: <CardFront ref={frontRef} shop={shop} logo={logo} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
+              { side: 'Back', el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
             ].map(({ side, el }) => (
-              <div key={side} className="mb-3 bc-card-item">
+              <div key={side} className="mb-3 bc-card-item" hidden={activeSide !== side}>
                 <div className="d-flex justify-content-center align-items-center mb-2">
-                  <h3 className="small text-secondary text-uppercase mb-0">{side}</h3>
+                  <h3 className="small text-secondary text-uppercase mb-0" aria-live="polite">{side}</h3>
                 </div>
-                <div style={{ borderRadius: 8, overflow: 'hidden', boxShadow: '0 6px 24px rgba(15,23,42,.18)' }}>{el}</div>
+                <div className="bc-slide">
+                  <button type="button" className="btn btn-outline-secondary btn-icon bc-arrow" onClick={() => setActiveSide(side === 'Front' ? 'Back' : 'Front')} aria-label={`Show ${side === 'Front' ? 'back' : 'front'} card`} title={side === 'Front' ? 'Show back' : 'Show front'}>
+                    <ChevronLeft size={22} aria-hidden="true" />
+                  </button>
+                  <div className="bc-face">{el}</div>
+                  <button type="button" className="btn btn-outline-secondary btn-icon bc-arrow" onClick={() => setActiveSide(side === 'Front' ? 'Back' : 'Front')} aria-label={`Show ${side === 'Front' ? 'back' : 'front'} card`} title={side === 'Front' ? 'Show back' : 'Show front'}>
+                    <ChevronRight size={22} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             ))}
             {qr && (

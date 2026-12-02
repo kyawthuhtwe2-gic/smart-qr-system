@@ -208,7 +208,7 @@
 
 .bc-card-item {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   margin-inline: auto;
 }
 
@@ -221,7 +221,7 @@
 
 .bc-cards .bc-target {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   margin-inline: auto;
   text-align: center;
 }
@@ -239,4 +239,34 @@
     position: sticky;
     top: 1rem;
   }
+}
+
+/* Slider: arrows left and right of the visible card. */
+.bc-slide {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-face {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.18);
+}
+
+.bc-arrow {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.bc-card-item[hidden] {
+  display: none !important;
 }
