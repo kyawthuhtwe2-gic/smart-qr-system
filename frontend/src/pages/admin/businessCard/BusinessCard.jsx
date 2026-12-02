@@ -13,6 +13,7 @@ import { DEFAULT_THEME, blobToDataUri, cardFilename, downloadBlob, imageToDataUr
 
 /** Business card preview/print panel. `shop` is the saved shop settings (single source of truth). */
 const THEME_KEY = 'businessCard:theme';
+const TABLE_KEY = 'businessCard:tableId';
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Saved colors from this browser, validated; falls back to defaults. */
@@ -23,6 +24,14 @@ function loadTheme() {
     return ok ? saved : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
+  }
+}
+
+function loadTableId() {
+  try {
+    return localStorage.getItem(TABLE_KEY) || '';
+  } catch {
+    return '';
   }
 }
 
@@ -82,7 +91,11 @@ function BusinessCard({ shop }) {
         }
         const list = (t.data || []).filter((x) => x.is_active);
         setTables(list);
-        setTableId(list[0] ? String(list[0].id) : '');
+        const savedTableId = loadTableId();
+        const selectedTableId = list.some((table) => String(table.id) === savedTableId)
+          ? savedTableId
+          : list[0] ? String(list[0].id) : '';
+        setTableId(selectedTableId);
       })
       .catch((err) => active && setError(parseApiError(err).message))
       .finally(() => active && setLoading(false));
@@ -177,7 +190,22 @@ function BusinessCard({ shop }) {
 
             <div className="bc-section">
               <label htmlFor="bc-table" className="bc-label">QR points to</label>
-              <select id="bc-table" className="form-select" value={tableId} onChange={(e) => setTableId(e.target.value)} disabled={!tables.length}>
+              <select
+                id="bc-table"
+                className="form-select"
+                value={tableId}
+                onChange={(e) => {
+                  const selectedTableId = e.target.value;
+                  setTableId(selectedTableId);
+                  setQr(null);
+                  try {
+                    localStorage.setItem(TABLE_KEY, selectedTableId);
+                  } catch {
+                    toast.error('Could not remember the selected QR target: browser storage is blocked.');
+                  }
+                }}
+                disabled={!tables.length}
+              >
                 {!tables.length && <option value="">No active QR code</option>}
                 {tables.map((t) => (
                   <option key={t.id} value={t.id}>{t.table_number}</option>
@@ -228,8 +256,8 @@ function BusinessCard({ shop }) {
             </button>
             </div>
             {[
-              { side: 'Front', el: <CardBack ref={frontRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.front} /> },
-              { side: 'Back', el: <CardFront ref={backRef} shop={shop} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.back} /> },
+              { side: 'Front', el: <CardFront ref={frontRef} shop={shop} qrSvg={qr?.qr_svg} guides={guides} colors={cardTheme.front} /> },
+              { side: 'Back', el: <CardBack ref={backRef} shop={shop} logo={logo} guides={guides} colors={cardTheme.back} /> },
             ].map(({ side, el }) => (
               <div key={side} className="mb-3 bc-card-item" hidden={activeSide !== side}>
                 <div className="d-flex justify-content-center align-items-center mb-2">
