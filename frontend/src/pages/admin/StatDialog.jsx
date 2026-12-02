@@ -102,7 +102,7 @@ export default function StatDialog({ stat, onClose }) {
             <div className="modal-footer justify-content-between">
               <span className="text-secondary small">{rows ? `${rows.length} total` : ''}</span>
               <Link to={stat.to} className="btn btn-primary btn-ic" onClick={onClose}>
-                Open page
+                View all
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>

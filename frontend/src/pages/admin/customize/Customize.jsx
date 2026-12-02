@@ -232,8 +232,6 @@ export default function Customize({ embedded = false }) {
                 </option>
               ))}
             </FormField>
-            <p className="text-secondary small">Custom colors apply in light mode. Customers who switch to dark mode keep the dark theme.</p>
-
             <div className="cz-actions">
               <button type="submit" className="btn btn-primary btn-ic" disabled={submitting || !dirty}>
                 {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
@@ -267,7 +265,6 @@ export default function Customize({ embedded = false }) {
               <MenuView shop={shop} table={{ table_number: 'Table 01' }} categories={SAMPLE_CATEGORIES} theme={previewTheme} preview />
             </ScaledFrame>
           </div>
-          <p className="text-secondary small mt-2 mb-0">Preview uses sample items. Your real items appear for customers.</p>
         </section>
       </div>
     </div>
