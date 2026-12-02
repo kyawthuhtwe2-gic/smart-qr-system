@@ -194,12 +194,6 @@ export default function Customize({ embedded = false }) {
                 const selected = theme.design === design.value;
                 return (
                   <button key={design.value} type="button" role="radio" aria-checked={selected} className={`cz-design${selected ? ' selected' : ''}`} onClick={() => set('design', design.value)}>
-                    <span className={`cz-thumb cz-thumb-${design.value}`} aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </span>
                     <span className="cz-design-text">
                       <strong>{design.label}</strong>
                       <small>{design.text}</small>
