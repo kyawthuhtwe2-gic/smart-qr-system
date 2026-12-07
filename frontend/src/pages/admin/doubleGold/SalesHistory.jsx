@@ -132,7 +132,6 @@ export default function SalesHistory() {
         )}
       </div>
       <Pagination meta={result.meta} onPage={setPage} />
-      <p className="dg-list-note">Date-range filtering is not available in the current sales API.</p>
     </div>
   );
 }
