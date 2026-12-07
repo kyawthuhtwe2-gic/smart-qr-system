@@ -36,6 +36,14 @@ class Category extends Model
     }
 
     /**
+     * @return HasMany<SaleItem, $this>
+     */
+    public function saleItems(): HasMany
+    {
+        return $this->hasMany(SaleItem::class);
+    }
+
+    /**
      * @param  Builder<Category>  $query
      */
     public function scopeActive(Builder $query): void
