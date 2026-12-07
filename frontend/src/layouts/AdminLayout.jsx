@@ -32,6 +32,8 @@ export default function AdminLayout() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [featureSearch, setFeatureSearch] = useState('');
   const [featureMenuOpen, setFeatureMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
   const featureLinks = isDoubleGold ? [...NAV, ...DOUBLE_GOLD_NAV] : NAV;
@@ -46,8 +48,15 @@ export default function AdminLayout() {
   useEffect(() => {
     setOpen(false);
     setFeatureSearch('');
+    setSearchOpen(false);
     setFeatureMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!featureMenuOpen) {
@@ -163,11 +172,18 @@ export default function AdminLayout() {
             )}
           </div>
           {isDoubleGold && (
-            <div className="double-gold-feature-search">
-              <span className="double-gold-search-leading" aria-hidden="true">
-                <Search size={18} />
-              </span>
+            <div className={`double-gold-feature-search${searchOpen ? ' open' : ''}`}>
+              <button
+                type="button"
+                className="double-gold-search-leading"
+                aria-label="Search"
+                onClick={() => setSearchOpen(true)}
+              >
+                <Search size={18} aria-hidden="true" />
+              </button>
               <input
+                ref={searchInputRef}
+                onBlur={() => !featureSearch.trim() && setSearchOpen(false)}
                 type="search"
                 className="form-control"
                 aria-label="Search"

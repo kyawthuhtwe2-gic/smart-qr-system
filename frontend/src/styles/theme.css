@@ -954,7 +954,7 @@ button.app-badge:hover {
   max-width: 22rem;
   min-width: 10rem;
   margin-left: 0.5rem;
-  min-height: 40px;
+  min-height: 36px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
   background: var(--app-surface);
@@ -970,7 +970,7 @@ button.app-badge:hover {
 
 .double-gold-search-leading {
   display: grid;
-  flex: 0 0 40px;
+  flex: 0 0 36px;
   place-items: center;
   color: var(--app-muted);
   background: var(--app-surface-2);
@@ -980,7 +980,7 @@ button.app-badge:hover {
 
 .double-gold-feature-search .form-control {
   min-width: 0;
-  min-height: 38px;
+  min-height: 34px;
   padding: 0 0.75rem;
   border: 0;
   border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
@@ -1092,26 +1092,34 @@ body.nav-open {
     margin-left: 0;
   }
 
-  /* Mobile search: compact pill, icon inline, no gray icon box. */
-  .app-topbar-double-gold .double-gold-feature-search {
-    min-height: 36px;
-    border-radius: 999px;
-    background: var(--app-surface-2);
+  /* Mobile: search collapses to an icon; tap to reveal the input. */
+  .app-topbar-double-gold .double-gold-feature-search:not(.open) {
+    flex: 0 0 36px;
+    width: 36px;
+    margin-left: auto;
   }
 
-  .app-topbar-double-gold .double-gold-search-leading {
-    flex: 0 0 34px;
-    background: transparent;
+  .app-topbar-double-gold .double-gold-feature-search:not(.open) .form-control {
+    display: none;
+  }
+
+  .app-topbar-double-gold .double-gold-feature-search:not(.open) .double-gold-search-leading {
     border-right: 0;
-    border-radius: 999px 0 0 999px;
+    border-radius: calc(var(--app-radius-sm) - 1px);
+    background: transparent;
   }
 
-  .app-topbar-double-gold .double-gold-feature-search .form-control {
-    min-height: 34px;
-    padding: 0 0.75rem 0 0;
-    border-radius: 0 999px 999px 0;
-    font-size: 0.9rem;
+  .app-topbar-double-gold .double-gold-feature-search.open ~ .double-gold-menu {
+    display: none;
   }
+}
+
+.double-gold-search-leading {
+  padding: 0;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  cursor: pointer;
 }
 
 /* Loading spinner: centered horizontally and vertically in its container. */
