@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'shop_id',
     'idempotency_key',
+    'request_hash',
     'status',
     'payment_status',
     'subtotal',

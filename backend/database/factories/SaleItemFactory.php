@@ -21,6 +21,7 @@ class SaleItemFactory extends Factory
             'sale_id' => Sale::factory(),
             'item_id' => Item::factory(),
             'category_id' => fn (array $attributes): int => (int) Item::query()->findOrFail($attributes['item_id'])->category_id,
+            'idempotency_key' => null,
             'product_name_snapshot' => fake()->words(3, true),
             'category_name_snapshot' => fake()->word(),
             'unit_price_snapshot' => '10.00',

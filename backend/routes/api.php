@@ -3,10 +3,15 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\InvoicesController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MenuThemeController;
+use App\Http\Controllers\Api\V1\PaymentsController;
 use App\Http\Controllers\Api\V1\PublicBrandingController;
 use App\Http\Controllers\Api\V1\PublicMenuController;
+use App\Http\Controllers\Api\V1\RefundsController;
+use App\Http\Controllers\Api\V1\SaleItemsController;
+use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\ShopSettingsController;
 use App\Http\Controllers\Api\V1\ShopTableController;
 use App\Http\Controllers\Api\V1\TableQrController;
@@ -56,5 +61,20 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::post('items', [ItemController::class, 'store'])->middleware('throttle:uploads')->name('items.store');
         Route::match(['put', 'patch'], 'items/{item}', [ItemController::class, 'update'])->middleware('throttle:uploads')->name('items.update');
         Route::apiResource('items', ItemController::class)->except(['store', 'update'])->parameters(['items' => 'item']);
+
+        Route::prefix('sales')->middleware(['admin', 'package.feature:sales'])->group(function () {
+            Route::get('/', [SalesController::class, 'index']);
+            Route::post('/', [SalesController::class, 'store']);
+            Route::get('{sale}', [SalesController::class, 'show']);
+            Route::post('{sale}/items', [SaleItemsController::class, 'store']);
+            Route::post('{sale}/payments', [PaymentsController::class, 'store']);
+            Route::post('{sale}/refunds', [RefundsController::class, 'store']);
+        });
+
+        Route::middleware(['admin', 'package.feature:invoices'])->group(function () {
+            Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue']);
+            Route::get('invoices', [InvoicesController::class, 'index']);
+            Route::get('invoices/{invoice}', [InvoicesController::class, 'show']);
+        });
     });
 });

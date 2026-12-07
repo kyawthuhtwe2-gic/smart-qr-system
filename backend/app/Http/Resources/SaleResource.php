@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Sale;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin Sale */
+class SaleResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'shop_id' => $this->shop_id,
+            'status' => $this->status,
+            'payment_status' => $this->payment_status,
+            'subtotal' => $this->subtotal,
+            'discount_type' => $this->discount_type,
+            'discount_value' => $this->discount_value,
+            'discount_amount' => $this->discount_amount,
+            'tax_rate' => $this->tax_rate,
+            'tax_amount' => $this->tax_amount,
+            'grand_total' => $this->grand_total,
+            'customer_name' => $this->customer_name_snapshot,
+            'customer_phone' => $this->customer_phone_snapshot,
+            'customer_email' => $this->customer_email_snapshot,
+            'completed_at' => $this->completed_at,
+            'cancelled_at' => $this->cancelled_at,
+            'items' => SaleItemResource::collection($this->whenLoaded('saleItems')),
+            'payments' => PaymentResource::collection($this->whenLoaded('payments')),
+            'created_at' => $this->created_at,
+        ];
+    }
+}

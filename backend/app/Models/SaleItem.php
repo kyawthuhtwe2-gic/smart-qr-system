@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'sale_id',
     'item_id',
     'category_id',
+    'idempotency_key',
     'product_name_snapshot',
     'category_name_snapshot',
     'unit_price_snapshot',

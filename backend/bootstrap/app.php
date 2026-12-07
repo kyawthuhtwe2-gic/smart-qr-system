@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsurePackageFeature;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -21,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'admin' => EnsureAdmin::class,
+            'package.feature' => EnsurePackageFeature::class,
+        ]);
+
         // Behind a reverse proxy the client IP comes from X-Forwarded-For. Without
         // this every client shares the proxy IP and rate limits hit everyone at once.
         $proxies = env('TRUSTED_PROXIES');

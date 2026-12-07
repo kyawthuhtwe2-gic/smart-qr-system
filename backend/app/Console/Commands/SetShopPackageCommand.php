@@ -7,13 +7,13 @@ use Illuminate\Console\Command;
 
 class SetShopPackageCommand extends Command
 {
-    protected $signature = 'shop:package {package : gold or double_gold}';
+    protected $signature = 'shop:package {package? : gold or double_gold; defaults to SHOP_PACKAGE_KEY}';
 
     protected $description = 'Set the package for the single shop';
 
     public function handle(): int
     {
-        $package = $this->argument('package');
+        $package = $this->argument('package') ?? config('shop.default_package', Shop::PACKAGE_GOLD);
         $allowedPackages = [Shop::PACKAGE_GOLD, Shop::PACKAGE_DOUBLE_GOLD];
 
         if (! in_array($package, $allowedPackages, true)) {
