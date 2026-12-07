@@ -10,10 +10,10 @@
   margin-bottom: 1rem;
 }
 
-.dg-sales-filters {
+.dg-page .dg-list-filters.dg-sales-filters {
   position: sticky;
   top: 5rem;
-  z-index: 1020;
+  z-index: 1025;
   box-shadow: 0 0.3rem 0.8rem rgb(15 23 42 / 8%);
 }
 
@@ -94,8 +94,13 @@
 }
 
 @media (max-width: 991.98px) {
-  .dg-sales-filters {
-    position: static;
-    box-shadow: none;
+  .dg-page .dg-list-filters.dg-sales-filters {
+    top: 8rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dg-page .dg-list-filters.dg-sales-filters {
+    top: 11.5rem;
   }
 }
