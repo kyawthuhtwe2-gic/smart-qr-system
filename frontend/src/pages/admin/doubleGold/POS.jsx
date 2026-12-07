@@ -10,6 +10,7 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
 import FormField from '../../../components/forms/FormField';
 import PageHeader from '../../../components/common/PageHeader';
+import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
@@ -18,16 +19,18 @@ import { formatPrice } from '../../../utils/format';
 import { isCashSufficient, newIdempotencyKey } from './cash';
 import './pos.css';
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 12;
 
 export default function POS() {
   const toast = useToast();
   const currency = useCurrency();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [productMeta, setProductMeta] = useState(null);
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [productPage, setProductPage] = useState(1);
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
   const [cashReceived, setCashReceived] = useState('');
@@ -68,7 +71,7 @@ export default function POS() {
     setError('');
     try {
       const itemResult = await listItems({
-        page: 1,
+        page: productPage,
         per_page: PAGE_SIZE,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
         ...(categoryId ? { category_id: categoryId } : {}),
@@ -77,6 +80,7 @@ export default function POS() {
         return;
       }
       setProducts(itemResult.data);
+      setProductMeta(itemResult.meta);
       setProductsLoaded(true);
     } catch (requestError) {
       if (requestId === productRequestId.current) {
@@ -87,7 +91,7 @@ export default function POS() {
         setLoading(false);
       }
     }
-  }, [categoryId, debouncedSearch]);
+  }, [categoryId, debouncedSearch, productPage]);
 
   useEffect(() => {
     loadCategories();
@@ -234,35 +238,43 @@ export default function POS() {
   return (
     <div className="dg-pos">
       <div className="dg-pos-main">
-        <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
+        <div className="dg-pos-sticky-tools">
+          <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
+
+          <div className="dg-pos-filters card" role="search" aria-label="Filter products">
+            <label className="dg-pos-search">
+              <span className="visually-hidden">Search products</span>
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                className="form-control"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setProductPage(1);
+                }}
+                placeholder="Search products"
+                disabled={Boolean(sale)}
+              />
+            </label>
+            <label className="visually-hidden" htmlFor="dg-category-filter">Filter by category</label>
+            <select
+              id="dg-category-filter"
+              className="form-select"
+              value={categoryId}
+              onChange={(event) => {
+                setCategoryId(event.target.value);
+                setProductPage(1);
+              }}
+              disabled={Boolean(sale)}
+            >
+              <option value="">All categories</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </select>
+          </div>
+        </div>
 
         {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}
-
-        <div className="dg-pos-filters card" role="search" aria-label="Filter products">
-          <label className="dg-pos-search">
-            <span className="visually-hidden">Search products</span>
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              className="form-control"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search products"
-              disabled={Boolean(sale)}
-            />
-          </label>
-          <label className="visually-hidden" htmlFor="dg-category-filter">Filter by category</label>
-          <select
-            id="dg-category-filter"
-            className="form-select"
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            disabled={Boolean(sale)}
-          >
-            <option value="">All categories</option>
-            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-          </select>
-        </div>
 
         {productsLoaded && (loading || searchPending) && (
           <div className="dg-pos-loading" role="status">
@@ -297,6 +309,7 @@ export default function POS() {
             ))}
           </div>
         ) : null}
+        <Pagination meta={productMeta} onPage={setProductPage} />
       </div>
 
       <aside className="dg-cart card" aria-label="Shopping cart">
