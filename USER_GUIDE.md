@@ -7,6 +7,7 @@ For shop owners and staff. No technical knowledge needed.
 - [How it works](#how-it-works)
 - [Log in](#log-in)
 - [Dashboard](#dashboard)
+- [Double Gold reports](#double-gold-reports)
 - [Categories](#categories)
 - [Items](#items)
 - [QR Codes](#qr-codes)
@@ -44,6 +45,16 @@ The first page after login. It shows:
 - Recently updated items.
 
 Click a total card to see the full list. Click **Refresh** to reload the numbers.
+
+### Double Gold reports
+
+Double Gold shops see a **Reports** page in the sidebar. Gold shops do not see or have access to Double Gold pages.
+
+Choose an overview, sales transactions, daily/weekly/monthly sales, product or category performance, cash summary, invoice status, or refund history. Use the date-range selector to filter results, including a custom start and end date. Sales, invoice, and refund lists support search and pagination.
+
+The overview shows completed sales, discounts, collected tax, refunds, net revenue, cash retained, and invoice counts by payment status. Product and category results use the names and prices recorded with each sale, so later menu edits do not rewrite history. Cash figures include cash payments only.
+
+Use **Excel** or **PDF** to download the selected report. Exports follow the selected date range. PDF files are print-ready; Excel files contain sortable report rows. Revenue is not profit and does not subtract product costs or expenses.
 
 ## Categories
 

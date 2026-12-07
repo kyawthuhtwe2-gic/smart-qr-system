@@ -1,0 +1,645 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Refund;
+use App\Models\Invoice;
+use App\Models\Sale;
+use App\Models\Shop;
+use App\Support\Money;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class ReportsService
+{
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function dashboard(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $totals = $this->salesTotals($shop, $range);
+        $cash = $this->cashTotals($shop, $range);
+        $refunds = $this->refundTotal($shop, $range);
+        $invoices = $this->invoiceTotals($shop, $range);
+        $cancelled = $shop->sales()
+            ->where('status', Sale::STATUS_CANCELLED)
+            ->whereBetween('cancelled_at', [$range['start'], $range['end']])
+            ->count();
+
+        return [
+            'filters' => $this->rangeMetadata($range),
+            'summary' => [
+                'completed_sales' => (int) $totals->completed_sales,
+                'cancelled_sales' => $cancelled,
+                'gross_sales' => $this->money($totals->gross_sales),
+                'total_discounts' => $this->money($totals->total_discounts),
+                'tax_collected' => $this->money($totals->tax_collected),
+                'refunds' => $refunds,
+                'net_revenue' => Money::subtract($this->money($totals->gross_sales), $refunds),
+                'cash_applied' => $cash['cash_applied'],
+                'cash_tendered' => $cash['cash_tendered'],
+                'change_returned' => $cash['change_returned'],
+                'cash_refunds' => $cash['refunds'],
+                'net_cash_retained' => $cash['net_cash_retained'],
+                'total_invoices' => (int) $invoices->total_invoices,
+                'paid_invoices' => (int) $invoices->paid_invoices,
+                'unpaid_invoices' => (int) $invoices->unpaid_invoices,
+                'partially_paid_invoices' => (int) $invoices->partially_paid_invoices,
+            ],
+            'trend' => $this->periods($shop, $filters, 'day')['data'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function effectiveFilters(array $filters): array
+    {
+        return $this->rangeMetadata($this->resolveRange($filters));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Sale>
+     */
+    public function sales(Shop $shop, array $filters): LengthAwarePaginator
+    {
+        $range = $this->resolveRange($filters);
+        $query = $shop->sales()
+            ->withSum(['payments as cash_applied' => fn (EloquentBuilder $query) => $query->where('payment_method', 'cash')], 'amount_applied')
+            ->withSum(['payments as cash_tendered' => fn (EloquentBuilder $query) => $query->where('payment_method', 'cash')], 'tendered_amount')
+            ->withSum(['payments as change_returned' => fn (EloquentBuilder $query) => $query->where('payment_method', 'cash')], 'change_amount')
+            ->withSum('refunds', 'amount')
+            ->orderByDesc('id')
+            ->where(function (EloquentBuilder $query) use ($range): void {
+                $query->where(function (EloquentBuilder $query) use ($range): void {
+                    $query->where('status', Sale::STATUS_COMPLETED)
+                        ->whereBetween('completed_at', [$range['start'], $range['end']]);
+                })->orWhere(function (EloquentBuilder $query) use ($range): void {
+                    $query->where('status', Sale::STATUS_CANCELLED)
+                        ->whereBetween('cancelled_at', [$range['start'], $range['end']]);
+                });
+            });
+
+        if (filled($filters['search'] ?? null)) {
+            $search = trim((string) $filters['search']);
+            $query->where(function (EloquentBuilder $query) use ($search): void {
+                if (ctype_digit($search)) {
+                    $query->where('id', (int) $search);
+                }
+                $query->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
+            });
+        }
+
+        foreach (['status', 'payment_status'] as $filter) {
+            if (filled($filters[$filter] ?? null)) {
+                $query->where($filter, $filters[$filter]);
+            }
+        }
+
+        return $query->paginate($filters['per_page'] ?? 15);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, string>, filters: array<string, mixed>}
+     */
+    public function products(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $base = $this->eligibleSaleItems($shop, $range);
+        $total = (string) (clone $base)->sum('sale_items.line_total');
+
+        $query = (clone $base)
+            ->selectRaw('sale_items.product_name_snapshot AS product_name')
+            ->selectRaw('sale_items.category_name_snapshot AS category_name_snapshot')
+            ->selectRaw('SUM(sale_items.quantity) AS quantity_sold')
+            ->selectRaw('SUM(sale_items.line_total) AS gross_item_sales')
+            ->groupBy('sale_items.product_name_snapshot', 'sale_items.category_name_snapshot');
+
+        $sortColumn = ($filters['sort_by'] ?? 'revenue') === 'quantity' ? 'quantity_sold' : 'gross_item_sales';
+        $query->orderBy($sortColumn, $filters['sort_dir'] ?? 'desc')
+            ->orderBy('product_name');
+
+        $paginator = $query->paginate($filters['per_page'] ?? 15);
+        $paginator->getCollection()->transform(function (object $row) use ($total): object {
+            $row->gross_item_sales = $this->money($row->gross_item_sales);
+            $row->average_selling_price = $row->quantity_sold > 0
+                ? Money::roundToCents(bcdiv((string) $row->gross_item_sales, (string) $row->quantity_sold, 8))
+                : '0.00';
+            $row->revenue_contribution_percent = $this->percentOf($row->gross_item_sales, $total);
+
+            return $row;
+        });
+
+        return [
+            'paginator' => $paginator,
+            'summary' => ['gross_item_sales' => $this->money($total)],
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, string>, filters: array<string, mixed>}
+     */
+    public function categories(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $base = $this->eligibleSaleItems($shop, $range);
+        $total = (string) (clone $base)->sum('sale_items.line_total');
+
+        $paginator = (clone $base)
+            ->select('sale_items.category_name_snapshot')
+            ->selectRaw('COUNT(DISTINCT sale_items.product_name_snapshot) AS products_sold')
+            ->selectRaw('SUM(sale_items.quantity) AS quantity_sold')
+            ->selectRaw('SUM(sale_items.line_total) AS gross_item_sales')
+            ->groupBy('sale_items.category_name_snapshot')
+            ->orderBy('gross_item_sales', $filters['sort_dir'] ?? 'desc')
+            ->orderBy('sale_items.category_name_snapshot')
+            ->paginate($filters['per_page'] ?? 15);
+
+        $paginator->getCollection()->transform(function (object $row) use ($total): object {
+            $row->gross_item_sales = $this->money($row->gross_item_sales);
+            $row->revenue_contribution_percent = $this->percentOf($row->gross_item_sales, $total);
+
+            return $row;
+        });
+
+        return [
+            'paginator' => $paginator,
+            'summary' => ['gross_item_sales' => $this->money($total)],
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function cash(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $cash = $this->cashTotals($shop, $range);
+
+        return [
+            'filters' => $this->rangeMetadata($range),
+            'summary' => [
+                'cash_applied' => $cash['cash_applied'],
+                'cash_tendered' => $cash['cash_tendered'],
+                'change_returned' => $cash['change_returned'],
+                'refunds' => $cash['refunds'],
+                'net_cash_retained' => $cash['net_cash_retained'],
+            ],
+            'trend' => $this->periods($shop, $filters, 'day')['data'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, Refund>, filters: array<string, mixed>}
+     */
+    public function refunds(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $query = Refund::query()
+            ->whereHas('sale', fn (EloquentBuilder $query) => $query->where('shop_id', $shop->id))
+            ->with(['sale:id,status', 'payment:id,payment_method', 'processedBy:id,name'])
+            ->whereBetween('refunded_at', [$range['start'], $range['end']])
+            ->orderByDesc('refunded_at');
+
+        if (filled($filters['search'] ?? null)) {
+            $search = trim((string) $filters['search']);
+            $query->where(function (EloquentBuilder $query) use ($search): void {
+                if (ctype_digit($search)) {
+                    $query->where('id', (int) $search)
+                        ->orWhere('sale_id', (int) $search)
+                        ->orWhere('payment_id', (int) $search);
+                }
+
+                /**
+                 * @param  array<string, mixed>  $filters
+                 * @return array{paginator: LengthAwarePaginator<int, Invoice>, summary: array<string, int>, filters: array<string, mixed>}
+                 */
+                public function invoices(Shop $shop, array $filters): array
+                {
+                    $range = $this->resolveRange($filters);
+                    $query = Invoice::query()
+                        ->whereHas('sale', fn (EloquentBuilder $query) => $query->where('shop_id', $shop->id))
+                        ->with(['sale:id,grand_total'])
+                        ->whereBetween('issued_at', [$range['start']->toDateString(), $range['end']->toDateString()])
+                        ->orderByDesc('issued_at')
+                        ->orderByDesc('id');
+
+                    if (filled($filters['payment_status'] ?? null)) {
+                        $query->where('payment_status', $filters['payment_status']);
+                    }
+
+                    if (filled($filters['search'] ?? null)) {
+                        $search = trim((string) $filters['search']);
+                        $query->where(function (EloquentBuilder $query) use ($search): void {
+                            $query->where('invoice_number', 'like', '%'.addcslashes($search, '%_\\').'%')
+                                ->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
+                        });
+                    }
+
+                    $summary = $this->invoiceTotals($shop, $range);
+
+                    return [
+                        'paginator' => $query->paginate($filters['per_page'] ?? 15),
+                        'summary' => [
+                            'total_invoices' => (int) $summary->total_invoices,
+                            'paid_invoices' => (int) $summary->paid_invoices,
+                            'unpaid_invoices' => (int) $summary->unpaid_invoices,
+                            'partially_paid_invoices' => (int) $summary->partially_paid_invoices,
+                        ],
+                        'filters' => $this->rangeMetadata($range),
+                    ];
+                }
+                $query->orWhere('reason', 'like', '%'.addcslashes($search, '%_\\').'%');
+            });
+        }
+
+        return [
+            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{data: array<int, array<string, mixed>>, filters: array<string, mixed>}
+     */
+    public function periods(Shop $shop, array $filters, string $grain): array
+    {
+        $range = $this->resolveRange($filters);
+        $sales = $this->salesByPeriod($shop, $range, $grain);
+        $cancelled = $this->cancelledByPeriod($shop, $range, $grain);
+        $cash = $this->cashByPeriod($shop, $range, $grain);
+        $refunds = $this->refundsByPeriod($shop, $range, $grain);
+        $cashRefunds = $this->refundsByPeriod($shop, $range, $grain, true);
+        $rows = [];
+
+        foreach ($sales as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] = [
+                'period' => $key,
+                'completed_sales' => (int) $row->completed_sales,
+                'cancelled_sales' => 0,
+                'gross_sales' => $this->money($row->gross_sales),
+                'total_discounts' => $this->money($row->total_discounts),
+                'tax_collected' => $this->money($row->tax_collected),
+                'cash_applied' => $this->money($row->cash_applied),
+                'cash_tendered' => $this->money($row->cash_tendered),
+                'change_returned' => $this->money($row->change_returned),
+                'refunds' => '0.00',
+                'cash_refunds' => '0.00',
+            ];
+        }
+
+        foreach ($cancelled as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] ??= $this->emptyPeriod($key);
+            $rows[$key]['cancelled_sales'] = (int) $row->cancelled_sales;
+        }
+
+        foreach ($cash as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] ??= $this->emptyPeriod($key);
+            $rows[$key]['cash_applied'] = $this->money($row->cash_applied);
+            $rows[$key]['cash_tendered'] = $this->money($row->cash_tendered);
+            $rows[$key]['change_returned'] = $this->money($row->change_returned);
+        }
+
+        foreach ($refunds as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] ??= $this->emptyPeriod($key);
+            $rows[$key]['refunds'] = $this->money($row->refunds);
+        }
+
+        foreach ($cashRefunds as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] ??= $this->emptyPeriod($key);
+            $rows[$key]['cash_refunds'] = $this->money($row->refunds);
+        }
+
+        ksort($rows);
+        foreach ($rows as &$row) {
+            $row['net_revenue'] = Money::subtract($row['gross_sales'], $row['refunds']);
+            $row['net_cash_retained'] = Money::subtract($row['cash_applied'], $row['cash_refunds']);
+        }
+        unset($row);
+
+        return [
+            'data' => array_values($rows),
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function salesTotals(Shop $shop, array $range): object
+    {
+        $payments = DB::table('payments')
+            ->select('sale_id')
+            ->selectRaw('SUM(amount_applied) AS amount_applied')
+            ->groupBy('sale_id');
+
+        return DB::table('sales')
+            ->leftJoinSub($payments, 'payment_totals', 'payment_totals.sale_id', '=', 'sales.id')
+            ->where('sales.shop_id', $shop->id)
+            ->where('sales.status', Sale::STATUS_COMPLETED)
+            ->whereIn('sales.payment_status', [Sale::PAYMENT_STATUS_PAID, Sale::PAYMENT_STATUS_PARTIALLY_PAID])
+            ->whereBetween('sales.completed_at', [$range['start'], $range['end']])
+            ->selectRaw('COUNT(*) AS completed_sales')
+            ->selectRaw('COALESCE(SUM(sales.grand_total), 0) AS gross_sales')
+            ->selectRaw('COALESCE(SUM(sales.discount_amount), 0) AS total_discounts')
+            ->selectRaw('COALESCE(SUM(CASE WHEN sales.grand_total > 0 THEN ROUND(sales.tax_amount * COALESCE(payment_totals.amount_applied, 0) / sales.grand_total, 2) ELSE 0 END), 0) AS tax_collected')
+            ->first();
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     * @return array{cash_applied: string, cash_tendered: string, change_returned: string, refunds: string, net_cash_retained: string}
+     */
+    private function cashTotals(Shop $shop, array $range): array
+    {
+        $payments = DB::table('payments')
+            ->join('sales', 'sales.id', '=', 'payments.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->where('sales.status', Sale::STATUS_COMPLETED)
+            ->whereIn('sales.payment_status', [Sale::PAYMENT_STATUS_PAID, Sale::PAYMENT_STATUS_PARTIALLY_PAID])
+            ->where('payments.payment_method', 'cash')
+            ->whereBetween('payments.paid_at', [$range['start'], $range['end']])
+            ->selectRaw('COALESCE(SUM(payments.amount_applied), 0) AS cash_applied')
+            ->selectRaw('COALESCE(SUM(payments.tendered_amount), 0) AS cash_tendered')
+            ->selectRaw('COALESCE(SUM(payments.change_amount), 0) AS change_returned')
+            ->first();
+        $refunds = $this->cashRefundTotal($shop, $range);
+
+        return [
+            'cash_applied' => $this->money($payments->cash_applied),
+            'cash_tendered' => $this->money($payments->cash_tendered),
+            'change_returned' => $this->money($payments->change_returned),
+            'refunds' => $refunds,
+            'net_cash_retained' => Money::subtract($this->money($payments->cash_applied), $refunds),
+        ];
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function refundTotal(Shop $shop, array $range): string
+    {
+        $amount = DB::table('refunds')
+            ->join('sales', 'sales.id', '=', 'refunds.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->whereBetween('refunds.refunded_at', [$range['start'], $range['end']])
+            ->sum('refunds.amount');
+
+        return $this->money($amount);
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function invoiceTotals(Shop $shop, array $range): object
+    {
+        return DB::table('invoices')
+            ->join('sales', 'sales.id', '=', 'invoices.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->whereBetween('invoices.issued_at', [$range['start']->toDateString(), $range['end']->toDateString()])
+            ->selectRaw('COUNT(*) AS total_invoices')
+            ->selectRaw("SUM(CASE WHEN invoices.payment_status = 'paid' THEN 1 ELSE 0 END) AS paid_invoices")
+            ->selectRaw("SUM(CASE WHEN invoices.payment_status = 'unpaid' THEN 1 ELSE 0 END) AS unpaid_invoices")
+            ->selectRaw("SUM(CASE WHEN invoices.payment_status = 'partially_paid' THEN 1 ELSE 0 END) AS partially_paid_invoices")
+            ->first();
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function cashRefundTotal(Shop $shop, array $range): string
+    {
+        $amount = DB::table('refunds')
+            ->join('payments', 'payments.id', '=', 'refunds.payment_id')
+            ->join('sales', 'sales.id', '=', 'refunds.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->where('payments.payment_method', 'cash')
+            ->whereBetween('refunds.refunded_at', [$range['start'], $range['end']])
+            ->sum('refunds.amount');
+
+        return $this->money($amount);
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function salesByPeriod(Shop $shop, array $range, string $grain): Collection
+    {
+        $bucket = $this->bucketExpression($grain, 'sales.completed_at');
+        $payments = DB::table('payments')
+            ->select('sale_id')
+            ->selectRaw('SUM(amount_applied) AS amount_applied')
+            ->selectRaw("SUM(CASE WHEN payment_method = 'cash' THEN amount_applied ELSE 0 END) AS cash_applied")
+            ->selectRaw("SUM(CASE WHEN payment_method = 'cash' THEN tendered_amount ELSE 0 END) AS cash_tendered")
+            ->selectRaw("SUM(CASE WHEN payment_method = 'cash' THEN change_amount ELSE 0 END) AS change_returned")
+            ->groupBy('sale_id');
+
+        return DB::table('sales')
+            ->leftJoinSub($payments, 'payment_totals', 'payment_totals.sale_id', '=', 'sales.id')
+            ->where('sales.shop_id', $shop->id)
+            ->where('sales.status', Sale::STATUS_COMPLETED)
+            ->whereIn('sales.payment_status', [Sale::PAYMENT_STATUS_PAID, Sale::PAYMENT_STATUS_PARTIALLY_PAID])
+            ->whereBetween('sales.completed_at', [$range['start'], $range['end']])
+            ->selectRaw("$bucket AS bucket")
+            ->selectRaw('COUNT(*) AS completed_sales')
+            ->selectRaw('COALESCE(SUM(sales.grand_total), 0) AS gross_sales')
+            ->selectRaw('COALESCE(SUM(sales.discount_amount), 0) AS total_discounts')
+            ->selectRaw('COALESCE(SUM(CASE WHEN sales.grand_total > 0 THEN ROUND(sales.tax_amount * COALESCE(payment_totals.amount_applied, 0) / sales.grand_total, 2) ELSE 0 END), 0) AS tax_collected')
+            ->selectRaw('COALESCE(SUM(payment_totals.cash_applied), 0) AS cash_applied')
+            ->selectRaw('COALESCE(SUM(payment_totals.cash_tendered), 0) AS cash_tendered')
+            ->selectRaw('COALESCE(SUM(payment_totals.change_returned), 0) AS change_returned')
+            ->groupByRaw($bucket)
+            ->orderBy('bucket')
+            ->get();
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function cancelledByPeriod(Shop $shop, array $range, string $grain): Collection
+    {
+        $bucket = $this->bucketExpression($grain, 'sales.cancelled_at');
+
+        return DB::table('sales')
+            ->where('sales.shop_id', $shop->id)
+            ->where('sales.status', Sale::STATUS_CANCELLED)
+            ->whereBetween('sales.cancelled_at', [$range['start'], $range['end']])
+            ->selectRaw("$bucket AS bucket")
+            ->selectRaw('COUNT(*) AS cancelled_sales')
+            ->groupByRaw($bucket)
+            ->orderBy('bucket')
+            ->get();
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function cashByPeriod(Shop $shop, array $range, string $grain): Collection
+    {
+        $bucket = $this->bucketExpression($grain, 'payments.paid_at');
+
+        return DB::table('payments')
+            ->join('sales', 'sales.id', '=', 'payments.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->where('sales.status', Sale::STATUS_COMPLETED)
+            ->whereIn('sales.payment_status', [Sale::PAYMENT_STATUS_PAID, Sale::PAYMENT_STATUS_PARTIALLY_PAID])
+            ->where('payments.payment_method', 'cash')
+            ->whereBetween('payments.paid_at', [$range['start'], $range['end']])
+            ->selectRaw("$bucket AS bucket")
+            ->selectRaw('COALESCE(SUM(payments.amount_applied), 0) AS cash_applied')
+            ->selectRaw('COALESCE(SUM(payments.tendered_amount), 0) AS cash_tendered')
+            ->selectRaw('COALESCE(SUM(payments.change_amount), 0) AS change_returned')
+            ->groupByRaw($bucket)
+            ->orderBy('bucket')
+            ->get();
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     */
+    private function refundsByPeriod(Shop $shop, array $range, string $grain, bool $cashOnly = false): Collection
+    {
+        $bucket = $this->bucketExpression($grain, 'refunds.refunded_at');
+
+        $query = DB::table('refunds')
+            ->join('sales', 'sales.id', '=', 'refunds.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->whereBetween('refunds.refunded_at', [$range['start'], $range['end']])
+            ->selectRaw("$bucket AS bucket")
+            ->selectRaw('COALESCE(SUM(refunds.amount), 0) AS refunds');
+
+        if ($cashOnly) {
+            $query->join('payments', 'payments.id', '=', 'refunds.payment_id')
+                ->where('payments.payment_method', 'cash');
+        }
+
+        return $query->groupByRaw($bucket)
+            ->orderBy('bucket')
+            ->get();
+    }
+
+    private function eligibleSaleItems(Shop $shop, array $range): QueryBuilder
+    {
+        return DB::table('sale_items')
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->where('sales.shop_id', $shop->id)
+            ->where('sales.status', Sale::STATUS_COMPLETED)
+            ->whereIn('sales.payment_status', [Sale::PAYMENT_STATUS_PAID, Sale::PAYMENT_STATUS_PARTIALLY_PAID])
+            ->whereBetween('sales.completed_at', [$range['start'], $range['end']]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{period: string, start: CarbonImmutable, end: CarbonImmutable}
+     */
+    private function resolveRange(array $filters): array
+    {
+        $timezone = config('app.timezone', 'UTC');
+        $today = CarbonImmutable::now($timezone)->startOfDay();
+        $period = $filters['period'] ?? 'last_30_days';
+
+        [$start, $end] = match ($period) {
+            'today' => [$today, $today],
+            'yesterday' => [$today->subDay(), $today->subDay()],
+            'last_7_days' => [$today->subDays(6), $today],
+            'last_30_days' => [$today->subDays(29), $today],
+            'this_month' => [$today->startOfMonth(), $today],
+            'previous_month' => [$today->subMonthNoOverflow()->startOfMonth(), $today->subMonthNoOverflow()->endOfMonth()],
+            'custom' => [
+                CarbonImmutable::createFromFormat('!Y-m-d', $filters['start_date'], $timezone),
+                CarbonImmutable::createFromFormat('!Y-m-d', $filters['end_date'], $timezone),
+            ],
+            default => [$today->subDays(29), $today],
+        };
+
+        return [
+            'period' => $period,
+            'start' => $start->startOfDay(),
+            'end' => $end->endOfDay(),
+        ];
+    }
+
+    private function bucketExpression(string $grain, string $column): string
+    {
+        $driver = DB::connection()->getDriverName();
+
+        return match ([$grain, $driver]) {
+            ['day', 'sqlite'], ['day', 'mysql'], ['day', 'pgsql'] => "DATE($column)",
+            ['week', 'sqlite'] => "date($column, '-' || ((CAST(strftime('%w', $column) AS integer) + 6) % 7) || ' days')",
+            ['week', 'mysql'] => "DATE_SUB(DATE($column), INTERVAL WEEKDAY($column) DAY)",
+            ['week', 'pgsql'] => "DATE_TRUNC('week', $column)::date",
+            ['month', 'sqlite'] => "strftime('%Y-%m-01', $column)",
+            ['month', 'mysql'] => "DATE_FORMAT($column, '%Y-%m-01')",
+            ['month', 'pgsql'] => "DATE_TRUNC('month', $column)::date",
+            default => throw new \InvalidArgumentException('Unsupported report time bucket.'),
+        };
+    }
+
+    /**
+     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
+     * @return array<string, mixed>
+     */
+    private function rangeMetadata(array $range): array
+    {
+        return [
+            'period' => $range['period'],
+            'start_date' => $range['start']->toDateString(),
+            'end_date' => $range['end']->toDateString(),
+            'timezone' => config('app.timezone', 'UTC'),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function emptyPeriod(string $key): array
+    {
+        return [
+            'period' => $key,
+            'completed_sales' => 0,
+            'cancelled_sales' => 0,
+            'gross_sales' => '0.00',
+            'total_discounts' => '0.00',
+            'tax_collected' => '0.00',
+            'cash_applied' => '0.00',
+            'cash_tendered' => '0.00',
+            'change_returned' => '0.00',
+            'refunds' => '0.00',
+            'cash_refunds' => '0.00',
+        ];
+    }
+
+    private function money(mixed $value): string
+    {
+        return Money::roundToCents((string) ($value ?? '0'));
+    }
+
+    private function percentOf(string $part, string $total): string
+    {
+        if (bccomp($total, '0.00', 2) <= 0) {
+            return '0.00';
+        }
+
+        return bcdiv(bcmul($part, '100', 8), $total, 2);
+    }
+}

@@ -17,6 +17,7 @@ import SalesHistory from './pages/admin/doubleGold/SalesHistory';
 import SaleDetails from './pages/admin/doubleGold/SaleDetails';
 import Invoices from './pages/admin/doubleGold/Invoices';
 import InvoiceDetails from './pages/admin/doubleGold/InvoiceDetails';
+import Reports from './pages/admin/doubleGold/Reports';
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/admin/sales/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
           <Route path="/admin/invoices" element={<DoubleGoldRoute><Invoices /></DoubleGoldRoute>} />
           <Route path="/admin/invoices/:invoiceId" element={<DoubleGoldRoute><InvoiceDetails /></DoubleGoldRoute>} />
+          <Route path="/admin/reports" element={<DoubleGoldRoute><Reports /></DoubleGoldRoute>} />
         </Route>
       </Route>
 

@@ -29,6 +29,11 @@ Settings:
 
 The full route list is in the root README, or run `php artisan route:list`.
 
+Double Gold reporting endpoints are under `/reports` and require both an admin
+user and a shop package that enables reports. They provide date-filtered
+financial, sales, product, category, cash, invoice, and refund data, with PDF
+and Excel downloads from `/reports/export`.
+
 ## Structure
 
 ```

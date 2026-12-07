@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/pages/admin/doubleGold/cash.test.js src/utils/packageKey.test.js",
+    "test": "node --test src/pages/admin/doubleGold/cash.test.js src/utils/packageKey.test.js src/utils/reportFilters.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

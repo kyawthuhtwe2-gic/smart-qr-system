@@ -33,6 +33,11 @@ A QR-code for shops. Every table gets its own QR code. Customers scan it and bro
 - Secure login, password reset.
 - Responsive admin UI for phone, tablet and desktop.
 
+**Double Gold**
+- Gold features plus sales/POS, payment and refund history, invoices, and date-filtered reports.
+- Reporting includes sales and cash summaries, invoice payment status, product/category performance, and PDF/Excel exports.
+- Double Gold routes and API features are package-restricted; Gold shops retain the existing Gold interface.
+
 ## Tech stack
 
 | Layer | Technology |
@@ -213,6 +218,26 @@ Base path: `/api/v1`
 | GET | `/tables/{table}/qr/print` | Print data |
 | GET | `/tables/{table}/qr/download` | Download QR |
 | POST | `/tables/{table}/qr/regenerate` | New QR token |
+
+**Double Gold** (Sanctum token and Double Gold shop package required)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/sales` | List sales and create a sale |
+| GET | `/sales/{sale}` | Sale details |
+| POST | `/sales/{sale}/items` | Add a sale item |
+| POST | `/sales/{sale}/payments` | Record a payment |
+| POST | `/sales/{sale}/refunds` | Record an authorized refund |
+| GET | `/invoices` | List invoices |
+| GET | `/invoices/{invoice}` | Invoice details |
+| POST | `/sales/{sale}/invoice` | Issue an invoice |
+| GET | `/reports/dashboard` | Financial and invoice summary with daily trend |
+| GET | `/reports/sales`, `/reports/daily`, `/reports/weekly`, `/reports/monthly` | Sales and time-period reports |
+| GET | `/reports/products`, `/reports/categories` | Product and category sales performance |
+| GET | `/reports/cash`, `/reports/invoices`, `/reports/refunds` | Cash, invoice-status, and refund reports |
+| GET | `/reports/export?report={report}&format={xlsx\|pdf}` | Download a report |
+
+Report endpoints accept date presets (`today`, `yesterday`, `last_7_days`, `last_30_days`, `this_month`, `previous_month`) or `period=custom` with `start_date` and `end_date`. The API applies shop scoping and package authorization.
 
 ## Troubleshooting
 

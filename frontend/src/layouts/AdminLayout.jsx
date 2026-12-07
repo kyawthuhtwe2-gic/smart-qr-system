@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { History, LayoutDashboard, LogOut, Menu, Package, QrCode, ReceiptText, Settings, ShoppingCart, Tags, X } from 'lucide-react';
+import { History, LayoutDashboard, LogOut, Menu, Package, QrCode, ReceiptText, Settings, ShoppingCart, Tags, ChartNoAxesCombined, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -19,6 +19,7 @@ const DOUBLE_GOLD_NAV = [
   { to: '/admin/pos', label: 'Sales / POS', icon: ShoppingCart },
   { to: '/admin/sales', label: 'Sales history', icon: History },
   { to: '/admin/invoices', label: 'Invoices', icon: ReceiptText },
+  { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
 ];
 
 export default function AdminLayout() {

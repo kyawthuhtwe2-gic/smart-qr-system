@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\PaymentsController;
 use App\Http\Controllers\Api\V1\PublicBrandingController;
 use App\Http\Controllers\Api\V1\PublicMenuController;
 use App\Http\Controllers\Api\V1\RefundsController;
+use App\Http\Controllers\Api\V1\ReportsController;
 use App\Http\Controllers\Api\V1\SaleItemsController;
 use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\ShopSettingsController;
@@ -75,6 +76,20 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue']);
             Route::get('invoices', [InvoicesController::class, 'index']);
             Route::get('invoices/{invoice}', [InvoicesController::class, 'show']);
+        });
+
+        Route::prefix('reports')->middleware(['admin', 'package.feature:reports'])->group(function () {
+            Route::get('dashboard', [ReportsController::class, 'dashboard'])->middleware('throttle:heavy');
+            Route::get('sales', [ReportsController::class, 'sales']);
+            Route::get('daily', [ReportsController::class, 'daily']);
+            Route::get('weekly', [ReportsController::class, 'weekly']);
+            Route::get('monthly', [ReportsController::class, 'monthly']);
+            Route::get('products', [ReportsController::class, 'products']);
+            Route::get('categories', [ReportsController::class, 'categories']);
+            Route::get('cash', [ReportsController::class, 'cash']);
+            Route::get('invoices', [ReportsController::class, 'invoices']);
+            Route::get('refunds', [ReportsController::class, 'refunds']);
+            Route::get('export', [ReportsController::class, 'export'])->middleware('throttle:heavy');
         });
     });
 });

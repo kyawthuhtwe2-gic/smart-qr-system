@@ -1,0 +1,422 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { downloadReport, getReport } from '../../../api/reports';
+import { parseApiError } from '../../../api/client';
+import Alert from '../../../components/common/Alert';
+import EmptyState from '../../../components/common/EmptyState';
+import PageHeader from '../../../components/common/PageHeader';
+import Pagination from '../../../components/common/Pagination';
+import { LoadingBlock } from '../../../components/common/Spinner';
+import { buildReportParams } from '../../../utils/reportFilters';
+import './reports.css';
+
+const REPORT_OPTIONS = [
+  ['dashboard', 'Overview'],
+  ['sales', 'Sales transactions'],
+  ['daily', 'Daily sales'],
+  ['weekly', 'Weekly sales'],
+  ['monthly', 'Monthly sales'],
+  ['products', 'Product performance'],
+  ['categories', 'Category performance'],
+  ['cash', 'Cash summary'],
+  ['invoices', 'Invoice status'],
+  ['refunds', 'Refund history'],
+];
+
+const PERIOD_OPTIONS = [
+  ['today', 'Today'],
+  ['yesterday', 'Yesterday'],
+  ['last_7_days', 'Last 7 days'],
+  ['last_30_days', 'Last 30 days'],
+  ['this_month', 'This month'],
+  ['previous_month', 'Previous month'],
+  ['custom', 'Custom range'],
+];
+
+const COLUMNS = {
+  dashboard: [
+    ['period', 'Date'],
+    ['completed_sales', 'Completed sales'],
+    ['cancelled_sales', 'Cancelled sales'],
+    ['gross_sales', 'Gross sales'],
+    ['total_discounts', 'Discounts'],
+    ['tax_collected', 'Tax collected'],
+    ['refunds', 'Refunds'],
+    ['net_revenue', 'Net revenue'],
+    ['cash_applied', 'Cash applied'],
+    ['net_cash_retained', 'Net cash retained'],
+  ],
+  sales: [
+    ['id', 'Sale #'],
+    ['status', 'Sale status'],
+    ['payment_status', 'Payment status'],
+    ['completed_at', 'Completed'],
+    ['cancelled_at', 'Cancelled'],
+    ['customer_name', 'Customer'],
+    ['subtotal', 'Subtotal'],
+    ['discount_amount', 'Discount'],
+    ['tax_amount', 'Tax'],
+    ['grand_total', 'Grand total'],
+    ['cash_applied', 'Cash received'],
+    ['change_returned', 'Change'],
+    ['refund_amount', 'Refunds'],
+  ],
+  daily: [
+    ['period', 'Date'],
+    ['completed_sales', 'Completed sales'],
+    ['cancelled_sales', 'Cancelled sales'],
+    ['gross_sales', 'Gross sales'],
+    ['total_discounts', 'Discounts'],
+    ['tax_collected', 'Tax collected'],
+    ['refunds', 'Refunds'],
+    ['net_revenue', 'Net revenue'],
+    ['cash_applied', 'Cash applied'],
+    ['net_cash_retained', 'Net cash retained'],
+  ],
+  weekly: [
+    ['period', 'Week starting'],
+    ['completed_sales', 'Completed sales'],
+    ['cancelled_sales', 'Cancelled sales'],
+    ['gross_sales', 'Gross sales'],
+    ['total_discounts', 'Discounts'],
+    ['tax_collected', 'Tax collected'],
+    ['refunds', 'Refunds'],
+    ['net_revenue', 'Net revenue'],
+    ['cash_applied', 'Cash applied'],
+    ['net_cash_retained', 'Net cash retained'],
+  ],
+  monthly: [
+    ['period', 'Month'],
+    ['completed_sales', 'Completed sales'],
+    ['cancelled_sales', 'Cancelled sales'],
+    ['gross_sales', 'Gross sales'],
+    ['total_discounts', 'Discounts'],
+    ['tax_collected', 'Tax collected'],
+    ['refunds', 'Refunds'],
+    ['net_revenue', 'Net revenue'],
+    ['cash_applied', 'Cash applied'],
+    ['net_cash_retained', 'Net cash retained'],
+  ],
+  products: [
+    ['product_name', 'Product'],
+    ['category_name', 'Category'],
+    ['quantity_sold', 'Quantity sold'],
+    ['gross_item_sales', 'Gross item sales'],
+    ['average_selling_price', 'Average price'],
+    ['revenue_contribution_percent', 'Sales share (%)'],
+  ],
+  categories: [
+    ['category_name', 'Category'],
+    ['products_sold', 'Products sold'],
+    ['quantity_sold', 'Quantity sold'],
+    ['gross_item_sales', 'Gross item sales'],
+    ['revenue_contribution_percent', 'Sales share (%)'],
+  ],
+  refunds: [
+    ['id', 'Refund #'],
+    ['sale_id', 'Sale #'],
+    ['payment_id', 'Payment #'],
+    ['payment_method', 'Method'],
+    ['amount', 'Amount'],
+    ['reason', 'Reason'],
+    ['processed_by_name', 'Processed by'],
+    ['refunded_at', 'Refunded at'],
+  ],
+  invoices: [
+    ['invoice_number', 'Invoice #'],
+    ['issued_at', 'Issue date'],
+    ['customer_name', 'Customer'],
+    ['payment_status', 'Payment status'],
+    ['grand_total', 'Grand total'],
+  ],
+};
+
+const DASHBOARD_CARDS = [
+  ['completed_sales', 'Completed sales', 'count'],
+  ['gross_sales', 'Gross sales', 'money'],
+  ['total_discounts', 'Discounts', 'money'],
+  ['tax_collected', 'Tax collected', 'money'],
+  ['refunds', 'Refunds', 'money'],
+  ['net_revenue', 'Net revenue', 'money'],
+  ['cash_applied', 'Cash applied', 'money'],
+  ['net_cash_retained', 'Net cash retained', 'money'],
+  ['total_invoices', 'Invoices', 'count'],
+  ['paid_invoices', 'Paid invoices', 'count'],
+  ['unpaid_invoices', 'Unpaid invoices', 'count'],
+  ['partially_paid_invoices', 'Part-paid invoices', 'count'],
+];
+
+function formatted(value, kind) {
+  if (value === null || value === undefined || value === '') return '—';
+  if (kind === 'money') return Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (kind === 'count') return Number(value).toLocaleString();
+  if (kind === 'date') return new Date(value).toLocaleString();
+  return value;
+}
+
+function reportRows(report, payload) {
+  if (report === 'dashboard') return payload?.trend || [];
+  if (report === 'cash') return payload?.trend || [];
+  return Array.isArray(payload?.data) ? payload.data : [];
+}
+
+function reportColumns(report) {
+  if (report === 'cash') {
+    return [
+      ['period', 'Date'],
+      ['cash_applied', 'Cash applied'],
+      ['cash_tendered', 'Cash tendered'],
+      ['change_returned', 'Change returned'],
+      ['cash_refunds', 'Cash refunds'],
+      ['net_cash_retained', 'Net cash retained'],
+    ];
+  }
+  return COLUMNS[report] || [];
+}
+
+function summaryFor(report, payload) {
+  return payload?.summary || null;
+}
+
+function paramsForDownload(filters, report, format) {
+  return { ...filters, report, format, per_page: 100 };
+}
+
+export default function Reports() {
+  const [report, setReport] = useState('dashboard');
+  const [period, setPeriod] = useState('last_30_days');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const [payload, setPayload] = useState(null);
+  const [meta, setMeta] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState('');
+  const [error, setError] = useState('');
+
+  const filters = useMemo(() => buildReportParams({
+    period, startDate, endDate, search, page, status, paymentStatus,
+  }), [period, startDate, endDate, search, page, status, paymentStatus]);
+
+  const load = useCallback(async (signal) => {
+    if (period === 'custom' && (!startDate || !endDate)) {
+      setLoading(false);
+      setPayload(null);
+      setMeta(null);
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    try {
+      const response = await getReport(report, filters, signal);
+      setPayload(Array.isArray(response.data)
+        ? { data: response.data, summary: response.summary, filters: response.filters }
+        : {
+          ...response.data,
+          summary: response.summary || response.data?.summary,
+          filters: response.filters || response.data?.filters,
+        });
+      setMeta(response.meta || null);
+    } catch (requestError) {
+      if (!signal.aborted) setError(parseApiError(requestError).message);
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
+  }, [report, filters, period, startDate, endDate]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  const rows = reportRows(report, payload);
+  const columns = reportColumns(report);
+  const summary = summaryFor(report, payload);
+
+  const updateReport = (value) => {
+    setReport(value);
+    setPage(1);
+    setSearch('');
+    setStatus('');
+    setPaymentStatus('');
+  };
+
+  const handleExport = async (format) => {
+    setExporting(format);
+    setError('');
+    try {
+      const response = await downloadReport(paramsForDownload(filters, report, format));
+      const contentDisposition = response.headers['content-disposition'] || '';
+      const filename = /filename="?([^";]+)"?/i.exec(contentDisposition)?.[1] || `report.${format}`;
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (requestError) {
+      setError(parseApiError(requestError).message);
+    } finally {
+      setExporting('');
+    }
+  };
+
+  const trend = report === 'dashboard' ? payload?.trend || [] : report === 'cash' ? payload?.trend || [] : [];
+  const maxTrend = Math.max(1, ...trend.map((item) => Number(item.gross_sales || item.cash_applied || 0)));
+  const filtersDisabled = period === 'custom' && (!startDate || !endDate);
+
+  return (
+    <div className="dg-page reports-page">
+      <PageHeader
+        title="Reports"
+        subtitle="Sales, payment, product and refund performance from recorded transactions."
+        actions={report !== 'dashboard' && (
+          <>
+            <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
+              <FileSpreadsheet size={17} aria-hidden="true" /> {exporting === 'xlsx' ? 'Preparing…' : 'Excel'}
+            </button>
+            <button type="button" className="btn btn-primary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('pdf')}>
+              <FileText size={17} aria-hidden="true" /> {exporting === 'pdf' ? 'Preparing…' : 'PDF'}
+            </button>
+          </>
+        )}
+      />
+
+      <section className="card reports-filters" aria-label="Report filters">
+        <label className="reports-filter">
+          <span>Report</span>
+          <select className="form-select" value={report} onChange={(event) => updateReport(event.target.value)}>
+            {REPORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="reports-filter">
+          <span>Date range</span>
+          <select className="form-select" value={period} onChange={(event) => { setPeriod(event.target.value); setPage(1); }}>
+            {PERIOD_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        {period === 'custom' && (
+          <>
+            <label className="reports-filter">
+              <span>From</span>
+              <input className="form-control" type="date" value={startDate} max={endDate || undefined} onChange={(event) => { setStartDate(event.target.value); setPage(1); }} />
+            </label>
+            <label className="reports-filter">
+              <span>To</span>
+              <input className="form-control" type="date" value={endDate} min={startDate || undefined} onChange={(event) => { setEndDate(event.target.value); setPage(1); }} />
+            </label>
+          </>
+        )}
+        {['sales', 'refunds', 'invoices'].includes(report) && (
+          <label className="reports-filter reports-search">
+            <span>Search</span>
+            <input className="form-control" type="search" value={search} placeholder="Sale, customer or refund" onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+          </label>
+        )}
+        {report === 'sales' && (
+          <label className="reports-filter">
+            <span>Sale status</span>
+            <select className="form-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
+              <option value="">All statuses</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+        )}
+        {['sales', 'invoices'].includes(report) && (
+          <label className="reports-filter">
+            <span>Payment status</span>
+            <select className="form-select" value={paymentStatus} onChange={(event) => { setPaymentStatus(event.target.value); setPage(1); }}>
+              <option value="">All payments</option><option value="paid">Paid</option><option value="partially_paid">Partially paid</option><option value="unpaid">Unpaid</option>
+            </select>
+          </label>
+        )}
+      </section>
+
+      {period === 'custom' && (!startDate || !endDate) && <p className="form-text mt-2">Select both dates to load the custom report.</p>}
+      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
+
+      {loading ? <LoadingBlock /> : filtersDisabled ? null : (
+        <>
+          {summary && (
+            <section className="reports-summary" aria-label="Report summary">
+              {(report === 'dashboard' ? DASHBOARD_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), key.includes('sales') || key.endsWith('_invoices') ? 'count' : 'money']))
+                .map(([key, label, kind]) => (
+                  <article className="card reports-stat" key={key}>
+                    <span>{label}</span>
+                    <strong>{formatted(summary[key], kind)}</strong>
+                  </article>
+                ))}
+            </section>
+          )}
+
+          {trend.length > 0 && (report === 'dashboard' || report === 'cash') && (
+            <section className="card reports-chart" aria-label={report === 'cash' ? 'Cash trend' : 'Sales trend'}>
+              <h2>{report === 'cash' ? 'Cash collected by day' : 'Sales revenue by day'}</h2>
+              <div className="reports-bars">
+                {trend.map((item) => {
+                  const amount = Number(item.gross_sales || item.cash_applied || 0);
+                  return (
+                    <div className="reports-bar-item" key={item.period} title={`${item.period}: ${formatted(amount, 'money')}`}>
+                      <div className="reports-bar-track"><span style={{ height: `${Math.max(3, (amount / maxTrend) * 100)}%` }} /></div>
+                      <small>{item.period.slice(5)}</small>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {report === 'cash' && (
+            <section className="card reports-cash-summary" aria-label="Cash totals">
+              {Object.entries(summary || {}).map(([key, value]) => (
+                <div key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{formatted(value, 'money')}</strong></div>
+              ))}
+            </section>
+          )}
+
+          {report === 'products' || report === 'categories' ? (
+            <div className="reports-note card">
+              Total gross item sales: <strong>{formatted(summary?.gross_item_sales, 'money')}</strong>
+              <span>Sales are attributed using the product and category names saved with each transaction.</span>
+            </div>
+          ) : null}
+
+          <section className="card reports-table-card">
+            {rows.length === 0 ? (
+              <EmptyState title="No report data found">Try a different date range or search term.</EmptyState>
+            ) : (
+              <div className="table-responsive">
+                <table className="table app-table responsive-table align-middle mb-0">
+                  <thead><tr>{columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
+                  <tbody>
+                    {rows.map((row, rowIndex) => (
+                      <tr key={row.id || row.period || row.product_name || row.category_name || rowIndex}>
+                        {columns.map(([key]) => (
+                          <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
+                            {key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'amount'].includes(key)
+                              ? formatted(row[key], 'money')
+                              : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <Pagination meta={meta} onPage={setPage} />
+        </>
+      )}
+      {report === 'dashboard' && !loading && !error && rows.length === 0 && (
+        <EmptyState icon={Download} title="No transactions in this period">Choose a wider date range to see sales activity.</EmptyState>
+      )}
+    </div>
+  );
+}
