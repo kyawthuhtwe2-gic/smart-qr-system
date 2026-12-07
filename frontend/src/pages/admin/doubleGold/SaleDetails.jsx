@@ -1,0 +1,203 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ReceiptText } from 'lucide-react';
+import { createRefund, getSale, issueInvoice } from '../../../api/sales';
+import { parseApiError } from '../../../api/client';
+import Alert from '../../../components/common/Alert';
+import ConfirmModal from '../../../components/common/ConfirmModal';
+import PageHeader from '../../../components/common/PageHeader';
+import { LoadingBlock } from '../../../components/common/Spinner';
+import FormField from '../../../components/forms/FormField';
+import { useAuth } from '../../../context/AuthContext';
+import { useToast } from '../../../context/ToastContext';
+import useCurrency from '../../../hooks/useCurrency';
+import { formatPrice } from '../../../utils/format';
+import { newIdempotencyKey } from './cash';
+import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
+import './history.css';
+
+export default function SaleDetails() {
+  const { saleId } = useParams();
+  const currency = useCurrency();
+  const { user } = useAuth();
+  const toast = useToast();
+  const [sale, setSale] = useState(null);
+  const [invoice, setInvoice] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [refundPaymentId, setRefundPaymentId] = useState('');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [refundKey, setRefundKey] = useState(newIdempotencyKey);
+  const [refundBusy, setRefundBusy] = useState(false);
+  const [refundError, setRefundError] = useState('');
+  const [invoiceBusy, setInvoiceBusy] = useState(false);
+
+  const loadSale = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getSale(saleId);
+      setSale(data);
+    } catch (requestError) {
+      setError(parseApiError(requestError).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [saleId]);
+
+  useEffect(() => {
+    loadSale();
+  }, [loadSale]);
+
+  const openRefund = () => {
+    setRefundPaymentId(sale?.payments?.[0] ? String(sale.payments[0].id) : '');
+    setRefundAmount('');
+    setRefundReason('');
+    setRefundKey(newIdempotencyKey());
+    setRefundError('');
+    setRefundOpen(true);
+  };
+
+  const submitRefund = async () => {
+    if (!sale || !refundPaymentId) {
+      setRefundError('Choose an original payment to refund.');
+      return;
+    }
+    setRefundBusy(true);
+    setRefundError('');
+    try {
+      await createRefund(sale.id, {
+        idempotency_key: refundKey,
+        payment_id: Number(refundPaymentId),
+        amount: refundAmount,
+        reason: refundReason,
+      });
+      toast.success('Refund recorded.');
+      setRefundOpen(false);
+      setRefundKey(newIdempotencyKey());
+      await loadSale();
+    } catch (requestError) {
+      setRefundError(parseApiError(requestError).message);
+    } finally {
+      setRefundBusy(false);
+    }
+  };
+
+  const createInvoice = async () => {
+    if (!sale) return;
+    setInvoiceBusy(true);
+    try {
+      const result = await issueInvoice(sale.id);
+      setInvoice(result);
+      toast.success('Invoice is ready.');
+    } catch (requestError) {
+      setError(parseApiError(requestError).message);
+    } finally {
+      setInvoiceBusy(false);
+    }
+  };
+
+  if (loading) return <LoadingBlock page />;
+
+  if (error && !sale) {
+    return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSale}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to="/admin/sales"><ArrowLeft size={16} /> Sales history</Link></>;
+  }
+
+  if (!sale) return null;
+
+  return (
+    <div className="dg-page">
+      <Link className="dg-back-link" to="/admin/sales"><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
+      <PageHeader
+        title={`Sale #${sale.id}`}
+        subtitle={`Completed ${formatDateTime(sale.completed_at || sale.created_at)}`}
+        actions={
+          <>
+            {invoice ? (
+              <Link className="btn btn-primary btn-ic" to={`/admin/invoices/${invoice.id}`}><ReceiptText size={16} aria-hidden="true" /> Invoice</Link>
+            ) : (
+              <button type="button" className="btn btn-primary btn-ic" disabled={invoiceBusy} onClick={createInvoice}><ReceiptText size={16} aria-hidden="true" /> {invoiceBusy ? 'Issuing...' : 'Issue invoice'}</button>
+            )}
+          </>
+        }
+      />
+      {error && <Alert>{error}</Alert>}
+
+      <div className="dg-detail-grid">
+        <section className="card dg-panel">
+          <h2>Items</h2>
+          <div className="table-responsive">
+            <table className="table app-table align-middle mb-0">
+              <thead><tr><th>Product</th><th className="text-end">Unit price</th><th className="text-end">Qty</th><th className="text-end">Line total</th></tr></thead>
+              <tbody>
+                {sale.items.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.product_name}<small className="d-block text-secondary">{item.category_name || 'Uncategorized'}</small></td>
+                    <td className="text-end">{formatPrice(item.unit_price, currency)}</td>
+                    <td className="text-end">{item.quantity}</td>
+                    <td className="text-end">{formatPrice(item.line_total, currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside className="card dg-panel">
+          <h2>Sale summary</h2>
+          <div className="dg-total-row"><span>Status</span><strong>{sale.status}</strong></div>
+          <div className="dg-total-row"><span>Payment status</span><span className={`badge ${statusClass(sale.payment_status)}`}>{paymentStatusLabel(sale.payment_status)}</span></div>
+          <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
+          <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
+          <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
+          <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+          <h3 className="dg-section-title">Customer</h3>
+          <div>{sale.customer_name || 'Walk-in customer'}</div>
+          {sale.customer_phone && <div className="text-secondary">{sale.customer_phone}</div>}
+          {sale.customer_email && <div className="text-secondary">{sale.customer_email}</div>}
+        </aside>
+      </div>
+
+      <section className="card dg-panel mt-3">
+        <div className="dg-panel-heading">
+          <h2>Payments</h2>
+          {user?.role === 'admin' && sale.payments.length > 0 && (
+            <button type="button" className="btn btn-sm btn-outline-danger" onClick={openRefund}>Record refund</button>
+          )}
+        </div>
+        {sale.payments.length === 0 ? <p className="text-secondary mb-0">No payment has been recorded.</p> : (
+          <div className="table-responsive">
+            <table className="table app-table align-middle mb-0">
+              <thead><tr><th>Method</th><th>Date</th><th className="text-end">Applied</th><th className="text-end">Tendered</th><th className="text-end">Change</th></tr></thead>
+              <tbody>
+                {sale.payments.map((payment) => (
+                  <tr key={payment.id}>
+                    <td>{payment.payment_method}</td>
+                    <td>{formatDateTime(payment.paid_at)}</td>
+                    <td className="text-end">{formatPrice(payment.amount_applied, currency)}</td>
+                    <td className="text-end">{payment.tendered_amount === null ? '—' : formatPrice(payment.tendered_amount, currency)}</td>
+                    <td className="text-end">{formatPrice(payment.change_amount, currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="dg-list-note mb-0">Refund records are retained by the API; this version does not expose a refund-history endpoint.</p>
+      </section>
+
+      {refundOpen && (
+        <ConfirmModal title="Record refund" confirmLabel="Record refund" danger busy={refundBusy} error={refundError} onConfirm={submitRefund} onCancel={() => !refundBusy && setRefundOpen(false)}>
+          <FormField as="select" label="Original payment" name="refund-payment" value={refundPaymentId} onChange={(event) => { setRefundPaymentId(event.target.value); setRefundKey(newIdempotencyKey()); }}>
+            <option value="">Select a payment</option>
+            {sale.payments.map((payment) => <option key={payment.id} value={payment.id}>#{payment.id} · {payment.payment_method} · {formatPrice(payment.amount_applied, currency)}</option>)}
+          </FormField>
+          <FormField label="Refund amount" name="refund-amount" type="number" min="0.01" step="0.01" value={refundAmount} onChange={(event) => { setRefundAmount(event.target.value); setRefundKey(newIdempotencyKey()); }} required />
+          <FormField as="textarea" label="Reason" name="refund-reason" value={refundReason} onChange={(event) => { setRefundReason(event.target.value); setRefundKey(newIdempotencyKey()); }} rows="3" required />
+        </ConfirmModal>
+      )}
+    </div>
+  );
+}

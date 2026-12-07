@@ -1,0 +1,396 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Image as ImageIcon, Minus, Plus, Search, ShoppingCart, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { listCategories } from '../../../api/categories';
+import { parseApiError } from '../../../api/client';
+import { createSale, issueInvoice, recordCashPayment } from '../../../api/sales';
+import { listItems } from '../../../api/items';
+import Alert from '../../../components/common/Alert';
+import ConfirmModal from '../../../components/common/ConfirmModal';
+import EmptyState from '../../../components/common/EmptyState';
+import FormField from '../../../components/forms/FormField';
+import PageHeader from '../../../components/common/PageHeader';
+import { LoadingBlock } from '../../../components/common/Spinner';
+import { useToast } from '../../../context/ToastContext';
+import useCurrency from '../../../hooks/useCurrency';
+import useDebounce from '../../../hooks/useDebounce';
+import { formatPrice } from '../../../utils/format';
+import { isCashSufficient, newIdempotencyKey } from './cash';
+import './pos.css';
+
+const PAGE_SIZE = 100;
+
+export default function POS() {
+  const toast = useToast();
+  const currency = useCurrency();
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [cart, setCart] = useState([]);
+  const [search, setSearch] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [discountType, setDiscountType] = useState('none');
+  const [discountValue, setDiscountValue] = useState('0');
+  const [cashReceived, setCashReceived] = useState('');
+  const [sale, setSale] = useState(null);
+  const [completed, setCompleted] = useState(null);
+  const [invoiceError, setInvoiceError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [checkoutStep, setCheckoutStep] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
+  const debouncedSearch = useDebounce(search);
+  const saleKey = useRef(newIdempotencyKey());
+  const paymentKey = useRef(newIdempotencyKey());
+
+  const loadProducts = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [categoryResult, itemResult] = await Promise.all([
+        listCategories({ page: 1, per_page: PAGE_SIZE, sort_by: 'sort_order' }),
+        listItems({
+          page: 1,
+          per_page: PAGE_SIZE,
+          ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+          ...(categoryId ? { category_id: categoryId } : {}),
+        }),
+      ]);
+      setCategories(categoryResult.data);
+      setProducts(itemResult.data);
+    } catch (requestError) {
+      setError(parseApiError(requestError).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [categoryId, debouncedSearch]);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  const cartItems = useMemo(() => {
+    if (sale) {
+      return sale.items.map((item) => ({
+        id: item.item_id ?? `sale-item-${item.id}`,
+        name: item.product_name,
+        unitPrice: item.unit_price,
+        quantity: item.quantity,
+        lineTotal: item.line_total,
+      }));
+    }
+
+    return cart.map(({ item, quantity }) => ({
+      id: item.id,
+      name: item.name,
+      unitPrice: item.price,
+      quantity,
+      lineTotal: null,
+    }));
+  }, [cart, sale]);
+
+  const addToCart = (item) => {
+    if (!item.is_available || sale) {
+      return;
+    }
+    saleKey.current = newIdempotencyKey();
+    setCart((current) => {
+      const existing = current.find((line) => line.item.id === item.id);
+      if (existing) {
+        return current.map((line) => (line.item.id === item.id ? { ...line, quantity: line.quantity + 1 } : line));
+      }
+
+      return [...current, { item, quantity: 1 }];
+    });
+  };
+
+  const updateQuantity = (itemId, quantity) => {
+    saleKey.current = newIdempotencyKey();
+    setCart((current) => current
+      .map((line) => (line.item.id === itemId ? { ...line, quantity } : line))
+      .filter((line) => line.quantity > 0));
+  };
+
+  const startSale = async () => {
+    if (!cart.length) {
+      return;
+    }
+
+    setBusy(true);
+    setCheckoutError('');
+    try {
+      const createdSale = await createSale({
+        idempotency_key: saleKey.current,
+        items: cart.map(({ item, quantity }) => ({ item_id: item.id, quantity })),
+        discount_type: discountType,
+        discount_value: discountType === 'none' ? '0' : discountValue,
+      });
+      setSale(createdSale);
+      setCashReceived(createdSale.grand_total);
+      setCheckoutStep('');
+      toast.info('The server calculated the sale total. Enter the cash received to complete checkout.');
+    } catch (requestError) {
+      setCheckoutError(parseApiError(requestError).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitPayment = async () => {
+    if (!sale || !isCashSufficient(cashReceived, sale.grand_total)) {
+      setCheckoutError('Cash received must be at least the server-calculated grand total.');
+      return;
+    }
+
+    setBusy(true);
+    setCheckoutError('');
+    setInvoiceError('');
+    try {
+      const payment = await recordCashPayment(sale.id, {
+        idempotency_key: paymentKey.current,
+        tendered_amount: cashReceived,
+      });
+      let invoice = null;
+      let issuedInvoiceError = '';
+      try {
+        invoice = await issueInvoice(sale.id);
+      } catch (requestError) {
+        issuedInvoiceError = parseApiError(requestError).message;
+        setInvoiceError(issuedInvoiceError);
+      }
+      setCompleted({ sale, payment, invoice });
+      setSale(null);
+      setCart([]);
+      setDiscountType('none');
+      setDiscountValue('0');
+      saleKey.current = newIdempotencyKey();
+      paymentKey.current = newIdempotencyKey();
+      setCashReceived('');
+      setCheckoutStep('');
+      toast.success('Cash payment recorded.');
+      if (issuedInvoiceError) {
+        toast.error('Payment succeeded, but the invoice could not be issued.');
+      }
+    } catch (requestError) {
+      setCheckoutError(parseApiError(requestError).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmCheckout = () => {
+    if (checkoutStep === 'sale') {
+      startSale();
+    } else {
+      submitPayment();
+    }
+  };
+
+  if (loading && products.length === 0) {
+    return <LoadingBlock page />;
+  }
+
+  return (
+    <div className="dg-pos">
+      <div className="dg-pos-main">
+        <PageHeader title="Sales / POS" subtitle="Select products, then complete checkout with cash." />
+
+        {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadProducts}>Retry</button>}>{error}</Alert>}
+
+        <div className="dg-pos-filters card">
+          <label className="dg-pos-search">
+            <span className="visually-hidden">Search products</span>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              className="form-control"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search products"
+              disabled={Boolean(sale)}
+            />
+          </label>
+          <label className="visually-hidden" htmlFor="dg-category-filter">Filter by category</label>
+          <select
+            id="dg-category-filter"
+            className="form-select"
+            value={categoryId}
+            onChange={(event) => setCategoryId(event.target.value)}
+            disabled={Boolean(sale)}
+          >
+            <option value="">All categories</option>
+            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select>
+        </div>
+
+        {loading && products.length > 0 && <div className="dg-pos-loading"><LoadingBlock /></div>}
+        {!loading && products.length === 0 ? (
+          <EmptyState icon={ShoppingCart} title="No products found">Try another search or category.</EmptyState>
+        ) : (
+          <div className="dg-product-grid">
+            {products.map((item) => (
+              <article className={`dg-product-card card${item.is_available ? '' : ' unavailable'}`} key={item.id}>
+                {item.image_url ? (
+                  <img className="dg-product-image" src={item.image_url} alt="" />
+                ) : (
+                  <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
+                )}
+                <div className="dg-product-body">
+                  <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
+                  <h2 className="dg-product-name">{item.name}</h2>
+                  <div className="dg-product-footer">
+                    <strong>{formatPrice(item.price, currency)}</strong>
+                    {item.is_available ? (
+                      <button type="button" className="btn btn-sm btn-primary btn-ic" onClick={() => addToCart(item)} disabled={Boolean(sale)}>
+                        <Plus size={16} aria-hidden="true" /> Add
+                      </button>
+                    ) : <span className="badge text-bg-secondary">Unavailable</span>}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside className="dg-cart card" aria-label="Shopping cart">
+        <div className="dg-cart-heading">
+          <div>
+            <h2><ShoppingCart size={19} aria-hidden="true" /> Cart</h2>
+            <p>{cartItems.length} product{cartItems.length === 1 ? '' : 's'}</p>
+          </div>
+          {!sale && cart.length > 0 && (
+            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { saleKey.current = newIdempotencyKey(); setCart([]); }}>Clear</button>
+          )}
+        </div>
+
+        {completed ? (
+          <div className="dg-complete" role="status">
+            <h3>Payment complete</h3>
+            <p>Sale #{completed.sale.id} · {completed.payment.payment_method}</p>
+            <div className="dg-total-row"><span>Grand total</span><strong>{formatPrice(completed.sale.grand_total, currency)}</strong></div>
+            <div className="dg-total-row"><span>Cash received</span><strong>{formatPrice(completed.payment.tendered_amount, currency)}</strong></div>
+            <div className="dg-total-row dg-change"><span>Change</span><strong>{formatPrice(completed.payment.change_amount, currency)}</strong></div>
+            {completed.invoice ? (
+              <Link className="btn btn-outline-primary w-100 mt-3" to={`/admin/invoices/${completed.invoice.id}`}>View invoice {completed.invoice.invoice_number}</Link>
+            ) : (
+              <p className="dg-invoice-error">{invoiceError || 'Invoice unavailable; find the sale in Sales history to retry.'}</p>
+            )}
+            <button type="button" className="btn btn-primary w-100 mt-2" onClick={() => setCompleted(null)}>New sale</button>
+          </div>
+        ) : cartItems.length === 0 ? (
+          <EmptyState icon={ShoppingCart} title="Cart is empty">Choose available products to begin.</EmptyState>
+        ) : (
+          <>
+            <div className="dg-cart-items">
+              {cartItems.map((line) => (
+                <div className="dg-cart-line" key={line.id}>
+                  <div className="dg-cart-line-info">
+                    <strong>{line.name}</strong>
+                    <span>{formatPrice(line.unitPrice, currency)} each</span>
+                    {line.lineTotal !== null && <span className="dg-cart-line-total">{formatPrice(line.lineTotal, currency)}</span>}
+                  </div>
+                  {!sale ? (
+                    <div className="dg-quantity-controls">
+                      <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity - 1)}><Minus size={14} /></button>
+                      <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity + 1)}><Plus size={14} /></button>
+                      <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.name}`} onClick={() => updateQuantity(line.id, 0)}><Trash2 size={14} /></button>
+                    </div>
+                  ) : <span className="dg-cart-quantity">× {line.quantity}</span>}
+                </div>
+              ))}
+            </div>
+
+            {!sale && (
+              <div className="dg-discount-entry">
+                <FormField
+                  as="select"
+                  label="Discount"
+                  name="discount-type"
+                  value={discountType}
+                  onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountType(event.target.value); }}
+                >
+                  <option value="none">No discount</option>
+                  <option value="fixed">Fixed amount</option>
+                  <option value="percent">Percentage</option>
+                </FormField>
+                {discountType !== 'none' && (
+                  <FormField
+                    label={discountType === 'percent' ? 'Discount percentage' : 'Discount amount'}
+                    name="discount-value"
+                    type="number"
+                    min="0"
+                    step={discountType === 'percent' ? '0.0001' : '0.01'}
+                    value={discountValue}
+                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
+                  />
+                )}
+                <p className="dg-cash-note">The server validates and applies this discount.</p>
+              </div>
+            )}
+
+            {sale ? (
+              <>
+                <div className="dg-server-totals" aria-label="Server-calculated sale totals">
+                  <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
+                  <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
+                  <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
+                  <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+                </div>
+                <div className="dg-cash-entry">
+                  <FormField
+                    label="Cash received"
+                    name="cash-received"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={cashReceived}
+                    onChange={(event) => { paymentKey.current = newIdempotencyKey(); setCashReceived(event.target.value); }}
+                    disabled={busy}
+                    required
+                  />
+                  {!isCashSufficient(cashReceived, sale.grand_total) && (
+                    <div className="form-text text-danger">Enter at least {formatPrice(sale.grand_total, currency)}. Change is calculated by the server.</div>
+                  )}
+                  {checkoutError && <Alert>{checkoutError}</Alert>}
+                  <button
+                    type="button"
+                    className="btn btn-primary w-100"
+                    disabled={busy || !isCashSufficient(cashReceived, sale.grand_total)}
+                    onClick={() => { setCheckoutError(''); setCheckoutStep('payment'); }}
+                  >
+                    Record cash payment
+                  </button>
+                  <p className="dg-cash-note">Payment method is cash. The server calculates the applied amount and change.</p>
+                </div>
+              </>
+            ) : (
+              <div className="dg-cart-summary">
+                <p>Server totals will appear after checkout is confirmed.</p>
+                <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={() => { setCheckoutError(''); setCheckoutStep('sale'); }}>
+                  Continue to payment
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </aside>
+
+      {checkoutStep && (
+        <ConfirmModal
+          title={checkoutStep === 'sale' ? 'Confirm checkout' : 'Confirm cash payment'}
+          confirmLabel={checkoutStep === 'sale' ? 'Create sale' : 'Record payment'}
+          busy={busy}
+          error={checkoutError}
+          onConfirm={confirmCheckout}
+          onCancel={() => { setCheckoutStep(''); setCheckoutError(''); }}
+        >
+          {checkoutStep === 'sale'
+            ? 'The sale will be saved and its totals calculated by the server before cash is accepted.'
+            : `Record ${formatPrice(cashReceived, currency)} cash for sale #${sale?.id}? The server will calculate change.`}
+        </ConfirmModal>
+      )}
+    </div>
+  );
+}

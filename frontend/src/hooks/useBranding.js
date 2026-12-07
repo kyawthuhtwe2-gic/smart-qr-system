@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { getShopSettings } from '../api/settings';
+import { resolvePackageKey } from '../utils/packageKey';
 
 const BRANDING_EVENT = 'branding:updated';
 
-const toBranding = (shop) => ({ name: shop.name, logoUrl: shop.logo_url || '' });
+const toBranding = (shop) => ({
+  name: shop.name,
+  logoUrl: shop.logo_url || '',
+  packageKey: resolvePackageKey(shop.package_key, import.meta.env.VITE_SHOP_PACKAGE_KEY),
+  loaded: true,
+});
 
 /** Call after Settings are saved so the sidebar, topbar and QR modal update without a reload. */
 export function notifyBrandingUpdated(shop) {
@@ -14,7 +20,7 @@ export function notifyBrandingUpdated(shop) {
 
 /** Shop name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
-  const [branding, setBranding] = useState({ name: 'Loading...', logoUrl: '' });
+  const [branding, setBranding] = useState({ name: 'Loading...', logoUrl: '', packageKey: null, loaded: false });
 
   useEffect(() => {
     let active = true;
@@ -22,9 +28,11 @@ export default function useBranding() {
       .then((shop) => {
         if (active && shop) {
           setBranding(toBranding(shop));
+        } else if (active) {
+          setBranding((current) => ({ ...current, loaded: true }));
         }
       })
-      .catch(() => {});
+      .catch(() => active && setBranding((current) => ({ ...current, loaded: true })));
 
     const onUpdated = (e) => active && setBranding(e.detail);
     window.addEventListener(BRANDING_EVENT, onUpdated);

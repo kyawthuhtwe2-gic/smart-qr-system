@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
+import DoubleGoldRoute from './routes/DoubleGoldRoute';
 import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import Login from './pages/auth/Login';
@@ -11,6 +12,11 @@ import ItemList from './pages/admin/menu/ItemList';
 import TableList from './pages/admin/tables/TableList';
 import Settings from './pages/admin/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
+import POS from './pages/admin/doubleGold/POS';
+import SalesHistory from './pages/admin/doubleGold/SalesHistory';
+import SaleDetails from './pages/admin/doubleGold/SaleDetails';
+import Invoices from './pages/admin/doubleGold/Invoices';
+import InvoiceDetails from './pages/admin/doubleGold/InvoiceDetails';
 
 export default function App() {
   return (
@@ -31,6 +37,11 @@ export default function App() {
           <Route path="/admin/tables" element={<TableList />} />
           <Route path="/admin/customize" element={<Navigate to="/admin/settings" replace />} />
           <Route path="/admin/settings" element={<Settings />} />
+          <Route path="/admin/pos" element={<DoubleGoldRoute><POS /></DoubleGoldRoute>} />
+          <Route path="/admin/sales" element={<DoubleGoldRoute><SalesHistory /></DoubleGoldRoute>} />
+          <Route path="/admin/sales/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
+          <Route path="/admin/invoices" element={<DoubleGoldRoute><Invoices /></DoubleGoldRoute>} />
+          <Route path="/admin/invoices/:invoiceId" element={<DoubleGoldRoute><InvoiceDetails /></DoubleGoldRoute>} />
         </Route>
       </Route>
 

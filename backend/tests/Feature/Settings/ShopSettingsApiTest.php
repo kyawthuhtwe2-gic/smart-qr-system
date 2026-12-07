@@ -72,6 +72,7 @@ class ShopSettingsApiTest extends TestCase
         $this->getJson('/api/v1/settings/shop')->assertOk()
             ->assertJsonPath('data.shop.name', 'Golden Spoon')
             ->assertJsonPath('data.shop.currency', 'EUR')
+            ->assertJsonPath('data.shop.package_key', 'gold')
             ->assertJsonPath('data.shop.logo_url', null);
     }
 

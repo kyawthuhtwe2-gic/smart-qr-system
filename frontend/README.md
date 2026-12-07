@@ -9,6 +9,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build
 npm run lint       # Oxlint
+npm test           # focused Double Gold POS validation tests
 ```
 
 Or use `run.bat frontend` from the repo root.
@@ -19,12 +20,18 @@ Or use `run.bat frontend` from the repo root.
 
 ```env
 VITE_API_URL=http://localhost:8000/api/v1
+VITE_SHOP_PACKAGE_KEY=gold
 # Optional rows per page
 VITE_TABLES_PAGE_SIZE=6
 VITE_CATEGORIES_PAGE_SIZE=6
 VITE_ITEMS_PAGE_SIZE=6
 VITE_DASHBOARD_PAGE_SIZE=3
 ```
+
+`VITE_SHOP_PACKAGE_KEY` accepts `gold` or `double_gold` and is a fallback for
+UI previews when the shop settings API does not include a package. The API's
+shop package takes precedence; this frontend setting does not grant backend
+access.
 
 ## Structure
 
@@ -38,7 +45,7 @@ src/
 ├── pages/
 │   ├── admin/    dashboard, categories, menu (items), tables (QR codes),
 │   │             settings (tabs: Profile, Business card, Customize),
-│   │             businessCard, customize
+│   │             businessCard, customize, doubleGold (POS, sales, invoices)
 │   ├── auth/     login, forgot and reset password
 │   └── public/   customer menu (/menu/:token)
 ├── routes/       ProtectedRoute
@@ -60,6 +67,13 @@ Convention: Page → Component → Service (`src/api`) → Backend API.
 | `/admin/tables` | QR Codes |
 | `/admin/settings` | Settings (Profile, Business card, Customize) |
 | `/admin/customize` | Redirects to `/admin/settings` |
+| `/admin/pos` | Double Gold cash POS |
+| `/admin/sales` | Double Gold sales history and details |
+| `/admin/invoices` | Double Gold invoice history, details and printing |
+
+Double Gold routes and sidebar links are shown only when the authenticated shop's
+server-provided package is `double_gold`. The backend remains authoritative for
+feature access.
 
 ## Notes
 

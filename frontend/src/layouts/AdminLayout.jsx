@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, Settings, Tags, QrCode, Package, X } from 'lucide-react';
+import { History, LayoutDashboard, LogOut, Menu, Package, QrCode, ReceiptText, Settings, ShoppingCart, Tags, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -13,6 +13,12 @@ const NAV = [
   { to: '/admin/items', label: 'Items', icon: Package },
   { to: '/admin/tables', label: 'QR Codes', icon: QrCode },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
+];
+
+const DOUBLE_GOLD_NAV = [
+  { to: '/admin/pos', label: 'Sales / POS', icon: ShoppingCart },
+  { to: '/admin/sales', label: 'Sales history', icon: History },
+  { to: '/admin/invoices', label: 'Invoices', icon: ReceiptText },
 ];
 
 export default function AdminLayout() {
@@ -75,6 +81,13 @@ export default function AdminLayout() {
               {label}
             </NavLink>
           ))}
+          {branding.packageKey === 'double_gold' &&
+            DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} className="app-nav-link">
+                <Icon size={19} aria-hidden="true" />
+                {label}
+              </NavLink>
+            ))}
         </nav>
 
         <div className="sidebar-footer">
@@ -120,7 +133,7 @@ export default function AdminLayout() {
         </header>
 
         <main className="app-content">
-          <Outlet />
+          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded }} />
         </main>
       </div>
 
