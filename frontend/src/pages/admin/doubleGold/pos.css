@@ -15,7 +15,7 @@
   z-index: 1025;
   margin-top: 0;
   padding: 0 0 0.65rem;
-  background: var(--app-bg);
+  background: var(--app-surface);
   border-bottom: 1px solid var(--app-border);
 }
 
@@ -29,14 +29,25 @@
 }
 
 .dg-pos-search {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  position: relative;
+  display: block;
+  min-width: 0;
   color: var(--app-muted);
+}
+
+.dg-pos-search svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0.8rem;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .dg-pos-search input {
   min-width: 0;
+  min-height: 40px;
+  padding-left: 2.5rem;
 }
 
 .dg-product-grid {
