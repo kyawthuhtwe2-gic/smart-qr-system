@@ -157,6 +157,8 @@ VITE_DASHBOARD_PAGE_SIZE=3
 ```
 
 **Root `.env`** (Docker only): holds `DB_PASSWORD`, same value as in `backend/.env`. `dockerwithrun.bat` creates it from `backend/.env` when missing.
+It may also contain `VITE_SHOP_PACKAGE_KEY=double_gold` to set the frontend's
+Docker-build fallback. The API's saved shop package always takes precedence.
 
 ## Business card
 

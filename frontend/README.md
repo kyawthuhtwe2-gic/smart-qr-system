@@ -31,7 +31,9 @@ VITE_DASHBOARD_PAGE_SIZE=3
 `VITE_SHOP_PACKAGE_KEY` accepts `gold` or `double_gold` and is a fallback for
 UI previews when the shop settings API does not include a package. The API's
 shop package takes precedence; this frontend setting does not grant backend
-access.
+access. For Docker Compose builds, set this key in the repository-root `.env`;
+the frontend build receives it as a build argument. Rebuild the frontend image
+after changing it.
 
 ## Structure
 

@@ -68,6 +68,7 @@ services:
         VITE_CATEGORIES_PAGE_SIZE: ${VITE_CATEGORIES_PAGE_SIZE:-6}
         VITE_ITEMS_PAGE_SIZE: ${VITE_ITEMS_PAGE_SIZE:-6}
         VITE_DASHBOARD_PAGE_SIZE: ${VITE_DASHBOARD_PAGE_SIZE:-6}
+        VITE_SHOP_PACKAGE_KEY: ${VITE_SHOP_PACKAGE_KEY:-gold}
     restart: unless-stopped
     depends_on:
       - backend
