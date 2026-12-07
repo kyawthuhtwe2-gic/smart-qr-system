@@ -135,7 +135,9 @@ export default function AdminLayout() {
           </div>
           {isDoubleGold && (
             <div className="double-gold-feature-search">
-              <Search className="double-gold-search-icon" size={18} aria-hidden="true" />
+              <span className="double-gold-search-leading" aria-hidden="true">
+                <Search size={18} />
+              </span>
               <input
                 type="search"
                 className="form-control"
