@@ -917,17 +917,6 @@ button.app-badge:hover {
   .double-gold-menu {
     display: none;
   }
-
-  /* Only the selected menu shows its name; the others are icon-only. */
-  .double-gold-inline-nav .double-gold-top-link:not(.active) .double-gold-top-link-label {
-    display: none;
-  }
-
-  .double-gold-inline-nav .double-gold-top-link:not(.active) {
-    justify-content: center;
-    width: 42px;
-    padding: 0;
-  }
 }
 
 .double-gold-menu-list {
