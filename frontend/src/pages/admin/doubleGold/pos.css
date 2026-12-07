@@ -1,6 +1,6 @@
 .dg-pos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: 1.25rem;
 }
@@ -79,6 +79,55 @@
   align-self: stretch;
   min-width: 0;
   padding: 1rem;
+}
+
+.dg-cart-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.dg-cart-trigger {
+  position: relative;
+  display: inline-grid;
+  width: 42px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+}
+
+.dg-cart-count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.2rem;
+  place-items: center;
+  border: 2px solid var(--app-surface);
+  border-radius: 999px;
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dg-cart-popover {
+  position: absolute;
+  z-index: 1050;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: min(360px, calc(100vw - 1.5rem));
+  max-height: min(72vh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 18%);
+}
+
+.dg-cart-popover .dg-cart-heading {
+  position: static;
+  top: auto;
 }
 
 .dg-cart-heading,
@@ -224,14 +273,14 @@
 
   .dg-pos-sticky-filters,
   .dg-cart-heading {
-    top: 7rem;
+    top: 4rem;
   }
 }
 
 @media (max-width: 575.98px) {
   .dg-pos-sticky-filters,
   .dg-cart-heading {
-    top: 11.25rem;
+    top: 4rem;
   }
 
   .dg-product-grid {

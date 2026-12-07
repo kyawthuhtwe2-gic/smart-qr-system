@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { History, LayoutDashboard, LogOut, Menu, Package, QrCode, ReceiptText, Search, Settings, ShoppingCart, Tags, ChartNoAxesCombined, X } from 'lucide-react';
+import { ChartNoAxesCombined, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, QrCode, ReceiptText, Search, Settings, ShoppingCart, Tags, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -31,6 +31,8 @@ export default function AdminLayout() {
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [featureSearch, setFeatureSearch] = useState('');
+  const [featureMenuOpen, setFeatureMenuOpen] = useState(false);
+  const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
   const featureLinks = isDoubleGold ? [...NAV, ...DOUBLE_GOLD_NAV] : NAV;
   const matchingFeatures = featureSearch.trim()
@@ -41,7 +43,31 @@ export default function AdminLayout() {
   useEffect(() => {
     setOpen(false);
     setFeatureSearch('');
+    setFeatureMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!featureMenuOpen) {
+      return undefined;
+    }
+
+    const onPointerDown = (event) => {
+      if (!featureMenuRef.current?.contains(event.target)) {
+        setFeatureMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setFeatureMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [featureMenuOpen]);
 
   useEffect(() => {
     document.body.classList.toggle('nav-open', open);
@@ -173,15 +199,32 @@ export default function AdminLayout() {
             </div>
           )}
           {isDoubleGold && (
-            <nav className="double-gold-top-nav" aria-label="Quick links">
-              <span className="double-gold-nav-heading">Quick links</span>
-              {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
-                <NavLink key={to} to={to} className="double-gold-top-link">
-                  <Icon size={18} aria-hidden="true" />
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
+            <div className="double-gold-menu" ref={featureMenuRef}>
+              <IconButton
+                icon={MoreHorizontal}
+                label="Quick links"
+                className="double-gold-menu-trigger"
+                aria-haspopup="menu"
+                aria-expanded={featureMenuOpen}
+                onClick={() => setFeatureMenuOpen((current) => !current)}
+              />
+              {featureMenuOpen && (
+                <nav className="double-gold-menu-list" role="menu" aria-label="Quick links">
+                  {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      role="menuitem"
+                      className="double-gold-top-link"
+                      onClick={() => setFeatureMenuOpen(false)}
+                    >
+                      <Icon size={18} aria-hidden="true" />
+                      {label}
+                    </NavLink>
+                  ))}
+                </nav>
+              )}
+            </div>
           )}
         </header>
 

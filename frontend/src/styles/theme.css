@@ -865,25 +865,38 @@ button.app-badge:hover {
   min-width: 0;
 }
 
-.double-gold-top-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
+.double-gold-menu {
+  position: relative;
+  flex: 0 0 auto;
   margin-left: auto;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
-.double-gold-nav-heading {
-  display: none;
+.double-gold-menu-trigger {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+}
+
+.double-gold-menu-list {
+  position: absolute;
+  z-index: 1045;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: grid;
+  min-width: 210px;
+  padding: 0.35rem;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 14%);
 }
 
 .double-gold-top-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  flex: 0 0 auto;
+  min-height: 42px;
   padding: 0.55rem 0.7rem;
   border-radius: var(--app-radius-sm);
   color: var(--app-muted);
@@ -1035,22 +1048,19 @@ body.nav-open {
   .app-topbar.app-topbar-double-gold {
     height: auto;
     min-height: 56px;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    flex-wrap: nowrap;
+    justify-content: space-between;
     padding: 0.5rem 0.75rem;
   }
 
   .app-topbar-double-gold .double-gold-feature-search {
-    order: 2;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     max-width: none;
     min-width: 0;
     margin-left: 0;
   }
 
-  .app-topbar-double-gold .double-gold-top-nav {
-    order: 3;
-    flex: 1 0 100%;
+  .app-topbar-double-gold .double-gold-menu {
     margin-left: 0;
   }
 }
@@ -1519,6 +1529,12 @@ body.nav-open {
     gap: 0.5rem;
   }
 
+  .app-topbar.app-topbar-double-gold {
+    height: 56px;
+    min-height: 56px;
+    padding: 0 0.75rem;
+  }
+
   .app-topbar-double-gold .topbar-main {
     flex: 0 0 auto;
   }
@@ -1536,31 +1552,11 @@ body.nav-open {
     min-height: 44px;
   }
 
-  .app-topbar-double-gold .double-gold-top-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.35rem;
-    width: 100%;
-    overflow: visible;
-  }
-
-  .app-topbar-double-gold .double-gold-nav-heading {
-    display: block;
-    grid-column: 1 / -1;
-    padding: 0.1rem 0.25rem 0;
-    color: var(--app-muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
   .app-topbar-double-gold .double-gold-top-link {
     min-height: 44px;
     min-width: 0;
     gap: 0.4rem;
     padding: 0.5rem;
-    border: 1px solid var(--app-border);
     font-size: 0.875rem;
   }
 

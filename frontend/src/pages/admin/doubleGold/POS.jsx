@@ -29,6 +29,7 @@ export default function POS() {
   const [products, setProducts] = useState([]);
   const [productMeta, setProductMeta] = useState(null);
   const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState([]);
   const [productPage, setProductPage] = useState(1);
@@ -46,6 +47,7 @@ export default function POS() {
   const [checkoutStep, setCheckoutStep] = useState('');
   const [checkoutError, setCheckoutError] = useState('');
   const debouncedSearch = useDebounce(search, 250);
+  const cartPopupRef = useRef(null);
   const productRequestId = useRef(0);
   const categoryRequestId = useRef(0);
   const saleKey = useRef(newIdempotencyKey());
@@ -108,6 +110,29 @@ export default function POS() {
     };
   }, [loadProducts]);
 
+  useEffect(() => {
+    if (!cartOpen) {
+      return undefined;
+    }
+
+    const onPointerDown = (event) => {
+      if (!cartPopupRef.current?.contains(event.target)) {
+        setCartOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setCartOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [cartOpen]);
+
   const retryCatalog = () => {
     loadCategories();
     loadProducts();
@@ -133,6 +158,7 @@ export default function POS() {
       lineTotal: null,
     }));
   }, [cart, sale]);
+  const cartQuantity = cartItems.reduce((quantity, item) => quantity + Number(item.quantity || 0), 0);
   const searchPending = search.trim() !== debouncedSearch.trim();
 
   const addToCart = (item) => {
@@ -236,6 +262,132 @@ export default function POS() {
     return <LoadingBlock page />;
   }
 
+  const cartPanel = (
+    <aside id="pos-cart-panel" className="dg-cart dg-cart-popover card" role="dialog" aria-label="Shopping cart">
+      <div className="dg-cart-heading">
+        <div>
+          <h2><ShoppingCart size={19} aria-hidden="true" /> Cart</h2>
+          <p>{cartItems.length} product{cartItems.length === 1 ? '' : 's'}</p>
+        </div>
+        {!sale && cart.length > 0 && (
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { saleKey.current = newIdempotencyKey(); setCart([]); }}>Clear</button>
+        )}
+      </div>
+
+      {completed ? (
+        <div className="dg-complete" role="status">
+          <h3>Payment complete</h3>
+          <p>Sale #{completed.sale.id} · {completed.payment.payment_method}</p>
+          <div className="dg-total-row"><span>Grand total</span><strong>{formatPrice(completed.sale.grand_total, currency)}</strong></div>
+          <div className="dg-total-row"><span>Cash received</span><strong>{formatPrice(completed.payment.tendered_amount, currency)}</strong></div>
+          <div className="dg-total-row dg-change"><span>Change</span><strong>{formatPrice(completed.payment.change_amount, currency)}</strong></div>
+          {completed.invoice ? (
+            <Link className="btn btn-outline-primary w-100 mt-3" to={`/admin/invoices/${completed.invoice.id}`}>View invoice {completed.invoice.invoice_number}</Link>
+          ) : (
+            <p className="dg-invoice-error">{invoiceError || 'Invoice unavailable; find the sale in Sales history to retry.'}</p>
+          )}
+          <button type="button" className="btn btn-primary w-100 mt-2" onClick={() => setCompleted(null)}>New sale</button>
+        </div>
+      ) : cartItems.length === 0 ? (
+        <EmptyState icon={ShoppingCart} title="Cart is empty">Choose available products to begin.</EmptyState>
+      ) : (
+        <>
+          <div className="dg-cart-items">
+            {cartItems.map((line) => (
+              <div className="dg-cart-line" key={line.id}>
+                <div className="dg-cart-line-info">
+                  <strong>{line.name}</strong>
+                  <span>{formatPrice(line.unitPrice, currency)} each</span>
+                  {line.lineTotal !== null && <span className="dg-cart-line-total">{formatPrice(line.lineTotal, currency)}</span>}
+                </div>
+                {!sale ? (
+                  <div className="dg-quantity-controls">
+                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity - 1)}><Minus size={14} /></button>
+                    <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
+                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity + 1)}><Plus size={14} /></button>
+                    <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.name}`} onClick={() => updateQuantity(line.id, 0)}><Trash2 size={14} /></button>
+                  </div>
+                ) : <span className="dg-cart-quantity">× {line.quantity}</span>}
+              </div>
+            ))}
+          </div>
+
+          {!sale && (
+            <div className="dg-discount-entry">
+              <FormField
+                as="select"
+                label="Discount"
+                name="discount-type"
+                value={discountType}
+                onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountType(event.target.value); }}
+              >
+                <option value="none">No discount</option>
+                <option value="fixed">Fixed amount</option>
+                <option value="percent">Percentage</option>
+              </FormField>
+              {discountType !== 'none' && (
+                <FormField
+                  label={discountType === 'percent' ? 'Discount percentage' : 'Discount amount'}
+                  name="discount-value"
+                  type="number"
+                  min="0"
+                  step={discountType === 'percent' ? '0.0001' : '0.01'}
+                  value={discountValue}
+                  onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
+                />
+              )}
+              <p className="dg-cash-note">The server validates and applies this discount.</p>
+            </div>
+          )}
+
+          {sale ? (
+            <>
+              <div className="dg-server-totals" aria-label="Server-calculated sale totals">
+                <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
+                <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
+                <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
+                <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+              </div>
+              <div className="dg-cash-entry">
+                <FormField
+                  label="Cash received"
+                  name="cash-received"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={cashReceived}
+                  onChange={(event) => { paymentKey.current = newIdempotencyKey(); setCashReceived(event.target.value); }}
+                  disabled={busy}
+                  required
+                />
+                {!isCashSufficient(cashReceived, sale.grand_total) && (
+                  <div className="form-text text-danger">Enter at least {formatPrice(sale.grand_total, currency)}. Change is calculated by the server.</div>
+                )}
+                {checkoutError && <Alert>{checkoutError}</Alert>}
+                <button
+                  type="button"
+                  className="btn btn-primary w-100"
+                  disabled={busy || !isCashSufficient(cashReceived, sale.grand_total)}
+                  onClick={() => { setCheckoutError(''); setCheckoutStep('payment'); }}
+                >
+                  Record cash payment
+                </button>
+                <p className="dg-cash-note">Payment method is cash. The server calculates the applied amount and change.</p>
+              </div>
+            </>
+          ) : (
+            <div className="dg-cart-summary">
+              <p>Server totals will appear after checkout is confirmed.</p>
+              <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={() => { setCheckoutError(''); setCheckoutStep('sale'); }}>
+                Continue to payment
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </aside>
+  );
+
   return (
     <div className="dg-pos">
       <div className="dg-pos-main">
@@ -267,7 +419,23 @@ export default function POS() {
               }
               setProductPage(1);
             }}
-          />
+          >
+            <div className="dg-cart-menu" ref={cartPopupRef}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary dg-cart-trigger"
+                aria-label={`Open cart with ${cartQuantity} item${cartQuantity === 1 ? '' : 's'}`}
+                aria-haspopup="dialog"
+                aria-expanded={cartOpen}
+                aria-controls="pos-cart-panel"
+                onClick={() => setCartOpen((current) => !current)}
+              >
+                <ShoppingCart size={19} aria-hidden="true" />
+                {cartQuantity > 0 && <span className="dg-cart-count">{cartQuantity}</span>}
+              </button>
+              {cartOpen && cartPanel}
+            </div>
+          </FilterBar>
         </div>
 
         {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}
@@ -307,130 +475,6 @@ export default function POS() {
         ) : null}
         <Pagination meta={productMeta} onPage={setProductPage} />
       </div>
-
-      <aside className="dg-cart card" aria-label="Shopping cart">
-        <div className="dg-cart-heading">
-          <div>
-            <h2><ShoppingCart size={19} aria-hidden="true" /> Cart</h2>
-            <p>{cartItems.length} product{cartItems.length === 1 ? '' : 's'}</p>
-          </div>
-          {!sale && cart.length > 0 && (
-            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { saleKey.current = newIdempotencyKey(); setCart([]); }}>Clear</button>
-          )}
-        </div>
-
-        {completed ? (
-          <div className="dg-complete" role="status">
-            <h3>Payment complete</h3>
-            <p>Sale #{completed.sale.id} · {completed.payment.payment_method}</p>
-            <div className="dg-total-row"><span>Grand total</span><strong>{formatPrice(completed.sale.grand_total, currency)}</strong></div>
-            <div className="dg-total-row"><span>Cash received</span><strong>{formatPrice(completed.payment.tendered_amount, currency)}</strong></div>
-            <div className="dg-total-row dg-change"><span>Change</span><strong>{formatPrice(completed.payment.change_amount, currency)}</strong></div>
-            {completed.invoice ? (
-              <Link className="btn btn-outline-primary w-100 mt-3" to={`/admin/invoices/${completed.invoice.id}`}>View invoice {completed.invoice.invoice_number}</Link>
-            ) : (
-              <p className="dg-invoice-error">{invoiceError || 'Invoice unavailable; find the sale in Sales history to retry.'}</p>
-            )}
-            <button type="button" className="btn btn-primary w-100 mt-2" onClick={() => setCompleted(null)}>New sale</button>
-          </div>
-        ) : cartItems.length === 0 ? (
-          <EmptyState icon={ShoppingCart} title="Cart is empty">Choose available products to begin.</EmptyState>
-        ) : (
-          <>
-            <div className="dg-cart-items">
-              {cartItems.map((line) => (
-                <div className="dg-cart-line" key={line.id}>
-                  <div className="dg-cart-line-info">
-                    <strong>{line.name}</strong>
-                    <span>{formatPrice(line.unitPrice, currency)} each</span>
-                    {line.lineTotal !== null && <span className="dg-cart-line-total">{formatPrice(line.lineTotal, currency)}</span>}
-                  </div>
-                  {!sale ? (
-                    <div className="dg-quantity-controls">
-                      <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity - 1)}><Minus size={14} /></button>
-                      <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
-                      <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity + 1)}><Plus size={14} /></button>
-                      <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.name}`} onClick={() => updateQuantity(line.id, 0)}><Trash2 size={14} /></button>
-                    </div>
-                  ) : <span className="dg-cart-quantity">× {line.quantity}</span>}
-                </div>
-              ))}
-            </div>
-
-            {!sale && (
-              <div className="dg-discount-entry">
-                <FormField
-                  as="select"
-                  label="Discount"
-                  name="discount-type"
-                  value={discountType}
-                  onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountType(event.target.value); }}
-                >
-                  <option value="none">No discount</option>
-                  <option value="fixed">Fixed amount</option>
-                  <option value="percent">Percentage</option>
-                </FormField>
-                {discountType !== 'none' && (
-                  <FormField
-                    label={discountType === 'percent' ? 'Discount percentage' : 'Discount amount'}
-                    name="discount-value"
-                    type="number"
-                    min="0"
-                    step={discountType === 'percent' ? '0.0001' : '0.01'}
-                    value={discountValue}
-                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
-                  />
-                )}
-                <p className="dg-cash-note">The server validates and applies this discount.</p>
-              </div>
-            )}
-
-            {sale ? (
-              <>
-                <div className="dg-server-totals" aria-label="Server-calculated sale totals">
-                  <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
-                  <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
-                  <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
-                  <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
-                </div>
-                <div className="dg-cash-entry">
-                  <FormField
-                    label="Cash received"
-                    name="cash-received"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={cashReceived}
-                    onChange={(event) => { paymentKey.current = newIdempotencyKey(); setCashReceived(event.target.value); }}
-                    disabled={busy}
-                    required
-                  />
-                  {!isCashSufficient(cashReceived, sale.grand_total) && (
-                    <div className="form-text text-danger">Enter at least {formatPrice(sale.grand_total, currency)}. Change is calculated by the server.</div>
-                  )}
-                  {checkoutError && <Alert>{checkoutError}</Alert>}
-                  <button
-                    type="button"
-                    className="btn btn-primary w-100"
-                    disabled={busy || !isCashSufficient(cashReceived, sale.grand_total)}
-                    onClick={() => { setCheckoutError(''); setCheckoutStep('payment'); }}
-                  >
-                    Record cash payment
-                  </button>
-                  <p className="dg-cash-note">Payment method is cash. The server calculates the applied amount and change.</p>
-                </div>
-              </>
-            ) : (
-              <div className="dg-cart-summary">
-                <p>Server totals will appear after checkout is confirmed.</p>
-                <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={() => { setCheckoutError(''); setCheckoutStep('sale'); }}>
-                  Continue to payment
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </aside>
 
       {checkoutStep && (
         <ConfirmModal
