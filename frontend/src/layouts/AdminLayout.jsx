@@ -8,7 +8,7 @@ import IconButton from '../components/common/IconButton';
 import ConfirmModal from '../components/common/ConfirmModal';
 
 const NAV = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/items', label: 'Items', icon: Package },
   { to: '/admin/tables', label: 'QR Codes', icon: QrCode },

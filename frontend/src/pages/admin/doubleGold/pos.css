@@ -15,8 +15,6 @@
   z-index: 1025;
   margin-top: 0;
   padding: 0 0 0.65rem;
-  background: var(--app-surface);
-  border-bottom: 1px solid var(--app-border);
 }
 
 .dg-pos-filters {
@@ -121,9 +119,10 @@
   position: sticky;
   top: 4rem;
   z-index: 1024;
-  padding: 0.5rem 0;
+  padding: 0.5rem 0 0.75rem;
   margin-bottom: 0.7rem;
   background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
 }
 
 .dg-cart-heading h2 {

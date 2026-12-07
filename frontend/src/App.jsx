@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useOutletContext } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import DoubleGoldRoute from './routes/DoubleGoldRoute';
 import AuthLayout from './layouts/AuthLayout';
@@ -18,6 +18,17 @@ import SaleDetails from './pages/admin/doubleGold/SaleDetails';
 import Invoices from './pages/admin/doubleGold/Invoices';
 import InvoiceDetails from './pages/admin/doubleGold/InvoiceDetails';
 import Reports from './pages/admin/doubleGold/Reports';
+import { LoadingBlock } from './components/common/Spinner';
+
+function AdminLanding() {
+  const { packageKey, packageLoaded } = useOutletContext();
+
+  if (!packageLoaded) {
+    return <LoadingBlock page />;
+  }
+
+  return <Navigate to={packageKey === 'double_gold' ? '/admin/pos' : '/admin/dashboard'} replace />;
+}
 
 export default function App() {
   return (
@@ -32,7 +43,8 @@ export default function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
-          <Route path="/admin" element={<Dashboard />} />
+          <Route path="/admin" element={<AdminLanding />} />
+          <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/categories" element={<CategoryList />} />
           <Route path="/admin/items" element={<ItemList />} />
           <Route path="/admin/tables" element={<TableList />} />
