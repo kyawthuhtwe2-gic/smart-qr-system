@@ -54,7 +54,7 @@ export default function SalesHistory() {
     <div className="dg-page">
       <PageHeader title="Sales history" subtitle="Review completed sales and their recorded payments." />
 
-      <div className="dg-list-filters card">
+      <div className="dg-list-filters dg-sales-filters card">
         <label className="dg-list-search">
           <span className="visually-hidden">Search sales</span>
           <Search size={18} aria-hidden="true" />
