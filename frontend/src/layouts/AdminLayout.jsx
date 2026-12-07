@@ -217,6 +217,7 @@ export default function AdminLayout() {
               )}
             </div>
           )}
+          {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && (
             <nav className="double-gold-inline-nav" aria-label="Quick links">
               {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (

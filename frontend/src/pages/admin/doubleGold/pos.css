@@ -287,7 +287,7 @@
     right: 0;
     left: 0;
     width: auto;
-    max-height: calc(100vh - 11rem);
+    max-height: calc(100vh - 6rem);
   }
 
   .dg-quantity-controls {

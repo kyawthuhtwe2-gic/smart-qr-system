@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image as ImageIcon, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
@@ -31,6 +32,7 @@ export default function POS() {
   const [productMeta, setProductMeta] = useState(null);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartSlot, setCartSlot] = useState(null);
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState([]);
   const [productPage, setProductPage] = useState(1);
@@ -53,6 +55,11 @@ export default function POS() {
   const categoryRequestId = useRef(0);
   const saleKey = useRef(newIdempotencyKey());
   const paymentKey = useRef(newIdempotencyKey());
+
+  // Header slot (rendered by AdminLayout) that hosts the cart trigger on compact screens.
+  useEffect(() => {
+    setCartSlot(document.getElementById('topbar-cart-slot'));
+  }, []);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 991.98px)');
@@ -401,6 +408,24 @@ export default function POS() {
     </aside>
   );
 
+  const cartMenu = (
+    <div className="dg-cart-menu" ref={cartPopupRef}>
+      <button
+        type="button"
+        className="btn btn-outline-secondary dg-cart-trigger"
+        aria-label={`Open cart with ${cartQuantity} item${cartQuantity === 1 ? '' : 's'}`}
+        aria-haspopup="dialog"
+        aria-expanded={cartOpen}
+        aria-controls="pos-cart-panel"
+        onClick={() => setCartOpen((current) => !current)}
+      >
+        <ShoppingCart size={19} aria-hidden="true" />
+        {cartQuantity > 0 && <span className="dg-cart-count">{cartQuantity}</span>}
+      </button>
+      {cartOpen && cartPanel}
+    </div>
+  );
+
   return (
     <div className="dg-pos">
       <div className="dg-pos-main">
@@ -433,24 +458,9 @@ export default function POS() {
               setProductPage(1);
             }}
           >
-            {compactLayout && (
-              <div className="dg-cart-menu" ref={cartPopupRef}>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary dg-cart-trigger"
-                  aria-label={`Open cart with ${cartQuantity} item${cartQuantity === 1 ? '' : 's'}`}
-                  aria-haspopup="dialog"
-                  aria-expanded={cartOpen}
-                  aria-controls="pos-cart-panel"
-                  onClick={() => setCartOpen((current) => !current)}
-                >
-                  <ShoppingCart size={19} aria-hidden="true" />
-                  {cartQuantity > 0 && <span className="dg-cart-count">{cartQuantity}</span>}
-                </button>
-                {cartOpen && cartPanel}
-              </div>
-            )}
+            {compactLayout && !cartSlot && cartMenu}
           </FilterBar>
+          {compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}
         </div>
 
         {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}
