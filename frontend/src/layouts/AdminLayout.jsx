@@ -40,6 +40,7 @@ export default function AdminLayout() {
   const currentFeature =
     featureLinks.find(({ to, end }) => (end ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`))) ||
     { label: 'Quick links', icon: MoreHorizontal };
+  const currentIsSidebarPage = NAV.some(({ to }) => to === currentFeature.to);
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
     : [];
@@ -220,6 +221,12 @@ export default function AdminLayout() {
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && (
             <nav className="double-gold-inline-nav" aria-label="Quick links">
+              {currentIsSidebarPage && (
+                <span className="double-gold-top-link active" aria-current="page">
+                  <currentFeature.icon size={18} aria-hidden="true" />
+                  <span className="double-gold-top-link-label">{currentFeature.label}</span>
+                </span>
+              )}
               {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                   <Icon size={18} aria-hidden="true" />
