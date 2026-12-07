@@ -44,6 +44,7 @@ export default function App() {
           <Route path="/admin/invoices" element={<DoubleGoldRoute><Invoices /></DoubleGoldRoute>} />
           <Route path="/admin/invoices/:invoiceId" element={<DoubleGoldRoute><InvoiceDetails /></DoubleGoldRoute>} />
           <Route path="/admin/reports" element={<DoubleGoldRoute><Reports /></DoubleGoldRoute>} />
+          <Route path="/admin/reports/*" element={<Navigate to="/admin/reports" replace />} />
         </Route>
       </Route>
 

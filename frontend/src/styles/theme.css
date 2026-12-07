@@ -865,6 +865,42 @@ button.app-badge:hover {
   min-width: 0;
 }
 
+.double-gold-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.double-gold-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--app-radius-sm);
+  color: var(--app-muted);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--app-ease),
+    color var(--app-ease);
+}
+
+.double-gold-top-link:hover {
+  background: var(--app-surface-2);
+  color: var(--app-text);
+}
+
+.double-gold-top-link.active {
+  background: rgb(var(--app-primary-rgb) / 13%);
+  color: var(--app-primary);
+}
+
 .user-chip {
   display: flex;
   align-items: center;
@@ -903,6 +939,22 @@ button.app-badge:hover {
 
 body.nav-open {
   overflow: hidden;
+}
+
+@media (max-width: 991.98px) {
+  .app-topbar.app-topbar-double-gold {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .app-topbar-double-gold .double-gold-top-nav {
+    order: 2;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
 }
 
 /* Loading spinner: centered horizontally and vertically in its container. */
@@ -1822,6 +1874,10 @@ body.nav-open {
 @media (min-width: 992px) {
   .app-topbar {
     display: none;
+  }
+
+  .app-topbar.app-topbar-double-gold {
+    display: flex;
   }
 }
 

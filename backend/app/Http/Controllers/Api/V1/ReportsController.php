@@ -55,7 +55,7 @@ class ReportsController extends Controller
     public function weekly(ReportFiltersRequest $request): JsonResponse
     {
         return ApiResponse::success(
-            $this->reports->periods(CurrentShop::require(), $request->validated(), 'week'),
+            $this->reports->weekly(CurrentShop::require(), $request->validated()),
             'Weekly report retrieved successfully',
         );
     }
@@ -63,7 +63,7 @@ class ReportsController extends Controller
     public function monthly(ReportFiltersRequest $request): JsonResponse
     {
         return ApiResponse::success(
-            $this->reports->periods(CurrentShop::require(), $request->validated(), 'month'),
+            $this->reports->monthly(CurrentShop::require(), $request->validated()),
             'Monthly report retrieved successfully',
         );
     }

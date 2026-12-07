@@ -37,6 +37,7 @@ class ReportsApiTest extends TestCase
         $this->getJson('/api/v1/reports/dashboard')->assertForbidden()
             ->assertJsonPath('success', false);
         $this->getJson('/api/v1/reports/invoices')->assertForbidden();
+        $this->getJson('/api/v1/reports/refunds')->assertForbidden();
         $this->getJson('/api/v1/categories')->assertOk();
     }
 
@@ -86,9 +87,44 @@ class ReportsApiTest extends TestCase
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('summary.total_invoices', '2');
 
+        $this->getJson('/api/v1/reports/weekly?period=today')->assertOk()
+            ->assertJsonPath('data.best_selling_products.0.product_name', 'Historical Noodles')
+            ->assertJsonPath('data.data.0.completed_sales', 2);
+        $this->getJson('/api/v1/reports/monthly?period=this_month')->assertOk()
+            ->assertJsonPath('data.comparison.current_completed_sales', 2)
+            ->assertJsonPath('data.refund_summary.refund_amount', '3.00')
+            ->assertJsonPath('data.best_selling_products.0.product_name', 'Historical Noodles');
+
+        $this->getJson('/api/v1/sales/'.$saleOne->id)->assertOk()
+            ->assertJsonPath('data.cash_applied', '10.00')
+            ->assertJsonPath('data.cash_tendered', '10.00')
+            ->assertJsonPath('data.refund_amount', '2.00');
+
+        $this->getJson('/api/v1/reports/refunds?period=today')->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.status', 'processed')
+            ->assertJsonPath('data.0.payment_amount', '10.00')
+            ->assertJsonPath('data.0.processed_by_name', User::first()->name);
+
         $this->getJson('/api/v1/reports/sales?period=custom&start_date=2020-01-01&end_date=2020-01-02')
             ->assertOk()
             ->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_unpaid_sales_are_excluded_from_revenue_and_product_analytics(): void
+    {
+        $item = Item::factory()->create(['price' => '25.00']);
+        $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'report-unpaid-sale',
+            'items' => [['item_id' => $item->id, 'quantity' => 1]],
+        ])->assertCreated();
+
+        $this->getJson('/api/v1/reports/dashboard?period=today')->assertOk()
+            ->assertJsonPath('data.summary.completed_sales', 0)
+            ->assertJsonPath('data.summary.gross_sales', '0.00');
+        $this->getJson('/api/v1/reports/products?period=today')->assertOk()
+            ->assertJsonPath('meta.total', 0)
+            ->assertJsonPath('summary.gross_item_sales', '0.00');
     }
 
     public function test_reports_are_shop_scoped_and_exports_are_available(): void

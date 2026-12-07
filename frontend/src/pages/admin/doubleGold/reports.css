@@ -1,6 +1,7 @@
 .reports-filters {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 250px));
+  justify-content: start;
   align-items: end;
   gap: 12px;
   margin-bottom: 18px;
@@ -9,7 +10,7 @@
 
 .reports-filter {
   display: grid;
-  min-width: 150px;
+  min-width: 0;
   gap: 5px;
   color: var(--bs-secondary-color);
   font-size: .8rem;
@@ -47,6 +48,16 @@
 .reports-chart {
   margin-bottom: 18px;
   padding: 18px;
+}
+
+.reports-extra {
+  margin-bottom: 18px;
+  padding: 16px;
+}
+
+.reports-extra h2 {
+  font-size: 1rem;
+  margin: 0 0 12px;
 }
 
 .reports-chart h2 {
@@ -128,8 +139,8 @@
 }
 
 @media (max-width: 575.98px) {
-  .reports-filter {
-    flex: 1 1 100%;
+  .reports-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .reports-bars {

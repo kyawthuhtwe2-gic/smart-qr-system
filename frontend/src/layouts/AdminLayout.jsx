@@ -82,13 +82,6 @@ export default function AdminLayout() {
               {label}
             </NavLink>
           ))}
-          {branding.packageKey === 'double_gold' &&
-            DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} className="app-nav-link">
-                <Icon size={19} aria-hidden="true" />
-                {label}
-              </NavLink>
-            ))}
         </nav>
 
         <div className="sidebar-footer">
@@ -119,18 +112,30 @@ export default function AdminLayout() {
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
       <div className="app-main">
-        <header className="app-topbar d-lg-none">
-          <div className="d-flex align-items-center gap-2 min-w-0">
+        <header className={`app-topbar${branding.packageKey === 'double_gold' ? ' app-topbar-double-gold' : ' d-lg-none'}`}>
+          <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton
               icon={Menu}
               label="Open menu"
               aria-expanded={open}
               aria-controls="admin-sidebar"
+              className="d-lg-none"
               onClick={() => setOpen(true)}
             />
-            <span className="topbar-brand">{branding.name}</span>
+            {branding.packageKey !== 'double_gold' && (
+              <span className="topbar-brand">{branding.name}</span>
+            )}
           </div>
-
+          {branding.packageKey === 'double_gold' && (
+            <nav className="double-gold-top-nav" aria-label="Sales navigation">
+              {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
+                <NavLink key={to} to={to} className="double-gold-top-link">
+                  <Icon size={18} aria-hidden="true" />
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
         </header>
 
         <main className="app-content">

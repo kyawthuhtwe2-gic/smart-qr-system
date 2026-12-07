@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -22,6 +23,13 @@ const REPORT_OPTIONS = [
   ['invoices', 'Invoice status'],
   ['refunds', 'Refund history'],
 ];
+
+const DEFAULT_PERIODS = {
+  dashboard: 'today',
+  daily: 'today',
+  weekly: 'last_7_days',
+  monthly: 'this_month',
+};
 
 const PERIOD_OPTIONS = [
   ['today', 'Today'],
@@ -58,6 +66,7 @@ const COLUMNS = {
     ['tax_amount', 'Tax'],
     ['grand_total', 'Grand total'],
     ['cash_applied', 'Cash received'],
+    ['cash_tendered', 'Cash tendered'],
     ['change_returned', 'Change'],
     ['refund_amount', 'Refunds'],
   ],
@@ -74,7 +83,7 @@ const COLUMNS = {
     ['net_cash_retained', 'Net cash retained'],
   ],
   weekly: [
-    ['period', 'Week starting'],
+    ['period', 'Date'],
     ['completed_sales', 'Completed sales'],
     ['cancelled_sales', 'Cancelled sales'],
     ['gross_sales', 'Gross sales'],
@@ -117,10 +126,12 @@ const COLUMNS = {
     ['sale_id', 'Sale #'],
     ['payment_id', 'Payment #'],
     ['payment_method', 'Method'],
+    ['payment_amount', 'Original payment'],
     ['amount', 'Amount'],
     ['reason', 'Reason'],
     ['processed_by_name', 'Processed by'],
     ['refunded_at', 'Refunded at'],
+    ['status', 'Status'],
   ],
   invoices: [
     ['invoice_number', 'Invoice #'],
@@ -184,7 +195,7 @@ function paramsForDownload(filters, report, format) {
 
 export default function Reports() {
   const [report, setReport] = useState('dashboard');
-  const [period, setPeriod] = useState('last_30_days');
+  const [period, setPeriod] = useState('today');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [search, setSearch] = useState('');
@@ -240,6 +251,7 @@ export default function Reports() {
 
   const updateReport = (value) => {
     setReport(value);
+    setPeriod(DEFAULT_PERIODS[value] || 'last_30_days');
     setPage(1);
     setSearch('');
     setStatus('');
@@ -276,7 +288,7 @@ export default function Reports() {
     <div className="dg-page reports-page">
       <PageHeader
         title="Reports"
-        subtitle="Sales, payment, product and refund performance from recorded transactions."
+        subtitle="View sales, periods, products, categories, cash, invoices and refunds in one place."
         actions={report !== 'dashboard' && (
           <>
             <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
@@ -291,7 +303,7 @@ export default function Reports() {
 
       <section className="card reports-filters" aria-label="Report filters">
         <label className="reports-filter">
-          <span>Report</span>
+          <span>Report type</span>
           <select className="form-select" value={report} onChange={(event) => updateReport(event.target.value)}>
             {REPORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -372,6 +384,75 @@ export default function Reports() {
             </section>
           )}
 
+          {report === 'monthly' && payload?.comparison && (
+            <section className="reports-summary" aria-label="Monthly comparison">
+              {[
+                ['current_revenue', `${payload.comparison.current_month} net revenue`, 'money'],
+                ['previous_revenue', `${payload.comparison.previous_month} net revenue`, 'money'],
+                ['revenue_change', 'Revenue change', 'money'],
+                ['revenue_change_percent', 'Revenue change (%)', 'percent'],
+                ['current_completed_sales', 'Completed sales this month', 'count'],
+                ['previous_completed_sales', 'Completed sales previous month', 'count'],
+              ].map(([key, label, kind]) => (
+                <article className="card reports-stat" key={key}>
+                  <span>{label}</span>
+                  <strong>{kind === 'percent' && payload.comparison[key] !== null
+                    ? `${formatted(payload.comparison[key])}%`
+                    : formatted(payload.comparison[key], kind)}</strong>
+                </article>
+              ))}
+            </section>
+          )}
+
+          {['weekly', 'monthly'].includes(report) && payload?.best_selling_products?.length > 0 && (
+            <section className="card reports-extra">
+              <h2>Best-selling products</h2>
+              <div className="table-responsive">
+                <table className="table app-table align-middle mb-0">
+                  <thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Revenue</th></tr></thead>
+                  <tbody>{payload.best_selling_products.map((item) => (
+                    <tr key={`${item.product_name}-${item.category_name || ''}`}>
+                      <td>{item.product_name}</td><td>{item.category_name || 'Uncategorized'}</td>
+                      <td>{formatted(item.quantity_sold, 'count')}</td><td>{formatted(item.gross_item_sales, 'money')}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {report === 'monthly' && payload?.category_performance?.length > 0 && (
+            <section className="card reports-extra">
+              <h2>Category performance</h2>
+              <div className="table-responsive">
+                <table className="table app-table align-middle mb-0">
+                  <thead><tr><th>Category</th><th>Quantity</th><th>Revenue</th><th>Share</th></tr></thead>
+                  <tbody>{payload.category_performance.map((item) => (
+                    <tr key={item.category_name || 'uncategorized'}>
+                      <td>{item.category_name || 'Uncategorized'}</td>
+                      <td>{formatted(item.quantity_sold, 'count')}</td>
+                      <td>{formatted(item.gross_item_sales, 'money')}</td>
+                      <td>{formatted(item.revenue_contribution_percent)}%</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {report === 'monthly' && payload?.refund_summary && (
+            <section className="reports-summary" aria-label="Monthly refund summary">
+              <article className="card reports-stat">
+                <span>Refund count</span>
+                <strong>{formatted(payload.refund_summary.refund_count, 'count')}</strong>
+              </article>
+              <article className="card reports-stat">
+                <span>Refund amount</span>
+                <strong>{formatted(payload.refund_summary.refund_amount, 'money')}</strong>
+              </article>
+            </section>
+          )}
+
           {report === 'cash' && (
             <section className="card reports-cash-summary" aria-label="Cash totals">
               {Object.entries(summary || {}).map(([key, value]) => (
@@ -399,9 +480,11 @@ export default function Reports() {
                       <tr key={row.id || row.period || row.product_name || row.category_name || rowIndex}>
                         {columns.map(([key]) => (
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
-                            {key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'amount'].includes(key)
-                              ? formatted(row[key], 'money')
-                              : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
+                            {key === 'id' && report === 'sales'
+                              ? <Link to={`/admin/sales/${row.id}`}>#{row.id}</Link>
+                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount'].includes(key)
+                                ? formatted(row[key], 'money')
+                                : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>
                         ))}
                       </tr>

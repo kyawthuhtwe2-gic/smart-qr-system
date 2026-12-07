@@ -42,5 +42,18 @@
             @endforelse
         </tbody>
     </table>
+    @if ($totals !== [])
+        <h2 style="margin-top: 18px;">Report totals</h2>
+        <table>
+            <thead>
+                <tr><th>Metric</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($totals as $total)
+                    <tr><td>{{ $total['label'] }}</td><td>{{ $total['value'] }}</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 </body>
 </html>

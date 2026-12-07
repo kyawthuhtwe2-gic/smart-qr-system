@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Refund;
 use App\Models\Invoice;
+use App\Models\Refund;
 use App\Models\Sale;
 use App\Models\Shop;
 use App\Support\Money;
@@ -22,6 +22,7 @@ class ReportsService
      */
     public function dashboard(Shop $shop, array $filters): array
     {
+        $filters['period'] ??= 'today';
         $range = $this->resolveRange($filters);
         $totals = $this->salesTotals($shop, $range);
         $cash = $this->cashTotals($shop, $range);
@@ -211,7 +212,7 @@ class ReportsService
         $range = $this->resolveRange($filters);
         $query = Refund::query()
             ->whereHas('sale', fn (EloquentBuilder $query) => $query->where('shop_id', $shop->id))
-            ->with(['sale:id,status', 'payment:id,payment_method', 'processedBy:id,name'])
+            ->with(['sale:id,status', 'payment:id,payment_method,amount_applied', 'processedBy:id,name'])
             ->whereBetween('refunded_at', [$range['start'], $range['end']])
             ->orderByDesc('refunded_at');
 
@@ -223,52 +224,52 @@ class ReportsService
                         ->orWhere('sale_id', (int) $search)
                         ->orWhere('payment_id', (int) $search);
                 }
-
-                /**
-                 * @param  array<string, mixed>  $filters
-                 * @return array{paginator: LengthAwarePaginator<int, Invoice>, summary: array<string, int>, filters: array<string, mixed>}
-                 */
-                public function invoices(Shop $shop, array $filters): array
-                {
-                    $range = $this->resolveRange($filters);
-                    $query = Invoice::query()
-                        ->whereHas('sale', fn (EloquentBuilder $query) => $query->where('shop_id', $shop->id))
-                        ->with(['sale:id,grand_total'])
-                        ->whereBetween('issued_at', [$range['start']->toDateString(), $range['end']->toDateString()])
-                        ->orderByDesc('issued_at')
-                        ->orderByDesc('id');
-
-                    if (filled($filters['payment_status'] ?? null)) {
-                        $query->where('payment_status', $filters['payment_status']);
-                    }
-
-                    if (filled($filters['search'] ?? null)) {
-                        $search = trim((string) $filters['search']);
-                        $query->where(function (EloquentBuilder $query) use ($search): void {
-                            $query->where('invoice_number', 'like', '%'.addcslashes($search, '%_\\').'%')
-                                ->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
-                        });
-                    }
-
-                    $summary = $this->invoiceTotals($shop, $range);
-
-                    return [
-                        'paginator' => $query->paginate($filters['per_page'] ?? 15),
-                        'summary' => [
-                            'total_invoices' => (int) $summary->total_invoices,
-                            'paid_invoices' => (int) $summary->paid_invoices,
-                            'unpaid_invoices' => (int) $summary->unpaid_invoices,
-                            'partially_paid_invoices' => (int) $summary->partially_paid_invoices,
-                        ],
-                        'filters' => $this->rangeMetadata($range),
-                    ];
-                }
                 $query->orWhere('reason', 'like', '%'.addcslashes($search, '%_\\').'%');
             });
         }
 
         return [
             'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function invoices(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $query = Invoice::query()
+            ->whereHas('sale', fn (EloquentBuilder $query) => $query->where('shop_id', $shop->id))
+            ->with(['sale:id,grand_total'])
+            ->whereBetween('issued_at', [$range['start']->toDateString(), $range['end']->toDateString()])
+            ->orderByDesc('issued_at')
+            ->orderByDesc('id');
+
+        if (filled($filters['payment_status'] ?? null)) {
+            $query->where('payment_status', $filters['payment_status']);
+        }
+
+        if (filled($filters['search'] ?? null)) {
+            $search = trim((string) $filters['search']);
+            $query->where(function (EloquentBuilder $query) use ($search): void {
+                $query->where('invoice_number', 'like', '%'.addcslashes($search, '%_\\').'%')
+                    ->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
+            });
+        }
+
+        $summary = $this->invoiceTotals($shop, $range);
+
+        return [
+            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'summary' => [
+                'total_invoices' => (int) $summary->total_invoices,
+                'paid_invoices' => (int) $summary->paid_invoices,
+                'unpaid_invoices' => (int) $summary->unpaid_invoices,
+                'partially_paid_invoices' => (int) $summary->partially_paid_invoices,
+            ],
             'filters' => $this->rangeMetadata($range),
         ];
     }
@@ -341,6 +342,126 @@ class ReportsService
             'data' => array_values($rows),
             'filters' => $this->rangeMetadata($range),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function weekly(Shop $shop, array $filters): array
+    {
+        $periods = $this->periods($shop, $filters, 'day');
+        $topProducts = $this->products($shop, $this->rangeFilters($periods['filters'], 'quantity', 5));
+
+        return [
+            ...$periods,
+            'best_selling_products' => $this->productRows($topProducts['paginator']->getCollection()),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function monthly(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $periods = $this->periods($shop, $filters, 'month');
+        $rangeFilters = $this->rangeFilters($periods['filters']);
+        $bestProducts = $this->products($shop, [...$rangeFilters, 'sort_by' => 'quantity', 'per_page' => 5]);
+        $categories = $this->categories($shop, [...$rangeFilters, 'per_page' => 100]);
+
+        $monthEnd = $range['end'];
+        $currentStart = $monthEnd->startOfMonth()->startOfDay();
+        $currentRange = ['period' => 'custom', 'start' => $currentStart, 'end' => $monthEnd->endOfDay()];
+        $previousEnd = $monthEnd->subMonthNoOverflow()->endOfDay();
+        $previousRange = [
+            'period' => 'custom',
+            'start' => $previousEnd->startOfMonth()->startOfDay(),
+            'end' => $previousEnd,
+        ];
+        $currentTotals = $this->salesTotals($shop, $currentRange);
+        $previousTotals = $this->salesTotals($shop, $previousRange);
+        $currentGross = $this->money($currentTotals->gross_sales);
+        $previousGross = $this->money($previousTotals->gross_sales);
+        $currentRefunds = $this->refundTotal($shop, $currentRange);
+        $previousRefunds = $this->refundTotal($shop, $previousRange);
+        $currentRevenue = Money::subtract($currentGross, $currentRefunds);
+        $previousRevenue = Money::subtract($previousGross, $previousRefunds);
+        $revenueChange = Money::subtract($currentRevenue, $previousRevenue);
+
+        return [
+            ...$periods,
+            'comparison' => [
+                'current_month' => $monthEnd->format('Y-m'),
+                'previous_month' => $previousEnd->format('Y-m'),
+                'current_revenue' => $currentRevenue,
+                'previous_revenue' => $previousRevenue,
+                'revenue_change' => $revenueChange,
+                'revenue_change_percent' => bccomp($previousRevenue, '0.00', 2) === 0
+                    ? null
+                    : bcdiv(bcmul($revenueChange, '100', 8), $previousRevenue, 2),
+                'current_completed_sales' => (int) $currentTotals->completed_sales,
+                'previous_completed_sales' => (int) $previousTotals->completed_sales,
+            ],
+            'best_selling_products' => $this->productRows($bestProducts['paginator']->getCollection()),
+            'category_performance' => $this->categoryRows($categories['paginator']->getCollection()),
+            'refund_summary' => [
+                'refund_count' => DB::table('refunds')
+                    ->join('sales', 'sales.id', '=', 'refunds.sale_id')
+                    ->where('sales.shop_id', $shop->id)
+                    ->whereBetween('refunds.refunded_at', [$range['start'], $range['end']])
+                    ->count(),
+                'refund_amount' => $this->refundTotal($shop, $range),
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     * @return array<string, mixed>
+     */
+    private function rangeFilters(array $metadata, string $sortBy = 'revenue', int $perPage = 100): array
+    {
+        return [
+            'period' => 'custom',
+            'start_date' => $metadata['start_date'],
+            'end_date' => $metadata['end_date'],
+            'sort_by' => $sortBy,
+            'sort_dir' => 'desc',
+            'per_page' => $perPage,
+        ];
+    }
+
+    /**
+     * @param  Collection<int, object>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function productRows(Collection $rows): array
+    {
+        return $rows->map(fn (object $row): array => [
+            'product_name' => $row->product_name,
+            'category_name' => $row->category_name_snapshot,
+            'quantity_sold' => (int) $row->quantity_sold,
+            'gross_item_sales' => $row->gross_item_sales,
+            'average_selling_price' => $row->average_selling_price,
+            'revenue_contribution_percent' => $row->revenue_contribution_percent,
+        ])->all();
+    }
+
+    /**
+     * @param  Collection<int, object>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function categoryRows(Collection $rows): array
+    {
+        return $rows->map(fn (object $row): array => [
+            'category_name' => $row->category_name_snapshot,
+            'products_sold' => (int) $row->products_sold,
+            'quantity_sold' => (int) $row->quantity_sold,
+            'gross_item_sales' => $row->gross_item_sales,
+            'revenue_contribution_percent' => $row->revenue_contribution_percent,
+        ])->all();
     }
 
     /**

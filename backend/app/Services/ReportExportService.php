@@ -7,6 +7,7 @@ use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportRefundResource;
 use App\Http\Resources\Reports\ReportSaleResource;
 use App\Models\Shop;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -40,6 +41,7 @@ class ReportExportService
             $format,
         );
         $dataset = $this->dataset($shop, $filters);
+        $dataset['totals'] = $this->totals($report, $dataset['rows'], $shop->currency);
         $generatedAt = CarbonImmutable::now(config('app.timezone', 'UTC'))->toDateTimeString();
 
         if ($format === 'pdf') {
@@ -55,6 +57,7 @@ class ReportExportService
                 'generatedAt' => $generatedAt,
                 'columns' => $dataset['columns'],
                 'rows' => $dataset['rows'],
+                'totals' => $dataset['totals'],
                 'currency' => $shop->currency,
             ])->render(), 'UTF-8');
             $pdf->setPaper('A4', 'landscape');
@@ -95,6 +98,24 @@ class ReportExportService
                 }
             }
 
+            if ($dataset['totals'] !== []) {
+                $totalsTitleRow = count($dataset['rows']) + 8;
+                $sheet->setCellValue('A'.$totalsTitleRow, 'Report totals');
+                $sheet->setCellValue('A'.($totalsTitleRow + 1), 'Metric');
+                $sheet->setCellValue('B'.($totalsTitleRow + 1), 'Value');
+                foreach ($dataset['totals'] as $index => $total) {
+                    $rowNumber = $totalsTitleRow + $index + 2;
+                    $sheet->setCellValueExplicit('A'.$rowNumber, $total['label'], DataType::TYPE_STRING);
+                    if ($total['type'] === 'number') {
+                        $sheet->setCellValue('B'.$rowNumber, (float) $total['value']);
+                    } else {
+                        $sheet->setCellValueExplicit('B'.$rowNumber, (string) $total['value'], DataType::TYPE_STRING);
+                    }
+                }
+                $sheet->getStyle('A'.$totalsTitleRow.':B'.($totalsTitleRow + count($dataset['totals']) + 1))
+                    ->getFont()->setBold(true);
+            }
+
             $lastColumn = $sheet->getHighestColumn();
             $sheet->mergeCells('A1:'.$lastColumn.'1');
             $sheet->mergeCells('A2:'.$lastColumn.'2');
@@ -129,7 +150,7 @@ class ReportExportService
         if (in_array($report, ['daily', 'weekly', 'monthly'], true)) {
             $grain = match ($report) {
                 'daily' => 'day',
-                'weekly' => 'week',
+                'weekly' => 'day',
                 default => 'month',
             };
             $periods = $this->reports->periods($shop, $filters, $grain);
@@ -270,6 +291,7 @@ class ReportExportService
                 'sale_id' => ['Sale #', 'number'],
                 'payment_id' => ['Payment #', 'number'],
                 'payment_method' => ['Payment method', 'text'],
+                'payment_amount' => ['Original payment ('.$shop->currency.')', 'number'],
                 'amount' => ['Refund amount ('.$shop->currency.')', 'number'],
                 'reason' => ['Reason', 'text'],
                 'processed_by_name' => ['Processed by', 'text'],
@@ -278,6 +300,97 @@ class ReportExportService
             ]),
             'rows' => $rows,
         ];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array{label: string, value: string, type: string}>
+     */
+    private function totals(string $report, array $rows, string $currency): array
+    {
+        $sum = static function (string $key) use ($rows): string {
+            $total = '0.00';
+            foreach ($rows as $row) {
+                if (isset($row[$key]) && is_numeric($row[$key])) {
+                    $total = Money::add($total, (string) $row[$key]);
+                }
+            }
+
+            return $total;
+        };
+        $count = static function (string $key) use ($rows): string {
+            $total = 0;
+            foreach ($rows as $row) {
+                $total += (int) ($row[$key] ?? 0);
+            }
+
+            return (string) $total;
+        };
+        $moneyTotal = static fn (string $label, string $key): array => [
+            'label' => $label.' ('.$currency.')',
+            'value' => $sum($key),
+            'type' => 'number',
+        ];
+        $countTotal = static fn (string $label, string $key): array => [
+            'label' => $label,
+            'value' => $count($key),
+            'type' => 'number',
+        ];
+
+        if ($report === 'sales') {
+            return [
+                ['label' => 'Sales', 'value' => (string) count($rows), 'type' => 'number'],
+                $moneyTotal('Subtotal', 'subtotal'),
+                $moneyTotal('Discounts', 'discount_amount'),
+                $moneyTotal('Tax', 'tax_amount'),
+                $moneyTotal('Grand total', 'grand_total'),
+                $moneyTotal('Cash applied', 'cash_applied'),
+                $moneyTotal('Cash tendered', 'cash_tendered'),
+                $moneyTotal('Change returned', 'change_returned'),
+                $moneyTotal('Refunds', 'refund_amount'),
+            ];
+        }
+
+        if (in_array($report, ['daily', 'weekly', 'monthly'], true)) {
+            return [
+                $countTotal('Completed sales', 'completed_sales'),
+                $countTotal('Cancelled sales', 'cancelled_sales'),
+                $moneyTotal('Gross sales', 'gross_sales'),
+                $moneyTotal('Discounts', 'total_discounts'),
+                $moneyTotal('Tax collected', 'tax_collected'),
+                $moneyTotal('Refunds', 'refunds'),
+                $moneyTotal('Net revenue', 'net_revenue'),
+                $moneyTotal('Cash applied', 'cash_applied'),
+                $moneyTotal('Cash tendered', 'cash_tendered'),
+                $moneyTotal('Change returned', 'change_returned'),
+                $moneyTotal('Cash refunds', 'cash_refunds'),
+                $moneyTotal('Net cash retained', 'net_cash_retained'),
+            ];
+        }
+
+        if (in_array($report, ['products', 'categories'], true)) {
+            return [
+                ['label' => 'Records', 'value' => (string) count($rows), 'type' => 'number'],
+                $countTotal('Quantity sold', 'quantity_sold'),
+                $moneyTotal('Gross item sales', 'gross_item_sales'),
+            ];
+        }
+
+        if ($report === 'invoices') {
+            return [
+                ['label' => 'Invoices', 'value' => (string) count($rows), 'type' => 'number'],
+                $moneyTotal('Invoice total', 'grand_total'),
+            ];
+        }
+
+        if ($report === 'refunds') {
+            return [
+                ['label' => 'Refunds', 'value' => (string) count($rows), 'type' => 'number'],
+                $moneyTotal('Refund amount', 'amount'),
+            ];
+        }
+
+        return [];
     }
 
     /**

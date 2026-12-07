@@ -217,7 +217,13 @@ class SalesService
 
     public function find(Shop $shop, int $saleId): Sale
     {
-        return $shop->sales()->with(['saleItems', 'payments'])->findOrFail($saleId);
+        return $shop->sales()
+            ->with(['saleItems', 'payments'])
+            ->withSum(['payments as cash_applied' => fn ($query) => $query->where('payment_method', 'cash')], 'amount_applied')
+            ->withSum(['payments as cash_tendered' => fn ($query) => $query->where('payment_method', 'cash')], 'tendered_amount')
+            ->withSum(['payments as change_returned' => fn ($query) => $query->where('payment_method', 'cash')], 'change_amount')
+            ->withSum('refunds', 'amount')
+            ->findOrFail($saleId);
     }
 
     /**

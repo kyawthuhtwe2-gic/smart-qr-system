@@ -153,6 +153,10 @@ export default function SaleDetails() {
           <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
           <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
           <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+          <div className="dg-total-row"><span>Cash applied</span><strong>{formatPrice(sale.cash_applied, currency)}</strong></div>
+          <div className="dg-total-row"><span>Cash tendered</span><strong>{formatPrice(sale.cash_tendered, currency)}</strong></div>
+          <div className="dg-total-row"><span>Change returned</span><strong>{formatPrice(sale.change_returned, currency)}</strong></div>
+          <div className="dg-total-row"><span>Refund amount</span><strong>{formatPrice(sale.refund_amount, currency)}</strong></div>
           <h3 className="dg-section-title">Customer</h3>
           <div>{sale.customer_name || 'Walk-in customer'}</div>
           {sale.customer_phone && <div className="text-secondary">{sale.customer_phone}</div>}
@@ -185,7 +189,7 @@ export default function SaleDetails() {
             </table>
           </div>
         )}
-        <p className="dg-list-note mb-0">Refund records are retained by the API; this version does not expose a refund-history endpoint.</p>
+        <p className="dg-list-note mb-0">Refunds are retained with their original payment and are available in Double Gold refund history.</p>
       </section>
 
       {refundOpen && (

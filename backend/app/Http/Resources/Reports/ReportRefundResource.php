@@ -17,6 +17,7 @@ class ReportRefundResource extends JsonResource
             'sale_id' => $this->sale_id,
             'payment_id' => $this->payment_id,
             'payment_method' => $this->payment?->payment_method,
+            'payment_amount' => $this->payment?->amount_applied,
             'amount' => $this->amount,
             'reason' => $this->reason,
             'processed_by_name' => $this->processedBy?->name,
