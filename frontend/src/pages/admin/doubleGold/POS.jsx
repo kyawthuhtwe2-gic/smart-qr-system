@@ -238,9 +238,8 @@ export default function POS() {
   return (
     <div className="dg-pos">
       <div className="dg-pos-main">
-        <div className="dg-pos-sticky-tools">
-          <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
-
+        <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
+        <div className="dg-pos-sticky-filters">
           <div className="dg-pos-filters card" role="search" aria-label="Filter products">
             <label className="dg-pos-search">
               <span className="visually-hidden">Search products</span>
