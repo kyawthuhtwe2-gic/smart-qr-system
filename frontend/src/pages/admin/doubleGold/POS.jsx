@@ -25,6 +25,7 @@ const PAGE_SIZE = 12;
 export default function POS() {
   const toast = useToast();
   const currency = useCurrency();
+  const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [productMeta, setProductMeta] = useState(null);
@@ -52,6 +53,13 @@ export default function POS() {
   const categoryRequestId = useRef(0);
   const saleKey = useRef(newIdempotencyKey());
   const paymentKey = useRef(newIdempotencyKey());
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 991.98px)');
+    const onChange = (event) => setCompactLayout(event.matches);
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
 
   const loadCategories = useCallback(async () => {
     const requestId = ++categoryRequestId.current;
@@ -263,7 +271,12 @@ export default function POS() {
   }
 
   const cartPanel = (
-    <aside id="pos-cart-panel" className="dg-cart dg-cart-popover card" role="dialog" aria-label="Shopping cart">
+    <aside
+      id="pos-cart-panel"
+      className={`dg-cart card${compactLayout ? ' dg-cart-popover' : ''}`}
+      role={compactLayout ? 'dialog' : undefined}
+      aria-label="Shopping cart"
+    >
       <div className="dg-cart-heading">
         <div>
           <h2><ShoppingCart size={19} aria-hidden="true" /> Cart</h2>
@@ -420,21 +433,23 @@ export default function POS() {
               setProductPage(1);
             }}
           >
-            <div className="dg-cart-menu" ref={cartPopupRef}>
-              <button
-                type="button"
-                className="btn btn-outline-secondary dg-cart-trigger"
-                aria-label={`Open cart with ${cartQuantity} item${cartQuantity === 1 ? '' : 's'}`}
-                aria-haspopup="dialog"
-                aria-expanded={cartOpen}
-                aria-controls="pos-cart-panel"
-                onClick={() => setCartOpen((current) => !current)}
-              >
-                <ShoppingCart size={19} aria-hidden="true" />
-                {cartQuantity > 0 && <span className="dg-cart-count">{cartQuantity}</span>}
-              </button>
-              {cartOpen && cartPanel}
-            </div>
+            {compactLayout && (
+              <div className="dg-cart-menu" ref={cartPopupRef}>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary dg-cart-trigger"
+                  aria-label={`Open cart with ${cartQuantity} item${cartQuantity === 1 ? '' : 's'}`}
+                  aria-haspopup="dialog"
+                  aria-expanded={cartOpen}
+                  aria-controls="pos-cart-panel"
+                  onClick={() => setCartOpen((current) => !current)}
+                >
+                  <ShoppingCart size={19} aria-hidden="true" />
+                  {cartQuantity > 0 && <span className="dg-cart-count">{cartQuantity}</span>}
+                </button>
+                {cartOpen && cartPanel}
+              </div>
+            )}
           </FilterBar>
         </div>
 
@@ -475,6 +490,8 @@ export default function POS() {
         ) : null}
         <Pagination meta={productMeta} onPage={setProductPage} />
       </div>
+
+      {!compactLayout && cartPanel}
 
       {checkoutStep && (
         <ConfirmModal
