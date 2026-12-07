@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, StarOff, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
 import { listCategories } from '../../api/categories';
@@ -84,6 +84,8 @@ function QuickActionsMenu() {
 const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
 
 export default function Dashboard() {
+  const { packageKey } = useOutletContext();
+  const isDoubleGold = packageKey === 'double_gold';
   const [page, setPage] = useState(1);
   const [openStat, setOpenStat] = useState(null);
   const closeStat = useCallback(() => setOpenStat(null), []);
@@ -140,12 +142,12 @@ export default function Dashboard() {
   const recent = recentResult?.data ?? [];
 
   return (
-    <div>
+    <div className={isDoubleGold ? 'admin-dashboard-double-gold' : undefined}>
       <PageHeader
         title="Dashboard"
         subtitle={shop.name ? `Overview of ${shop.name}` : 'Overview of your shop'}
         actions={
-          <div className="d-flex flex-wrap gap-2">
+          <div className="dashboard-actions d-flex flex-wrap gap-2">
             <QuickActionsMenu />
             <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
               <RefreshCw size={16} aria-hidden="true" />
@@ -162,7 +164,8 @@ export default function Dashboard() {
               <span className="dash-card-icon">
                 <LayoutDashboard size={18} aria-hidden="true" />
               </span>
-              <h2 className="dash-card-title">Overview</h2>
+              <h2 className="dash-card-title">{isDoubleGold ? 'Shop overview' : 'Overview'}</h2>
+              {isDoubleGold && <span className="dash-mobile-hint">Tap a tile to view details</span>}
             </div>
             <div className="dash-stats">
               <div className="dash-stat">

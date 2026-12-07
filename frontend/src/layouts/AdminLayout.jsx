@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { History, LayoutDashboard, LogOut, Menu, Package, QrCode, ReceiptText, Settings, ShoppingCart, Tags, ChartNoAxesCombined, X } from 'lucide-react';
+import { History, LayoutDashboard, LogOut, Menu, Package, QrCode, ReceiptText, Search, Settings, ShoppingCart, Tags, ChartNoAxesCombined, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -16,7 +16,7 @@ const NAV = [
 ];
 
 const DOUBLE_GOLD_NAV = [
-  { to: '/admin/pos', label: 'Sales / POS', icon: ShoppingCart },
+  { to: '/admin/pos', label: 'Sales', icon: ShoppingCart },
   { to: '/admin/sales', label: 'Sales history', icon: History },
   { to: '/admin/invoices', label: 'Invoices', icon: ReceiptText },
   { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
@@ -30,10 +30,17 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [featureSearch, setFeatureSearch] = useState('');
+  const isDoubleGold = branding.packageKey === 'double_gold';
+  const featureLinks = isDoubleGold ? [...NAV, ...DOUBLE_GOLD_NAV] : NAV;
+  const matchingFeatures = featureSearch.trim()
+    ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
+    : [];
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
     setOpen(false);
+    setFeatureSearch('');
   }, [location.pathname]);
 
   useEffect(() => {
@@ -112,7 +119,7 @@ export default function AdminLayout() {
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
       <div className="app-main">
-        <header className={`app-topbar${branding.packageKey === 'double_gold' ? ' app-topbar-double-gold' : ' d-lg-none'}`}>
+        <header className={`app-topbar${isDoubleGold ? ' app-topbar-double-gold' : ' d-lg-none'}`}>
           <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton
               icon={Menu}
@@ -122,12 +129,50 @@ export default function AdminLayout() {
               className="d-lg-none"
               onClick={() => setOpen(true)}
             />
-            {branding.packageKey !== 'double_gold' && (
+            {!isDoubleGold && (
               <span className="topbar-brand">{branding.name}</span>
             )}
           </div>
-          {branding.packageKey === 'double_gold' && (
-            <nav className="double-gold-top-nav" aria-label="Sales navigation">
+          {isDoubleGold && (
+            <div className="double-gold-feature-search">
+              <Search className="double-gold-search-icon" size={18} aria-hidden="true" />
+              <input
+                type="search"
+                className="form-control"
+                aria-label="Find a page"
+                aria-controls="double-gold-feature-results"
+                aria-expanded={Boolean(featureSearch.trim())}
+                placeholder="Find a page..."
+                value={featureSearch}
+                onChange={(event) => setFeatureSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setFeatureSearch('');
+                  }
+                }}
+              />
+              {featureSearch.trim() && (
+                <nav id="double-gold-feature-results" className="double-gold-feature-results" aria-label="Page search results">
+                  {matchingFeatures.length > 0
+                    ? matchingFeatures.map(({ to, label, icon: Icon }) => (
+                        <NavLink
+                          key={to}
+                          to={to}
+                          className="double-gold-feature-result"
+                          onClick={() => setFeatureSearch('')}
+                        >
+                          <Icon size={17} aria-hidden="true" />
+                          {label}
+                        </NavLink>
+                      ))
+                    : <div className="double-gold-feature-empty" role="status">No features found</div>}
+                </nav>
+              )}
+            </div>
+          )}
+          {isDoubleGold && (
+            <nav className="double-gold-top-nav" aria-label="Quick links">
+              <span className="double-gold-nav-heading">Quick links</span>
               {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link">
                   <Icon size={18} aria-hidden="true" />
@@ -138,7 +183,7 @@ export default function AdminLayout() {
           )}
         </header>
 
-        <main className="app-content">
+        <main className={`app-content${isDoubleGold ? ' app-content-double-gold' : ''}`}>
           <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded }} />
         </main>
       </div>
