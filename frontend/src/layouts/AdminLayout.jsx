@@ -221,9 +221,9 @@ export default function AdminLayout() {
           {isDoubleGold && (
             <nav className="double-gold-inline-nav" aria-label="Quick links">
               {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
-                <NavLink key={to} to={to} className="double-gold-top-link">
+                <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                   <Icon size={18} aria-hidden="true" />
-                  {label}
+                  <span className="double-gold-top-link-label">{label}</span>
                 </NavLink>
               ))}
             </nav>
