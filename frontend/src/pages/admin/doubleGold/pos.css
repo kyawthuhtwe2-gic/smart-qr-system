@@ -277,6 +277,24 @@
   }
 }
 
+@media (max-width: 767.98px) {
+  .dg-cart-menu {
+    position: static;
+  }
+
+  .dg-cart-popover {
+    top: calc(100% + 0.4rem);
+    right: 0;
+    left: 0;
+    width: auto;
+    max-height: calc(100vh - 11rem);
+  }
+
+  .dg-quantity-controls {
+    flex-shrink: 0;
+  }
+}
+
 @media (max-width: 575.98px) {
   .dg-pos-sticky-filters,
   .dg-cart-heading {

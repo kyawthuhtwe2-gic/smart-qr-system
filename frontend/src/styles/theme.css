@@ -872,10 +872,38 @@ button.app-badge:hover {
 }
 
 .double-gold-menu-trigger {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 36px;
+  max-width: 9rem;
+  padding: 0 0.6rem;
+}
+
+.double-gold-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.double-gold-inline-nav {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .double-gold-inline-nav {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
+
+  .double-gold-menu {
+    display: none;
+  }
 }
 
 .double-gold-menu-list {
@@ -926,7 +954,7 @@ button.app-badge:hover {
   max-width: 22rem;
   min-width: 10rem;
   margin-left: 0.5rem;
-  min-height: 40px;
+  min-height: 36px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
   background: var(--app-surface);
@@ -942,7 +970,7 @@ button.app-badge:hover {
 
 .double-gold-search-leading {
   display: grid;
-  flex: 0 0 40px;
+  flex: 0 0 36px;
   place-items: center;
   color: var(--app-muted);
   background: var(--app-surface-2);
@@ -952,7 +980,7 @@ button.app-badge:hover {
 
 .double-gold-feature-search .form-control {
   min-width: 0;
-  min-height: 38px;
+  min-height: 34px;
   padding: 0 0.75rem;
   border: 0;
   border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
