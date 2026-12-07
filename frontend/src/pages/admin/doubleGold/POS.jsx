@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image as ImageIcon, Minus, Plus, Search, ShoppingCart, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
@@ -10,6 +10,7 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
 import FormField from '../../../components/forms/FormField';
 import PageHeader from '../../../components/common/PageHeader';
+import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { useToast } from '../../../context/ToastContext';
@@ -240,37 +241,31 @@ export default function POS() {
       <div className="dg-pos-main">
         <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
         <div className="dg-pos-sticky-filters">
-          <div className="dg-pos-filters card" role="search" aria-label="Filter products">
-            <label className="dg-pos-search">
-              <span className="visually-hidden">Search products</span>
-              <Search size={18} aria-hidden="true" />
-              <input
-                type="search"
-                className="form-control"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setProductPage(1);
-                }}
-                placeholder="Search products"
-                disabled={Boolean(sale)}
-              />
-            </label>
-            <label className="visually-hidden" htmlFor="dg-category-filter">Filter by category</label>
-            <select
-              id="dg-category-filter"
-              className="form-select"
-              value={categoryId}
-              onChange={(event) => {
-                setCategoryId(event.target.value);
-                setProductPage(1);
-              }}
-              disabled={Boolean(sale)}
-            >
-              <option value="">All categories</option>
-              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>
-          </div>
+          <FilterBar
+            filters={[
+              { key: 'search', label: 'Products', type: 'text', pinned: true, placeholder: 'Search products', disabled: Boolean(sale) },
+              {
+                key: 'categoryId',
+                label: 'Category',
+                icon: Tags,
+                type: 'select',
+                disabled: Boolean(sale),
+                options: [
+                  { value: '', label: 'All categories' },
+                  ...categories.map((category) => ({ value: String(category.id), label: category.name })),
+                ],
+              },
+            ]}
+            values={{ search, categoryId }}
+            onChange={(key, value) => {
+              if (key === 'search') {
+                setSearch(value);
+              } else if (key === 'categoryId') {
+                setCategoryId(value);
+              }
+              setProductPage(1);
+            }}
+          />
         </div>
 
         {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}

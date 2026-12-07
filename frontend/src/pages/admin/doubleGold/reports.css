@@ -1,11 +1,9 @@
 .reports-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 250px));
-  justify-content: start;
-  align-items: end;
-  gap: 12px;
   margin-bottom: 18px;
-  padding: 16px;
+}
+
+.reports-filters .toolbar-card {
+  margin-bottom: 0;
 }
 
 .reports-filter {
@@ -17,8 +15,11 @@
   font-weight: 600;
 }
 
-.reports-search {
-  flex: 1 1 220px;
+.reports-custom-range {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: 12px;
 }
 
 .reports-summary {
@@ -139,7 +140,7 @@
 }
 
 @media (max-width: 575.98px) {
-  .reports-filters {
+  .reports-custom-range {
     grid-template-columns: minmax(0, 1fr);
   }
 

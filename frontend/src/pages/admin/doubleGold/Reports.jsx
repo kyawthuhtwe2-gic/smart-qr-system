@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { CalendarDays, ChartNoAxesCombined, CircleCheck, CreditCard, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import PageHeader from '../../../components/common/PageHeader';
+import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { buildReportParams } from '../../../utils/reportFilters';
@@ -283,6 +284,61 @@ export default function Reports() {
   const trend = report === 'dashboard' ? payload?.trend || [] : report === 'cash' ? payload?.trend || [] : [];
   const maxTrend = Math.max(1, ...trend.map((item) => Number(item.gross_sales || item.cash_applied || 0)));
   const filtersDisabled = period === 'custom' && (!startDate || !endDate);
+  const reportFilters = [
+    {
+      key: 'report',
+      label: 'Report',
+      icon: ChartNoAxesCombined,
+      type: 'select',
+      clearable: false,
+      options: REPORT_OPTIONS.map(([value, label]) => ({ value, label })),
+    },
+    {
+      key: 'period',
+      label: 'Date range',
+      icon: CalendarDays,
+      type: 'select',
+      clearable: false,
+      options: PERIOD_OPTIONS.map(([value, label]) => ({ value, label })),
+    },
+  ];
+
+  if (['sales', 'refunds', 'invoices'].includes(report)) {
+    reportFilters.push({
+      key: 'search',
+      label: 'Search',
+      type: 'text',
+      pinned: true,
+      placeholder: 'Sale, customer or refund',
+    });
+  }
+  if (report === 'sales') {
+    reportFilters.push({
+      key: 'status',
+      label: 'Sale status',
+      icon: CircleCheck,
+      type: 'select',
+      options: [
+        { value: '', label: 'All statuses' },
+        { value: 'completed', label: 'Completed' },
+        { value: 'cancelled', label: 'Cancelled' },
+      ],
+    });
+  }
+  if (['sales', 'invoices'].includes(report)) {
+    reportFilters.push({
+      key: 'paymentStatus',
+      label: 'Payment',
+      icon: CreditCard,
+      type: 'select',
+      options: [
+        { value: '', label: 'All payments' },
+        { value: 'paid', label: 'Paid' },
+        { value: 'partially_paid', label: 'Partially paid' },
+        { value: 'unpaid', label: 'Unpaid' },
+      ],
+    });
+  }
 
   return (
     <div className="dg-page reports-page">
@@ -301,53 +357,41 @@ export default function Reports() {
         )}
       />
 
-      <section className="card reports-filters" aria-label="Report filters">
-        <label className="reports-filter">
-          <span>Report type</span>
-          <select className="form-select" value={report} onChange={(event) => updateReport(event.target.value)}>
-            {REPORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="reports-filter">
-          <span>Date range</span>
-          <select className="form-select" value={period} onChange={(event) => { setPeriod(event.target.value); setPage(1); }}>
-            {PERIOD_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        {period === 'custom' && (
-          <>
-            <label className="reports-filter">
-              <span>From</span>
-              <input className="form-control" type="date" value={startDate} max={endDate || undefined} onChange={(event) => { setStartDate(event.target.value); setPage(1); }} />
-            </label>
-            <label className="reports-filter">
-              <span>To</span>
-              <input className="form-control" type="date" value={endDate} min={startDate || undefined} onChange={(event) => { setEndDate(event.target.value); setPage(1); }} />
-            </label>
-          </>
-        )}
-        {['sales', 'refunds', 'invoices'].includes(report) && (
-          <label className="reports-filter reports-search">
-            <span>Search</span>
-            <input className="form-control" type="search" value={search} placeholder="Sale, customer or refund" onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
-          </label>
-        )}
-        {report === 'sales' && (
-          <label className="reports-filter">
-            <span>Sale status</span>
-            <select className="form-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
-              <option value="">All statuses</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
-            </select>
-          </label>
-        )}
-        {['sales', 'invoices'].includes(report) && (
-          <label className="reports-filter">
-            <span>Payment status</span>
-            <select className="form-select" value={paymentStatus} onChange={(event) => { setPaymentStatus(event.target.value); setPage(1); }}>
-              <option value="">All payments</option><option value="paid">Paid</option><option value="partially_paid">Partially paid</option><option value="unpaid">Unpaid</option>
-            </select>
-          </label>
-        )}
+      <section className="reports-filters" aria-label="Report filters">
+        <FilterBar
+          filters={reportFilters}
+          values={{ report, period, search, status, paymentStatus }}
+          onChange={(key, value) => {
+            if (key === 'report') {
+              updateReport(value);
+            } else if (key === 'period') {
+              setPeriod(value);
+              setPage(1);
+            } else if (key === 'search') {
+              setSearch(value);
+              setPage(1);
+            } else if (key === 'status') {
+              setStatus(value);
+              setPage(1);
+            } else if (key === 'paymentStatus') {
+              setPaymentStatus(value);
+              setPage(1);
+            }
+          }}
+        >
+          {period === 'custom' && (
+            <div className="reports-custom-range">
+              <label className="reports-filter">
+                <span>From</span>
+                <input className="form-control" type="date" value={startDate} max={endDate || undefined} onChange={(event) => { setStartDate(event.target.value); setPage(1); }} />
+              </label>
+              <label className="reports-filter">
+                <span>To</span>
+                <input className="form-control" type="date" value={endDate} min={startDate || undefined} onChange={(event) => { setEndDate(event.target.value); setPage(1); }} />
+              </label>
+            </div>
+          )}
+        </FilterBar>
       </section>
 
       {period === 'custom' && (!startDate || !endDate) && <p className="form-text mt-2">Select both dates to load the custom report.</p>}

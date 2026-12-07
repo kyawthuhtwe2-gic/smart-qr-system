@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Search } from 'lucide-react';
+import { CircleCheck, CreditCard, Eye } from 'lucide-react';
 import { listSales } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import PageHeader from '../../../components/common/PageHeader';
+import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import useCurrency from '../../../hooks/useCurrency';
@@ -54,31 +55,42 @@ export default function SalesHistory() {
     <div className="dg-page">
       <PageHeader title="Sales history" subtitle="Review completed sales and their recorded payments." />
 
-      <div className="dg-list-filters dg-sales-filters card">
-        <label className="dg-list-search">
-          <span className="visually-hidden">Search sales</span>
-          <Search size={18} aria-hidden="true" />
-          <input
-            type="search"
-            className="form-control"
-            placeholder="Search customer or sale"
-            value={search}
-            onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-          />
-        </label>
-        <label className="visually-hidden" htmlFor="sale-payment-filter">Filter by payment status</label>
-        <select id="sale-payment-filter" className="form-select" value={paymentStatus} onChange={(event) => { setPaymentStatus(event.target.value); setPage(1); }}>
-          <option value="">All payment statuses</option>
-          <option value="paid">Paid</option>
-          <option value="partially_paid">Partially paid</option>
-          <option value="unpaid">Unpaid</option>
-        </select>
-        <label className="visually-hidden" htmlFor="sale-status-filter">Filter by sale status</label>
-        <select id="sale-status-filter" className="form-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
-          <option value="">All sale statuses</option>
-          <option value="completed">Completed</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
+      <div className="dg-sales-filters">
+        <FilterBar
+          filters={[
+            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search customer or sale' },
+            {
+              key: 'paymentStatus',
+              label: 'Payment',
+              icon: CreditCard,
+              type: 'select',
+              options: [
+                { value: '', label: 'All payment statuses' },
+                { value: 'paid', label: 'Paid' },
+                { value: 'partially_paid', label: 'Partially paid' },
+                { value: 'unpaid', label: 'Unpaid' },
+              ],
+            },
+            {
+              key: 'status',
+              label: 'Sale status',
+              icon: CircleCheck,
+              type: 'select',
+              options: [
+                { value: '', label: 'All sale statuses' },
+                { value: 'completed', label: 'Completed' },
+                { value: 'cancelled', label: 'Cancelled' },
+              ],
+            },
+          ]}
+          values={{ search, paymentStatus, status }}
+          onChange={(key, value) => {
+            if (key === 'search') setSearch(value);
+            if (key === 'paymentStatus') setPaymentStatus(value);
+            if (key === 'status') setStatus(value);
+            setPage(1);
+          }}
+        />
       </div>
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSales}>Retry</button>}>{error}</Alert>}

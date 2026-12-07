@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Search } from 'lucide-react';
+import { CreditCard, Eye } from 'lucide-react';
 import { listInvoices } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import PageHeader from '../../../components/common/PageHeader';
+import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import useDebounce from '../../../hooks/useDebounce';
@@ -49,20 +50,29 @@ export default function Invoices() {
     <div className="dg-page">
       <PageHeader title="Invoices" subtitle="Issued invoices with historical sale and shop details." />
 
-      <div className="dg-list-filters card">
-        <label className="dg-list-search">
-          <span className="visually-hidden">Search invoices</span>
-          <Search size={18} aria-hidden="true" />
-          <input type="search" className="form-control" placeholder="Invoice number or customer" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
-        </label>
-        <label className="visually-hidden" htmlFor="invoice-payment-filter">Filter by payment status</label>
-        <select id="invoice-payment-filter" className="form-select" value={paymentStatus} onChange={(event) => { setPaymentStatus(event.target.value); setPage(1); }}>
-          <option value="">All payment statuses</option>
-          <option value="paid">Paid</option>
-          <option value="partially_paid">Partially paid</option>
-          <option value="unpaid">Unpaid</option>
-        </select>
-      </div>
+      <FilterBar
+        filters={[
+          { key: 'search', label: 'Invoices', type: 'text', pinned: true, placeholder: 'Invoice number or customer' },
+          {
+            key: 'paymentStatus',
+            label: 'Payment',
+            icon: CreditCard,
+            type: 'select',
+            options: [
+              { value: '', label: 'All payment statuses' },
+              { value: 'paid', label: 'Paid' },
+              { value: 'partially_paid', label: 'Partially paid' },
+              { value: 'unpaid', label: 'Unpaid' },
+            ],
+          },
+        ]}
+        values={{ search, paymentStatus }}
+        onChange={(key, value) => {
+          if (key === 'search') setSearch(value);
+          if (key === 'paymentStatus') setPaymentStatus(value);
+          setPage(1);
+        }}
+      />
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadInvoices}>Retry</button>}>{error}</Alert>}
 

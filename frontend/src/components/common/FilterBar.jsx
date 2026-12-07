@@ -5,13 +5,14 @@ import { Check, Filter, FilterX, Search, X } from 'lucide-react';
  * Filter toolbar: [search box] [Status icon] [Category icon] ... [Clear].
  * - `pinned` text filters are always visible as an input box; their X clears the text.
  * - Every select filter is its own icon + label button. Clicking it opens a list of choices.
- *   Picking a non-empty choice highlights the button, shows the choice on it, and adds an X to remove it.
+ *   Picking a non-empty choice highlights the button and shows the choice; clearable filters also get an X.
  * - Clear appears while any icon (select) filter has a value and resets only those; the search box is not affected.
+ * - Optional children render alongside the controls; use `clearable: false` for required select filters.
  *
- * filters: [{ key, label, icon, type: 'text' | 'select', pinned, placeholder, options: [{ value, label }], empty = '' }]
+ * filters: [{ key, label, icon, type: 'text' | 'select', pinned, placeholder, clearable, disabled, options: [{ value, label }], empty = '' }]
  * `empty` is the "no filter" value for that key. values: { [key]: value }.
  */
-export default function FilterBar({ filters, values, onChange }) {
+export default function FilterBar({ filters, values, onChange, children }) {
   const [openKey, setOpenKey] = useState(null);
   const barRef = useRef(null);
 
@@ -19,7 +20,7 @@ export default function FilterBar({ filters, values, onChange }) {
   const hasValueOf = (f) => String(values[f.key] ?? '') !== String(emptyOf(f));
   const texts = filters.filter((f) => f.type === 'text');
   const selects = filters.filter((f) => f.type !== 'text');
-  const activeSelects = selects.filter(hasValueOf); // typing in the search box does not count
+  const activeSelects = selects.filter((filter) => filter.clearable !== false && hasValueOf(filter));
 
   useEffect(() => {
     if (!openKey) {
@@ -54,10 +55,11 @@ export default function FilterBar({ filters, values, onChange }) {
               placeholder={f.placeholder || f.label}
               aria-label={f.label}
               value={values[f.key] ?? ''}
+              disabled={f.disabled}
               onChange={(e) => onChange(f.key, e.target.value)}
             />
             {hasValueOf(f) && (
-              <button type="button" className="btn btn-outline-secondary fb-remove" aria-label={`Clear ${f.label}`} title="Clear" onClick={() => onChange(f.key, emptyOf(f))}>
+              <button type="button" className="btn btn-outline-secondary fb-remove" aria-label={`Clear ${f.label}`} title="Clear" disabled={f.disabled} onClick={() => onChange(f.key, emptyOf(f))}>
                 <X size={16} aria-hidden="true" />
               </button>
             )}
@@ -77,13 +79,14 @@ export default function FilterBar({ filters, values, onChange }) {
                   className={`btn btn-ic fb-trigger${active || open ? ' btn-primary' : ' btn-outline-secondary'}`}
                   aria-haspopup="menu"
                   aria-expanded={open}
+                  disabled={f.disabled}
                   onClick={() => setOpenKey(open ? null : f.key)}
                 >
                   <Icon size={17} aria-hidden="true" />
                   {active && current ? current.label : f.label}
                 </button>
-                {active && (
-                  <button type="button" className="btn btn-primary fb-remove" aria-label={`Remove ${f.label} filter`} title="Remove filter" onClick={() => choose(f, emptyOf(f))}>
+                {active && f.clearable !== false && (
+                  <button type="button" className="btn btn-primary fb-remove" aria-label={`Remove ${f.label} filter`} title="Remove filter" disabled={f.disabled} onClick={() => choose(f, emptyOf(f))}>
                     <X size={16} aria-hidden="true" />
                   </button>
                 )}
@@ -106,11 +109,12 @@ export default function FilterBar({ filters, values, onChange }) {
         })}
 
         {activeSelects.length > 0 && (
-          <button type="button" className="btn btn-outline-danger btn-ic fb-clear" onClick={() => activeSelects.forEach((f) => onChange(f.key, emptyOf(f)))}>
+          <button type="button" className="btn btn-outline-danger btn-ic fb-clear" disabled={activeSelects.every((f) => f.disabled)} onClick={() => activeSelects.forEach((f) => onChange(f.key, emptyOf(f)))}>
             <FilterX size={17} aria-hidden="true" />
             Clear
           </button>
         )}
+        {children}
       </div>
     </div>
   );

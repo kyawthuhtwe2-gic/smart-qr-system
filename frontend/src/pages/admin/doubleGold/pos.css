@@ -17,35 +17,8 @@
   padding: 0 0 0.65rem;
 }
 
-.dg-pos-filters {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(160px, 240px);
-  gap: 0.75rem;
-  padding: 0.85rem;
+.dg-pos-sticky-filters .toolbar-card {
   margin-bottom: 0;
-  background: var(--app-surface);
-}
-
-.dg-pos-search {
-  position: relative;
-  display: block;
-  min-width: 0;
-  color: var(--app-muted);
-}
-
-.dg-pos-search svg {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 0.8rem;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.dg-pos-search input {
-  min-width: 0;
-  min-height: 40px;
-  padding-left: 2.5rem;
 }
 
 .dg-product-grid {
@@ -251,12 +224,6 @@
   .dg-pos-sticky-filters,
   .dg-cart-heading {
     top: 7rem;
-  }
-}
-
-@media (max-width: 1199.98px) {
-  .dg-pos-filters {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
