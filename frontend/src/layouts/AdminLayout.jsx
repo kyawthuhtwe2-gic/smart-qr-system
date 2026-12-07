@@ -39,7 +39,7 @@ export default function AdminLayout() {
   const featureLinks = isDoubleGold ? [...NAV, ...DOUBLE_GOLD_NAV] : NAV;
   const currentFeature =
     DOUBLE_GOLD_NAV.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
-    { label: 'Quick links', icon: MoreHorizontal };
+    { label: 'Quick', icon: MoreHorizontal };
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
     : [];
@@ -219,7 +219,7 @@ export default function AdminLayout() {
           )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && (
-            <nav className="double-gold-inline-nav" aria-label="Quick links">
+            <nav className="double-gold-inline-nav" aria-label="Quick">
               {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                   <Icon size={18} aria-hidden="true" />
@@ -233,7 +233,7 @@ export default function AdminLayout() {
               <button
                 type="button"
                 className="btn btn-outline-secondary double-gold-menu-trigger"
-                aria-label={`Quick links, current: ${currentFeature.label}`}
+                aria-label={`Quick, current: ${currentFeature.label}`}
                 aria-haspopup="menu"
                 aria-expanded={featureMenuOpen}
                 onClick={() => setFeatureMenuOpen((current) => !current)}
@@ -243,7 +243,7 @@ export default function AdminLayout() {
                 <ChevronDown size={16} aria-hidden="true" />
               </button>
               {featureMenuOpen && (
-                <nav className="double-gold-menu-list" role="menu" aria-label="Quick links">
+                <nav className="double-gold-menu-list" role="menu" aria-label="Quick">
                   {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
                     <NavLink
                       key={to}
