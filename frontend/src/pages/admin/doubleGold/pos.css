@@ -83,9 +83,13 @@
 
 .dg-cart {
   position: sticky;
-  top: 1rem;
+  top: 5rem;
   min-width: 0;
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
   padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dg-cart-heading,
@@ -208,7 +212,16 @@
 }
 
 .dg-pos-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
   margin-bottom: 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface-2);
+  color: var(--app-muted);
+  font-size: 0.875rem;
 }
 
 @media (max-width: 991.98px) {
@@ -218,6 +231,13 @@
 
   .dg-cart {
     position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .dg-cart-items {
+    max-height: none;
+    overflow: visible;
   }
 }
 

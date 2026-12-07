@@ -139,10 +139,10 @@ export default function AdminLayout() {
               <input
                 type="search"
                 className="form-control"
-                aria-label="Find a page"
+                aria-label="Search"
                 aria-controls="double-gold-feature-results"
                 aria-expanded={Boolean(featureSearch.trim())}
-                placeholder="Find a page..."
+                placeholder="Search..."
                 value={featureSearch}
                 onChange={(event) => setFeatureSearch(event.target.value)}
                 onKeyDown={(event) => {

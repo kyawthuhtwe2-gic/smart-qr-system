@@ -35,39 +35,79 @@ export default function POS() {
   const [completed, setCompleted] = useState(null);
   const [invoiceError, setInvoiceError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [productsLoaded, setProductsLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [categoryError, setCategoryError] = useState('');
   const [checkoutStep, setCheckoutStep] = useState('');
   const [checkoutError, setCheckoutError] = useState('');
-  const debouncedSearch = useDebounce(search);
+  const debouncedSearch = useDebounce(search, 250);
+  const productRequestId = useRef(0);
+  const categoryRequestId = useRef(0);
   const saleKey = useRef(newIdempotencyKey());
   const paymentKey = useRef(newIdempotencyKey());
 
+  const loadCategories = useCallback(async () => {
+    const requestId = ++categoryRequestId.current;
+    try {
+      const result = await listCategories({ page: 1, per_page: PAGE_SIZE, sort_by: 'sort_order' });
+      if (requestId === categoryRequestId.current) {
+        setCategories(result.data);
+        setCategoryError('');
+      }
+    } catch (requestError) {
+      if (requestId === categoryRequestId.current) {
+        setCategoryError(parseApiError(requestError).message);
+      }
+    }
+  }, []);
+
   const loadProducts = useCallback(async () => {
+    const requestId = ++productRequestId.current;
     setLoading(true);
     setError('');
     try {
-      const [categoryResult, itemResult] = await Promise.all([
-        listCategories({ page: 1, per_page: PAGE_SIZE, sort_by: 'sort_order' }),
-        listItems({
-          page: 1,
-          per_page: PAGE_SIZE,
-          ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
-          ...(categoryId ? { category_id: categoryId } : {}),
-        }),
-      ]);
-      setCategories(categoryResult.data);
+      const itemResult = await listItems({
+        page: 1,
+        per_page: PAGE_SIZE,
+        ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+        ...(categoryId ? { category_id: categoryId } : {}),
+      });
+      if (requestId !== productRequestId.current) {
+        return;
+      }
       setProducts(itemResult.data);
+      setProductsLoaded(true);
     } catch (requestError) {
-      setError(parseApiError(requestError).message);
+      if (requestId === productRequestId.current) {
+        setError(parseApiError(requestError).message);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === productRequestId.current) {
+        setLoading(false);
+      }
     }
   }, [categoryId, debouncedSearch]);
 
   useEffect(() => {
+    loadCategories();
+    return () => {
+      categoryRequestId.current += 1;
+    };
+  }, [loadCategories]);
+
+  useEffect(() => {
     loadProducts();
+    return () => {
+      productRequestId.current += 1;
+    };
   }, [loadProducts]);
+
+  const retryCatalog = () => {
+    loadCategories();
+    loadProducts();
+  };
+  const catalogError = error || categoryError;
 
   const cartItems = useMemo(() => {
     if (sale) {
@@ -88,6 +128,7 @@ export default function POS() {
       lineTotal: null,
     }));
   }, [cart, sale]);
+  const searchPending = search.trim() !== debouncedSearch.trim();
 
   const addToCart = (item) => {
     if (!item.is_available || sale) {
@@ -186,18 +227,18 @@ export default function POS() {
     }
   };
 
-  if (loading && products.length === 0) {
+  if (loading && !productsLoaded) {
     return <LoadingBlock page />;
   }
 
   return (
     <div className="dg-pos">
       <div className="dg-pos-main">
-        <PageHeader title="Sales / POS" subtitle="Select products, then complete checkout with cash." />
+        <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
 
-        {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadProducts}>Retry</button>}>{error}</Alert>}
+        {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}
 
-        <div className="dg-pos-filters card">
+        <div className="dg-pos-filters card" role="search" aria-label="Filter products">
           <label className="dg-pos-search">
             <span className="visually-hidden">Search products</span>
             <Search size={18} aria-hidden="true" />
@@ -223,10 +264,15 @@ export default function POS() {
           </select>
         </div>
 
-        {loading && products.length > 0 && <div className="dg-pos-loading"><LoadingBlock /></div>}
-        {!loading && products.length === 0 ? (
+        {productsLoaded && (loading || searchPending) && (
+          <div className="dg-pos-loading" role="status">
+            <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+            Updating products...
+          </div>
+        )}
+        {!loading && !catalogError && products.length === 0 ? (
           <EmptyState icon={ShoppingCart} title="No products found">Try another search or category.</EmptyState>
-        ) : (
+        ) : products.length > 0 ? (
           <div className="dg-product-grid">
             {products.map((item) => (
               <article className={`dg-product-card card${item.is_available ? '' : ' unavailable'}`} key={item.id}>
@@ -250,7 +296,7 @@ export default function POS() {
               </article>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
 
       <aside className="dg-cart card" aria-label="Shopping cart">
