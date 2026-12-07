@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChartNoAxesCombined, CircleCheck, CreditCard, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { CalendarDays, ChartNoAxesCombined, CircleCheck, CreditCard, Download, FileSpreadsheet, FileText, FilterX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
@@ -391,6 +391,22 @@ export default function Reports() {
               </label>
             </div>
           )}
+          <button
+            type="button"
+            className="btn btn-outline-danger btn-ic reports-clear"
+            onClick={() => {
+              setPeriod('today');
+              setStartDate('');
+              setEndDate('');
+              setSearch('');
+              setStatus('');
+              setPaymentStatus('');
+              setPage(1);
+            }}
+          >
+            <FilterX size={17} aria-hidden="true" />
+            Clear
+          </button>
         </FilterBar>
       </section>
 

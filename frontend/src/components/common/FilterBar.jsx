@@ -9,7 +9,7 @@ import { Check, Filter, FilterX, Search, X } from 'lucide-react';
  * - Clear appears while any icon (select) filter has a value and resets only those; the search box is not affected.
  * - Optional children render alongside the controls; use `clearable: false` for required select filters.
  *
- * filters: [{ key, label, icon, type: 'text' | 'select', pinned, placeholder, clearable, disabled, options: [{ value, label }], empty = '' }]
+ * filters: [{ key, label, icon, type: 'text' | 'select', pinned, placeholder, multiple, clearable, disabled, options: [{ value, label }], empty = '' }]
  * `empty` is the "no filter" value for that key. values: { [key]: value }.
  */
 export default function FilterBar({ filters, values, onChange, children }) {
@@ -17,7 +17,12 @@ export default function FilterBar({ filters, values, onChange, children }) {
   const barRef = useRef(null);
 
   const emptyOf = (f) => f.empty ?? '';
-  const hasValueOf = (f) => String(values[f.key] ?? '') !== String(emptyOf(f));
+  const hasValueOf = (f) => {
+    if (f.multiple) {
+      return Array.isArray(values[f.key]) && values[f.key].length > 0;
+    }
+    return String(values[f.key] ?? '') !== String(emptyOf(f));
+  };
   const texts = filters.filter((f) => f.type === 'text');
   const selects = filters.filter((f) => f.type !== 'text');
   const activeSelects = selects.filter((filter) => filter.clearable !== false && hasValueOf(filter));
@@ -37,6 +42,20 @@ export default function FilterBar({ filters, values, onChange, children }) {
   }, [openKey]);
 
   const choose = (f, value) => {
+    if (f.multiple) {
+      if (Array.isArray(value) || String(value) === String(emptyOf(f))) {
+        onChange(f.key, emptyOf(f));
+        setOpenKey(null);
+        return;
+      }
+
+      const selectedValues = Array.isArray(values[f.key]) ? values[f.key] : [];
+      const alreadySelected = selectedValues.some((selected) => String(selected) === String(value));
+      onChange(f.key, alreadySelected
+        ? selectedValues.filter((selected) => String(selected) !== String(value))
+        : [...selectedValues, value]);
+      return;
+    }
     onChange(f.key, value);
     setOpenKey(null);
   };
@@ -71,6 +90,7 @@ export default function FilterBar({ filters, values, onChange, children }) {
           const active = hasValueOf(f);
           const open = openKey === f.key;
           const current = f.options.find((o) => String(o.value) === String(values[f.key] ?? ''));
+          const selectedValues = Array.isArray(values[f.key]) ? values[f.key].map(String) : [];
           return (
             <div key={f.key} className="fb-menu">
               <div className="btn-group fb-group">
@@ -83,7 +103,7 @@ export default function FilterBar({ filters, values, onChange, children }) {
                   onClick={() => setOpenKey(open ? null : f.key)}
                 >
                   <Icon size={17} aria-hidden="true" />
-                  {active && current ? current.label : f.label}
+                  {f.multiple && active ? `${f.label} (${selectedValues.length})` : active && current ? current.label : f.label}
                 </button>
                 {active && f.clearable !== false && (
                   <button type="button" className="btn btn-primary fb-remove" aria-label={`Remove ${f.label} filter`} title="Remove filter" disabled={f.disabled} onClick={() => choose(f, emptyOf(f))}>
@@ -94,9 +114,20 @@ export default function FilterBar({ filters, values, onChange, children }) {
               {open && (
                 <div className="fb-popup" role="menu" aria-label={f.label}>
                   {f.options.map((o) => {
-                    const selected = String(o.value) === String(values[f.key] ?? '');
+                    const selected = f.multiple
+                      ? selectedValues.length === 0
+                        ? String(o.value) === String(emptyOf(f))
+                        : selectedValues.includes(String(o.value))
+                      : String(o.value) === String(values[f.key] ?? '');
                     return (
-                      <button key={o.value} type="button" role="menuitemradio" aria-checked={selected} className={`fb-item${selected ? ' selected' : ''}`} onClick={() => choose(f, o.value)}>
+                      <button
+                        key={o.value}
+                        type="button"
+                        role={f.multiple ? 'menuitemcheckbox' : 'menuitemradio'}
+                        aria-checked={selected}
+                        className={`fb-item${selected ? ' selected' : ''}`}
+                        onClick={() => choose(f, o.value)}
+                      >
                         <span className="fb-item-label">{o.label}</span>
                         {selected && <Check size={16} className="fb-item-check" aria-hidden="true" />}
                       </button>

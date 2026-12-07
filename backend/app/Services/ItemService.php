@@ -30,6 +30,10 @@ class ItemService
             $query->where('category_id', $filters['category_id']);
         }
 
+        if (! empty($filters['category_ids'] ?? [])) {
+            $query->whereIn('category_id', $filters['category_ids']);
+        }
+
         foreach (['is_available', 'is_featured'] as $flag) {
             if (array_key_exists($flag, $filters) && $filters[$flag] !== null) {
                 $query->where($flag, $filters[$flag]);

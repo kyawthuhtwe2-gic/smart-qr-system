@@ -223,6 +223,23 @@ class ItemApiTest extends TestCase
         $this->getJson("/api/v1/items?category_id={$drinks->id}")->assertOk()->assertJsonCount(1, 'data');
     }
 
+    public function test_filter_by_multiple_categories(): void
+    {
+        $rice = Category::factory()->create();
+        $drinks = Category::factory()->create();
+        $desserts = Category::factory()->create();
+        Item::factory()->count(2)->create(['category_id' => $rice->id]);
+        Item::factory()->create(['category_id' => $drinks->id]);
+        Item::factory()->create(['category_id' => $desserts->id]);
+
+        $query = http_build_query(['category_ids' => [$rice->id, $drinks->id]]);
+
+        $this->getJson("/api/v1/items?{$query}")
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('meta.total', 3);
+    }
+
     public function test_search_by_name(): void
     {
         Item::factory()->create(['name' => 'Chicken Curry']);

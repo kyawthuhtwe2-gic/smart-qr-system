@@ -20,6 +20,8 @@ class IndexItemRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'category_ids' => ['sometimes', 'array', 'min:1'],
+            'category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'is_available' => ['nullable', 'in:0,1,true,false'],
             'is_featured' => ['nullable', 'in:0,1,true,false'],
             'min_price' => ['nullable', 'numeric', 'min:0'],

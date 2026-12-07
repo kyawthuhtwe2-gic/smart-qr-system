@@ -6,6 +6,10 @@
   margin-bottom: 0;
 }
 
+.reports-filters .fb-row {
+  align-items: flex-end;
+}
+
 .reports-filter {
   display: grid;
   min-width: 0;
@@ -17,9 +21,13 @@
 
 .reports-custom-range {
   display: grid;
-  flex: 1 1 100%;
-  grid-template-columns: repeat(2, minmax(0, 220px));
-  gap: 12px;
+  flex: 0 1 340px;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.reports-clear {
+  flex: 0 0 auto;
 }
 
 .reports-summary {
@@ -141,7 +149,8 @@
 
 @media (max-width: 575.98px) {
   .reports-custom-range {
-    grid-template-columns: minmax(0, 1fr);
+    flex-basis: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .reports-bars {

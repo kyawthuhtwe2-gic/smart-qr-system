@@ -30,7 +30,7 @@ export default function POS() {
   const [productMeta, setProductMeta] = useState(null);
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState('');
-  const [categoryId, setCategoryId] = useState('');
+  const [categoryIds, setCategoryIds] = useState([]);
   const [productPage, setProductPage] = useState(1);
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
@@ -75,7 +75,7 @@ export default function POS() {
         page: productPage,
         per_page: PAGE_SIZE,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
-        ...(categoryId ? { category_id: categoryId } : {}),
+        ...(categoryIds.length ? { category_ids: categoryIds } : {}),
       });
       if (requestId !== productRequestId.current) {
         return;
@@ -92,7 +92,7 @@ export default function POS() {
         setLoading(false);
       }
     }
-  }, [categoryId, debouncedSearch, productPage]);
+  }, [categoryIds, debouncedSearch, productPage]);
 
   useEffect(() => {
     loadCategories();
@@ -245,10 +245,12 @@ export default function POS() {
             filters={[
               { key: 'search', label: 'Products', type: 'text', pinned: true, placeholder: 'Search products', disabled: Boolean(sale) },
               {
-                key: 'categoryId',
-                label: 'Category',
+                key: 'categoryIds',
+                label: 'Categories',
                 icon: Tags,
                 type: 'select',
+                multiple: true,
+                empty: [],
                 disabled: Boolean(sale),
                 options: [
                   { value: '', label: 'All categories' },
@@ -256,12 +258,12 @@ export default function POS() {
                 ],
               },
             ]}
-            values={{ search, categoryId }}
+            values={{ search, categoryIds }}
             onChange={(key, value) => {
               if (key === 'search') {
                 setSearch(value);
-              } else if (key === 'categoryId') {
-                setCategoryId(value);
+              } else if (key === 'categoryIds') {
+                setCategoryIds(value);
               }
               setProductPage(1);
             }}
