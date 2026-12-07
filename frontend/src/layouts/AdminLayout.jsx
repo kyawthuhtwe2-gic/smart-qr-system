@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, QrCode, ReceiptText, Search, Settings, ShoppingCart, Tags, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, QrCode, ReceiptText, Search, Settings, Store, Tags, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -16,7 +16,7 @@ const NAV = [
 ];
 
 const DOUBLE_GOLD_NAV = [
-  { to: '/admin/pos', label: 'Sales', icon: ShoppingCart },
+  { to: '/admin/pos', label: 'Sales', icon: Store },
   { to: '/admin/sales', label: 'Sales history', icon: History },
   { to: '/admin/invoices', label: 'Invoices', icon: ReceiptText },
   { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
@@ -38,9 +38,8 @@ export default function AdminLayout() {
   const isDoubleGold = branding.packageKey === 'double_gold';
   const featureLinks = isDoubleGold ? [...NAV, ...DOUBLE_GOLD_NAV] : NAV;
   const currentFeature =
-    featureLinks.find(({ to, end }) => (end ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`))) ||
+    DOUBLE_GOLD_NAV.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick links', icon: MoreHorizontal };
-  const currentIsSidebarPage = NAV.some(({ to }) => to === currentFeature.to);
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
     : [];
@@ -221,12 +220,6 @@ export default function AdminLayout() {
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && (
             <nav className="double-gold-inline-nav" aria-label="Quick links">
-              {currentIsSidebarPage && (
-                <span className="double-gold-top-link active" aria-current="page">
-                  <currentFeature.icon size={18} aria-hidden="true" />
-                  <span className="double-gold-top-link-label">{currentFeature.label}</span>
-                </span>
-              )}
               {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                   <Icon size={18} aria-hidden="true" />
