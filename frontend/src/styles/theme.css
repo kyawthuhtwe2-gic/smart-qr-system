@@ -102,6 +102,13 @@ html.theme-transition .pm-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-main,
+  .fb-popup {
+    animation: none !important;
+    transition: none !important;
+  }
+
   html.theme-transition,
   html.theme-transition * {
     transition: none !important;
@@ -1404,7 +1411,21 @@ body.nav-open {
   font-weight: 700;
 }
 
+@keyframes fb-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .fb-popup {
+  animation: fb-popup-in 160ms ease-out;
+  transform-origin: top left;
   position: absolute;
   top: calc(100% + 0.4rem);
   left: 0;
@@ -2124,6 +2145,15 @@ body.nav-open {
   }
 
   /* Collapsed desktop sidebar: a narrow rail with only the small logo, which re-opens it. */
+  .app-sidebar {
+    transition: width var(--app-ease);
+    overflow: hidden;
+  }
+
+  .app-main {
+    transition: margin-left var(--app-ease);
+  }
+
   body.sidebar-collapsed .app-sidebar {
     width: 72px;
   }
@@ -2132,7 +2162,6 @@ body.nav-open {
     margin-left: 72px;
   }
 
-  body.sidebar-collapsed .sidebar-nav,
   body.sidebar-collapsed .sidebar-footer,
   body.sidebar-collapsed .brand-text,
   body.sidebar-collapsed .sidebar-close {
@@ -2140,16 +2169,31 @@ body.nav-open {
   }
 
   body.sidebar-collapsed .sidebar-brand {
-    padding: 1rem 0;
-    margin-bottom: 0;
-    border-bottom: 0;
+    padding: 0.9rem 0 0.7rem;
+    margin-bottom: 0.2rem;
   }
 
   body.sidebar-collapsed .brand-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  body.sidebar-collapsed .sidebar-nav {
+    align-items: center;
+    padding: 0.5rem 0;
+  }
+
+  body.sidebar-collapsed .app-nav-link {
+    justify-content: center;
     width: 44px;
     height: 44px;
-    font-size: 1.2rem;
-    cursor: pointer;
+    padding: 0;
+  }
+
+  body.sidebar-collapsed .app-nav-label {
+    display: none;
   }
 
   body.sidebar-collapsed .brand-mark:hover {

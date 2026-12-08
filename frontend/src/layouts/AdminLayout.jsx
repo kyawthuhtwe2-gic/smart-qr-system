@@ -161,9 +161,9 @@ export default function AdminLayout() {
 
         <nav className="sidebar-nav">
           {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className="app-nav-link">
+            <NavLink key={to} to={to} end={end} className="app-nav-link" title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
               <Icon size={19} aria-hidden="true" />
-              {label}
+              <span className="app-nav-label">{label}</span>
             </NavLink>
           ))}
         </nav>
