@@ -2100,15 +2100,19 @@ body.nav-open {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--app-primary);
-  background: var(--app-surface-2);
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  transition: background-color var(--app-ease);
+  padding: 0;
+  color: var(--app-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  transition:
+    background-color var(--app-ease),
+    color var(--app-ease);
 }
 
 .theme-cycle:hover {
-  background: var(--app-surface);
+  background: var(--app-surface-2);
+  color: var(--app-text);
 }
 
 .sidebar-theme-label {
@@ -2239,10 +2243,19 @@ body.nav-open {
     background: transparent;
   }
 
+  body.sidebar-collapsed .sidebar-user .user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--app-radius-sm);
+    font-size: 1.1rem;
+  }
+
   body.sidebar-collapsed .sidebar-logout {
     width: 44px;
     height: 44px;
     padding: 0;
+    border-color: transparent;
+    border-radius: var(--app-radius-sm);
   }
 
   body.sidebar-collapsed .brand-mark:hover {

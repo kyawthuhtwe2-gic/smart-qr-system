@@ -188,7 +188,7 @@ export default function AdminLayout() {
           </div>
 
           <button type="button" className="btn btn-outline-danger btn-ic sidebar-logout" title="Log out" aria-label="Log out" onClick={() => setConfirmLogout(true)}>
-            <LogOut size={17} aria-hidden="true" />
+            <LogOut size={19} aria-hidden="true" />
             <span className="sidebar-logout-label">Log out</span>
           </button>
         </div>
