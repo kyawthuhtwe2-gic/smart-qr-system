@@ -2122,6 +2122,49 @@ body.nav-open {
   .app-topbar.app-topbar-double-gold {
     display: flex;
   }
+
+  /* Collapsed desktop sidebar: a narrow rail with only the small logo, which re-opens it. */
+  body.sidebar-collapsed .app-sidebar {
+    width: 72px;
+  }
+
+  body.sidebar-collapsed .app-main {
+    margin-left: 72px;
+  }
+
+  body.sidebar-collapsed .sidebar-nav,
+  body.sidebar-collapsed .sidebar-footer,
+  body.sidebar-collapsed .brand-text,
+  body.sidebar-collapsed .sidebar-close {
+    display: none !important;
+  }
+
+  body.sidebar-collapsed .sidebar-brand {
+    padding: 1rem 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  body.sidebar-collapsed .brand-mark {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  body.sidebar-collapsed .brand-mark:hover {
+    box-shadow: 0 0 0 3px var(--app-primary-soft, rgb(79 70 229 / 25%));
+  }
+}
+
+.brand-mark-btn {
+  padding: 0;
+  border: 0;
+  cursor: default;
+}
+
+.brand-mark-btn:has(img) {
+  border: 1px solid var(--app-border);
 }
 
 /* Icon on a textarea sits at the first line, not the vertical middle. */

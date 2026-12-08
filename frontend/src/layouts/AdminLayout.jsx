@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, QrCode, ReceiptText, Search, Settings, Store, Tags, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, ReceiptText, Search, Settings, Store, Tags, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
 import ConfirmModal from '../components/common/ConfirmModal';
+
+const COLLAPSE_STORAGE_KEY = 'admin:sidebar-collapsed';
+
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 const NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -28,6 +38,7 @@ export default function AdminLayout() {
   const location = useLocation();
   const branding = useBranding();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [featureSearch, setFeatureSearch] = useState('');
@@ -81,6 +92,17 @@ export default function AdminLayout() {
     };
   }, [featureMenuOpen]);
 
+  // Desktop-only: the CSS for `sidebar-collapsed` lives inside a min-width: 992px query. Collapsed = narrow rail with just the small logo.
+  useEffect(() => {
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
+    try {
+      localStorage.setItem(COLLAPSE_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      // Storage unavailable: the choice just lasts for this visit.
+    }
+    return () => document.body.classList.remove('sidebar-collapsed');
+  }, [collapsed]);
+
   useEffect(() => {
     document.body.classList.toggle('nav-open', open);
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -110,14 +132,31 @@ export default function AdminLayout() {
     <>
       <aside id="admin-sidebar" className={`app-sidebar${open ? ' open' : ''}`} aria-label="Primary">
         <div className="sidebar-brand">
-          <span className="brand-mark" aria-hidden="true">
+          <button
+            type="button"
+            className="brand-mark brand-mark-btn"
+            aria-label="Show sidebar"
+            title="Show sidebar"
+            aria-hidden={!collapsed}
+            tabIndex={collapsed ? 0 : -1}
+            onClick={() => collapsed && setCollapsed(false)}
+          >
             {branding.logoUrl ? <img src={branding.logoUrl} alt="" /> : initial}
-          </span>
+          </button>
           <div className="brand-text">
             <div className="brand-name">{branding.name}</div>
             <div className="brand-sub">Manager</div>
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
+          <IconButton
+            icon={PanelLeftClose}
+            label="Hide sidebar"
+            variant="outline-secondary"
+            className="sidebar-close d-none d-lg-inline-flex"
+            aria-expanded={!collapsed}
+            aria-controls="admin-sidebar"
+            onClick={() => setCollapsed(true)}
+          />
         </div>
 
         <nav className="sidebar-nav">
