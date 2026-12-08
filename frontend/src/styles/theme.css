@@ -818,6 +818,21 @@ button.app-badge:hover {
   right: 0.7rem;
 }
 
+/* Desktop hide-sidebar button: icon only, circular hover. */
+.btn.sidebar-collapse-btn {
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-bg: var(--app-surface-2);
+  --bs-btn-active-bg: var(--app-surface-2);
+  --bs-btn-color: var(--app-muted);
+  --bs-btn-hover-color: var(--app-text);
+  --bs-btn-active-color: var(--app-text);
+  border: 0;
+  border-radius: 50%;
+}
+
 .sidebar-nav {
   padding: 0.5rem 0.75rem;
   display: flex;

@@ -195,7 +195,7 @@ export default function AdminLayout() {
             icon={PanelLeftClose}
             label="Hide sidebar"
             variant="outline-secondary"
-            className="sidebar-close d-none d-lg-inline-flex"
+            className="sidebar-close sidebar-collapse-btn d-none d-lg-inline-flex"
             aria-expanded={!collapsed}
             aria-controls="admin-sidebar"
             onClick={() => setCollapsed(true)}
