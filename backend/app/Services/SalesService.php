@@ -194,7 +194,7 @@ class SalesService
      */
     public function paginate(Shop $shop, array $filters): LengthAwarePaginator
     {
-        $query = $shop->sales()->with(['saleItems', 'payments']);
+        $query = $shop->sales()->with(['saleItems', 'payments', 'invoice']);
 
         if (filled($filters['search'] ?? null)) {
             $search = trim($filters['search']);
@@ -224,7 +224,7 @@ class SalesService
     public function find(Shop $shop, int $saleId): Sale
     {
         return $shop->sales()
-            ->with(['saleItems', 'payments'])
+            ->with(['saleItems', 'payments', 'invoice'])
             ->withSum(['payments as cash_applied' => fn ($query) => $query->where('payment_method', 'cash')], 'amount_applied')
             ->withSum(['payments as cash_tendered' => fn ($query) => $query->where('payment_method', 'cash')], 'tendered_amount')
             ->withSum(['payments as change_returned' => fn ($query) => $query->where('payment_method', 'cash')], 'change_amount')

@@ -63,12 +63,12 @@ export default function SalesHistory() {
 
   return (
     <div className="dg-page">
-      <PageHeader title="Sales history" subtitle="Paid sales and their recorded payments." />
+      <PageHeader title="Sales history" subtitle="Paid sales, their payments and invoices." />
 
       <div className="dg-sales-history-filters">
         <FilterBar
           filters={[
-            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search customer or sale' },
+            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search customer, sale or invoice no.' },
             { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
           ]}
           values={{ search, sort }}
@@ -94,6 +94,7 @@ export default function SalesHistory() {
                   <th>Date</th>
                   <th>Customer</th>
                   <th>Payment</th>
+                  <th>Invoice</th>
                   <th className="text-end">Total</th>
                   <th className="text-end">Details</th>
                 </tr>
@@ -105,6 +106,9 @@ export default function SalesHistory() {
                     <td data-label="Date">{formatDateTime(sale.completed_at || sale.created_at)}</td>
                     <td data-label="Customer">{sale.customer_name || 'Walk-in'}</td>
                     <td data-label="Payment"><span className={`badge ${statusClass(sale.payment_status)}`}>{paymentStatusLabel(sale.payment_status)}</span></td>
+                    <td data-label="Invoice">
+                      {sale.invoice ? <Link to={`/admin/invoices/${sale.invoice.id}`}>{sale.invoice.invoice_number}</Link> : <span className="text-secondary">—</span>}
+                    </td>
                     <td data-label="Total" className="text-end">{formatPrice(sale.grand_total, currency)}</td>
                     <td data-label="" className="text-end">
                       <Link className="btn btn-sm btn-outline-primary btn-ic" to={`/admin/sales_history/${sale.id}`} aria-label={`View sale ${sale.id}`}>

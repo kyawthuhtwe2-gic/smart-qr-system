@@ -51,6 +51,7 @@ export default function SaleDetails() {
     try {
       const data = await getSale(saleId);
       setSale(data);
+      setInvoice(data.invoice || null);
     } catch (requestError) {
       setError(parseApiError(requestError).message);
     } finally {

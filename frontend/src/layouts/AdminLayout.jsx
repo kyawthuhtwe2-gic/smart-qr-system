@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, ReceiptText, Search, Settings, Store, Tags, UserRound, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -29,7 +29,6 @@ const NAV = [
 const DOUBLE_GOLD_NAV = [
   { to: '/admin/sales', label: 'Sales', icon: Store },
   { to: '/admin/sales_history', label: 'Sales history', icon: History },
-  { to: '/admin/invoices', label: 'Invoices', icon: ReceiptText },
   { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
 ];
 

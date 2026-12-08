@@ -33,7 +33,7 @@ export default function InvoiceDetails() {
   }, [loadInvoice]);
 
   if (loading) return <LoadingBlock page />;
-  if (error) return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadInvoice}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to="/admin/invoices"><ArrowLeft size={16} /> Invoices</Link></>;
+  if (error) return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadInvoice}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to="/admin/sales_history"><ArrowLeft size={16} /> Sales history</Link></>;
   if (!invoice?.sale) return <Alert>Invoice sale details are unavailable.</Alert>;
 
   const { sale } = invoice;
@@ -42,7 +42,7 @@ export default function InvoiceDetails() {
   return (
     <div className="dg-page">
       <div className="dg-print-actions">
-        <Link className="dg-back-link" to="/admin/invoices"><ArrowLeft size={16} aria-hidden="true" /> Invoices</Link>
+        <Link className="dg-back-link" to="/admin/sales_history"><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
         <button type="button" className="btn btn-primary btn-ic" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Print invoice</button>
       </div>
       <PageHeader title={invoice.invoice_number} subtitle={`Issued ${formatDate(invoice.issued_at)}`} />
