@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, ReceiptText, Search, Settings, Store, Tags, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -44,6 +45,9 @@ export default function AdminLayout() {
   const [featureSearch, setFeatureSearch] = useState('');
   const [featureMenuOpen, setFeatureMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [accountPopup, setAccountPopup] = useState(null);
+  const accountButtonRef = useRef(null);
+  const accountPopupRef = useRef(null);
   const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
@@ -91,6 +95,45 @@ export default function AdminLayout() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [featureMenuOpen]);
+
+  // Collapsed rail: the account avatar opens a popup with the full account details.
+  useEffect(() => {
+    if (!collapsed) {
+      setAccountPopup(null);
+    }
+  }, [collapsed]);
+
+  useEffect(() => {
+    if (!accountPopup) {
+      return undefined;
+    }
+    const close = () => setAccountPopup(null);
+    const onDown = (e) => {
+      if (!accountPopupRef.current?.contains(e.target) && !accountButtonRef.current?.contains(e.target)) {
+        close();
+      }
+    };
+    const onKey = (e) => e.key === 'Escape' && close();
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', close);
+    };
+  }, [accountPopup]);
+
+  const toggleAccountPopup = () => {
+    if (accountPopup) {
+      setAccountPopup(null);
+      return;
+    }
+    const rect = accountButtonRef.current?.getBoundingClientRect();
+    if (rect) {
+      setAccountPopup({ left: rect.right + 10, bottom: Math.max(8, window.innerHeight - rect.bottom) });
+    }
+  };
 
   // Desktop-only: the CSS for `sidebar-collapsed` lives inside a min-width: 992px query. Collapsed = narrow rail with just the small logo.
   useEffect(() => {
@@ -175,11 +218,20 @@ export default function AdminLayout() {
             <span className="sidebar-theme-compact"><ThemeToggle compact /></span>
           </div>
 
-          <div className="sidebar-user" title={collapsed ? `${user?.name || ''} ${user?.email || ''}`.trim() : undefined}>
-            <span className="user-avatar" aria-hidden="true">
-              <span className="avatar-letter">{(user?.name || user?.email || '?').charAt(0).toUpperCase()}</span>
-              <UserRound className="avatar-icon" size={17} />
-            </span>
+          <div className="sidebar-user">
+            <button
+              type="button"
+              ref={accountButtonRef}
+              className="user-avatar user-avatar-btn"
+              aria-label="Account details"
+              aria-haspopup="dialog"
+              aria-expanded={Boolean(accountPopup)}
+              tabIndex={collapsed ? 0 : -1}
+              onClick={() => collapsed && toggleAccountPopup()}
+            >
+              <span className="avatar-letter" aria-hidden="true">{(user?.name || user?.email || '?').charAt(0).toUpperCase()}</span>
+              <UserRound className="avatar-icon" size={19} aria-hidden="true" />
+            </button>
             <div className="min-w-0 sidebar-user-text">
               <div className="user-name text-truncate">{user?.name}</div>
               <div className="user-email text-truncate" title={user?.email}>
@@ -189,11 +241,31 @@ export default function AdminLayout() {
           </div>
 
           <button type="button" className="btn btn-outline-danger btn-ic sidebar-logout" title="Log out" aria-label="Log out" onClick={() => setConfirmLogout(true)}>
-            <LogOut size={17} aria-hidden="true" />
+            <LogOut size={19} aria-hidden="true" />
             <span className="sidebar-logout-label">Log out</span>
           </button>
         </div>
       </aside>
+
+      {accountPopup && collapsed && createPortal(
+        <div
+          ref={accountPopupRef}
+          className="account-popup"
+          role="dialog"
+          aria-label="Account details"
+          style={{ left: accountPopup.left, bottom: accountPopup.bottom }}
+        >
+          <span className="user-avatar account-popup-avatar" aria-hidden="true">
+            {(user?.name || user?.email || '?').charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <div className="account-popup-name">{user?.name}</div>
+            <div className="account-popup-email">{user?.email}</div>
+            {user?.role && <div className="account-popup-role">{user.role}</div>}
+          </div>
+        </div>,
+        document.body,
+      )}
 
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 

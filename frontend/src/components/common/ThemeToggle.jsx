@@ -17,7 +17,7 @@ export default function ThemeToggle({ compact = false }) {
     const { Icon, label } = OPTIONS[index];
     return (
       <button type="button" className="theme-cycle" title={`${label} (click for ${next.label})`} aria-label={`${label}. Switch to ${next.label}`} onClick={() => setMode(next.mode)}>
-        <Icon size={17} aria-hidden="true" />
+        <Icon size={19} aria-hidden="true" />
       </button>
     );
   }
