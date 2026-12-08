@@ -43,7 +43,7 @@ export default function InvoiceDetails() {
     <div className="dg-page">
       <div className="dg-print-actions">
         <Link className="dg-back-link" to="/admin/sales_history"><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
-        <button type="button" className="btn btn-primary btn-ic" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Print invoice</button>
+        <button type="button" className="btn btn-primary btn-ic" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Print</button>
       </div>
       <PageHeader title={invoice.invoice_number} subtitle={`Issued ${formatDate(invoice.issued_at)}`} />
 
