@@ -64,8 +64,7 @@
 
 .dg-product-name {
   display: -webkit-box;
-  min-height: 2.5em;
-  margin: 0.15rem 0 0.6rem;
+  margin: 0.15rem 0 0.3rem;
   overflow: hidden;
   font-size: 0.95rem;
   font-weight: 650;
