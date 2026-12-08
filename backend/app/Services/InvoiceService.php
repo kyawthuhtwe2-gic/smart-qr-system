@@ -93,8 +93,7 @@ class InvoiceService
     public function paginate(Shop $shop, array $filters): LengthAwarePaginator
     {
         $query = Invoice::query()
-            ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id))
-            ->orderByDesc('id');
+            ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id));
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
@@ -106,6 +105,12 @@ class InvoiceService
 
         if (filled($filters['payment_status'] ?? null)) {
             $query->where('payment_status', $filters['payment_status']);
+        }
+
+        $query->orderBy($filters['sort_by'] ?? 'id', $filters['sort_dir'] ?? 'desc');
+
+        if (($filters['sort_by'] ?? 'id') !== 'id') {
+            $query->orderByDesc('id');
         }
 
         return $query->paginate($filters['per_page'] ?? 15);

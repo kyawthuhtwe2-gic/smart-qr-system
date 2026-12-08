@@ -19,6 +19,8 @@ class IndexInvoicesRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'payment_status' => ['nullable', 'in:paid,partially_paid,unpaid'],
+            'sort_by' => ['nullable', 'in:id,invoice_number,issued_at'],
+            'sort_dir' => ['nullable', 'in:asc,desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1', 'max:10000'],
         ];

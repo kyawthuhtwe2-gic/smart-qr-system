@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image as ImageIcon, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Image as ImageIcon, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
@@ -23,6 +23,16 @@ import './pos.css';
 
 const PAGE_SIZE = 12;
 
+const SORTS = [
+  { value: 'sort_order:asc', label: 'Item order' },
+  { value: 'name:asc', label: 'Name A–Z' },
+  { value: 'price:asc', label: 'Price low–high' },
+  { value: 'price:desc', label: 'Price high–low' },
+  { value: 'updated_at:desc', label: 'Recently updated' },
+];
+
+const DEFAULT_SORT = 'sort_order:asc';
+
 export default function POS() {
   const toast = useToast();
   const currency = useCurrency();
@@ -35,6 +45,7 @@ export default function POS() {
   const [cartSlot, setCartSlot] = useState(null);
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState([]);
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const [productPage, setProductPage] = useState(1);
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
@@ -88,9 +99,12 @@ export default function POS() {
     setLoading(true);
     setError('');
     try {
+      const [sort_by, sort_dir] = sort.split(':');
       const itemResult = await listItems({
         page: productPage,
         per_page: PAGE_SIZE,
+        sort_by,
+        sort_dir,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
         ...(categoryIds.length ? { category_ids: categoryIds } : {}),
       });
@@ -109,7 +123,7 @@ export default function POS() {
         setLoading(false);
       }
     }
-  }, [categoryIds, debouncedSearch, productPage]);
+  }, [categoryIds, debouncedSearch, productPage, sort]);
 
   useEffect(() => {
     loadCategories();
@@ -447,13 +461,16 @@ export default function POS() {
                   ...categories.map((category) => ({ value: String(category.id), label: category.name })),
                 ],
               },
+              { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, disabled: Boolean(sale), options: SORTS },
             ]}
-            values={{ search, categoryIds }}
+            values={{ search, categoryIds, sort }}
             onChange={(key, value) => {
               if (key === 'search') {
                 setSearch(value);
               } else if (key === 'categoryIds') {
                 setCategoryIds(value);
+              } else if (key === 'sort') {
+                setSort(value);
               }
               setProductPage(1);
             }}

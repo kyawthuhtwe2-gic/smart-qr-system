@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CreditCard, Eye } from 'lucide-react';
+import { ArrowUpDown, CreditCard, Eye } from 'lucide-react';
 import { listInvoices } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -15,10 +15,22 @@ import './history.css';
 
 const PAGE_SIZE = 15;
 
+const SORTS = [
+  { value: 'id:desc', label: 'Newest first' },
+  { value: 'id:asc', label: 'Oldest first' },
+  { value: 'issued_at:desc', label: 'Issue date new–old' },
+  { value: 'issued_at:asc', label: 'Issue date old–new' },
+  { value: 'invoice_number:asc', label: 'Invoice no. A–Z' },
+  { value: 'invoice_number:desc', label: 'Invoice no. Z–A' },
+];
+
+const DEFAULT_SORT = 'id:desc';
+
 export default function Invoices() {
   const [result, setResult] = useState({ data: [], meta: null });
   const [search, setSearch] = useState('');
   const [paymentStatus, setPaymentStatus] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,9 +40,12 @@ export default function Invoices() {
     setLoading(true);
     setError('');
     try {
+      const [sort_by, sort_dir] = sort.split(':');
       const response = await listInvoices({
         page,
         per_page: PAGE_SIZE,
+        sort_by,
+        sort_dir,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
         ...(paymentStatus ? { payment_status: paymentStatus } : {}),
       });
@@ -40,7 +55,7 @@ export default function Invoices() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, page, paymentStatus]);
+  }, [debouncedSearch, page, paymentStatus, sort]);
 
   useEffect(() => {
     loadInvoices();
@@ -65,11 +80,13 @@ export default function Invoices() {
               { value: 'unpaid', label: 'Unpaid' },
             ],
           },
+          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
-        values={{ search, paymentStatus }}
+        values={{ search, paymentStatus, sort }}
         onChange={(key, value) => {
           if (key === 'search') setSearch(value);
           if (key === 'paymentStatus') setPaymentStatus(value);
+          if (key === 'sort') setSort(value);
           setPage(1);
         }}
       />
