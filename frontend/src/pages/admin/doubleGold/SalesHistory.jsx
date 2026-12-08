@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleCheck, CreditCard, Eye } from 'lucide-react';
+import { ArrowUpDown, CircleCheck, CreditCard, Eye } from 'lucide-react';
 import { listSales } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -17,12 +17,22 @@ import './history.css';
 
 const PAGE_SIZE = 15;
 
+const SORTS = [
+  { value: 'id:desc', label: 'Newest first' },
+  { value: 'id:asc', label: 'Oldest first' },
+  { value: 'grand_total:desc', label: 'Total high–low' },
+  { value: 'grand_total:asc', label: 'Total low–high' },
+];
+
+const DEFAULT_SORT = 'id:desc';
+
 export default function SalesHistory() {
   const currency = useCurrency();
   const [result, setResult] = useState({ data: [], meta: null });
   const [search, setSearch] = useState('');
   const [paymentStatus, setPaymentStatus] = useState('');
   const [status, setStatus] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -32,9 +42,12 @@ export default function SalesHistory() {
     setLoading(true);
     setError('');
     try {
+      const [sort_by, sort_dir] = sort.split(':');
       const response = await listSales({
         page,
         per_page: PAGE_SIZE,
+        sort_by,
+        sort_dir,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
         ...(paymentStatus ? { payment_status: paymentStatus } : {}),
         ...(status ? { status } : {}),
@@ -45,7 +58,7 @@ export default function SalesHistory() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, page, paymentStatus, status]);
+  }, [debouncedSearch, page, paymentStatus, status, sort]);
 
   useEffect(() => {
     loadSales();
@@ -82,12 +95,14 @@ export default function SalesHistory() {
                 { value: 'cancelled', label: 'Cancelled' },
               ],
             },
+            { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
           ]}
-          values={{ search, paymentStatus, status }}
+          values={{ search, paymentStatus, status, sort }}
           onChange={(key, value) => {
             if (key === 'search') setSearch(value);
             if (key === 'paymentStatus') setPaymentStatus(value);
             if (key === 'status') setStatus(value);
+            if (key === 'sort') setSort(value);
             setPage(1);
           }}
         />

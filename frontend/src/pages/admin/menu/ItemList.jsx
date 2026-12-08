@@ -37,7 +37,7 @@ export default function ItemList() {
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
   const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
-  const [filters, setFilters] = useState({ search: '', category_id: searchParams.get('category_id') || '', is_available: '', is_featured: '', sort: 'sort_order:asc' });
+  const [filters, setFilters] = useState({ search: '', category_ids: searchParams.get('category_id') ? [searchParams.get('category_id')] : [], is_available: '', is_featured: '', sort: 'sort_order:asc' });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
   const [result, setResult] = useState({ data: [], meta: null });
@@ -54,7 +54,7 @@ export default function ItemList() {
       .catch(() => {});
   }, []);
 
-  const { category_id: categoryId, is_available: isAvailable, is_featured: isFeatured, sort } = filters;
+  const { category_ids: categoryIds, is_available: isAvailable, is_featured: isFeatured, sort } = filters;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -65,8 +65,8 @@ export default function ItemList() {
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
-      if (categoryId !== '') {
-        params.category_id = categoryId;
+      if (categoryIds.length > 0) {
+        params.category_ids = categoryIds;
       }
       if (isAvailable !== '') {
         params.is_available = isAvailable;
@@ -80,7 +80,7 @@ export default function ItemList() {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, categoryId, isAvailable, isFeatured, sort]);
+  }, [page, debouncedSearch, categoryIds, isAvailable, isFeatured, sort]);
 
   useEffect(() => {
     load();
@@ -129,18 +129,19 @@ export default function ItemList() {
     }
   };
 
-  const filtered = Boolean(debouncedSearch.trim() || categoryId || isAvailable || isFeatured);
+  const singleCategoryId = categoryIds.length === 1 ? categoryIds[0] : '';
+  const filtered = Boolean(debouncedSearch.trim() || categoryIds.length > 0 || isAvailable || isFeatured);
 
   return (
     <div>
-      {categoryId !== '' && (
+      {categoryIds.length > 0 && (
         <Link to="/admin/categories" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
           All categories
         </Link>
       )}
       <PageHeader
-        title={categories.find((c) => String(c.id) === String(categoryId))?.name || 'Items'}
+        title={categories.find((c) => String(c.id) === String(singleCategoryId))?.name || 'Items'}
         subtitle="Items, prices and availability. Changes appear to customers immediately."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
@@ -153,7 +154,7 @@ export default function ItemList() {
       <FilterBar
         filters={[
           { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search by name' },
-          { key: 'category_id', label: 'Category', icon: Tags, type: 'select', options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
+          { key: 'category_ids', label: 'Category', icon: Tags, type: 'select', multiple: true, options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
           { key: 'is_available', label: 'Availability', icon: CircleCheck, type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
           { key: 'is_featured', label: 'Featured', icon: Star, type: 'select', options: [{ value: '', label: 'Featured or not' }, { value: '1', label: 'Featured' }, { value: '0', label: 'Not featured' }] },
           { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
@@ -254,7 +255,7 @@ export default function ItemList() {
 
       <Pagination meta={result.meta} onPage={setPage} />
 
-      {dialog && <ItemForm id={dialog === 'new' ? null : dialog} defaultCategoryId={categoryId} onClose={closeDialog} onSaved={handleSaved} />}
+      {dialog && <ItemForm id={dialog === 'new' ? null : dialog} defaultCategoryId={singleCategoryId} onClose={closeDialog} onSaved={handleSaved} />}
 
       {toDelete && (
         <ConfirmModal title="Delete item" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>

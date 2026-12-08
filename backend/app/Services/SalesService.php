@@ -194,7 +194,7 @@ class SalesService
      */
     public function paginate(Shop $shop, array $filters): LengthAwarePaginator
     {
-        $query = $shop->sales()->with(['saleItems', 'payments'])->orderByDesc('id');
+        $query = $shop->sales()->with(['saleItems', 'payments']);
 
         if (filled($filters['search'] ?? null)) {
             $search = trim($filters['search']);
@@ -210,6 +210,12 @@ class SalesService
             if (filled($filters[$filter] ?? null)) {
                 $query->where($filter, $filters[$filter]);
             }
+        }
+
+        $query->orderBy($filters['sort_by'] ?? 'id', $filters['sort_dir'] ?? 'desc');
+
+        if (($filters['sort_by'] ?? 'id') !== 'id') {
+            $query->orderByDesc('id');
         }
 
         return $query->paginate($filters['per_page'] ?? 15);
