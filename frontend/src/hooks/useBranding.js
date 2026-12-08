@@ -7,7 +7,7 @@ const BRANDING_EVENT = 'branding:updated';
 const toBranding = (shop) => ({
   name: shop.name,
   logoUrl: shop.logo_url || '',
-  packageKey: resolvePackageKey(shop.package_key, import.meta.env.VITE_SHOP_PACKAGE_KEY),
+  packageKey: resolvePackageKey(undefined, import.meta.env.VITE_SHOP_PACKAGE_KEY),
   loaded: true,
 });
 
