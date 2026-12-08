@@ -3,17 +3,26 @@ import { LoaderCircle, TriangleAlert, CircleAlert } from 'lucide-react';
 
 export default function ConfirmModal({ title, children, confirmLabel = 'Confirm', danger = false, busy = false, error = '', onConfirm, onCancel }) {
   const cancelRef = useRef(null);
+  const onCancelRef = useRef(onCancel);
+  const busyRef = useRef(busy);
+  onCancelRef.current = onCancel;
+  busyRef.current = busy;
 
+  // Focus Cancel once, when the dialog opens. Parents often pass a new inline onCancel on every render,
+  // so depending on it here would steal focus from the form fields on each keystroke.
   useEffect(() => {
     cancelRef.current?.focus();
-    const onKey = (e) => e.key === 'Escape' && !busy && onCancel();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && !busyRef.current && onCancelRef.current();
     document.addEventListener('keydown', onKey);
     document.body.classList.add('modal-open');
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.classList.remove('modal-open');
     };
-  }, [busy, onCancel]);
+  }, []);
 
   const Icon = danger ? TriangleAlert : CircleAlert;
 
