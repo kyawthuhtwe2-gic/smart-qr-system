@@ -6,6 +6,18 @@
   background: #fff;
 }
 
+.dg-print-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dg-print-actions .btn {
+  flex-shrink: 0;
+}
+
 .dg-invoice-header,
 .dg-invoice-parties,
 .dg-invoice-bottom {
@@ -169,8 +181,23 @@
     print-color-adjust: exact;
   }
 
+  .dg-page {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
   .dg-invoice-table,
   .dg-invoice-bottom {
     break-inside: avoid;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dg-print-actions {
+    align-items: flex-start;
   }
 }

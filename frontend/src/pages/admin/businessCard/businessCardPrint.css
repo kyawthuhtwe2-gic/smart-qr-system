@@ -9,7 +9,7 @@
 }
 
 @media print {
-  body > *:not(.bc-print-root):not(.qp-print-root) {
+  body:has(> .bc-print-root) > *:not(.bc-print-root):not(.qp-print-root) {
     display: none !important;
   }
 

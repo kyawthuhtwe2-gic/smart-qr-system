@@ -34,7 +34,7 @@
     background: #fff !important;
   }
 
-  body > *:not(.qp-print-root) {
+  body:has(> .qp-print-root) > *:not(.qp-print-root) {
     display: none !important;
   }
 
