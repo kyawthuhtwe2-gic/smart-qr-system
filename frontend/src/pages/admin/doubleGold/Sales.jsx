@@ -427,7 +427,6 @@ export default function Sales() {
             </div>
           ) : !sale && (
             <div className="dg-cart-summary">
-              <p>Server totals will appear after payment is confirmed.</p>
               {checkoutError && <Alert>{checkoutError}</Alert>}
               <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
                 Continue to payment
@@ -594,7 +593,7 @@ export default function Sales() {
       {confirmPayment && (
         <ConfirmModal
           title="Confirm cash payment"
-          confirmLabel="Save sale and payment"
+          confirmLabel="Confirm"
           busy={busy}
           error={checkoutError}
           onConfirm={submitPayment}
@@ -602,7 +601,7 @@ export default function Sales() {
         >
           {sale
             ? `Record ${formatPrice(cashReceived, currency)} cash for sale #${sale.id}? The server will calculate change.`
-            : `Create this sale and record ${formatPrice(cashReceived, currency)} cash? The server will calculate the sale total and change.`}
+            : `Create this sale ${formatPrice(cashReceived, currency)} cash? The server will calculate the sale total and change.`}
         </ConfirmModal>
       )}
     </div>
