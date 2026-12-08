@@ -420,6 +420,7 @@ export default function Sales() {
           ) : (
             <div className="dg-cart-summary">
               <p>Server totals will appear after the sale is created.</p>
+              {checkoutError && <Alert>{checkoutError}</Alert>}
               <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={startSale}>
                 Continue to payment
               </button>
