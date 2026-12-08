@@ -7,7 +7,6 @@ import { parseApiError } from '../../../api/client';
 import { createSale, issueInvoice, recordCashPayment } from '../../../api/sales';
 import { listItems } from '../../../api/items';
 import Alert from '../../../components/common/Alert';
-import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
 import FormField from '../../../components/forms/FormField';
 import PageHeader from '../../../components/common/PageHeader';
@@ -68,7 +67,6 @@ export default function Sales() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [categoryError, setCategoryError] = useState('');
-  const [checkoutStep, setCheckoutStep] = useState('');
   const [checkoutError, setCheckoutError] = useState('');
   const debouncedSearch = useDebounce(search, 250);
   const cartPopupRef = useRef(null);
@@ -238,6 +236,7 @@ export default function Sales() {
 
     setBusy(true);
     setCheckoutError('');
+    setCheckoutError('');
     try {
       const createdSale = await createSale({
         idempotency_key: saleKey.current,
@@ -247,7 +246,6 @@ export default function Sales() {
       });
       setSale(createdSale);
       setCashReceived(createdSale.grand_total);
-      setCheckoutStep('');
       toast.info('The server calculated the sale total. Enter the cash received to complete checkout.');
     } catch (requestError) {
       setCheckoutError(parseApiError(requestError).message);
@@ -286,7 +284,6 @@ export default function Sales() {
       saleKey.current = newIdempotencyKey();
       paymentKey.current = newIdempotencyKey();
       setCashReceived('');
-      setCheckoutStep('');
       toast.success('Cash payment recorded.');
       if (issuedInvoiceError) {
         toast.error('Payment succeeded, but the invoice could not be issued.');
@@ -295,14 +292,6 @@ export default function Sales() {
       setCheckoutError(parseApiError(requestError).message);
     } finally {
       setBusy(false);
-    }
-  };
-
-  const confirmCheckout = () => {
-    if (checkoutStep === 'sale') {
-      startSale();
-    } else {
-      submitPayment();
     }
   };
 
@@ -421,7 +410,7 @@ export default function Sales() {
                   type="button"
                   className="btn btn-primary w-100"
                   disabled={busy || !isCashSufficient(cashReceived, sale.grand_total)}
-                  onClick={() => { setCheckoutError(''); setCheckoutStep('payment'); }}
+                  onClick={submitPayment}
                 >
                   Record cash payment
                 </button>
@@ -430,8 +419,8 @@ export default function Sales() {
             </>
           ) : (
             <div className="dg-cart-summary">
-              <p>Server totals will appear after checkout is confirmed.</p>
-              <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={() => { setCheckoutError(''); setCheckoutStep('sale'); }}>
+              <p>Server totals will appear after the sale is created.</p>
+              <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={startSale}>
                 Continue to payment
               </button>
             </div>
@@ -592,21 +581,6 @@ export default function Sales() {
       </div>
 
       {!compactLayout && cartPanel}
-
-      {checkoutStep && (
-        <ConfirmModal
-          title={checkoutStep === 'sale' ? 'Confirm checkout' : 'Confirm cash payment'}
-          confirmLabel={checkoutStep === 'sale' ? 'Create sale' : 'Record payment'}
-          busy={busy}
-          error={checkoutError}
-          onConfirm={confirmCheckout}
-          onCancel={() => { setCheckoutStep(''); setCheckoutError(''); }}
-        >
-          {checkoutStep === 'sale'
-            ? 'The sale will be saved and its totals calculated by the server before cash is accepted.'
-            : `Record ${formatPrice(cashReceived, currency)} cash for sale #${sale?.id}? The server will calculate change.`}
-        </ConfirmModal>
-      )}
     </div>
   );
 }
