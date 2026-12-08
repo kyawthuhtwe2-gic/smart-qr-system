@@ -281,8 +281,29 @@ export default function Reports() {
     }
   };
 
-  const trend = report === 'dashboard' ? payload?.trend || [] : report === 'cash' ? payload?.trend || [] : [];
-  const maxTrend = Math.max(1, ...trend.map((item) => Number(item.gross_sales || item.cash_applied || 0)));
+  const trend = report === 'dashboard' || report === 'cash' ? payload?.trend || [] : [];
+  const trendMetric = report === 'cash' ? 'cash_applied' : 'gross_sales';
+  const trendValues = trend.map((item) => ({
+    ...item,
+    amount: Number(item[trendMetric] || 0),
+  }));
+  const maxTrend = Math.max(1, ...trendValues.map(({ amount }) => amount));
+  const trendTotal = trendValues.reduce((total, { amount }) => total + amount, 0);
+  const trendPeak = trendValues.reduce((peak, item) => item.amount > peak.amount ? item : peak, { amount: 0, period: '' });
+  const itemComparisons = ['products', 'categories'].includes(report)
+    ? rows.map((item) => ({
+      ...item,
+      chartLabel: report === 'products'
+        ? item.product_name
+        : item.category_name || item.category_name_snapshot || 'Uncategorized',
+      chartValue: Number(item.gross_item_sales || 0),
+    }))
+    : [];
+  const maxItemComparison = Math.max(1, ...itemComparisons.map(({ chartValue }) => chartValue));
+  const bestItemComparison = itemComparisons.reduce(
+    (best, item) => item.chartValue > best.chartValue ? item : best,
+    { chartValue: 0, chartLabel: '' },
+  );
   const filtersDisabled = period === 'custom' && (!startDate || !endDate);
   const reportFilters = [
     {
@@ -429,14 +450,82 @@ export default function Reports() {
 
           {trend.length > 0 && (report === 'dashboard' || report === 'cash') && (
             <section className="card reports-chart" aria-label={report === 'cash' ? 'Cash trend' : 'Sales trend'}>
-              <h2>{report === 'cash' ? 'Cash collected by day' : 'Sales revenue by day'}</h2>
-              <div className="reports-bars">
-                {trend.map((item) => {
-                  const amount = Number(item.gross_sales || item.cash_applied || 0);
+              <header className="reports-chart-header">
+                <div className="reports-chart-title">
+                  <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
+                  <div>
+                    <h2>{report === 'cash' ? 'Cash collected by day' : 'Sales revenue by day'}</h2>
+                    <p>Daily performance for the selected date range</p>
+                  </div>
+                </div>
+                <div className="reports-chart-highlights">
+                  <div><span>Period total</span><strong>{formatted(trendTotal, 'money')}</strong></div>
+                  <div><span>Best day</span><strong>{trendPeak.period || '—'}{trendPeak.period && ` · ${formatted(trendPeak.amount, 'money')}`}</strong></div>
+                </div>
+              </header>
+              <div className="reports-chart-scroll">
+                <div className="reports-bars" role="list" aria-label="Daily report values">
+                  {trendValues.map((item) => {
+                    const [, month, day] = String(item.period).split('-');
+                    const dateLabel = month && day ? `${month}/${day}` : item.period;
+                    return (
+                      <div
+                        className="reports-bar-item"
+                        key={item.period}
+                        role="listitem"
+                        aria-label={`${item.period}: ${formatted(item.amount, 'money')}`}
+                        title={`${item.period}: ${formatted(item.amount, 'money')}`}
+                      >
+                        <div className="reports-bar-track">
+                          <span style={{ height: `${Math.max(3, (item.amount / maxTrend) * 100)}%` }} />
+                        </div>
+                        <small>{dateLabel}</small>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {itemComparisons.length > 0 && (
+            <section className="card reports-item-chart" aria-label={`${report === 'products' ? 'Product' : 'Category'} revenue comparison`}>
+              <header className="reports-item-chart-header">
+                <div className="reports-chart-title">
+                  <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
+                  <div>
+                    <h2>{report === 'products' ? 'Product comparison' : 'Category comparison'}</h2>
+                    <p>Revenue comparison for items on this page</p>
+                  </div>
+                </div>
+                <div className="reports-chart-highlights">
+                  <div><span>Best performer</span><strong>{bestItemComparison.chartLabel || '—'}</strong></div>
+                  <div><span>Revenue</span><strong>{formatted(bestItemComparison.chartValue, 'money')}</strong></div>
+                </div>
+              </header>
+              <div className="reports-item-comparisons" role="list">
+                {itemComparisons.map((item) => {
+                  const detail = report === 'products'
+                    ? item.category_name || item.category_name_snapshot || 'Uncategorized'
+                    : `${formatted(item.products_sold, 'count')} products`;
                   return (
-                    <div className="reports-bar-item" key={item.period} title={`${item.period}: ${formatted(amount, 'money')}`}>
-                      <div className="reports-bar-track"><span style={{ height: `${Math.max(3, (amount / maxTrend) * 100)}%` }} /></div>
-                      <small>{item.period.slice(5)}</small>
+                    <div
+                      className="reports-item-comparison"
+                      key={`${item.chartLabel}-${detail}`}
+                      role="listitem"
+                      aria-label={`${item.chartLabel}, ${formatted(item.chartValue, 'money')}, ${formatted(item.quantity_sold, 'count')} units sold`}
+                    >
+                      <div className="reports-item-label">
+                        <strong title={item.chartLabel}>{item.chartLabel}</strong>
+                        <small>{detail}</small>
+                      </div>
+                      <div className="reports-item-track" aria-hidden="true">
+                        <span style={{ width: `${item.chartValue > 0 ? (item.chartValue / maxItemComparison) * 100 : 0}%` }} />
+                      </div>
+                      <div className="reports-item-value">
+                        <strong>{formatted(item.chartValue, 'money')}</strong>
+                        <small>{formatted(item.quantity_sold, 'count')} sold</small>
+                      </div>
                     </div>
                   );
                 })}
