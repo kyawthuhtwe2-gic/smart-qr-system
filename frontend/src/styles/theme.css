@@ -2254,8 +2254,7 @@ body.nav-open {
     width: 44px;
     height: 44px;
     padding: 0;
-    border-color: transparent;
-    border-radius: var(--app-radius-sm);
+    border-radius: 50%;
   }
 
   body.sidebar-collapsed .brand-mark:hover {
