@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ReceiptText } from 'lucide-react';
-import { createRefund, getSale, issueInvoice } from '../../../api/sales';
+import { ArrowLeft, Plus, ReceiptText } from 'lucide-react';
+import { createRefund, getSale, issueInvoice, recordPayment } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import ConfirmModal from '../../../components/common/ConfirmModal';
@@ -15,6 +15,11 @@ import { formatPrice } from '../../../utils/format';
 import { newIdempotencyKey } from './cash';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import '../../../styles/history.css';
+
+const toCents = (value) => {
+  const match = /^\s*(\d{1,10})(?:\.(\d{1,2}))?\s*$/.exec(String(value ?? ''));
+  return match ? Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')) : null;
+};
 
 export default function SaleDetails() {
   const { saleId } = useParams();
@@ -33,6 +38,12 @@ export default function SaleDetails() {
   const [refundBusy, setRefundBusy] = useState(false);
   const [refundError, setRefundError] = useState('');
   const [invoiceBusy, setInvoiceBusy] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [payMethod, setPayMethod] = useState('cash');
+  const [payAmount, setPayAmount] = useState('');
+  const [payKey, setPayKey] = useState(newIdempotencyKey);
+  const [payBusy, setPayBusy] = useState(false);
+  const [payError, setPayError] = useState('');
 
   const loadSale = useCallback(async () => {
     setLoading(true);
@@ -82,6 +93,48 @@ export default function SaleDetails() {
       setRefundError(parseApiError(requestError).message);
     } finally {
       setRefundBusy(false);
+    }
+  };
+
+  const paidCents = (sale?.payments || []).reduce((total, payment) => total + (toCents(payment.amount_applied) ?? 0), 0);
+  const outstandingCents = sale ? Math.max(0, (toCents(sale.grand_total) ?? 0) - paidCents) : 0;
+  const outstanding = (outstandingCents / 100).toFixed(2);
+  const canAddPayment = Boolean(sale) && sale.status === 'completed' && outstandingCents > 0;
+
+  const openPayment = () => {
+    setPayMethod('cash');
+    setPayAmount(outstanding);
+    setPayKey(newIdempotencyKey());
+    setPayError('');
+    setPayOpen(true);
+  };
+
+  const submitPayment = async () => {
+    const cents = toCents(payAmount);
+    if (cents === null || cents <= 0) {
+      setPayError('Enter an amount greater than zero.');
+      return;
+    }
+    if (payMethod !== 'cash' && cents > outstandingCents) {
+      setPayError('The payment cannot exceed the outstanding balance.');
+      return;
+    }
+    setPayBusy(true);
+    setPayError('');
+    try {
+      await recordPayment(sale.id, {
+        idempotency_key: payKey,
+        payment_method: payMethod,
+        ...(payMethod === 'cash' ? { tendered_amount: payAmount } : { amount: payAmount }),
+      });
+      toast.success('Payment recorded.');
+      setPayOpen(false);
+      setPayKey(newIdempotencyKey());
+      await loadSale();
+    } catch (requestError) {
+      setPayError(parseApiError(requestError).message);
+    } finally {
+      setPayBusy(false);
     }
   };
 
@@ -153,6 +206,9 @@ export default function SaleDetails() {
           <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
           <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
           <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+          {outstandingCents > 0 && sale.status === 'completed' && (
+            <div className="dg-total-row"><span>Outstanding</span><strong>{formatPrice(outstanding, currency)}</strong></div>
+          )}
           <div className="dg-total-row"><span>Cash applied</span><strong>{formatPrice(sale.cash_applied, currency)}</strong></div>
           <div className="dg-total-row"><span>Cash tendered</span><strong>{formatPrice(sale.cash_tendered, currency)}</strong></div>
           <div className="dg-total-row"><span>Change returned</span><strong>{formatPrice(sale.change_returned, currency)}</strong></div>
@@ -167,9 +223,14 @@ export default function SaleDetails() {
       <section className="card dg-panel mt-3">
         <div className="dg-panel-heading">
           <h2>Payments</h2>
-          {user?.role === 'admin' && sale.payments.length > 0 && (
-            <button type="button" className="btn btn-sm btn-outline-danger" onClick={openRefund}>Record refund</button>
-          )}
+          <div className="d-flex gap-2">
+            {canAddPayment && (
+              <button type="button" className="btn btn-sm btn-primary btn-ic" onClick={openPayment}><Plus size={15} aria-hidden="true" /> Add payment</button>
+            )}
+            {user?.role === 'admin' && sale.payments.length > 0 && (
+              <button type="button" className="btn btn-sm btn-outline-danger" onClick={openRefund}>Record refund</button>
+            )}
+          </div>
         </div>
         {sale.payments.length === 0 ? <p className="text-secondary mb-0">No payment has been recorded.</p> : (
           <div className="table-responsive">
@@ -191,6 +252,19 @@ export default function SaleDetails() {
         )}
         <p className="dg-list-note mb-0">Refunds are retained with their original payment and are available in Double Gold refund history.</p>
       </section>
+
+      {payOpen && (
+        <ConfirmModal title="Add payment" confirmLabel="Record payment" busy={payBusy} error={payError} onConfirm={submitPayment} onCancel={() => !payBusy && setPayOpen(false)}>
+          <p className="mb-2">Outstanding balance: <strong>{formatPrice(outstanding, currency)}</strong></p>
+          <FormField as="select" label="Payment method" name="payment-method" value={payMethod} onChange={(event) => { setPayMethod(event.target.value); setPayKey(newIdempotencyKey()); }}>
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="mobile">Mobile</option>
+          </FormField>
+          <FormField label={payMethod === 'cash' ? 'Cash received' : 'Amount'} name="payment-amount" type="number" min="0.01" step="0.01" value={payAmount} onChange={(event) => { setPayAmount(event.target.value); setPayKey(newIdempotencyKey()); }} required />
+          {payMethod === 'cash' && <div className="form-text">Cash above the balance is returned as change. The server calculates it.</div>}
+        </ConfirmModal>
+      )}
 
       {refundOpen && (
         <ConfirmModal title="Record refund" confirmLabel="Record refund" danger busy={refundBusy} error={refundError} onConfirm={submitRefund} onCancel={() => !refundBusy && setRefundOpen(false)}>

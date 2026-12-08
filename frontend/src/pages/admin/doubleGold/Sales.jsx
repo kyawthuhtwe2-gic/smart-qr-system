@@ -207,6 +207,7 @@ export default function Sales() {
       lineTotal: null,
     }));
   }, [cart, sale]);
+  const cartItemsTotal = cart.reduce((total, { item, quantity }) => total + Math.round(Number(item.price) * 100) * quantity, 0) / 100;
   const cartQuantity = cartItems.reduce((quantity, item) => quantity + Number(item.quantity || 0), 0);
   const searchPending = search.trim() !== debouncedSearch.trim();
 
@@ -345,6 +346,13 @@ export default function Sales() {
               </div>
             ))}
           </div>
+
+          {!sale && (
+            <div className="dg-total-row dg-cart-items-total">
+              <span>Items total</span>
+              <strong>{formatPrice(cartItemsTotal.toFixed(2), currency)}</strong>
+            </div>
+          )}
 
           {!sale && !paymentEntry && (
             <div className="dg-discount-entry">

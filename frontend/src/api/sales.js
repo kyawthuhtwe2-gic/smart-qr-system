@@ -8,5 +8,7 @@ export const getInvoice = (invoiceId) => client.get(`/invoices/${invoiceId}`).th
 export const issueInvoice = (saleId) => client.post(`/sales/${saleId}/invoice`).then((response) => response.data.data);
 export const recordCashPayment = (saleId, payload) =>
   client.post(`/sales/${saleId}/payments`, { ...payload, payment_method: 'cash' }).then((response) => response.data.data);
+export const recordPayment = (saleId, payload) =>
+  client.post(`/sales/${saleId}/payments`, payload).then((response) => response.data.data);
 export const createRefund = (saleId, payload) =>
   client.post(`/sales/${saleId}/refunds`, payload).then((response) => response.data.data);
