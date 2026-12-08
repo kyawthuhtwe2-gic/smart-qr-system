@@ -10,7 +10,7 @@ import { LoadingBlock } from '../../../components/common/Spinner';
 import FormField from '../../../components/forms/FormField';
 import MenuView from '../../../components/menu/MenuView';
 import { CARD_STYLES, DEFAULT_THEME, DESIGNS, FONTS } from '../../../utils/menuTheme';
-import './customize.css';
+import '../../../styles/customize.css';
 
 const SAMPLE_CATEGORIES = [
   {

@@ -6,7 +6,7 @@ import MenuHeader from './MenuHeader';
 import MenuSearch from './MenuSearch';
 import CategoryNav from './CategoryNav';
 import ItemCard from './ItemCard';
-import '../../pages/public/publicMenu.css';
+import '../../styles/publicMenu.css';
 
 /**
  * Customer menu body in the saved design. Used by the public page and by the admin

@@ -8,7 +8,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { formatPrice } from '../../../utils/format';
 import { formatDate, formatDateTime, paymentStatusLabel, statusClass } from './presentation';
-import './invoice.css';
+import '../../../styles/invoice.css';
 
 export default function InvoiceDetails() {
   const { invoiceId } = useParams();

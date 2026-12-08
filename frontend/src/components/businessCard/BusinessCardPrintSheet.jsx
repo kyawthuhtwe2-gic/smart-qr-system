@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import '../../pages/admin/businessCard/businessCardPrint.css';
+import '../../styles/businessCardPrint.css';
 
 /** Off-screen print layout: front and/or back PNGs at 3.5 x 2 in. Prints once images are decoded. */
 export default function BusinessCardPrintSheet({ images, onDone }) {

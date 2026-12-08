@@ -25,9 +25,9 @@ VITE_SHOP_PACKAGE_KEY=gold
 VITE_TABLES_PAGE_SIZE=6
 VITE_CATEGORIES_PAGE_SIZE=6
 VITE_ITEMS_PAGE_SIZE=6
-VITE_SALES_PAGE_SIZE=6
+VITE_SALES_HISTORY_PAGE_SIZE=6
 VITE_INVOICES_PAGE_SIZE=6
-VITE_POS_PAGE_SIZE=12
+VITE_SALES_PAGE_SIZE=12
 VITE_DASHBOARD_PAGE_SIZE=3
 ```
 
@@ -72,8 +72,8 @@ Convention: Page → Component → Service (`src/api`) → Backend API.
 | `/admin/tables` | QR Codes |
 | `/admin/settings` | Settings (Profile, Business card, Customize) |
 | `/admin/customize` | Redirects to `/admin/settings` |
-| `/admin/pos` | Double Gold cash POS |
-| `/admin/sales` | Double Gold sales history and details |
+| `/admin/sales` | Double Gold cash sales (POS) |
+| `/admin/sales_history` | Double Gold sales history and details |
 | `/admin/invoices` | Double Gold invoice history, details and printing |
 | `/admin/reports` | Double Gold date-filtered reporting and exports |
 

@@ -16,8 +16,8 @@ const NAV = [
 ];
 
 const DOUBLE_GOLD_NAV = [
-  { to: '/admin/pos', label: 'Sales', icon: Store },
-  { to: '/admin/sales', label: 'Sales history', icon: History },
+  { to: '/admin/sales', label: 'Sales', icon: Store },
+  { to: '/admin/sales_history', label: 'Sales history', icon: History },
   { to: '/admin/invoices', label: 'Invoices', icon: ReceiptText },
   { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
 ];

@@ -1,15 +1,15 @@
-.dg-pos {
+.dg-sales {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   align-items: stretch;
   gap: 1.25rem;
 }
 
-.dg-pos-main {
+.dg-sales-main {
   min-width: 0;
 }
 
-.dg-pos-sticky-filters {
+.dg-sales-sticky-filters {
   position: sticky;
   top: 4rem;
   z-index: 1025;
@@ -17,7 +17,7 @@
   padding: 0 0 0.65rem;
 }
 
-.dg-pos-sticky-filters .toolbar-card {
+.dg-sales-sticky-filters .toolbar-card {
   margin-bottom: 0;
   border: 0;
 }
@@ -276,7 +276,7 @@
   color: var(--app-muted);
 }
 
-.dg-pos-loading {
+.dg-sales-loading {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -290,11 +290,11 @@
 }
 
 @media (max-width: 991.98px) {
-  .dg-pos {
+  .dg-sales {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .dg-pos-sticky-filters,
+  .dg-sales-sticky-filters,
   .dg-cart-heading {
     top: 4rem;
   }
@@ -319,7 +319,7 @@
 }
 
 @media (max-width: 575.98px) {
-  .dg-pos-sticky-filters,
+  .dg-sales-sticky-filters,
   .dg-cart-heading {
     top: 4rem;
   }

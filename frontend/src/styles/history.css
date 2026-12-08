@@ -2,14 +2,14 @@
   min-width: 0;
 }
 
-.dg-sales-filters {
+.dg-sales-history-filters {
   position: sticky;
   top: 5rem;
   z-index: 1025;
   margin-bottom: 1rem;
 }
 
-.dg-sales-filters .toolbar-card {
+.dg-sales-history-filters .toolbar-card {
   margin-bottom: 0;
 }
 
@@ -75,13 +75,13 @@
 }
 
 @media (max-width: 991.98px) {
-  .dg-sales-filters {
+  .dg-sales-history-filters {
     top: 8rem;
   }
 }
 
 @media (max-width: 575.98px) {
-  .dg-sales-filters {
+  .dg-sales-history-filters {
     top: 11.5rem;
   }
 }

@@ -11,7 +11,7 @@ import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import useDebounce from '../../../hooks/useDebounce';
 import { formatDate, paymentStatusLabel, statusClass } from './presentation';
-import './history.css';
+import '../../../styles/history.css';
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_INVOICES_PAGE_SIZE, 10) || 6;
 

@@ -10,7 +10,7 @@ import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { buildReportParams } from '../../../utils/reportFilters';
-import './reports.css';
+import '../../../styles/reports.css';
 
 const REPORT_OPTIONS = [
   ['dashboard', 'Overview'],
@@ -630,7 +630,7 @@ export default function Reports() {
                         {columns.map(([key]) => (
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
                             {key === 'id' && report === 'sales'
-                              ? <Link to={`/admin/sales/${row.id}`}>#{row.id}</Link>
+                              ? <Link to={`/admin/sales_history/${row.id}`}>#{row.id}</Link>
                               : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}

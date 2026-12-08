@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import SafeSvg from '../../../components/common/SafeSvg';
-import './qrPrint.css';
+import '../../../styles/qrPrint.css';
 
 /** Off-screen print layout. Shown only by @media print; prints immediately on mount. */
 export default function QrPrintSheet({ data, onDone }) {

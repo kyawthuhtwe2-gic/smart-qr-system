@@ -14,7 +14,7 @@ import useCurrency from '../../../hooks/useCurrency';
 import { formatPrice } from '../../../utils/format';
 import { newIdempotencyKey } from './cash';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
-import './history.css';
+import '../../../styles/history.css';
 
 export default function SaleDetails() {
   const { saleId } = useParams();
@@ -102,14 +102,14 @@ export default function SaleDetails() {
   if (loading) return <LoadingBlock page />;
 
   if (error && !sale) {
-    return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSale}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to="/admin/sales"><ArrowLeft size={16} /> Sales history</Link></>;
+    return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSale}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to="/admin/sales_history"><ArrowLeft size={16} /> Sales history</Link></>;
   }
 
   if (!sale) return null;
 
   return (
     <div className="dg-page">
-      <Link className="dg-back-link" to="/admin/sales"><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
+      <Link className="dg-back-link" to="/admin/sales_history"><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
       <PageHeader
         title={`Sale #${sale.id}`}
         subtitle={`Completed ${formatDateTime(sale.completed_at || sale.created_at)}`}

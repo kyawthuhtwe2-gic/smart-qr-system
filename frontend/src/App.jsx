@@ -12,7 +12,7 @@ import ItemList from './pages/admin/menu/ItemList';
 import TableList from './pages/admin/tables/TableList';
 import Settings from './pages/admin/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
-import POS from './pages/admin/doubleGold/POS';
+import Sales from './pages/admin/doubleGold/Sales';
 import SalesHistory from './pages/admin/doubleGold/SalesHistory';
 import SaleDetails from './pages/admin/doubleGold/SaleDetails';
 import Invoices from './pages/admin/doubleGold/Invoices';
@@ -27,7 +27,7 @@ function AdminLanding() {
     return <LoadingBlock page />;
   }
 
-  return <Navigate to={packageKey === 'double_gold' ? '/admin/pos' : '/admin/dashboard'} replace />;
+  return <Navigate to={packageKey === 'double_gold' ? '/admin/sales' : '/admin/dashboard'} replace />;
 }
 
 export default function App() {
@@ -50,9 +50,9 @@ export default function App() {
           <Route path="/admin/tables" element={<TableList />} />
           <Route path="/admin/customize" element={<Navigate to="/admin/settings" replace />} />
           <Route path="/admin/settings" element={<Settings />} />
-          <Route path="/admin/pos" element={<DoubleGoldRoute><POS /></DoubleGoldRoute>} />
-          <Route path="/admin/sales" element={<DoubleGoldRoute><SalesHistory /></DoubleGoldRoute>} />
-          <Route path="/admin/sales/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
+          <Route path="/admin/sales" element={<DoubleGoldRoute><Sales /></DoubleGoldRoute>} />
+          <Route path="/admin/sales_history" element={<DoubleGoldRoute><SalesHistory /></DoubleGoldRoute>} />
+          <Route path="/admin/sales_history/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
           <Route path="/admin/invoices" element={<DoubleGoldRoute><Invoices /></DoubleGoldRoute>} />
           <Route path="/admin/invoices/:invoiceId" element={<DoubleGoldRoute><InvoiceDetails /></DoubleGoldRoute>} />
           <Route path="/admin/reports" element={<DoubleGoldRoute><Reports /></DoubleGoldRoute>} />

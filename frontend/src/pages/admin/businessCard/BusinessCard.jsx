@@ -6,7 +6,7 @@ import { getTableQr, listTables } from '../../../api/tables';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import './businessCard.css';
+import '../../../styles/businessCard.css';
 import BusinessCardPrintSheet from '../../../components/businessCard/BusinessCardPrintSheet';
 import { CardBack, CardFront } from '../../../components/businessCard/BusinessCardFaces';
 import { DEFAULT_THEME, blobToDataUri, cardFilename, downloadBlob, imageToDataUri, svgElementToPng } from '../../../utils/businessCard';

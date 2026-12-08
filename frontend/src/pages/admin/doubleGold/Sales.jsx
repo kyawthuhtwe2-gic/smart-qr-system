@@ -19,9 +19,9 @@ import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
 import { formatPrice } from '../../../utils/format';
 import { isCashSufficient, newIdempotencyKey } from './cash';
-import './pos.css';
+import '../../../styles/sales.css';
 
-const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_POS_PAGE_SIZE, 10) || 12;
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SALES_PAGE_SIZE, 10) || 12;
 
 const SORTS = [
   { value: 'sort_order:asc', label: 'Item order' },
@@ -33,7 +33,7 @@ const SORTS = [
 
 const DEFAULT_SORT = 'sort_order:asc';
 
-export default function POS() {
+export default function Sales() {
   const toast = useToast();
   const currency = useCurrency();
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
@@ -293,7 +293,7 @@ export default function POS() {
 
   const cartPanel = (
     <aside
-      id="pos-cart-panel"
+      id="sales-cart-panel"
       className={`dg-cart card${compactLayout ? ' dg-cart-popover' : ''}`}
       role={compactLayout ? 'dialog' : undefined}
       aria-label="Shopping cart"
@@ -430,7 +430,7 @@ export default function POS() {
         aria-label={`Open cart with ${cartQuantity} item${cartQuantity === 1 ? '' : 's'}`}
         aria-haspopup="dialog"
         aria-expanded={cartOpen}
-        aria-controls="pos-cart-panel"
+        aria-controls="sales-cart-panel"
         onClick={() => setCartOpen((current) => !current)}
       >
         <ShoppingCart size={19} aria-hidden="true" />
@@ -441,10 +441,10 @@ export default function POS() {
   );
 
   return (
-    <div className="dg-pos">
-      <div className="dg-pos-main">
+    <div className="dg-sales">
+      <div className="dg-sales-main">
         <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
-        <div className="dg-pos-sticky-filters">
+        <div className="dg-sales-sticky-filters">
           <FilterBar
             filters={[
               { key: 'search', label: 'Products', type: 'text', pinned: true, placeholder: 'Search products', disabled: Boolean(sale) },
@@ -483,7 +483,7 @@ export default function POS() {
         {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}
 
         {productsLoaded && (loading || searchPending) && (
-          <div className="dg-pos-loading" role="status">
+          <div className="dg-sales-loading" role="status">
             <span className="spinner-border spinner-border-sm" aria-hidden="true" />
             Updating products...
           </div>

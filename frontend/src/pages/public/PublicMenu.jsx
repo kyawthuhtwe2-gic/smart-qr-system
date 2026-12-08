@@ -5,7 +5,7 @@ import usePublicMenu from '../../hooks/usePublicMenu';
 import Spinner from '../../components/common/Spinner';
 import ThemeToggle from '../../components/common/ThemeToggle';
 import MenuView from '../../components/menu/MenuView';
-import './publicMenu.css';
+import '../../styles/publicMenu.css';
 
 function Notice({ icon: Icon, title, children, action }) {
   return (
