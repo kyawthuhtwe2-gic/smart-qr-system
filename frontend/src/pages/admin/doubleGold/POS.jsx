@@ -21,7 +21,7 @@ import { formatPrice } from '../../../utils/format';
 import { isCashSufficient, newIdempotencyKey } from './cash';
 import './pos.css';
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_POS_PAGE_SIZE, 10) || 12;
 
 const SORTS = [
   { value: 'sort_order:asc', label: 'Item order' },

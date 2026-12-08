@@ -15,7 +15,7 @@ import { formatPrice } from '../../../utils/format';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import './history.css';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SALES_PAGE_SIZE, 10) || 6;
 
 const SORTS = [
   { value: 'id:desc', label: 'Newest first' },
