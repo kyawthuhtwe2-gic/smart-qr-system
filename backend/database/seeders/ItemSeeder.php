@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class ItemSeeder extends Seeder
 {
     /**
-     * Prices are decimal strings in MMK (Myanmar kyat). Existing items are never overwritten.
+     * Prices are decimal strings in MMK (Myanmar kyat). Existing items keep their other fields; only the price is refreshed.
      */
     public function run(): void
     {
@@ -49,7 +49,7 @@ class ItemSeeder extends Seeder
             }
 
             foreach ($rows as $index => [$name, $description, $price, $featured]) {
-                Item::withTrashed()->firstOrCreate(
+                $item = Item::withTrashed()->firstOrCreate(
                     ['category_id' => $category->id, 'name' => $name],
                     [
                         'description' => $description,
@@ -59,6 +59,10 @@ class ItemSeeder extends Seeder
                         'sort_order' => $index + 1,
                     ],
                 );
+
+                if (! $item->wasRecentlyCreated && $item->price !== $price) {
+                    $item->update(['price' => $price]);
+                }
             }
         }
     }
