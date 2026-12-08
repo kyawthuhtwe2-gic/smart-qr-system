@@ -402,7 +402,6 @@ export default function Reports() {
               setStartDate('');
               setEndDate('');
               setSearch('');
-              setStatus('');
               setPaymentStatus('');
               setPage(1);
             }}
