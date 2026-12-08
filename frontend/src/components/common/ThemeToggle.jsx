@@ -7,10 +7,20 @@ const OPTIONS = [
   { mode: 'dark', label: 'Dark mode', Icon: Moon },
 ];
 
-/** Three-way switch: Light / System / Dark. The thumb slides between options. */
-export default function ThemeToggle() {
+/** Three-way switch: Light / System / Dark. `compact` is a single icon button that cycles them. */
+export default function ThemeToggle({ compact = false }) {
   const { mode, setMode } = useTheme();
   const index = Math.max(0, OPTIONS.findIndex((o) => o.mode === mode));
+
+  if (compact) {
+    const next = OPTIONS[(index + 1) % OPTIONS.length];
+    const { Icon, label } = OPTIONS[index];
+    return (
+      <button type="button" className="theme-cycle" title={`${label} (click for ${next.label})`} aria-label={`${label}. Switch to ${next.label}`} onClick={() => setMode(next.mode)}>
+        <Icon size={18} aria-hidden="true" />
+      </button>
+    );
+  }
 
   const onKeyDown = (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') {

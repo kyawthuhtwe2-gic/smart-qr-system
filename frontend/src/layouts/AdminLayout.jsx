@@ -171,14 +171,15 @@ export default function AdminLayout() {
         <div className="sidebar-footer">
           <div className="sidebar-theme">
             <span className="sidebar-theme-label">Theme</span>
-            <ThemeToggle />
+            <span className="sidebar-theme-full"><ThemeToggle /></span>
+            <span className="sidebar-theme-compact"><ThemeToggle compact /></span>
           </div>
 
-          <div className="sidebar-user">
+          <div className="sidebar-user" title={collapsed ? `${user?.name || ''} ${user?.email || ''}`.trim() : undefined}>
             <span className="user-avatar" aria-hidden="true">
               {(user?.name || user?.email || '?').charAt(0).toUpperCase()}
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 sidebar-user-text">
               <div className="user-name text-truncate">{user?.name}</div>
               <div className="user-email text-truncate" title={user?.email}>
                 {user?.email}
@@ -186,9 +187,9 @@ export default function AdminLayout() {
             </div>
           </div>
 
-          <button type="button" className="btn btn-outline-danger btn-ic sidebar-logout" onClick={() => setConfirmLogout(true)}>
+          <button type="button" className="btn btn-outline-danger btn-ic sidebar-logout" title="Log out" aria-label="Log out" onClick={() => setConfirmLogout(true)}>
             <LogOut size={17} aria-hidden="true" />
-            Log out
+            <span className="sidebar-logout-label">Log out</span>
           </button>
         </div>
       </aside>
