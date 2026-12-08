@@ -2095,16 +2095,20 @@ body.nav-open {
   display: none;
 }
 
+.avatar-icon {
+  display: none;
+}
+
 .theme-cycle {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   color: var(--app-muted);
   background: transparent;
   border: 0;
-  border-radius: var(--app-radius-sm);
+  border-radius: 50%;
   transition:
     background-color var(--app-ease),
     color var(--app-ease);
@@ -2244,17 +2248,33 @@ body.nav-open {
   }
 
   body.sidebar-collapsed .sidebar-user .user-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--app-radius-sm);
-    font-size: 1.1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--app-muted);
+    background: transparent;
+  }
+
+  body.sidebar-collapsed .avatar-letter {
+    display: none;
+  }
+
+  body.sidebar-collapsed .avatar-icon {
+    display: block;
   }
 
   body.sidebar-collapsed .sidebar-logout {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     padding: 0;
+    color: var(--bs-danger, #dc3545);
+    background: transparent;
+    border: 0;
     border-radius: 50%;
+  }
+
+  body.sidebar-collapsed .sidebar-logout:hover {
+    background: rgb(220 53 69 / 12%);
   }
 
   body.sidebar-collapsed .brand-mark:hover {

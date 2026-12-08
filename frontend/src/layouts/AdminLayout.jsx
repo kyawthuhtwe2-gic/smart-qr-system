@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, ReceiptText, Search, Settings, Store, Tags, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, ReceiptText, Search, Settings, Store, Tags, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -177,7 +177,8 @@ export default function AdminLayout() {
 
           <div className="sidebar-user" title={collapsed ? `${user?.name || ''} ${user?.email || ''}`.trim() : undefined}>
             <span className="user-avatar" aria-hidden="true">
-              {(user?.name || user?.email || '?').charAt(0).toUpperCase()}
+              <span className="avatar-letter">{(user?.name || user?.email || '?').charAt(0).toUpperCase()}</span>
+              <UserRound className="avatar-icon" size={17} />
             </span>
             <div className="min-w-0 sidebar-user-text">
               <div className="user-name text-truncate">{user?.name}</div>
@@ -188,7 +189,7 @@ export default function AdminLayout() {
           </div>
 
           <button type="button" className="btn btn-outline-danger btn-ic sidebar-logout" title="Log out" aria-label="Log out" onClick={() => setConfirmLogout(true)}>
-            <LogOut size={19} aria-hidden="true" />
+            <LogOut size={17} aria-hidden="true" />
             <span className="sidebar-logout-label">Log out</span>
           </button>
         </div>
