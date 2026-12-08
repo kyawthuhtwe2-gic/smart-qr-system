@@ -1191,6 +1191,11 @@ body.nav-open {
   .app-topbar {
     padding: 0 2rem;
   }
+
+  /* Line the header up with the page content, which is centred at max-width 1280px. */
+  .app-topbar.app-topbar-double-gold {
+    padding-inline: calc(max(0px, (100% - 1280px) / 2) + 2rem);
+  }
 }
 
 /* ---- Stat cards, empty state, image field ------------------------------- */
