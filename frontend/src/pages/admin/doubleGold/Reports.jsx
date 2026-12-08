@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChartNoAxesCombined, CreditCard, Download, FileSpreadsheet, FileText, FilterX } from 'lucide-react';
+import { CalendarDays, ChartNoAxesCombined, Download, FileSpreadsheet, FileText, FilterX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
@@ -200,7 +200,6 @@ export default function Reports() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [search, setSearch] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState('');
   const [page, setPage] = useState(1);
   const [payload, setPayload] = useState(null);
   const [meta, setMeta] = useState(null);
@@ -209,8 +208,8 @@ export default function Reports() {
   const [error, setError] = useState('');
 
   const filters = useMemo(() => buildReportParams({
-    period, startDate, endDate, search, page, paymentStatus,
-  }), [period, startDate, endDate, search, page, paymentStatus]);
+    period, startDate, endDate, search, page,
+  }), [period, startDate, endDate, search, page]);
 
   const load = useCallback(async (signal) => {
     if (period === 'custom' && (!startDate || !endDate)) {
@@ -254,7 +253,6 @@ export default function Reports() {
     setPeriod(DEFAULT_PERIODS[value] || 'last_30_days');
     setPage(1);
     setSearch('');
-    setPaymentStatus('');
   };
 
   const handleExport = async (format) => {
@@ -331,21 +329,6 @@ export default function Reports() {
       placeholder: 'Sale, customer or refund',
     });
   }
-  if (['sales', 'invoices'].includes(report)) {
-    reportFilters.push({
-      key: 'paymentStatus',
-      label: 'Payment',
-      icon: CreditCard,
-      type: 'select',
-      options: [
-        { value: '', label: 'All payments' },
-        { value: 'paid', label: 'Paid' },
-        { value: 'partially_paid', label: 'Partially paid' },
-        { value: 'unpaid', label: 'Unpaid' },
-      ],
-    });
-  }
-
   return (
     <div className="dg-page reports-page">
       <PageHeader
@@ -366,7 +349,7 @@ export default function Reports() {
       <section className="reports-filters" aria-label="Report filters">
         <FilterBar
           filters={reportFilters}
-          values={{ report, period, search, paymentStatus }}
+          values={{ report, period, search }}
           onChange={(key, value) => {
             if (key === 'report') {
               updateReport(value);
@@ -375,9 +358,6 @@ export default function Reports() {
               setPage(1);
             } else if (key === 'search') {
               setSearch(value);
-              setPage(1);
-            } else if (key === 'paymentStatus') {
-              setPaymentStatus(value);
               setPage(1);
             }
           }}
@@ -402,7 +382,6 @@ export default function Reports() {
               setStartDate('');
               setEndDate('');
               setSearch('');
-              setPaymentStatus('');
               setPage(1);
             }}
           >
