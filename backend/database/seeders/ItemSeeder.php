@@ -9,35 +9,35 @@ use Illuminate\Database\Seeder;
 class ItemSeeder extends Seeder
 {
     /**
-     * Prices are decimal strings. Existing items are never overwritten.
+     * Prices are decimal strings in MMK (Myanmar kyat). Existing items are never overwritten.
      */
     public function run(): void
     {
         $items = [
             'Rice' => [
-                ['Chicken Fried Rice', 'Wok-fried rice with chicken, egg and vegetables.', '8.50', true],
-                ['Seafood Fried Rice', 'Fried rice with prawns and squid.', '10.50', false],
-                ['Steamed Rice', 'Plain jasmine rice.', '1.50', false],
+                ['Chicken Fried Rice', 'Wok-fried rice with chicken, egg and vegetables.', '6500.00', true],
+                ['Seafood Fried Rice', 'Fried rice with prawns and squid.', '9000.00', false],
+                ['Steamed Rice', 'Plain jasmine rice.', '1000.00', false],
             ],
             'Noodles' => [
-                ['Pad Thai', 'Rice noodles, tamarind sauce, peanuts and lime.', '9.00', true],
-                ['Beef Noodle Soup', 'Slow-simmered broth with sliced beef.', '9.50', false],
-                ['Vegetable Chow Mein', 'Stir-fried egg noodles with vegetables.', '7.50', false],
+                ['Pad Thai', 'Rice noodles, tamarind sauce, peanuts and lime.', '6000.00', true],
+                ['Beef Noodle Soup', 'Slow-simmered broth with sliced beef.', '7000.00', false],
+                ['Vegetable Chow Mein', 'Stir-fried egg noodles with vegetables.', '5500.00', false],
             ],
             'Chicken' => [
-                ['Grilled Chicken', 'Herb-marinated grilled chicken thigh.', '11.00', true],
-                ['Crispy Fried Chicken', 'Four pieces, house spice mix.', '10.00', false],
-                ['Chicken Curry', 'Coconut curry with potatoes.', '9.75', false],
+                ['Grilled Chicken', 'Herb-marinated grilled chicken thigh.', '8500.00', true],
+                ['Crispy Fried Chicken', 'Four pieces, house spice mix.', '8000.00', false],
+                ['Chicken Curry', 'Coconut curry with potatoes.', '7500.00', false],
             ],
             'Drinks' => [
-                ['Iced Lemon Tea', 'Fresh brewed tea with lemon.', '2.50', false],
-                ['Fresh Orange Juice', 'Squeezed to order.', '3.50', false],
-                ['Coffee', 'Hot americano.', '2.75', false],
+                ['Iced Lemon Tea', 'Fresh brewed tea with lemon.', '2000.00', false],
+                ['Fresh Orange Juice', 'Squeezed to order.', '3000.00', false],
+                ['Coffee', 'Hot americano.', '2500.00', false],
             ],
             'Desserts' => [
-                ['Mango Sticky Rice', 'Sweet coconut sticky rice with ripe mango.', '5.50', true],
-                ['Chocolate Cake', 'Rich dark chocolate slice.', '4.75', false],
-                ['Ice Cream Scoop', 'Vanilla, chocolate or strawberry.', '3.00', false],
+                ['Mango Sticky Rice', 'Sweet coconut sticky rice with ripe mango.', '4500.00', true],
+                ['Chocolate Cake', 'Rich dark chocolate slice.', '4000.00', false],
+                ['Ice Cream Scoop', 'Vanilla, chocolate or strawberry.', '2000.00', false],
             ],
         ];
 
