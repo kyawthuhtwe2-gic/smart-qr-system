@@ -22,8 +22,8 @@ class ReportsApiTest extends TestCase
     {
         parent::setUp();
 
+        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
         $this->shop = Shop::factory()->create([
-            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
             'tax_rate' => '0.0000',
             'currency' => 'USD',
         ]);
@@ -32,7 +32,7 @@ class ReportsApiTest extends TestCase
 
     public function test_gold_package_is_denied_reports_without_affecting_gold_features(): void
     {
-        $this->shop->forceFill(['package_key' => Shop::PACKAGE_GOLD])->save();
+        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
 
         $this->getJson('/api/v1/reports/dashboard')->assertForbidden()
             ->assertJsonPath('success', false);
@@ -135,7 +135,6 @@ class ReportsApiTest extends TestCase
         $otherShopId = DB::table('shops')->insertGetId([
             'name' => 'Other Shop',
             'currency' => 'USD',
-            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
             'tax_rate' => '0.0000',
             'created_at' => now(),
             'updated_at' => now(),

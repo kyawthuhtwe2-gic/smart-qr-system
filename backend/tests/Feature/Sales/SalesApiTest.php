@@ -28,8 +28,8 @@ class SalesApiTest extends TestCase
         config(['services.image_driver' => 'local']);
         Storage::fake('public');
         Storage::fake('local');
+        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
         $this->shop = Shop::factory()->create([
-            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
             'tax_rate' => '7.5000',
             'name' => 'Original Shop',
             'address' => '10 Original Street',
@@ -41,7 +41,7 @@ class SalesApiTest extends TestCase
 
     public function test_gold_is_denied_double_gold_routes_but_retains_gold_access(): void
     {
-        $this->shop->forceFill(['package_key' => Shop::PACKAGE_GOLD])->save();
+        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
 
         $this->getJson('/api/v1/sales')->assertForbidden()
             ->assertJsonPath('success', false);
@@ -165,7 +165,6 @@ class SalesApiTest extends TestCase
         $otherShopId = DB::table('shops')->insertGetId([
             'name' => 'Other Shop',
             'currency' => 'USD',
-            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
             'tax_rate' => '0.0000',
             'created_at' => now(),
             'updated_at' => now(),

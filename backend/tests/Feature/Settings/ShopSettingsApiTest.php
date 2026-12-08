@@ -67,6 +67,7 @@ class ShopSettingsApiTest extends TestCase
     public function test_show_returns_current_shop(): void
     {
         $this->actingAsAdmin();
+        config(['shop.default_package' => 'gold']);
         Shop::factory()->create(['name' => 'Golden Spoon', 'currency' => 'EUR']);
 
         $this->getJson('/api/v1/settings/shop')->assertOk()

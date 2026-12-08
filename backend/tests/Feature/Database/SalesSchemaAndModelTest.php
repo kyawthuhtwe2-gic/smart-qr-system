@@ -15,14 +15,13 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class SalesSchemaAndModelTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_shop_defaults_to_gold_and_zero_tax_without_changing_existing_gold_data(): void
+    public function test_shop_defaults_to_zero_tax_without_changing_existing_gold_data(): void
     {
         $shop = Shop::factory()->create(['name' => 'Existing Shop']);
         $category = Category::factory()->create(['name' => 'Existing Category']);
@@ -30,42 +29,16 @@ class SalesSchemaAndModelTest extends TestCase
 
         $shop->refresh();
 
-        $this->assertSame('gold', $shop->package_key);
         $this->assertSame('0.0000', $shop->tax_rate);
         $this->assertSame('Existing Shop', Shop::current()->name);
         $this->assertSame('Existing Category', Category::findOrFail($category->id)->name);
         $this->assertSame('Existing Item', Item::findOrFail($item->id)->name);
-        $this->assertTrue(Schema::hasColumns('shops', ['package_key', 'tax_rate']));
-    }
-
-    public function test_package_is_not_mass_assignable_but_can_be_set_by_trusted_command(): void
-    {
-        $shop = Shop::factory()->create();
-        $shop->fill(['package_key' => 'double_gold']);
-        $this->assertSame('gold', $shop->fresh()->package_key);
-
-        $this->artisan('shop:package double_gold')->assertExitCode(0);
-        $this->assertSame('double_gold', $shop->fresh()->package_key);
-    }
-
-    public function test_shop_settings_api_cannot_upgrade_the_package(): void
-    {
-        $shop = Shop::factory()->create();
-        Sanctum::actingAs(User::factory()->create());
-
-        $this->putJson('/api/v1/settings/shop', [
-            'name' => 'Updated Shop',
-            'currency' => 'USD',
-            'package_key' => 'double_gold',
-        ])->assertOk();
-
-        $this->assertSame('gold', $shop->fresh()->package_key);
-        $this->assertSame('Updated Shop', $shop->fresh()->name);
+        $this->assertTrue(Schema::hasColumns('shops', ['tax_rate']));
     }
 
     public function test_sales_and_related_models_preserve_decimal_values_and_relationships(): void
     {
-        $shop = Shop::factory()->create(['package_key' => 'double_gold', 'tax_rate' => '7.2500']);
+        $shop = Shop::factory()->create(['tax_rate' => '7.2500']);
         $sale = Sale::factory()->create([
             'shop_id' => $shop->id,
             'subtotal' => '123456789.99',
