@@ -1108,6 +1108,17 @@ body.nav-open {
 }
 
 @media (max-width: 991.98px) {
+  /* App name beside the menu button; it yields space (ellipsis) to the search and Quick menu. */
+  .app-topbar-double-gold .topbar-main {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .app-topbar-double-gold .topbar-brand {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
   .app-topbar.app-topbar-double-gold {
     height: auto;
     min-height: 56px;
@@ -1658,7 +1669,8 @@ body.nav-open {
   }
 
   .app-topbar-double-gold .topbar-main {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .app-topbar-double-gold .double-gold-feature-search {

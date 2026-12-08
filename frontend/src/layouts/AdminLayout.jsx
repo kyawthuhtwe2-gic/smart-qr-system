@@ -279,8 +279,8 @@ export default function AdminLayout() {
               className="d-lg-none"
               onClick={() => setOpen(true)}
             />
-            {!isDoubleGold && (
-              <span className="topbar-brand">{branding.name}</span>
+            {(!isDoubleGold || !searchOpen) && (
+              <span className={`topbar-brand${isDoubleGold ? ' d-lg-none' : ''}`}>{branding.name}</span>
             )}
           </div>
           {isDoubleGold && (
