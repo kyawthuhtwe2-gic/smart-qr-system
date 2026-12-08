@@ -495,11 +495,11 @@ export default function Sales() {
             }}
           >
             <div className="dg-view-toggle btn-group" role="group" aria-label="Product layout">
-              <button type="button" className={`btn btn-sm ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
-                <LayoutGrid size={16} aria-hidden="true" />
+              <button type="button" className={`btn btn-ic fb-trigger ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
+                <LayoutGrid size={18} aria-hidden="true" />
               </button>
-              <button type="button" className={`btn btn-sm ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
-                <List size={16} aria-hidden="true" />
+              <button type="button" className={`btn btn-ic fb-trigger ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
+                <List size={18} aria-hidden="true" />
               </button>
             </div>
             {compactLayout && !cartSlot && cartMenu}
@@ -518,31 +518,75 @@ export default function Sales() {
         {!loading && !catalogError && products.length === 0 ? (
           <EmptyState icon={ShoppingCart} title="No products found">Try another search or category.</EmptyState>
         ) : products.length > 0 ? (
-          <div className={`dg-product-grid${view === 'list' ? ' is-list' : ''}`}>
-            {products.map((item) => (
-              <article className={`dg-product-card card${item.is_available ? '' : ' unavailable'}`} key={item.id}>
-                {item.image_url ? (
-                  <img className="dg-product-image" src={item.image_url} alt="" />
-                ) : (
-                  <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
-                )}
-                <div className="dg-product-body">
-                  <div className="dg-product-info">
+          view === 'list' ? (
+            <div className="card">
+              <div className="table-responsive">
+                <table className="table app-table responsive-table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th className="col-no">No</th>
+                      <th className="col-thumb"><span className="visually-hidden">Image</span></th>
+                      <th>Name</th>
+                      <th>Category</th>
+                      <th className="col-price text-end">Price</th>
+                      <th className="col-actions text-end">Add</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {products.map((item, index) => (
+                      <tr key={item.id} className={item.is_available ? '' : 'dg-row-unavailable'}>
+                        <td data-label="No">{(productPage - 1) * PAGE_SIZE + index + 1}</td>
+                        <td data-label="">
+                          {item.image_url ? (
+                            <img src={item.image_url} alt="" className="thumb" />
+                          ) : (
+                            <span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>
+                          )}
+                        </td>
+                        <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
+                        <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
+                        <td data-label="Price" className="text-end">{formatPrice(item.price, currency)}</td>
+                        <td data-label="" className="text-end cell-actions">
+                          {item.is_available ? (
+                            <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
+                              <Plus size={18} aria-hidden="true" />
+                            </button>
+                          ) : <span className="badge text-bg-secondary">Unavailable</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="dg-product-grid">
+              {products.map((item) => (
+                <article className={`dg-product-card card${item.is_available ? '' : ' unavailable'}`} key={item.id}>
+                  <div className="dg-product-media">
+                    {item.image_url ? (
+                      <img className="dg-product-image" src={item.image_url} alt="" />
+                    ) : (
+                      <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
+                    )}
+                    {item.is_available && (
+                      <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
+                        <Plus size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="dg-product-body">
                     <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
                     <h2 className="dg-product-name">{item.name}</h2>
+                    <div className="dg-product-footer">
+                      <strong>{formatPrice(item.price, currency)}</strong>
+                      {!item.is_available && <span className="badge text-bg-secondary">Unavailable</span>}
+                    </div>
                   </div>
-                  <div className="dg-product-footer">
-                    <strong>{formatPrice(item.price, currency)}</strong>
-                    {item.is_available ? (
-                      <button type="button" className="btn btn-sm btn-primary btn-ic" onClick={() => addToCart(item)} disabled={Boolean(sale)}>
-                        <Plus size={16} aria-hidden="true" /> Add
-                      </button>
-                    ) : <span className="badge text-bg-secondary">Unavailable</span>}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )
         ) : null}
         <Pagination meta={productMeta} onPage={setProductPage} />
       </div>
