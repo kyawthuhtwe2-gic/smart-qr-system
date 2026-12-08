@@ -261,7 +261,6 @@ export default function AdminLayout() {
           <div className="min-w-0">
             <div className="account-popup-name">{user?.name}</div>
             <div className="account-popup-email">{user?.email}</div>
-            {user?.role && <div className="account-popup-role">{user.role}</div>}
           </div>
         </div>,
         document.body,

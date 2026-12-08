@@ -2294,6 +2294,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
     width: 44px;
     height: 44px;
     padding: 0;
+    border-radius: 50%;
   }
 
   body.sidebar-collapsed .app-nav-label,
@@ -2310,7 +2311,8 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 
   body.sidebar-collapsed .sidebar-footer {
     align-items: center;
-    padding: 0.8rem 0;
+    gap: 0.2rem;
+    padding: 0.5rem 0;
   }
 
   body.sidebar-collapsed .sidebar-theme {
