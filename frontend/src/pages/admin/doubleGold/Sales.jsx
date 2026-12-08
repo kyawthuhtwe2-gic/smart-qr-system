@@ -409,19 +409,21 @@ export default function Sales() {
                 <div className="form-text text-danger">Enter at least {formatPrice(sale.grand_total, currency)}. Change is calculated by the server.</div>
               )}
               {checkoutError && <Alert>{checkoutError}</Alert>}
-              <button
-                type="button"
-                className="btn btn-primary w-100"
-                disabled={busy || !isCashSufficient(cashReceived, sale?.grand_total || '0.01')}
-                onClick={() => { setCheckoutError(''); setConfirmPayment(true); }}
-              >
-                Record cash payment
-              </button>
-              {!sale && (
-                <button type="button" className="btn btn-outline-secondary w-100 mt-2" onClick={() => setPaymentEntry(false)} disabled={busy}>
-                  Back to cart
+              <div className="dg-payment-actions">
+                {!sale && (
+                  <button type="button" className="btn btn-outline-secondary" onClick={() => setPaymentEntry(false)} disabled={busy}>
+                    Back to cart
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy || !isCashSufficient(cashReceived, sale?.grand_total || '0.01')}
+                  onClick={() => { setCheckoutError(''); setConfirmPayment(true); }}
+                >
+                  Record cash payment
                 </button>
-              )}
+              </div>
               <p className="dg-cash-note">Payment method is cash. The server calculates the applied amount and change.</p>
             </div>
           ) : !sale && (

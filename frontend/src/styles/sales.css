@@ -383,3 +383,19 @@
     align-items: center;
   }
 }
+
+.dg-payment-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.dg-payment-actions .btn {
+  min-width: 0;
+  padding-inline: 0.5rem;
+  white-space: normal;
+}
+
+.dg-payment-actions .btn:only-child {
+  grid-column: 1 / -1;
+}
