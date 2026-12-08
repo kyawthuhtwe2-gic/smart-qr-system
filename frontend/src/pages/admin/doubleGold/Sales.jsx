@@ -412,7 +412,7 @@ export default function Sales() {
               <div className="dg-payment-actions">
                 {!sale && (
                   <button type="button" className="btn btn-outline-secondary" onClick={() => setPaymentEntry(false)} disabled={busy}>
-                    Back to cart
+                    Back
                   </button>
                 )}
                 <button
@@ -421,10 +421,9 @@ export default function Sales() {
                   disabled={busy || !isCashSufficient(cashReceived, sale?.grand_total || '0.01')}
                   onClick={() => { setCheckoutError(''); setConfirmPayment(true); }}
                 >
-                  Record cash payment
+                  Payment
                 </button>
               </div>
-              <p className="dg-cash-note">Payment method is cash. The server calculates the applied amount and change.</p>
             </div>
           ) : !sale && (
             <div className="dg-cart-summary">
