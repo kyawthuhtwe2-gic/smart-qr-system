@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpDown, CircleCheck, CreditCard, Eye } from 'lucide-react';
+import { ArrowUpDown, Eye } from 'lucide-react';
 import { listSales } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -30,8 +30,6 @@ export default function SalesHistory() {
   const currency = useCurrency();
   const [result, setResult] = useState({ data: [], meta: null });
   const [search, setSearch] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState('');
-  const [status, setStatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -49,8 +47,7 @@ export default function SalesHistory() {
         sort_by,
         sort_dir,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
-        ...(paymentStatus ? { payment_status: paymentStatus } : {}),
-        ...(status ? { status } : {}),
+        payment_status: 'paid',
       });
       setResult(response);
     } catch (requestError) {
@@ -58,7 +55,7 @@ export default function SalesHistory() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, page, paymentStatus, status, sort]);
+  }, [debouncedSearch, page, sort]);
 
   useEffect(() => {
     loadSales();
@@ -66,42 +63,17 @@ export default function SalesHistory() {
 
   return (
     <div className="dg-page">
-      <PageHeader title="Sales history" subtitle="Review completed sales and their recorded payments." />
+      <PageHeader title="Sales history" subtitle="Paid sales and their recorded payments." />
 
       <div className="dg-sales-history-filters">
         <FilterBar
           filters={[
             { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search customer or sale' },
-            {
-              key: 'paymentStatus',
-              label: 'Payment',
-              icon: CreditCard,
-              type: 'select',
-              options: [
-                { value: '', label: 'All payment statuses' },
-                { value: 'paid', label: 'Paid' },
-                { value: 'partially_paid', label: 'Partially paid' },
-                { value: 'unpaid', label: 'Unpaid' },
-              ],
-            },
-            {
-              key: 'status',
-              label: 'Sale status',
-              icon: CircleCheck,
-              type: 'select',
-              options: [
-                { value: '', label: 'All sale statuses' },
-                { value: 'completed', label: 'Completed' },
-                { value: 'cancelled', label: 'Cancelled' },
-              ],
-            },
             { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
           ]}
-          values={{ search, paymentStatus, status, sort }}
+          values={{ search, sort }}
           onChange={(key, value) => {
             if (key === 'search') setSearch(value);
-            if (key === 'paymentStatus') setPaymentStatus(value);
-            if (key === 'status') setStatus(value);
             if (key === 'sort') setSort(value);
             setPage(1);
           }}

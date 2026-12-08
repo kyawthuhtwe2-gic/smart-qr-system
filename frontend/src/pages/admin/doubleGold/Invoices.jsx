@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpDown, CreditCard, Eye } from 'lucide-react';
+import { ArrowUpDown, Eye } from 'lucide-react';
 import { listInvoices } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -29,7 +29,6 @@ const DEFAULT_SORT = 'id:desc';
 export default function Invoices() {
   const [result, setResult] = useState({ data: [], meta: null });
   const [search, setSearch] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -47,7 +46,7 @@ export default function Invoices() {
         sort_by,
         sort_dir,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
-        ...(paymentStatus ? { payment_status: paymentStatus } : {}),
+        payment_status: 'paid',
       });
       setResult(response);
     } catch (requestError) {
@@ -55,7 +54,7 @@ export default function Invoices() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, page, paymentStatus, sort]);
+  }, [debouncedSearch, page, sort]);
 
   useEffect(() => {
     loadInvoices();
@@ -63,29 +62,16 @@ export default function Invoices() {
 
   return (
     <div className="dg-page">
-      <PageHeader title="Invoices" subtitle="Issued invoices with historical sale and shop details." />
+      <PageHeader title="Invoices" subtitle="Paid invoices with historical sale and shop details." />
 
       <FilterBar
         filters={[
           { key: 'search', label: 'Invoices', type: 'text', pinned: true, placeholder: 'Invoice number or customer' },
-          {
-            key: 'paymentStatus',
-            label: 'Payment',
-            icon: CreditCard,
-            type: 'select',
-            options: [
-              { value: '', label: 'All payment statuses' },
-              { value: 'paid', label: 'Paid' },
-              { value: 'partially_paid', label: 'Partially paid' },
-              { value: 'unpaid', label: 'Unpaid' },
-            ],
-          },
           { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
-        values={{ search, paymentStatus, sort }}
+        values={{ search, sort }}
         onChange={(key, value) => {
           if (key === 'search') setSearch(value);
-          if (key === 'paymentStatus') setPaymentStatus(value);
           if (key === 'sort') setSort(value);
           setPage(1);
         }}
