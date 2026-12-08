@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Image as ImageIcon, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
@@ -32,6 +32,15 @@ const SORTS = [
 ];
 
 const DEFAULT_SORT = 'sort_order:asc';
+const VIEW_STORAGE_KEY = 'sales:view';
+
+const readStoredView = () => {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+};
 
 export default function Sales() {
   const toast = useToast();
@@ -46,6 +55,7 @@ export default function Sales() {
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState([]);
   const [sort, setSort] = useState(DEFAULT_SORT);
+  const [view, setView] = useState(readStoredView);
   const [productPage, setProductPage] = useState(1);
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
@@ -161,6 +171,15 @@ export default function Sales() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [cartOpen]);
+
+  const changeView = (nextView) => {
+    setView(nextView);
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, nextView);
+    } catch {
+      // Storage unavailable: the choice just lasts for this visit.
+    }
+  };
 
   const retryCatalog = () => {
     loadCategories();
@@ -475,6 +494,14 @@ export default function Sales() {
               setProductPage(1);
             }}
           >
+            <div className="dg-view-toggle btn-group" role="group" aria-label="Product layout">
+              <button type="button" className={`btn btn-sm ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
+                <LayoutGrid size={16} aria-hidden="true" />
+              </button>
+              <button type="button" className={`btn btn-sm ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
+                <List size={16} aria-hidden="true" />
+              </button>
+            </div>
             {compactLayout && !cartSlot && cartMenu}
           </FilterBar>
           {compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}
@@ -491,7 +518,7 @@ export default function Sales() {
         {!loading && !catalogError && products.length === 0 ? (
           <EmptyState icon={ShoppingCart} title="No products found">Try another search or category.</EmptyState>
         ) : products.length > 0 ? (
-          <div className="dg-product-grid">
+          <div className={`dg-product-grid${view === 'list' ? ' is-list' : ''}`}>
             {products.map((item) => (
               <article className={`dg-product-card card${item.is_available ? '' : ' unavailable'}`} key={item.id}>
                 {item.image_url ? (
@@ -500,8 +527,10 @@ export default function Sales() {
                   <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
                 )}
                 <div className="dg-product-body">
-                  <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
-                  <h2 className="dg-product-name">{item.name}</h2>
+                  <div className="dg-product-info">
+                    <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
+                    <h2 className="dg-product-name">{item.name}</h2>
+                  </div>
                   <div className="dg-product-footer">
                     <strong>{formatPrice(item.price, currency)}</strong>
                     {item.is_available ? (
