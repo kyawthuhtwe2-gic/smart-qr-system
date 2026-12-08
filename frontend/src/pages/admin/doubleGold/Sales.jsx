@@ -316,12 +316,15 @@ export default function Sales() {
           <div className="dg-total-row"><span>Grand total</span><strong>{formatPrice(completed.sale.grand_total, currency)}</strong></div>
           <div className="dg-total-row"><span>Cash received</span><strong>{formatPrice(completed.payment.tendered_amount, currency)}</strong></div>
           <div className="dg-total-row dg-change"><span>Change</span><strong>{formatPrice(completed.payment.change_amount, currency)}</strong></div>
-          {completed.invoice ? (
-            <Link className="btn btn-outline-primary w-100 mt-3" to={`/admin/invoices/${completed.invoice.id}`}>View invoice {completed.invoice.invoice_number}</Link>
-          ) : (
+          {!completed.invoice && (
             <p className="dg-invoice-error">{invoiceError || 'Invoice unavailable; find the sale in Sales history to retry.'}</p>
           )}
-          <button type="button" className="btn btn-primary w-100 mt-2" onClick={() => setCompleted(null)}>New sale</button>
+          <div className="dg-payment-actions mt-3">
+            {completed.invoice && (
+              <Link className="btn btn-outline-primary" to={`/admin/invoices/${completed.invoice.id}`} title={completed.invoice.invoice_number}>View invoice</Link>
+            )}
+            <button type="button" className="btn btn-primary" onClick={() => setCompleted(null)}>New sale</button>
+          </div>
         </div>
       ) : cartItems.length === 0 ? (
         <EmptyState icon={ShoppingCart} title="Cart is empty">Choose available products to begin.</EmptyState>
