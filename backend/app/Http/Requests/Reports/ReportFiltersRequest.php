@@ -30,7 +30,6 @@ class ReportFiltersRequest extends FormRequest
             'start_date' => ['required_if:period,custom', 'nullable', 'date_format:Y-m-d'],
             'end_date' => ['required_if:period,custom', 'nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(['completed', 'cancelled'])],
             'payment_status' => ['nullable', Rule::in(['paid', 'partially_paid', 'unpaid'])],
             'sort_by' => ['nullable', Rule::in(['quantity', 'revenue'])],
             'sort_dir' => ['nullable', Rule::in(['asc', 'desc'])],

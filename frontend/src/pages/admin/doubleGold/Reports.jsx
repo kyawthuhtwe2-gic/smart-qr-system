@@ -46,7 +46,6 @@ const COLUMNS = {
   dashboard: [
     ['period', 'Date'],
     ['completed_sales', 'Completed sales'],
-    ['cancelled_sales', 'Cancelled sales'],
     ['gross_sales', 'Gross sales'],
     ['total_discounts', 'Discounts'],
     ['tax_collected', 'Tax collected'],
@@ -57,11 +56,8 @@ const COLUMNS = {
   ],
   sales: [
     ['id', 'Sale #'],
-    ['status', 'Sale status'],
     ['payment_status', 'Payment status'],
     ['completed_at', 'Completed'],
-    ['cancelled_at', 'Cancelled'],
-    ['customer_name', 'Customer'],
     ['subtotal', 'Subtotal'],
     ['discount_amount', 'Discount'],
     ['tax_amount', 'Tax'],
@@ -74,7 +70,6 @@ const COLUMNS = {
   daily: [
     ['period', 'Date'],
     ['completed_sales', 'Completed sales'],
-    ['cancelled_sales', 'Cancelled sales'],
     ['gross_sales', 'Gross sales'],
     ['total_discounts', 'Discounts'],
     ['tax_collected', 'Tax collected'],
@@ -86,7 +81,6 @@ const COLUMNS = {
   weekly: [
     ['period', 'Date'],
     ['completed_sales', 'Completed sales'],
-    ['cancelled_sales', 'Cancelled sales'],
     ['gross_sales', 'Gross sales'],
     ['total_discounts', 'Discounts'],
     ['tax_collected', 'Tax collected'],
@@ -98,7 +92,6 @@ const COLUMNS = {
   monthly: [
     ['period', 'Month'],
     ['completed_sales', 'Completed sales'],
-    ['cancelled_sales', 'Cancelled sales'],
     ['gross_sales', 'Gross sales'],
     ['total_discounts', 'Discounts'],
     ['tax_collected', 'Tax collected'],

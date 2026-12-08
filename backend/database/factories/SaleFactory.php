@@ -33,7 +33,6 @@ class SaleFactory extends Factory
             'customer_phone_snapshot' => null,
             'customer_email_snapshot' => null,
             'completed_at' => now(),
-            'cancelled_at' => null,
         ];
     }
 }

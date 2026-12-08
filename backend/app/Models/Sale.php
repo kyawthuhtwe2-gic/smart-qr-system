@@ -27,7 +27,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'customer_phone_snapshot',
     'customer_email_snapshot',
     'completed_at',
-    'cancelled_at',
 ])]
 class Sale extends Model
 {
@@ -35,8 +34,6 @@ class Sale extends Model
     use HasFactory;
 
     public const STATUS_COMPLETED = 'completed';
-
-    public const STATUS_CANCELLED = 'cancelled';
 
     public const PAYMENT_STATUS_PAID = 'paid';
 
@@ -57,7 +54,6 @@ class Sale extends Model
             'tax_amount' => 'decimal:2',
             'grand_total' => 'decimal:2',
             'completed_at' => 'datetime',
-            'cancelled_at' => 'datetime',
         ];
     }
 

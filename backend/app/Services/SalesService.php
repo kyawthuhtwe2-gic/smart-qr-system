@@ -127,10 +127,6 @@ class SalesService
                     return $this->existingItemResult($existing, $shop, $sale, $data);
                 }
 
-                if ($sale->status !== Sale::STATUS_COMPLETED) {
-                    throw new ConflictHttpException('Items cannot be added to a cancelled sale.');
-                }
-
                 if ($sale->payments()->exists() || $sale->invoice()->exists()) {
                     throw new ConflictHttpException('Items cannot be added after a payment or invoice has been recorded.');
                 }

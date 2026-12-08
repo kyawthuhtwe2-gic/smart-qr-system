@@ -27,7 +27,7 @@ class SchemaAndModelTest extends TestCase
             'items' => ['id', 'category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order', 'created_at', 'updated_at', 'deleted_at'],
             'shop_tables' => ['id', 'table_number', 'qr_token', 'is_active', 'created_at', 'updated_at'],
             'settings' => ['id', 'key', 'value', 'created_at', 'updated_at'],
-            'sales' => ['id', 'shop_id', 'idempotency_key', 'status', 'payment_status', 'subtotal', 'discount_type', 'discount_value', 'discount_amount', 'tax_rate', 'tax_amount', 'grand_total', 'customer_name_snapshot', 'customer_phone_snapshot', 'customer_email_snapshot', 'completed_at', 'cancelled_at', 'created_at', 'updated_at'],
+            'sales' => ['id', 'shop_id', 'idempotency_key', 'status', 'payment_status', 'subtotal', 'discount_type', 'discount_value', 'discount_amount', 'tax_rate', 'tax_amount', 'grand_total', 'customer_name_snapshot', 'customer_phone_snapshot', 'customer_email_snapshot', 'completed_at', 'created_at', 'updated_at'],
             'sale_items' => ['id', 'sale_id', 'item_id', 'category_id', 'product_name_snapshot', 'category_name_snapshot', 'unit_price_snapshot', 'quantity', 'line_total', 'created_at', 'updated_at'],
             'payments' => ['id', 'sale_id', 'payment_method', 'amount_applied', 'tendered_amount', 'change_amount', 'idempotency_key', 'paid_at', 'created_at', 'updated_at'],
             'invoices' => ['id', 'sale_id', 'invoice_number', 'issued_at', 'currency_snapshot', 'shop_name_snapshot', 'shop_address_snapshot', 'shop_phone_snapshot', 'customer_name_snapshot', 'customer_phone_snapshot', 'customer_email_snapshot', 'logo_snapshot_path', 'payment_status', 'created_at', 'updated_at'],

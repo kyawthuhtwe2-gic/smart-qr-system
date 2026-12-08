@@ -28,16 +28,11 @@ class ReportsService
         $cash = $this->cashTotals($shop, $range);
         $refunds = $this->refundTotal($shop, $range);
         $invoices = $this->invoiceTotals($shop, $range);
-        $cancelled = $shop->sales()
-            ->where('status', Sale::STATUS_CANCELLED)
-            ->whereBetween('cancelled_at', [$range['start'], $range['end']])
-            ->count();
 
         return [
             'filters' => $this->rangeMetadata($range),
             'summary' => [
                 'completed_sales' => (int) $totals->completed_sales,
-                'cancelled_sales' => $cancelled,
                 'gross_sales' => $this->money($totals->gross_sales),
                 'total_discounts' => $this->money($totals->total_discounts),
                 'tax_collected' => $this->money($totals->tax_collected),
@@ -79,15 +74,8 @@ class ReportsService
             ->withSum(['payments as change_returned' => fn (EloquentBuilder $query) => $query->where('payment_method', 'cash')], 'change_amount')
             ->withSum('refunds', 'amount')
             ->orderByDesc('id')
-            ->where(function (EloquentBuilder $query) use ($range): void {
-                $query->where(function (EloquentBuilder $query) use ($range): void {
-                    $query->where('status', Sale::STATUS_COMPLETED)
-                        ->whereBetween('completed_at', [$range['start'], $range['end']]);
-                })->orWhere(function (EloquentBuilder $query) use ($range): void {
-                    $query->where('status', Sale::STATUS_CANCELLED)
-                        ->whereBetween('cancelled_at', [$range['start'], $range['end']]);
-                });
-            });
+            ->where('status', Sale::STATUS_COMPLETED)
+            ->whereBetween('completed_at', [$range['start'], $range['end']]);
 
         if (filled($filters['search'] ?? null)) {
             $search = trim((string) $filters['search']);
@@ -282,7 +270,6 @@ class ReportsService
     {
         $range = $this->resolveRange($filters);
         $sales = $this->salesByPeriod($shop, $range, $grain);
-        $cancelled = $this->cancelledByPeriod($shop, $range, $grain);
         $cash = $this->cashByPeriod($shop, $range, $grain);
         $refunds = $this->refundsByPeriod($shop, $range, $grain);
         $cashRefunds = $this->refundsByPeriod($shop, $range, $grain, true);
@@ -293,7 +280,6 @@ class ReportsService
             $rows[$key] = [
                 'period' => $key,
                 'completed_sales' => (int) $row->completed_sales,
-                'cancelled_sales' => 0,
                 'gross_sales' => $this->money($row->gross_sales),
                 'total_discounts' => $this->money($row->total_discounts),
                 'tax_collected' => $this->money($row->tax_collected),
@@ -303,12 +289,6 @@ class ReportsService
                 'refunds' => '0.00',
                 'cash_refunds' => '0.00',
             ];
-        }
-
-        foreach ($cancelled as $row) {
-            $key = (string) $row->bucket;
-            $rows[$key] ??= $this->emptyPeriod($key);
-            $rows[$key]['cancelled_sales'] = (int) $row->cancelled_sales;
         }
 
         foreach ($cash as $row) {
@@ -597,24 +577,6 @@ class ReportsService
     /**
      * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
      */
-    private function cancelledByPeriod(Shop $shop, array $range, string $grain): Collection
-    {
-        $bucket = $this->bucketExpression($grain, 'sales.cancelled_at');
-
-        return DB::table('sales')
-            ->where('sales.shop_id', $shop->id)
-            ->where('sales.status', Sale::STATUS_CANCELLED)
-            ->whereBetween('sales.cancelled_at', [$range['start'], $range['end']])
-            ->selectRaw("$bucket AS bucket")
-            ->selectRaw('COUNT(*) AS cancelled_sales')
-            ->groupByRaw($bucket)
-            ->orderBy('bucket')
-            ->get();
-    }
-
-    /**
-     * @param  array{period: string, start: CarbonImmutable, end: CarbonImmutable}  $range
-     */
     private function cashByPeriod(Shop $shop, array $range, string $grain): Collection
     {
         $bucket = $this->bucketExpression($grain, 'payments.paid_at');
@@ -738,7 +700,6 @@ class ReportsService
         return [
             'period' => $key,
             'completed_sales' => 0,
-            'cancelled_sales' => 0,
             'gross_sales' => '0.00',
             'total_discounts' => '0.00',
             'tax_collected' => '0.00',

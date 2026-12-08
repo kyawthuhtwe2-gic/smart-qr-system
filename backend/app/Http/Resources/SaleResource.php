@@ -34,7 +34,6 @@ class SaleResource extends JsonResource
             'customer_phone' => $this->customer_phone_snapshot,
             'customer_email' => $this->customer_email_snapshot,
             'completed_at' => $this->completed_at,
-            'cancelled_at' => $this->cancelled_at,
             'invoice' => $this->whenLoaded('invoice', fn () => $this->invoice
                 ? ['id' => $this->invoice->id, 'invoice_number' => $this->invoice->invoice_number]
                 : null),

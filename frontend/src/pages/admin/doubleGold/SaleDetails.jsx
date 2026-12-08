@@ -37,6 +37,7 @@ export default function SaleDetails() {
   const [refundKey, setRefundKey] = useState(newIdempotencyKey);
   const [refundBusy, setRefundBusy] = useState(false);
   const [refundError, setRefundError] = useState('');
+  const [refundFieldErrors, setRefundFieldErrors] = useState({});
   const [invoiceBusy, setInvoiceBusy] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [payMethod, setPayMethod] = useState('cash');
@@ -69,16 +70,36 @@ export default function SaleDetails() {
     setRefundReason('');
     setRefundKey(newIdempotencyKey());
     setRefundError('');
+    setRefundFieldErrors({});
     setRefundOpen(true);
   };
 
   const submitRefund = async () => {
+    setRefundError('');
     if (!sale || !refundPaymentId) {
       setRefundError('Choose an original payment to refund.');
       return;
     }
+    const amountCents = toCents(refundAmount);
+    const selectedPayment = sale.payments.find((payment) => String(payment.id) === refundPaymentId);
+    const fieldErrors = {};
+    if (String(refundAmount).trim() === '') {
+      fieldErrors.amount = ['Enter the refund amount.'];
+    } else if (amountCents === null) {
+      fieldErrors.amount = ['Use a valid amount with up to 2 decimal places.'];
+    } else if (amountCents <= 0) {
+      fieldErrors.amount = ['The refund amount must be greater than zero.'];
+    } else if (selectedPayment && amountCents > (toCents(selectedPayment.amount_applied) ?? 0)) {
+      fieldErrors.amount = [`The refund cannot exceed this payment (${formatPrice(selectedPayment.amount_applied, currency)}).`];
+    }
+    if (!refundReason.trim()) {
+      fieldErrors.reason = ['Enter the reason for the refund.'];
+    }
+    setRefundFieldErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) {
+      return;
+    }
     setRefundBusy(true);
-    setRefundError('');
     try {
       await createRefund(sale.id, {
         idempotency_key: refundKey,
@@ -91,7 +112,9 @@ export default function SaleDetails() {
       setRefundKey(newIdempotencyKey());
       await loadSale();
     } catch (requestError) {
-      setRefundError(parseApiError(requestError).message);
+      const { message, errors } = parseApiError(requestError);
+      setRefundFieldErrors(errors);
+      setRefundError(Object.keys(errors).length > 0 ? '' : message);
     } finally {
       setRefundBusy(false);
     }
@@ -269,12 +292,12 @@ export default function SaleDetails() {
 
       {refundOpen && (
         <ConfirmModal title="Record refund" confirmLabel="Record refund" danger busy={refundBusy} error={refundError} onConfirm={submitRefund} onCancel={() => !refundBusy && setRefundOpen(false)}>
-          <FormField as="select" label="Original payment" name="refund-payment" value={refundPaymentId} onChange={(event) => { setRefundPaymentId(event.target.value); setRefundKey(newIdempotencyKey()); }}>
+          <FormField as="select" label="Original payment" name="refund-payment" value={refundPaymentId} onChange={(event) => { setRefundPaymentId(event.target.value); setRefundFieldErrors((current) => ({ ...current, amount: undefined })); setRefundKey(newIdempotencyKey()); }}>
             <option value="">Select a payment</option>
             {sale.payments.map((payment) => <option key={payment.id} value={payment.id}>#{payment.id} · {payment.payment_method} · {formatPrice(payment.amount_applied, currency)}</option>)}
           </FormField>
-          <FormField label="Refund amount" name="refund-amount" type="number" min="0.01" step="0.01" value={refundAmount} onChange={(event) => { setRefundAmount(event.target.value); setRefundKey(newIdempotencyKey()); }} required />
-          <FormField as="textarea" label="Reason" name="refund-reason" value={refundReason} onChange={(event) => { setRefundReason(event.target.value); setRefundKey(newIdempotencyKey()); }} rows="3" required />
+          <FormField label="Refund amount" name="amount" type="number" min="0.01" step="0.01" value={refundAmount} errors={refundFieldErrors} onChange={(event) => { setRefundAmount(event.target.value); setRefundFieldErrors((current) => ({ ...current, amount: undefined })); setRefundKey(newIdempotencyKey()); }} required />
+          <FormField as="textarea" label="Reason" name="reason" value={refundReason} errors={refundFieldErrors} onChange={(event) => { setRefundReason(event.target.value); setRefundFieldErrors((current) => ({ ...current, reason: undefined })); setRefundKey(newIdempotencyKey()); }} rows="3" required />
         </ConfirmModal>
       )}
     </div>

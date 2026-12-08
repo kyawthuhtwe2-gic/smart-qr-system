@@ -24,6 +24,6 @@ export function paymentStatusLabel(status) {
 export function statusClass(status) {
   if (status === 'paid' || status === 'completed') return 'text-bg-success';
   if (status === 'partially_paid') return 'text-bg-warning';
-  if (status === 'cancelled' || status === 'unpaid') return 'text-bg-secondary';
+  if (status === 'unpaid') return 'text-bg-secondary';
   return 'text-bg-light';
 }

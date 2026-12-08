@@ -159,7 +159,6 @@ class ReportExportService
                 'columns' => $this->columns([
                     'period' => ['Period', 'text'],
                     'completed_sales' => ['Completed sales', 'number'],
-                    'cancelled_sales' => ['Cancelled sales', 'number'],
                     'gross_sales' => ['Gross sales ('.$shop->currency.')', 'number'],
                     'total_discounts' => ['Discounts ('.$shop->currency.')', 'number'],
                     'tax_collected' => ['Tax collected ('.$shop->currency.')', 'number'],
@@ -207,7 +206,6 @@ class ReportExportService
                     'status' => ['Status', 'text'],
                     'payment_status' => ['Payment status', 'text'],
                     'completed_at' => ['Completed at', 'text'],
-                    'cancelled_at' => ['Cancelled at', 'text'],
                     'customer_name' => ['Customer', 'text'],
                     'subtotal' => ['Subtotal ('.$shop->currency.')', 'number'],
                     'discount_amount' => ['Discount ('.$shop->currency.')', 'number'],
@@ -354,7 +352,6 @@ class ReportExportService
         if (in_array($report, ['daily', 'weekly', 'monthly'], true)) {
             return [
                 $countTotal('Completed sales', 'completed_sales'),
-                $countTotal('Cancelled sales', 'cancelled_sales'),
                 $moneyTotal('Gross sales', 'gross_sales'),
                 $moneyTotal('Discounts', 'total_discounts'),
                 $moneyTotal('Tax collected', 'tax_collected'),

@@ -33,10 +33,6 @@ class PaymentService
                     return $this->existingPaymentResult($existing, $sale, $data);
                 }
 
-                if ($sale->status !== Sale::STATUS_COMPLETED) {
-                    throw new ConflictHttpException('Payments cannot be added to a cancelled sale.');
-                }
-
                 $paid = '0.00';
                 foreach ($sale->payments()->get(['amount_applied']) as $payment) {
                     $paid = Money::add($paid, (string) $payment->amount_applied);
