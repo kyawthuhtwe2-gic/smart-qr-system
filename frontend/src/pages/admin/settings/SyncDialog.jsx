@@ -10,7 +10,7 @@ const STEPS = [
 ];
 
 /** Runs the sync steps one after another and shows overall progress as a horizontal bar. */
-export default function SyncDialog({ onClose }) {
+export default function SyncDialog({ onClose, title = 'Sync database', successMessage = 'Sync complete' }) {
   const [done, setDone] = useState(0); // finished steps
   const [error, setError] = useState('');
   const [result, setResult] = useState({});
@@ -52,12 +52,12 @@ export default function SyncDialog({ onClose }) {
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-header">
-              <h2 className="modal-title h5" id="sync-title">Sync database</h2>
+              <h2 className="modal-title h5" id="sync-title">{title}</h2>
               <button type="button" className="btn-close" aria-label="Close" onClick={onClose} disabled={running} />
             </div>
             <div className="modal-body">
               <div className="d-flex justify-content-between small mb-1">
-                <span>{finished ? 'Sync complete' : error ? 'Sync stopped' : 'Syncing…'}</span>
+                <span>{finished ? successMessage : error ? 'Sync stopped' : 'Syncing…'}</span>
                 <strong>{percent}%</strong>
               </div>
               <div className="progress mb-3" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" style={{ height: 12 }}>

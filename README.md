@@ -140,9 +140,11 @@ CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=choose_a_strong_password
+PRODUCT_KEY=your_double_gold_product_key
 ```
 
 `ADMIN_PASSWORD` is required. If blank, the seeder does not create the admin. An existing admin is never changed.
+`PRODUCT_KEY` is a server-only key used to activate Double Gold from Settings > Package. Keep it secret; do not add it to frontend environment variables.
 
 **`frontend/.env`**
 
@@ -161,9 +163,7 @@ VITE_SUPPLIERS_PAGE_SIZE=10
 VITE_WAREHOUSE_PAGE_SIZE=10
 ```
 
-**Root `.env`** (Docker only): holds `DB_PASSWORD`, same value as in `backend/.env`. `dockerwithrun.bat` creates it from `backend/.env` when missing.
-It may also contain `VITE_SHOP_PACKAGE_KEY=double_gold` to set the frontend's
-Docker-build fallback. The API's saved shop package always takes precedence.
+**Root `.env`** (Docker only): holds `DB_PASSWORD`, same value as in `backend/.env`. `dockerwithrun.bat` creates it from `backend/.env` when missing. The package is loaded from the API; no package-selection frontend variable is needed.
 
 ## Business card
 

@@ -26,6 +26,8 @@ Settings:
 |---|---|---|
 | GET, PUT | `/settings/shop` | Read and update Settings |
 | GET | `/settings/shop/logo` | Streams the logo file through the API with CORS headers. Used by the frontend business card export. Returns 404 when no logo exists. |
+| GET | `/settings/package` | Read the active shop package and its features |
+| POST | `/settings/package/activate` | Activate Double Gold using the server-configured product key |
 
 The full route list is in the root README, or run `php artisan route:list`.
 
@@ -33,6 +35,11 @@ Double Gold reporting endpoints are under `/reports` and require both an admin
 user and a shop package that enables reports. They provide date-filtered
 financial, sales, product, category, cash, invoice, and refund data, with PDF
 and Excel downloads from `/reports/export`.
+
+Set `PRODUCT_KEY` in `backend/.env` to the product key that admins can enter
+under Settings > Package. The key is validated server-side and is never sent
+from the server to the frontend or stored in the database; the submitted key
+is used only for comparison.
 
 ## Structure
 

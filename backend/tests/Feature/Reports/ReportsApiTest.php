@@ -22,16 +22,16 @@ class ReportsApiTest extends TestCase
     {
         parent::setUp();
 
-        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
         $this->shop = Shop::factory()->create([
             'currency' => 'USD',
+            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
         ]);
         Sanctum::actingAs(User::factory()->create());
     }
 
     public function test_gold_package_is_denied_reports_without_affecting_gold_features(): void
     {
-        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
 
         $this->getJson('/api/v1/reports/dashboard')->assertForbidden()
             ->assertJsonPath('success', false);

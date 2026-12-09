@@ -17,18 +17,19 @@ class WarehouseApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Shop $shop;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
-        Shop::factory()->create();
+        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
         Sanctum::actingAs(User::factory()->create());
     }
 
     public function test_gold_package_is_denied_supplier_and_warehouse_routes(): void
     {
-        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
 
         $this->getJson('/api/v1/suppliers')->assertForbidden();
         $this->getJson('/api/v1/warehouse/stock')->assertForbidden();
@@ -85,7 +86,7 @@ class WarehouseApiTest extends TestCase
             ->assertJsonPath('summary.total_cost', '10.00')
             ->assertJsonPath('data.0.supplier_name', 'Fresh Foods');
 
-        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
         $this->getJson('/api/v1/reports/stock')->assertForbidden();
     }
 
@@ -133,7 +134,7 @@ class WarehouseApiTest extends TestCase
         $this->assertFalse($empty->fresh()->is_available);
         $this->getJson('/api/v1/settings/sync/summary')->assertOk()->assertJsonPath('data.out_of_stock', 1);
 
-        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
         $this->assertNotContains('warehouse', $this->getJson('/api/v1/settings/package')->assertOk()->json('data.features'));
         $this->postJson('/api/v1/settings/sync/availability')->assertForbidden();
     }

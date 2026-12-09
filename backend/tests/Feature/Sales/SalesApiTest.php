@@ -28,19 +28,20 @@ class SalesApiTest extends TestCase
         config(['services.image_driver' => 'local']);
         Storage::fake('public');
         Storage::fake('local');
-        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD, 'shop.tax_rate' => '7.5']);
+        config(['shop.tax_rate' => '7.5']);
         $this->shop = Shop::factory()->create([
             'name' => 'Original Shop',
             'address' => '10 Original Street',
             'phone' => '555-0100',
             'currency' => 'USD',
+            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
         ]);
         Sanctum::actingAs(User::factory()->create());
     }
 
     public function test_gold_is_denied_double_gold_routes_but_retains_gold_access(): void
     {
-        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
 
         $this->getJson('/api/v1/sales')->assertForbidden()
             ->assertJsonPath('success', false);

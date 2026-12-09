@@ -15,7 +15,7 @@ class EnsurePackageFeature
     {
         $shop = CurrentShop::get();
 
-        if (! $request->user()?->isAdmin() || ! $shop || ! PackageFeatures::allows((string) config('shop.default_package'), $feature)) {
+        if (! $request->user()?->isAdmin() || ! $shop || ! PackageFeatures::allows((string) $shop->package_key, $feature)) {
             return ApiResponse::error('This feature is not available for the current package.', 403, [
                 'feature' => [$feature],
             ]);

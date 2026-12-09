@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CircleCheck, Lock, RefreshCw } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
-import { getPackage } from '../../../api/settings';
+import { activatePackage, getPackage } from '../../../api/settings';
 import Alert from '../../../components/common/Alert';
+import FormDialog from '../../../components/common/FormDialog';
+import FormField from '../../../components/forms/FormField';
+import { notifyPackageUpdated } from '../../../hooks/useBranding';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import SyncDialog from './SyncDialog';
 
@@ -30,6 +33,11 @@ export default function PackageTab() {
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const [syncOpen, setSyncOpen] = useState(false);
+  const [activationOpen, setActivationOpen] = useState(false);
+  const [productKey, setProductKey] = useState('');
+  const [activating, setActivating] = useState(false);
+  const [activationError, setActivationError] = useState('');
+  const [activationErrors, setActivationErrors] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -49,6 +57,27 @@ export default function PackageTab() {
   }
 
   const canSync = info.features.includes('sync');
+
+  const submitActivation = async (event) => {
+    event.preventDefault();
+    setActivating(true);
+    setActivationError('');
+    setActivationErrors({});
+    try {
+      const activated = await activatePackage(productKey);
+      setInfo(activated);
+      notifyPackageUpdated(activated.package);
+      setActivationOpen(false);
+      setProductKey('');
+      setSyncOpen(true);
+    } catch (requestError) {
+      const parsed = parseApiError(requestError);
+      setActivationError(parsed.message);
+      setActivationErrors(parsed.errors);
+    } finally {
+      setActivating(false);
+    }
+  };
 
   return (
     <div style={{ maxWidth: 900 }}>
@@ -84,13 +113,50 @@ export default function PackageTab() {
                       Sync
                     </button>
                   )}
+                  {key === 'double_gold' && info.package === 'gold' && (
+                    <button type="button" className="btn btn-primary mt-auto align-self-start" onClick={() => setActivationOpen(true)}>
+                      Upgrade to Double Gold
+                    </button>
+                  )}
                 </div>
               </section>
             </div>
           );
         })}
       </div>
-      {syncOpen && <SyncDialog onClose={() => setSyncOpen(false)} />}
+      {activationOpen && (
+        <FormDialog
+          title="Upgrade to Double Gold"
+          submitLabel="OK"
+          submitting={activating}
+          onSubmit={submitActivation}
+          onClose={() => !activating && setActivationOpen(false)}
+        >
+          <p>Enter your product key to activate Double Gold. The key is checked securely by the server.</p>
+          {activationError && <Alert>{activationError}</Alert>}
+          <FormField
+            label="Product key"
+            name="product_key"
+            type="password"
+            autoComplete="off"
+            value={productKey}
+            errors={activationErrors}
+            onChange={(event) => {
+              setProductKey(event.target.value);
+              setActivationError('');
+              setActivationErrors({});
+            }}
+            required
+          />
+        </FormDialog>
+      )}
+      {syncOpen && (
+        <SyncDialog
+          title="Double Gold activated"
+          successMessage="Double Gold is active and synced"
+          onClose={() => setSyncOpen(false)}
+        />
+      )}
     </div>
   );
 }

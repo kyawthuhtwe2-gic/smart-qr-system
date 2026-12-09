@@ -7,7 +7,7 @@ const BRANDING_EVENT = 'branding:updated';
 const toBranding = (shop) => ({
   name: shop.name,
   logoUrl: shop.logo_url || '',
-  packageKey: resolvePackageKey(undefined, import.meta.env.VITE_SHOP_PACKAGE_KEY),
+  packageKey: resolvePackageKey(shop.package_key),
   loaded: true,
 });
 
@@ -16,6 +16,12 @@ export function notifyBrandingUpdated(shop) {
   if (shop) {
     window.dispatchEvent(new CustomEvent(BRANDING_EVENT, { detail: toBranding(shop) }));
   }
+}
+
+export function notifyPackageUpdated(packageKey) {
+  window.dispatchEvent(new CustomEvent(BRANDING_EVENT, {
+    detail: { packageKey: resolvePackageKey(packageKey) },
+  }));
 }
 
 /** Shop name + logo for the admin shell. Falls back to the product name. */
@@ -34,7 +40,7 @@ export default function useBranding() {
       })
       .catch(() => active && setBranding((current) => ({ ...current, loaded: true })));
 
-    const onUpdated = (e) => active && setBranding(e.detail);
+    const onUpdated = (e) => active && setBranding((current) => ({ ...current, ...e.detail }));
     window.addEventListener(BRANDING_EVENT, onUpdated);
 
     return () => {

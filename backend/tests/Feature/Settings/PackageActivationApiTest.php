@@ -1,0 +1,55 @@
+<?php
+
+namespace Tests\Feature\Settings;
+
+use App\Models\Shop;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class PackageActivationApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['shop.product_key' => 'DG-TEST-KEY']);
+        Shop::factory()->create(['package_key' => Shop::PACKAGE_GOLD]);
+        Sanctum::actingAs(User::factory()->create());
+    }
+
+    public function test_invalid_product_key_does_not_change_package(): void
+    {
+        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'wrong-key'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['product_key']);
+
+        $this->assertSame(Shop::PACKAGE_GOLD, Shop::current()->package_key);
+    }
+
+    public function test_valid_product_key_activates_double_gold(): void
+    {
+        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'DG-TEST-KEY'])
+            ->assertOk()
+            ->assertJsonPath('data.package', Shop::PACKAGE_DOUBLE_GOLD)
+            ->assertJsonFragment(['warehouse']);
+
+        $this->assertSame(Shop::PACKAGE_DOUBLE_GOLD, Shop::current()->package_key);
+        $this->getJson('/api/v1/settings/package')->assertJsonPath('data.package', Shop::PACKAGE_DOUBLE_GOLD);
+        $this->postJson('/api/v1/settings/sync/availability')->assertOk();
+    }
+
+    public function test_activation_fails_when_server_product_key_is_not_configured(): void
+    {
+        config(['shop.product_key' => '']);
+
+        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'DG-TEST-KEY'])
+            ->assertStatus(503)
+            ->assertJsonPath('success', false);
+
+        $this->assertSame(Shop::PACKAGE_GOLD, Shop::current()->package_key);
+    }
+}

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\ActivatePackageRequest;
 use App\Models\Item;
 use App\Models\Purchase;
 use App\Models\Shop;
 use App\Models\Supplier;
 use App\Services\StockService;
 use App\Support\ApiResponse;
+use App\Support\CurrentShop;
 use App\Support\PackageFeatures;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Artisan;
@@ -22,16 +24,37 @@ class PackageSyncController extends Controller
      */
     public function package(): JsonResponse
     {
-        $package = (string) config('shop.default_package');
+        $package = CurrentShop::packageKey();
 
-        return ApiResponse::success([
-            'package' => $package,
-            'features' => PackageFeatures::forPackage($package),
-            'packages' => [
-                'gold' => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
-                'double_gold' => PackageFeatures::forPackage(Shop::PACKAGE_DOUBLE_GOLD),
-            ],
-        ], 'Package retrieved successfully');
+        return ApiResponse::success($this->packageData($package), 'Package retrieved successfully');
+    }
+
+    /**
+     * Activate Double Gold using the product key configured on the server.
+     */
+    public function activate(ActivatePackageRequest $request): JsonResponse
+    {
+        $shop = CurrentShop::require();
+        $expectedKey = trim((string) config('shop.product_key'));
+
+        if ($expectedKey === '') {
+            return ApiResponse::error('Package activation is not configured on this server.', 503);
+        }
+
+        if (! hash_equals($expectedKey, (string) $request->validated('product_key'))) {
+            return ApiResponse::error('The product key is invalid.', 422, [
+                'product_key' => ['The product key is invalid.'],
+            ]);
+        }
+
+        if ($shop->package_key !== Shop::PACKAGE_DOUBLE_GOLD) {
+            $shop->forceFill(['package_key' => Shop::PACKAGE_DOUBLE_GOLD])->save();
+        }
+
+        return ApiResponse::success(
+            $this->packageData((string) $shop->package_key),
+            'Double Gold package activated successfully',
+        );
     }
 
     /**
@@ -63,5 +86,20 @@ class PackageSyncController extends Controller
             'suppliers' => Supplier::query()->count(),
             'purchases' => Purchase::query()->count(),
         ], 'Database summary retrieved');
+    }
+
+    /**
+     * @return array{package: string, features: list<string>, packages: array<string, list<string>>}
+     */
+    private function packageData(string $package): array
+    {
+        return [
+            'package' => $package,
+            'features' => PackageFeatures::forPackage($package),
+            'packages' => [
+                Shop::PACKAGE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
+                Shop::PACKAGE_DOUBLE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_DOUBLE_GOLD),
+            ],
+        ];
     }
 }

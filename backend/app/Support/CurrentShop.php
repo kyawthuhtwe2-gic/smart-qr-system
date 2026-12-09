@@ -15,4 +15,9 @@ class CurrentShop
     {
         return Shop::query()->firstOrFail();
     }
+
+    public static function packageKey(): string
+    {
+        return (string) (static::get()?->package_key ?? Shop::PACKAGE_GOLD);
+    }
 }

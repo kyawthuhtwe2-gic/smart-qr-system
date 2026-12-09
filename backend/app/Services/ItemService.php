@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Item;
+use App\Support\CurrentShop;
 use App\Support\PackageFeatures;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
@@ -125,7 +126,7 @@ class ItemService
      */
     private function applyStockRule(array $data, int $stock): array
     {
-        if ($stock <= 0 && PackageFeatures::allows((string) config('shop.default_package'), 'warehouse')) {
+        if ($stock <= 0 && PackageFeatures::allows(CurrentShop::packageKey(), 'warehouse')) {
             $data['is_available'] = false;
         }
 

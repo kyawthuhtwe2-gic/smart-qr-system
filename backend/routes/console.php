@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Shop;
 use App\Services\StockService;
 use App\Support\PackageFeatures;
 use Illuminate\Foundation\Inspiring;
@@ -10,7 +11,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('stock:sync-availability', function () {
-    if (! PackageFeatures::allows((string) config('shop.default_package'), 'warehouse')) {
+    if (! PackageFeatures::allows((string) (Shop::current()?->package_key ?? Shop::PACKAGE_GOLD), 'warehouse')) {
         $this->error('Warehouse is only available on the double_gold package.');
 
         return 1;

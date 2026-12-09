@@ -1,6 +1,6 @@
 const PACKAGE_KEYS = ['gold', 'double_gold'];
 
-export function resolvePackageKey(serverPackageKey, configuredPackageKey) {
+export function resolvePackageKey(serverPackageKey) {
   if (PACKAGE_KEYS.includes(serverPackageKey)) {
     return serverPackageKey;
   }
@@ -9,5 +9,5 @@ export function resolvePackageKey(serverPackageKey, configuredPackageKey) {
     return null;
   }
 
-  return PACKAGE_KEYS.includes(configuredPackageKey) ? configuredPackageKey : 'gold';
+  return 'gold';
 }
