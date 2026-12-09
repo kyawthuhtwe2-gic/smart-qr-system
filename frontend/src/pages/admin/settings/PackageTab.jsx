@@ -29,19 +29,13 @@ const FEATURES = [
 
 export default function PackageTab() {
   const [info, setInfo] = useState(null);
-  const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
   const [syncOpen, setSyncOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
     getPackage()
-      .then((data) => {
-        if (active) {
-          setInfo(data);
-          setSelected(data.package); // my package is selected by default
-        }
-      })
+      .then((data) => active && setInfo(data))
       .catch((err) => active && setError(parseApiError(err).message));
     return () => {
       active = false;
@@ -55,66 +49,47 @@ export default function PackageTab() {
     return <LoadingBlock />;
   }
 
-  const included = new Set(info.packages[selected] || []);
   const canSync = info.features.includes('sync');
-  const viewing = PACKAGES.find((p) => p.key === selected);
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <div className="row g-3 mb-3" role="radiogroup" aria-label="Packages">
+    <div style={{ maxWidth: 900 }}>
+      <div className="row g-3">
         {PACKAGES.map(({ key, label, blurb }) => {
-          const active = selected === key;
           const mine = info.package === key;
+          const included = new Set(info.packages[key] || []);
           return (
-            <div className="col-12 col-sm-6" key={key}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={active}
-                className={`card w-100 text-start h-100 ${active ? 'border-primary' : ''}`}
-                style={active ? { boxShadow: '0 0 0 1px var(--bs-primary)' } : undefined}
-                onClick={() => setSelected(key)}
-              >
-                <span className="card-body">
-                  <span className="d-flex justify-content-between align-items-center gap-2 mb-1">
-                    <span className="h5 mb-0">{label}</span>
+            <div className="col-12 col-md-6" key={key}>
+              <section className={`card h-100${mine ? ' border-primary' : ''}`} style={mine ? { boxShadow: '0 0 0 1px var(--bs-primary)' } : undefined} aria-label={`${label} package`}>
+                <div className="card-body d-flex flex-column">
+                  <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <h2 className="h5 mb-0">{label}</h2>
                     {mine && <span className="badge text-bg-primary">My package</span>}
-                  </span>
-                  <span className="small text-secondary d-block">{blurb}</span>
-                </span>
-              </button>
+                  </div>
+                  <p className="small text-secondary">{blurb}</p>
+
+                  <ul className="list-unstyled mb-3">
+                    {FEATURES.map(({ key: featureKey, label: featureLabel }) => {
+                      const on = included.has(featureKey);
+                      return (
+                        <li key={featureKey} className={`d-flex align-items-center gap-2 py-1${on ? '' : ' text-secondary'}`}>
+                          {on ? <CircleCheck size={17} className="text-success flex-shrink-0" aria-hidden="true" /> : <Lock size={17} className="flex-shrink-0" aria-hidden="true" />}
+                          <span>{featureLabel}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {mine && canSync && (
+                    <button type="button" className="btn btn-primary btn-ic mt-auto align-self-start" onClick={() => setSyncOpen(true)}>
+                      <RefreshCw size={17} aria-hidden="true" />
+                      Sync
+                    </button>
+                  )}
+                </div>
+              </section>
             </div>
           );
         })}
-      </div>
-
-      <div className="card">
-        <div className="card-body">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <h2 className="h6 text-secondary text-uppercase mb-0">
-              {viewing?.label} features{info.package === selected ? ' (my package)' : ''}
-            </h2>
-            {canSync && info.package === selected && (
-              <button type="button" className="btn btn-primary btn-ic" onClick={() => setSyncOpen(true)}>
-                <RefreshCw size={17} aria-hidden="true" />
-                Sync
-              </button>
-            )}
-          </div>
-
-          <ul className="list-unstyled mb-0">
-            {FEATURES.map(({ key, label }) => {
-              const on = included.has(key);
-              return (
-                <li key={key} className={`d-flex align-items-center gap-2 py-1${on ? '' : ' text-secondary'}`}>
-                  {on ? <CircleCheck size={17} className="text-success" aria-hidden="true" /> : <Lock size={17} aria-hidden="true" />}
-                  <span>{label}</span>
-                  {!on && <span className="small">(not included)</span>}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </div>
       {syncOpen && <SyncDialog onClose={() => setSyncOpen(false)} />}
     </div>
