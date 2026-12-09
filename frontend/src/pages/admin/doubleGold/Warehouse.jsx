@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, PackagePlus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, listStock } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
@@ -14,7 +14,6 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import PurchaseForm from './PurchaseForm';
 import WarehouseTabs from './WarehouseTabs';
 
 const DEFAULT_SORT = 'name:asc';
@@ -34,7 +33,6 @@ export default function Warehouse() {
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [purchaseOpen, setPurchaseOpen] = useState(false);
   const [adjusting, setAdjusting] = useState(null);
   const [adjustChange, setAdjustChange] = useState('');
   const [adjustNote, setAdjustNote] = useState('');
@@ -128,12 +126,6 @@ export default function Warehouse() {
       <PageHeader
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
-        actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
-            <PackagePlus size={17} aria-hidden="true" />
-            Purchase
-          </button>
-        }
       />
       <WarehouseTabs />
 
@@ -209,16 +201,6 @@ export default function Warehouse() {
       </div>
 
       <Pagination meta={result.meta} onPage={setPage} />
-
-      {purchaseOpen && (
-        <PurchaseForm
-          onClose={() => setPurchaseOpen(false)}
-          onSaved={() => {
-            setPurchaseOpen(false);
-            load();
-          }}
-        />
-      )}
 
       {adjusting && (
         <FormDialog

@@ -106,8 +106,8 @@ export default function Suppliers() {
   return (
     <div className="dg-page">
       <PageHeader
-        title="Suppliers"
-        subtitle="Companies you buy stock from."
+        title="Warehouse"
+        subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
