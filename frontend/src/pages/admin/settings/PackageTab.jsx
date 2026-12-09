@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CircleCheck, Lock, RefreshCw } from 'lucide-react';
+import { CircleCheck, Lock } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { activatePackage, getPackage } from '../../../api/settings';
 import Alert from '../../../components/common/Alert';
@@ -56,8 +56,6 @@ export default function PackageTab() {
     return <LoadingBlock />;
   }
 
-  const canSync = info.features.includes('sync');
-
   const submitActivation = async (event) => {
     event.preventDefault();
     setActivating(true);
@@ -107,12 +105,6 @@ export default function PackageTab() {
                     })}
                   </ul>
 
-                  {mine && canSync && (
-                    <button type="button" className="btn btn-primary btn-ic mt-auto align-self-start" onClick={() => setSyncOpen(true)}>
-                      <RefreshCw size={17} aria-hidden="true" />
-                      Sync
-                    </button>
-                  )}
                   {key === 'double_gold' && info.package === 'gold' && (
                     <button type="button" className="btn btn-primary mt-auto align-self-start" onClick={() => setActivationOpen(true)}>
                       Upgrade to Double Gold
