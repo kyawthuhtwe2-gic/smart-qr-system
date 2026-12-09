@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, PackagePlus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, PackagePlus, Plus, SlidersHorizontal, Tags, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, listStock } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
@@ -128,10 +129,16 @@ export default function Warehouse() {
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
-            <PackagePlus size={17} aria-hidden="true" />
-            Purchase
-          </button>
+          <>
+            <Link className="btn btn-outline-secondary btn-ic" to="/admin/suppliers">
+              <Truck size={17} aria-hidden="true" />
+              Suppliers
+            </Link>
+            <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
+              <PackagePlus size={17} aria-hidden="true" />
+              Purchase
+            </button>
+          </>
         }
       />
 
