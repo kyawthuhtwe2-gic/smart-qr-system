@@ -220,33 +220,55 @@ export default function Warehouse() {
       )}
 
       {adjusting && (
-        <ConfirmModal title={(
-          <span className="d-flex justify-content-between align-items-baseline gap-3">
-            <span>{adjusting.name}</span>
-            <span className="fs-6 fw-normal text-secondary text-nowrap">Current stock <strong className="text-body">{adjusting.stock_quantity}</strong> Units</span>
-          </span>
-        )} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
-          <label className="fw-semibold d-block mb-2" htmlFor="quantity_change">Quantity Adjustment</label>
-          <div className="d-flex align-items-center gap-2 mb-3">
+        <ConfirmModal
+          title={(
+            <span className="d-flex justify-content-between align-items-center gap-3">
+              <span>{adjusting.name}</span>
+              <span className="text-end text-nowrap lh-sm">
+                <span className="d-block small fw-normal text-secondary text-uppercase">Current stock</span>
+                <span className="fs-5 fw-bold">{adjusting.stock_quantity}</span> <span className="fs-6 fw-normal text-secondary">Units</span>
+              </span>
+            </span>
+          )}
+          confirmLabel="Save"
+          busy={adjustBusy}
+          error={adjustError}
+          onConfirm={submitAdjust}
+          onCancel={() => !adjustBusy && setAdjusting(null)}
+        >
+          <label className="form-label fw-semibold mb-1" htmlFor="quantity_change">Quantity adjustment</label>
+          <div className="d-flex align-items-center gap-2">
+            <button type="button" className="btn btn-outline-danger d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }} aria-label="Decrease quantity" onClick={() => stepAdjust(-1)}>
+              <Minus size={18} aria-hidden="true" />
+            </button>
             <input
               id="quantity_change"
               name="quantity_change"
               type="number"
               step="1"
-              className={`form-control flex-grow-1${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
+              placeholder="0"
+              className={`form-control text-center flex-grow-1${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
               value={adjustChange}
               onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }}
               required
             />
-            <button type="button" className={`btn btn-sm d-inline-flex align-items-center justify-content-center btn-outline-danger`} style={{ width: 40, height: 40 }} aria-label="Decrease quantity" onClick={() => stepAdjust(-1)}>
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <button type="button" className={`btn btn-sm d-inline-flex align-items-center justify-content-center btn-outline-success`} style={{ width: 40, height: 40 }} aria-label="Increase quantity" onClick={() => stepAdjust(1)}>
+            <button type="button" className="btn btn-outline-success d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }} aria-label="Increase quantity" onClick={() => stepAdjust(1)}>
               <Plus size={18} aria-hidden="true" />
             </button>
           </div>
-          {adjustErrors.quantity_change && <div className="text-danger small mb-3">{adjustErrors.quantity_change[0]}</div>}
-          <FormField as="textarea" label="Reason" name="note" rows="2" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
+          {adjustErrors.quantity_change ? (
+            <div className="text-danger small mt-1">{adjustErrors.quantity_change[0]}</div>
+          ) : (
+            <div className="small text-secondary mt-1">
+              Use + to add stock, − to remove.
+              {Number.isInteger(Number(adjustChange)) && adjustChange.trim() !== '' && Number(adjustChange) !== 0 && (
+                <> New stock: <strong className="text-body">{adjusting.stock_quantity + Number(adjustChange)}</strong></>
+              )}
+            </div>
+          )}
+          <div className="mt-3">
+            <FormField as="textarea" label="Reason" name="note" rows="2" placeholder="Why is the stock changing?" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
+          </div>
         </ConfirmModal>
       )}
     </div>
