@@ -10,6 +10,15 @@
   align-items: flex-end;
 }
 
+/* Report type and date range first, the free-text search after them. */
+.reports-filters .fb-search {
+  order: 1;
+}
+
+.reports-filters .fb-clear {
+  order: 2;
+}
+
 .reports-filter {
   display: grid;
   min-width: 0;
