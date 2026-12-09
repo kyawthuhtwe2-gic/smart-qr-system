@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
@@ -58,6 +58,8 @@ export default function Sales() {
   const [categoryIds, setCategoryIds] = useState([]);
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [view, setView] = useState(readStoredView);
+  const [onlyUnavailable, setOnlyUnavailable] = useState(false);
+  const [unavailableCount, setUnavailableCount] = useState(0);
   const [productPage, setProductPage] = useState(1);
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
@@ -120,6 +122,7 @@ export default function Sales() {
         sort_dir,
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
         ...(categoryIds.length ? { category_ids: categoryIds } : {}),
+        ...(onlyUnavailable ? { is_available: 0 } : {}),
       });
       if (requestId !== productRequestId.current) {
         return;
@@ -127,6 +130,9 @@ export default function Sales() {
       setProducts(itemResult.data);
       setProductMeta(itemResult.meta);
       setProductsLoaded(true);
+      listItems({ page: 1, per_page: 1, is_available: 0 })
+        .then((result) => setUnavailableCount(result.meta?.total ?? 0))
+        .catch(() => {});
     } catch (requestError) {
       if (requestId === productRequestId.current) {
         setError(parseApiError(requestError).message);
@@ -136,7 +142,7 @@ export default function Sales() {
         setLoading(false);
       }
     }
-  }, [categoryIds, debouncedSearch, productPage, sort]);
+  }, [categoryIds, debouncedSearch, productPage, sort, onlyUnavailable]);
 
   useEffect(() => {
     loadCategories();
@@ -517,6 +523,17 @@ export default function Sales() {
                 <List size={18} aria-hidden="true" />
               </button>
             </div>
+            <button
+              type="button"
+              className={`btn btn-ic fb-trigger dg-unavailable-toggle ${onlyUnavailable ? 'btn-primary' : 'btn-outline-secondary'}`}
+              aria-pressed={onlyUnavailable}
+              aria-label={`Unavailable items: ${unavailableCount}`}
+              title={onlyUnavailable ? 'Showing unavailable items only. Click to show all.' : 'Show unavailable items only'}
+              onClick={() => { setOnlyUnavailable((value) => !value); setProductPage(1); }}
+            >
+              <Bell size={18} aria-hidden="true" />
+              {unavailableCount > 0 && <span className="dg-unavailable-badge">{unavailableCount > 99 ? '99+' : unavailableCount}</span>}
+            </button>
             {compactLayout && !cartSlot && cartMenu}
           </FilterBar>
           {compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}

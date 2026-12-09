@@ -399,3 +399,26 @@
 .dg-payment-actions .btn:only-child {
   grid-column: 1 / -1;
 }
+
+.dg-unavailable-toggle {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 40px;
+  padding-inline: 0.7rem;
+}
+
+.dg-unavailable-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bs-danger, #dc3545);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
