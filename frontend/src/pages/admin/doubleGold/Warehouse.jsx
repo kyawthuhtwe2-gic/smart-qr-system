@@ -216,14 +216,22 @@ export default function Warehouse() {
 
       {adjusting && (
         <ConfirmModal title={`${adjusting.name}`} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
-          <div className="row g-3 mx-0 align-items-start">
-            <div className="col-6 ps-0">
-              <span className="form-label d-block">Current stock</span>
-              <strong>{adjusting.stock_quantity}</strong>
-            </div>
+          <p className="mb-2">Current stock: <strong>{adjusting.stock_quantity}</strong></p>
+          <div className="row g-2 mx-0 mb-3 align-items-center">
+            <label className="col-6 ps-0 col-form-label" htmlFor="quantity_change">Change (+ add, − remove)</label>
             <div className="col-6 pe-0">
-              <FormField label="Change (+ add, − remove)" name="quantity_change" type="number" step="1" value={adjustChange} errors={adjustErrors} onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }} required />
+              <input
+                id="quantity_change"
+                name="quantity_change"
+                type="number"
+                step="1"
+                className={`form-control${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
+                value={adjustChange}
+                onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }}
+                required
+              />
             </div>
+            {adjustErrors.quantity_change && <div className="col-12 px-0 text-danger small">{adjustErrors.quantity_change[0]}</div>}
           </div>
           <FormField as="textarea" label="Reason" name="note" rows="2" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
         </ConfirmModal>
