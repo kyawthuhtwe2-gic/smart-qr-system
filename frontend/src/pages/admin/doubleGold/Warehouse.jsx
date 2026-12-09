@@ -215,9 +215,16 @@ export default function Warehouse() {
       )}
 
       {adjusting && (
-        <ConfirmModal title={`Adjust stock: ${adjusting.name}`} confirmLabel="Save adjustment" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
-          <p className="mb-2">Current stock: <strong>{adjusting.stock_quantity}</strong></p>
-          <FormField label="Change (+ add, − remove)" name="quantity_change" type="number" step="1" value={adjustChange} errors={adjustErrors} onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }} required />
+        <ConfirmModal title={`${adjusting.name}`} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
+          <div className="row g-3 mx-0 align-items-start">
+            <div className="col-6 ps-0">
+              <span className="form-label d-block">Current stock</span>
+              <strong>{adjusting.stock_quantity}</strong>
+            </div>
+            <div className="col-6 pe-0">
+              <FormField label="Change (+ add, − remove)" name="quantity_change" type="number" step="1" value={adjustChange} errors={adjustErrors} onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }} required />
+            </div>
+          </div>
           <FormField as="textarea" label="Reason" name="note" rows="2" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
         </ConfirmModal>
       )}

@@ -23,7 +23,12 @@ const REPORT_OPTIONS = [
   ['cash', 'Cash summary'],
   ['invoices', 'Invoice status'],
   ['refunds', 'Refund history'],
+  ['stock', 'Stock levels'],
+  ['purchases', 'Supplier purchases'],
 ];
+
+const NO_EXPORT = ['dashboard', 'stock', 'purchases'];
+const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased'];
 
 const DEFAULT_PERIODS = {
   dashboard: 'today',
@@ -126,6 +131,20 @@ const COLUMNS = {
     ['processed_by_name', 'Processed by'],
     ['refunded_at', 'Refunded at'],
     ['status', 'Status'],
+  ],
+  stock: [
+    ['item_name', 'Item'],
+    ['category_name', 'Category'],
+    ['stock_quantity', 'In stock'],
+    ['status', 'Status'],
+  ],
+  purchases: [
+    ['id', 'Purchase #'],
+    ['purchased_on', 'Date'],
+    ['supplier_name', 'Supplier'],
+    ['reference', 'Reference'],
+    ['units', 'Units'],
+    ['total_cost', 'Total cost'],
   ],
   invoices: [
     ['invoice_number', 'Invoice #'],
@@ -313,13 +332,13 @@ export default function Reports() {
     },
   ];
 
-  if (['sales', 'refunds', 'invoices'].includes(report)) {
+  if (['sales', 'refunds', 'invoices', 'stock', 'purchases'].includes(report)) {
     reportFilters.push({
       key: 'search',
       label: 'Search',
       type: 'text',
       pinned: true,
-      placeholder: 'Sale, customer or refund',
+      placeholder: 'Sale, customer, item or supplier',
     });
   }
   return (
@@ -327,7 +346,7 @@ export default function Reports() {
       <PageHeader
         title="Reports"
         subtitle="View sales, periods, products, categories, cash, invoices and refunds in one place."
-        actions={report !== 'dashboard' && (
+        actions={!NO_EXPORT.includes(report) && (
           <>
             <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
               <FileSpreadsheet size={17} aria-hidden="true" /> {exporting === 'xlsx' ? 'Preparing…' : 'Excel'}
@@ -391,7 +410,7 @@ export default function Reports() {
         <>
           {summary && (
             <section className="reports-summary" aria-label="Report summary">
-              {(report === 'dashboard' ? DASHBOARD_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), key.includes('sales') || key.endsWith('_invoices') ? 'count' : 'money']))
+              {(report === 'dashboard' ? DASHBOARD_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), key.includes('sales') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money']))
                 .map(([key, label, kind]) => (
                   <article className="card reports-stat" key={key}>
                     <span>{label}</span>
@@ -584,7 +603,7 @@ export default function Reports() {
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
                             {key === 'id' && report === 'sales'
                               ? <Link to={`/admin/sales_history/${row.id}`}>#{row.id}</Link>
-                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount'].includes(key)
+                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>

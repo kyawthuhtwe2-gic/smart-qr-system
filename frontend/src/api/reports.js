@@ -11,6 +11,8 @@ const REPORT_PATHS = {
   cash: 'cash',
   invoices: 'invoices',
   refunds: 'refunds',
+  stock: 'stock',
+  purchases: 'purchases',
 };
 
 export function getReport(report, params, signal) {

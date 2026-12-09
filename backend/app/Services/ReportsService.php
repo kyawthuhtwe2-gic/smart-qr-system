@@ -192,6 +192,82 @@ class ReportsService
     }
 
     /**
+     * Current stock levels (not date-ranged).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, int>, filters: array<string, mixed>}
+     */
+    public function stock(Shop $shop, array $filters): array
+    {
+        $base = DB::table('items')->whereNull('items.deleted_at');
+        $summary = (clone $base)
+            ->selectRaw('COUNT(*) as items, COALESCE(SUM(stock_quantity), 0) as units, COALESCE(SUM(CASE WHEN stock_quantity <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock')
+            ->first();
+
+        $query = (clone $base)
+            ->leftJoin('categories', 'categories.id', '=', 'items.category_id')
+            ->select('items.id', 'items.name as item_name', 'categories.name as category_name', 'items.stock_quantity')
+            ->orderBy('items.stock_quantity')
+            ->orderBy('items.name');
+
+        if (filled($filters['search'] ?? null)) {
+            $query->where('items.name', 'like', '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%');
+        }
+
+        return [
+            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'summary' => [
+                'total_items' => (int) $summary->items,
+                'units_in_stock' => (int) $summary->units,
+                'out_of_stock_items' => (int) $summary->out_of_stock,
+            ],
+            'filters' => [],
+        ];
+    }
+
+    /**
+     * Supplier purchases within the date range.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, mixed>, filters: array<string, mixed>}
+     */
+    public function purchases(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $base = DB::table('purchases')
+            ->whereBetween('purchases.purchased_at', [$range['start']->toDateString(), $range['end']->toDateString()]);
+
+        $totals = (clone $base)
+            ->selectRaw('COUNT(*) as purchases, COALESCE(SUM(total_cost), 0) as total_cost')
+            ->first();
+        $units = (clone $base)
+            ->join('purchase_items', 'purchase_items.purchase_id', '=', 'purchases.id')
+            ->sum('purchase_items.quantity');
+
+        $query = (clone $base)
+            ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')
+            ->select('purchases.id', 'purchases.purchased_at', 'purchases.reference', 'purchases.total_cost', 'suppliers.name as supplier_name')
+            ->selectRaw('(SELECT COALESCE(SUM(quantity), 0) FROM purchase_items WHERE purchase_items.purchase_id = purchases.id) as units')
+            ->orderByDesc('purchases.purchased_at')
+            ->orderByDesc('purchases.id');
+
+        if (filled($filters['search'] ?? null)) {
+            $search = '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%';
+            $query->where(fn ($q) => $q->where('suppliers.name', 'like', $search)->orWhere('purchases.reference', 'like', $search));
+        }
+
+        return [
+            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'summary' => [
+                'purchase_count' => (int) $totals->purchases,
+                'units_purchased' => (int) $units,
+                'total_cost' => $this->money($totals->total_cost),
+            ],
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @return array{paginator: LengthAwarePaginator<int, Refund>, filters: array<string, mixed>}
      */

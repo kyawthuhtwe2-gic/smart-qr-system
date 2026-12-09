@@ -8,8 +8,10 @@ use App\Http\Requests\Reports\ReportFiltersRequest;
 use App\Http\Resources\Reports\ReportCategoryResource;
 use App\Http\Resources\Reports\ReportInvoiceResource;
 use App\Http\Resources\Reports\ReportProductResource;
+use App\Http\Resources\Reports\ReportPurchaseResource;
 use App\Http\Resources\Reports\ReportRefundResource;
 use App\Http\Resources\Reports\ReportSaleResource;
+use App\Http\Resources\Reports\ReportStockResource;
 use App\Services\ReportExportService;
 use App\Services\ReportsService;
 use App\Support\ApiResponse;
@@ -113,6 +115,20 @@ class ReportsController extends Controller
             ReportRefundResource::class,
             'Refund report retrieved successfully',
         );
+    }
+
+    public function stock(ReportFiltersRequest $request): JsonResponse
+    {
+        $result = $this->reports->stock(CurrentShop::require(), $request->validated());
+
+        return $this->paginatedWithSummary($request, $result['paginator'], ReportStockResource::class, $result['summary'], $result['filters'], 'Stock report retrieved successfully');
+    }
+
+    public function purchases(ReportFiltersRequest $request): JsonResponse
+    {
+        $result = $this->reports->purchases(CurrentShop::require(), $request->validated());
+
+        return $this->paginatedWithSummary($request, $result['paginator'], ReportPurchaseResource::class, $result['summary'], $result['filters'], 'Purchase report retrieved successfully');
     }
 
     public function invoices(ReportFiltersRequest $request): JsonResponse

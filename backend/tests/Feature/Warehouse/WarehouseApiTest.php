@@ -60,6 +60,34 @@ class WarehouseApiTest extends TestCase
         $this->assertSoftDeleted('suppliers', ['id' => $other->id]);
     }
 
+    public function test_stock_and_purchase_reports(): void
+    {
+        Item::factory()->create(['stock_quantity' => 0]);
+        Item::factory()->create(['stock_quantity' => 7]);
+        $supplier = Supplier::factory()->create(['name' => 'Fresh Foods']);
+        $item = Item::factory()->create(['stock_quantity' => 0]);
+        $this->postJson('/api/v1/warehouse/purchases', [
+            'idempotency_key' => 'report-1',
+            'supplier_id' => $supplier->id,
+            'purchased_at' => now()->toDateString(),
+            'items' => [['item_id' => $item->id, 'quantity' => 4, 'unit_cost' => '2.50']],
+        ])->assertCreated();
+
+        $this->getJson('/api/v1/reports/stock')->assertOk()
+            ->assertJsonPath('summary.total_items', 3)
+            ->assertJsonPath('summary.units_in_stock', 11)
+            ->assertJsonPath('summary.out_of_stock_items', 1);
+
+        $this->getJson('/api/v1/reports/purchases?period=today')->assertOk()
+            ->assertJsonPath('summary.purchase_count', 1)
+            ->assertJsonPath('summary.units_purchased', 4)
+            ->assertJsonPath('summary.total_cost', '10.00')
+            ->assertJsonPath('data.0.supplier_name', 'Fresh Foods');
+
+        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->getJson('/api/v1/reports/stock')->assertForbidden();
+    }
+
     public function test_purchase_adds_stock_and_records_movements(): void
     {
         $supplier = Supplier::factory()->create();
