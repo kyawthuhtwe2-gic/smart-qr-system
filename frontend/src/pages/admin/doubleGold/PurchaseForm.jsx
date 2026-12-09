@@ -134,8 +134,8 @@ export default function PurchaseForm({ onClose, onSaved }) {
 
       <h3 className="h6 mb-2">Items</h3>
       {lines.map((line, index) => (
-        <div className="row g-2 align-items-start mb-2" key={line.key}>
-          <div className="col-12 col-md-5">
+        <div className="d-flex flex-wrap flex-md-nowrap gap-2 align-items-center mb-2" key={line.key}>
+          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
             <select className="form-select" aria-label={`Item ${index + 1}`} value={line.item_id} onChange={(e) => changeLine(line.key, 'item_id', e.target.value)}>
               <option value="">Select an item</option>
               {items.map((item) => (
@@ -145,13 +145,13 @@ export default function PurchaseForm({ onClose, onSaved }) {
               ))}
             </select>
           </div>
-          <div className="col-5 col-md-2">
+          <div style={{ flex: '0 0 96px' }}>
             <input className="form-control" type="number" min="1" step="1" aria-label={`Quantity ${index + 1}`} placeholder="Qty" value={line.quantity} onChange={(e) => changeLine(line.key, 'quantity', e.target.value)} />
           </div>
-          <div className="col-5 col-md-3">
+          <div style={{ flex: '0 1 140px', minWidth: 100 }}>
             <input className="form-control" type="number" min="0" step="0.01" aria-label={`Unit cost ${index + 1}`} placeholder="Unit cost" value={line.unit_cost} onChange={(e) => changeLine(line.key, 'unit_cost', e.target.value)} />
           </div>
-          <div className="col-2 col-md-2 text-end">
+          <div className="flex-shrink-0">
             <button type="button" className="btn btn-outline-danger btn-icon" aria-label={`Remove line ${index + 1}`} disabled={lines.length === 1} onClick={() => { setLines((current) => current.filter((l) => l.key !== line.key)); touch(); }}>
               <Trash2 size={16} aria-hidden="true" />
             </button>
