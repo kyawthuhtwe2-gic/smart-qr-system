@@ -1831,8 +1831,6 @@ body.nav-open {
   min-width: 0;
 }
 
-/* Columns are chosen by viewport width (the sidebar takes 264px from 992px up) so every
-   label, including "Active QR codes", fits on one line. */
 @media (min-width: 576px) {
   .dash-stats {
     grid-template-columns: repeat(2, 1fr);
@@ -1845,10 +1843,37 @@ body.nav-open {
   }
 }
 
-/* Wide screens: 4 equal columns, so 6 cards make a row of 4 and a row of 2 at the same card width. */
-@media (min-width: 1200px) {
+/* Desktop: keep the complete overview on one row, with compact type for longer labels. */
+@media (min-width: 992px) {
   .dash-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .dash-stats-wrap .stat-card .card-body {
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+    min-height: 64px;
+  }
+
+  .dash-stats-wrap .stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .dash-stats-wrap .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dash-stats-wrap .stat-card .stat-label {
+    font-size: 0.68rem;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .dash-stats-wrap .stat-card .stat-value {
+    font-size: 1.25rem;
   }
 }
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ChevronRight, LayoutDashboard, CheckCircle2, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, StarOff, Tags, Package, Zap } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
 import { listCategories } from '../../api/categories';
 import { listItems } from '../../api/items';
@@ -31,12 +31,10 @@ const tableRow = (t) => ({ name: t.table_number, on: t.is_active });
 const STATS = {
   categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/admin/categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
   items: { title: 'Items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Package, to: '/admin/items', fetch: listItems, row: itemRow },
-  available: { title: 'Available items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CheckCircle2, to: '/admin/items', fetch: (p) => listItems({ ...p, is_available: 1 }), row: itemRow },
   unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/admin/items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
   featured: { title: 'Recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
-  notFeatured: { title: 'Not recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: StarOff, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 0 }), row: itemRow },
   tables: { title: 'QR Codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: listTables, row: tableRow },
-  qr: { title: 'Active QR codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
+  inactiveQrCodes: { title: 'Inactive QR codes', nameLabel: 'QR Code', nameWidth: '22%', icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 0 }), row: tableRow },
 };
 
 /** "Quick actions" button that opens a popup list of shortcuts. Closes on outside click, Escape or choosing one. */
@@ -175,22 +173,16 @@ export default function Dashboard() {
                 <StatCard onClick={() => setOpenStat(STATS.items)} label="Items" value={stats.total_items} icon={Package} />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.available)} label="Available" value={stats.available_items} icon={CheckCircle2} tone="success" />
-              </div>
-              <div className="dash-stat">
                 <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
               </div>
               <div className="dash-stat">
                 <StatCard onClick={() => setOpenStat(STATS.featured)} label="Recommended" value={stats.featured_items} icon={Star} tone="warning" />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not recommended" value={stats.not_featured_items} icon={StarOff} />
-              </div>
-              <div className="dash-stat">
                 <StatCard onClick={() => setOpenStat(STATS.tables)} label="QR Codes" value={stats.total_tables} icon={QrCode} />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.qr)} label="Active QR codes" value={stats.active_qr_codes} icon={QrCode} tone="success" />
+                <StatCard onClick={() => setOpenStat(STATS.inactiveQrCodes)} label="Inactive QR codes" value={stats.inactive_qr_codes} icon={QrCode} tone="danger" />
               </div>
             </div>
           </div>

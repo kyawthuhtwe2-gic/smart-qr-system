@@ -37,6 +37,7 @@ class DashboardApiTest extends TestCase
             ->assertJsonPath('data.stats.total_categories', 0)
             ->assertJsonPath('data.stats.total_items', 0)
             ->assertJsonPath('data.stats.total_tables', 0)
+            ->assertJsonPath('data.stats.inactive_qr_codes', 0)
             ->assertJsonCount(0, 'data.recent_menu_updates');
     }
 
@@ -63,6 +64,7 @@ class DashboardApiTest extends TestCase
                 'not_featured_items' => 5,
                 'total_tables' => 3,
                 'active_qr_codes' => 2,
+                'inactive_qr_codes' => 1,
             ])
             ->assertJsonPath('data.shop.name', 'Golden Spoon')
             ->assertJsonPath('data.shop.currency', 'EUR');

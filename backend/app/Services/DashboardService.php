@@ -10,13 +10,15 @@ use Illuminate\Database\Eloquent\Collection;
 class DashboardService
 {
     /**
-     * @return array{total_categories: int, total_items: int, available_items: int, unavailable_items: int, featured_items: int, not_featured_items: int, total_tables: int, active_qr_codes: int}
+     * @return array{total_categories: int, total_items: int, available_items: int, unavailable_items: int, featured_items: int, not_featured_items: int, total_tables: int, active_qr_codes: int, inactive_qr_codes: int}
      */
     public function stats(): array
     {
         $available = Item::query()->available()->count();
         $total = Item::query()->count();
         $featured = Item::query()->where('is_featured', true)->count();
+        $totalTables = ShopTable::query()->count();
+        $activeQrCodes = ShopTable::query()->where('is_active', true)->count();
 
         return [
             'total_categories' => Category::query()->count(),
@@ -25,8 +27,9 @@ class DashboardService
             'unavailable_items' => $total - $available,
             'featured_items' => $featured,
             'not_featured_items' => $total - $featured,
-            'total_tables' => ShopTable::query()->count(),
-            'active_qr_codes' => ShopTable::query()->where('is_active', true)->count(),
+            'total_tables' => $totalTables,
+            'active_qr_codes' => $activeQrCodes,
+            'inactive_qr_codes' => $totalTables - $activeQrCodes,
         ];
     }
 
