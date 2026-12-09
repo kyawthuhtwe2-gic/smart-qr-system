@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Boxes, History, Image as ImageIcon, Minus, PackagePlus, Plus, SlidersHorizontal, Tags, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, PackagePlus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, listStock } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
@@ -16,6 +15,7 @@ import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import PurchaseForm from './PurchaseForm';
+import WarehouseTabs from './WarehouseTabs';
 
 const DEFAULT_SORT = 'name:asc';
 const SORTS = [
@@ -129,22 +129,13 @@ export default function Warehouse() {
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
-          <>
-            <Link className="btn btn-outline-secondary btn-ic" to="/admin/suppliers">
-              <Truck size={17} aria-hidden="true" />
-              Suppliers
-            </Link>
-            <Link className="btn btn-outline-secondary btn-ic" to="/admin/warehouse/purchases">
-              <History size={17} aria-hidden="true" />
-              History
-            </Link>
-            <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
-              <PackagePlus size={17} aria-hidden="true" />
-              Purchase
-            </button>
-          </>
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
+            <PackagePlus size={17} aria-hidden="true" />
+            Purchase
+          </button>
         }
       />
+      <WarehouseTabs />
 
       <FilterBar
         filters={[

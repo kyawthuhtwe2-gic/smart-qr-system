@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowUpDown, Eye, History, Truck } from 'lucide-react';
+import { ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
 import { listPurchases, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import useCurrency from '../../../hooks/useCurrency';
@@ -13,6 +12,8 @@ import IconButton from '../../../components/common/IconButton';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
+import PurchaseForm from './PurchaseForm';
+import WarehouseTabs from './WarehouseTabs';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'purchased_at:desc';
@@ -95,6 +96,7 @@ export default function PurchaseHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
   const debouncedSearch = useDebounce(filters.search);
   const { supplier_id: supplierId, sort } = filters;
 
@@ -133,8 +135,17 @@ export default function PurchaseHistory() {
 
   return (
     <div className="dg-page">
-      <Link className="dg-back-link" to="/admin/warehouse"><ArrowLeft size={16} aria-hidden="true" /> Warehouse</Link>
-      <PageHeader title="Purchase history" subtitle="Every stock purchase recorded from your suppliers." />
+      <PageHeader
+        title="Purchase history"
+        subtitle="Every stock purchase recorded from your suppliers."
+        actions={
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setFormOpen(true)}>
+            <Plus size={17} aria-hidden="true" />
+            Add purchase
+          </button>
+        }
+      />
+      <WarehouseTabs />
 
       <FilterBar
         filters={[
@@ -161,7 +172,7 @@ export default function PurchaseHistory() {
         {loading ? (
           <LoadingBlock />
         ) : result.data.length === 0 ? (
-          <EmptyState icon={History} title={filtered ? 'No matching purchases' : 'No purchases yet'}>
+          <EmptyState icon={ShoppingCart} title={filtered ? 'No matching purchases' : 'No purchases yet'}>
             {filtered ? 'Try changing or clearing the filters.' : 'Record a purchase from the Warehouse page and it will show here.'}
           </EmptyState>
         ) : (
@@ -199,6 +210,17 @@ export default function PurchaseHistory() {
       </div>
 
       <Pagination meta={result.meta} onPage={setPage} />
+
+      {formOpen && (
+        <PurchaseForm
+          onClose={() => setFormOpen(false)}
+          onSaved={() => {
+            setFormOpen(false);
+            setPage(1);
+            load();
+          }}
+        />
+      )}
 
       {viewing && <PurchaseDetails purchase={viewing} currency={currency} onClose={closeDetails} />}
     </div>

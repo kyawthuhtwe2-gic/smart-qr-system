@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
 import { deleteSupplier, listSuppliers, updateSupplier } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -15,6 +14,7 @@ import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import SupplierForm from './SupplierForm';
+import WarehouseTabs from './WarehouseTabs';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -105,7 +105,6 @@ export default function Suppliers() {
 
   return (
     <div className="dg-page">
-      <Link className="dg-back-link" to="/admin/warehouse"><ArrowLeft size={16} aria-hidden="true" /> Warehouse</Link>
       <PageHeader
         title="Suppliers"
         subtitle="Companies you buy stock from."
@@ -116,6 +115,8 @@ export default function Suppliers() {
           </button>
         }
       />
+
+      <WarehouseTabs />
 
       <FilterBar
         filters={[
