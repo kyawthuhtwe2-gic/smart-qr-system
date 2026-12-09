@@ -1,6 +1,5 @@
 import { NavLink } from 'react-router-dom';
 import { Boxes, ReceiptText, Truck } from 'lucide-react';
-import '../../../styles/warehouse.css';
 
 const TABS = [
   { to: '/admin/warehouse', label: 'Stock', icon: Boxes, end: true },
