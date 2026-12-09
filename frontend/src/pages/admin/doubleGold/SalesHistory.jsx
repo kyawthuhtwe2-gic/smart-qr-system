@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpDown, Eye } from 'lucide-react';
+import IconButton from '../../../components/common/IconButton';
 import { listSales } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -111,9 +112,7 @@ export default function SalesHistory() {
                     </td>
                     <td data-label="Total" className="text-end">{formatPrice(sale.grand_total, currency)}</td>
                     <td data-label="" className="text-end">
-                      <Link className="btn btn-sm btn-outline-primary btn-ic" to={`/admin/sales_history/${sale.id}`} aria-label={`View sale ${sale.id}`}>
-                        <Eye size={16} aria-hidden="true" /> View
-                      </Link>
+                      <IconButton icon={Eye} label={`View sale ${sale.id}`} to={`/admin/sales_history/${sale.id}`} variant="outline-primary" />
                     </td>
                   </tr>
                 ))}

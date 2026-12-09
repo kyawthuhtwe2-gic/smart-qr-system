@@ -8,6 +8,7 @@ import useDebounce from '../../../hooks/useDebounce';
 import Alert from '../../../components/common/Alert';
 import FormDialog from '../../../components/common/FormDialog';
 import EmptyState from '../../../components/common/EmptyState';
+import IconButton from '../../../components/common/IconButton';
 import FilterBar from '../../../components/common/FilterBar';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
@@ -195,9 +196,7 @@ export default function Warehouse() {
                       </span>
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
-                      <button type="button" className="btn btn-sm btn-outline-primary btn-ic" onClick={() => openAdjust(item)}>
-                        <SlidersHorizontal size={15} aria-hidden="true" /> Adjust
-                      </button>
+                      <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
                     </td>
                   </tr>
                 ))}
