@@ -119,12 +119,11 @@ export default function PackageTab() {
       {activationOpen && (
         <FormDialog
           title="Upgrade to Double Gold"
-          submitLabel="OK"
+          submitLabel="Upgrade"
           submitting={activating}
           onSubmit={submitActivation}
           onClose={() => !activating && setActivationOpen(false)}
         >
-          <p>Enter your product key to activate Double Gold. The key is checked securely by the server.</p>
           {activationError && <Alert>{activationError}</Alert>}
           <FormField
             label="Product key"
