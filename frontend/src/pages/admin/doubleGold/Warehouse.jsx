@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Boxes, Image as ImageIcon, PackagePlus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, PackagePlus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, listStock } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
@@ -35,6 +35,7 @@ export default function Warehouse() {
   const [purchaseOpen, setPurchaseOpen] = useState(false);
   const [adjusting, setAdjusting] = useState(null);
   const [adjustChange, setAdjustChange] = useState('');
+  const [adjustSign, setAdjustSign] = useState(1);
   const [adjustNote, setAdjustNote] = useState('');
   const [adjustErrors, setAdjustErrors] = useState({});
   const [adjustError, setAdjustError] = useState('');
@@ -78,16 +79,18 @@ export default function Warehouse() {
   const openAdjust = (item) => {
     setAdjusting(item);
     setAdjustChange('');
+    setAdjustSign(1);
     setAdjustNote('');
     setAdjustErrors({});
     setAdjustError('');
   };
 
   const submitAdjust = async () => {
-    const change = Number(adjustChange);
+    const amount = Number(adjustChange);
+    const change = adjustSign * amount;
     const errors = {};
-    if (adjustChange.trim() === '' || !Number.isInteger(change) || change === 0) {
-      errors.quantity_change = ['Enter a whole number, not zero. Use a minus sign to remove stock.'];
+    if (adjustChange.trim() === '' || !Number.isInteger(amount) || amount <= 0) {
+      errors.quantity_change = ['Enter a whole number above zero.'];
     } else if (adjusting.stock_quantity + change < 0) {
       errors.quantity_change = [`Only ${adjusting.stock_quantity} in stock.`];
     }
@@ -216,25 +219,31 @@ export default function Warehouse() {
 
       {adjusting && (
         <ConfirmModal title={`${adjusting.name}`} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
-          <div className="row g-2 mx-0 mb-3 align-items-center">
-            <div className="col-6 ps-0">
-              <label className="col-form-label p-0 d-block" htmlFor="quantity_change">Change (+ add, − remove)</label>
-              <div className="small text-secondary">Current stock: <strong>{adjusting.stock_quantity}</strong></div>
-            </div>
-            <div className="col-6 pe-0">
-              <input
-                id="quantity_change"
-                name="quantity_change"
-                type="number"
-                step="1"
-                className={`form-control${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
-                value={adjustChange}
-                onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }}
-                required
-              />
-            </div>
-            {adjustErrors.quantity_change && <div className="col-12 px-0 text-danger small">{adjustErrors.quantity_change[0]}</div>}
+          <div className="mb-3">
+            <div className="small text-secondary text-uppercase">Current stock</div>
+            <div><span className="fs-4 fw-bold">{adjusting.stock_quantity}</span> <span className="text-secondary">Units</span></div>
           </div>
+          <label className="fw-semibold d-block mb-2" htmlFor="quantity_change">Quantity Adjustment</label>
+          <div className="d-flex align-items-center gap-2 mb-3">
+            <input
+              id="quantity_change"
+              name="quantity_change"
+              type="number"
+              min="1"
+              step="1"
+              className={`form-control rounded-pill flex-grow-1${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
+              value={adjustChange}
+              onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }}
+              required
+            />
+            <button type="button" className={`btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center ${adjustSign === -1 ? 'btn-danger' : 'btn-outline-danger'}`} style={{ width: 40, height: 40 }} aria-label="Remove stock" aria-pressed={adjustSign === -1} onClick={() => setAdjustSign(-1)}>
+              <Minus size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className={`btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center ${adjustSign === 1 ? 'btn-success' : 'btn-outline-success'}`} style={{ width: 40, height: 40 }} aria-label="Add stock" aria-pressed={adjustSign === 1} onClick={() => setAdjustSign(1)}>
+              <Plus size={18} aria-hidden="true" />
+            </button>
+          </div>
+          {adjustErrors.quantity_change && <div className="text-danger small mb-3">{adjustErrors.quantity_change[0]}</div>}
           <FormField as="textarea" label="Reason" name="note" rows="2" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
         </ConfirmModal>
       )}
