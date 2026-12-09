@@ -216,9 +216,11 @@ export default function Warehouse() {
 
       {adjusting && (
         <ConfirmModal title={`${adjusting.name}`} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
-          <p className="mb-2">Current stock: <strong>{adjusting.stock_quantity}</strong></p>
           <div className="row g-2 mx-0 mb-3 align-items-center">
-            <label className="col-6 ps-0 col-form-label" htmlFor="quantity_change">Change (+ add, − remove)</label>
+            <div className="col-6 ps-0">
+              <label className="col-form-label p-0 d-block" htmlFor="quantity_change">Change (+ add, − remove)</label>
+              <div className="small text-secondary">Current stock: <strong>{adjusting.stock_quantity}</strong></div>
+            </div>
             <div className="col-6 pe-0">
               <input
                 id="quantity_change"
