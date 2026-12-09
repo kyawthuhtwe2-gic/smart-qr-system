@@ -17,6 +17,7 @@ import SalesHistory from './pages/admin/doubleGold/SalesHistory';
 import SaleDetails from './pages/admin/doubleGold/SaleDetails';
 import Reports from './pages/admin/doubleGold/Reports';
 import Suppliers from './pages/admin/doubleGold/Suppliers';
+import PurchaseHistory from './pages/admin/doubleGold/PurchaseHistory';
 import Warehouse from './pages/admin/doubleGold/Warehouse';
 import { LoadingBlock } from './components/common/Spinner';
 
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/admin/invoices/:invoiceId" element={<Navigate to="/admin/sales_history" replace />} />
           <Route path="/admin/suppliers" element={<DoubleGoldRoute><Suppliers /></DoubleGoldRoute>} />
           <Route path="/admin/warehouse" element={<DoubleGoldRoute><Warehouse /></DoubleGoldRoute>} />
+          <Route path="/admin/warehouse/purchases" element={<DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute>} />
           <Route path="/admin/reports" element={<DoubleGoldRoute><Reports /></DoubleGoldRoute>} />
           <Route path="/admin/reports/*" element={<Navigate to="/admin/reports" replace />} />
         </Route>
