@@ -18,6 +18,7 @@ import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
 import { formatPrice } from '../../../utils/format';
+import InvoiceDialog from './InvoiceDialog';
 import { isCashSufficient, newIdempotencyKey } from './cash';
 import '../../../styles/sales.css';
 
@@ -58,6 +59,7 @@ export default function Sales() {
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [view, setView] = useState(readStoredView);
   const [onlyUnavailable, setOnlyUnavailable] = useState(false);
+  const [invoiceId, setInvoiceId] = useState(null);
   const [unavailableCount, setUnavailableCount] = useState(0);
   const [productPage, setProductPage] = useState(1);
   const [discountType, setDiscountType] = useState('none');
@@ -341,7 +343,7 @@ export default function Sales() {
           )}
           <div className="dg-payment-actions mt-3">
             {completed.invoice && (
-              <Link className="btn btn-outline-primary" to={`/admin/invoices/${completed.invoice.id}`} title={completed.invoice.invoice_number}>View invoice</Link>
+              <button type="button" className="btn btn-outline-primary" onClick={() => setInvoiceId(completed.invoice.id)} title={completed.invoice.invoice_number}>View invoice</button>
             )}
             <button type="button" className="btn btn-primary" onClick={() => setCompleted(null)}>New sale</button>
           </div>
@@ -646,6 +648,7 @@ export default function Sales() {
             : `Create this sale ${formatPrice(cashReceived, currency)} cash? The server will calculate the sale total and change.`}
         </ConfirmModal>
       )}
+      {invoiceId && <InvoiceDialog invoiceId={invoiceId} onClose={() => setInvoiceId(null)} />}
     </div>
   );
 }

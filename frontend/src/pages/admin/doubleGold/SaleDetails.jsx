@@ -13,6 +13,7 @@ import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
 import { formatPrice } from '../../../utils/format';
 import { newIdempotencyKey } from './cash';
+import InvoiceDialog from './InvoiceDialog';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import '../../../styles/history.css';
 
@@ -39,6 +40,7 @@ export default function SaleDetails() {
   const [refundError, setRefundError] = useState('');
   const [refundFieldErrors, setRefundFieldErrors] = useState({});
   const [invoiceBusy, setInvoiceBusy] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [payMethod, setPayMethod] = useState('cash');
   const [payAmount, setPayAmount] = useState('');
@@ -193,7 +195,7 @@ export default function SaleDetails() {
         actions={
           <>
             {invoice ? (
-              <Link className="btn btn-primary btn-ic" to={`/admin/invoices/${invoice.id}`}><ReceiptText size={16} aria-hidden="true" /> Invoice</Link>
+              <button type="button" className="btn btn-primary btn-ic" onClick={() => setInvoiceOpen(true)}><ReceiptText size={16} aria-hidden="true" /> Invoice</button>
             ) : (
               <button type="button" className="btn btn-primary btn-ic" disabled={invoiceBusy} onClick={createInvoice}><ReceiptText size={16} aria-hidden="true" /> {invoiceBusy ? 'Issuing...' : 'Issue invoice'}</button>
             )}
@@ -300,6 +302,7 @@ export default function SaleDetails() {
           <FormField as="textarea" label="Reason" name="reason" value={refundReason} errors={refundFieldErrors} onChange={(event) => { setRefundReason(event.target.value); setRefundFieldErrors((current) => ({ ...current, reason: undefined })); setRefundKey(newIdempotencyKey()); }} rows="3" required />
         </ConfirmModal>
       )}
+      {invoiceOpen && invoice && <InvoiceDialog invoiceId={invoice.id} onClose={() => setInvoiceOpen(false)} />}
     </div>
   );
 }

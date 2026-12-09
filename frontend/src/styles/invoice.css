@@ -201,3 +201,30 @@
     align-items: flex-start;
   }
 }
+
+/* Invoice dialog: print only the invoice, not the page behind it. */
+@media print {
+  body.modal-open > #root,
+  .dg-invoice-dialog .modal-backdrop,
+  .dg-invoice-dialog .modal-header,
+  .dg-invoice-dialog .modal-footer {
+    display: none !important;
+  }
+
+  .dg-invoice-dialog .modal,
+  .dg-invoice-dialog .modal-dialog,
+  .dg-invoice-dialog .modal-content,
+  .dg-invoice-dialog .modal-body {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+}

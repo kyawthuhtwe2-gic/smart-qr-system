@@ -13,6 +13,7 @@ import { LoadingBlock } from '../../../components/common/Spinner';
 import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
 import { formatPrice } from '../../../utils/format';
+import InvoiceDialog from './InvoiceDialog';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import '../../../styles/history.css';
 
@@ -33,6 +34,7 @@ export default function SalesHistory() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
+  const [invoiceId, setInvoiceId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const debouncedSearch = useDebounce(search);
@@ -108,7 +110,7 @@ export default function SalesHistory() {
                     <td data-label="Customer">{sale.customer_name || 'Walk-in'}</td>
                     <td data-label="Payment"><span className={`badge ${statusClass(sale.payment_status)}`}>{paymentStatusLabel(sale.payment_status)}</span></td>
                     <td data-label="Invoice">
-                      {sale.invoice ? <Link to={`/admin/invoices/${sale.invoice.id}`}>{sale.invoice.invoice_number}</Link> : <span className="text-secondary">—</span>}
+                      {sale.invoice ? <button type="button" className="btn btn-link p-0" onClick={() => setInvoiceId(sale.invoice.id)}>{sale.invoice.invoice_number}</button> : <span className="text-secondary">—</span>}
                     </td>
                     <td data-label="Total" className="text-end">{formatPrice(sale.grand_total, currency)}</td>
                     <td data-label="" className="text-end">
@@ -122,6 +124,7 @@ export default function SalesHistory() {
         )}
       </div>
       <Pagination meta={result.meta} onPage={setPage} />
+      {invoiceId && <InvoiceDialog invoiceId={invoiceId} onClose={() => setInvoiceId(null)} />}
     </div>
   );
 }
