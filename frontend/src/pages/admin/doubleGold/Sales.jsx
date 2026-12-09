@@ -570,6 +570,7 @@ export default function Sales() {
                       <th>Name</th>
                       <th>Category</th>
                       <th className="col-price text-end">Price</th>
+                      <th className="col-count text-end">Stock</th>
                       <th className="col-actions text-end">Add</th>
                     </tr>
                   </thead>
@@ -587,6 +588,9 @@ export default function Sales() {
                         <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
                         <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
                         <td data-label="Price" className="text-end">{formatPrice(item.price, currency)}</td>
+                        <td data-label="Stock" className="text-end">
+                          <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity}</span>
+                        </td>
                         <td data-label="" className="text-end cell-actions">
                           {isSellable(item) ? (
                             <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
