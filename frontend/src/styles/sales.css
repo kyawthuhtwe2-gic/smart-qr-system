@@ -432,3 +432,16 @@
 .dg-sales-sticky-filters .dg-cart-menu {
   order: 3;
 }
+
+/* Title on the left, layout toggle on the right, also on phones. */
+.dg-sales-header {
+  flex-wrap: nowrap !important;
+}
+
+.dg-sales-header > div:first-child {
+  min-width: 0;
+}
+
+.dg-sales-header > div:last-child {
+  flex: 0 0 auto;
+}

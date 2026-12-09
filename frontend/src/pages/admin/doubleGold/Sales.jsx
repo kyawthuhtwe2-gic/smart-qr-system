@@ -483,6 +483,7 @@ export default function Sales() {
     <div className="dg-sales">
       <div className="dg-sales-main">
         <PageHeader
+          className="dg-sales-header"
           title="Sales"
           subtitle="Select products, then complete checkout with cash."
           actions={(
