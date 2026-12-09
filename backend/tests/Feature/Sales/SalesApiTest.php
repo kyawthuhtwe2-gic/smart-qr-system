@@ -28,9 +28,8 @@ class SalesApiTest extends TestCase
         config(['services.image_driver' => 'local']);
         Storage::fake('public');
         Storage::fake('local');
-        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
+        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD, 'shop.tax_rate' => '7.5']);
         $this->shop = Shop::factory()->create([
-            'tax_rate' => '7.5000',
             'name' => 'Original Shop',
             'address' => '10 Original Street',
             'phone' => '555-0100',
@@ -165,7 +164,6 @@ class SalesApiTest extends TestCase
         $otherShopId = DB::table('shops')->insertGetId([
             'name' => 'Other Shop',
             'currency' => 'USD',
-            'tax_rate' => '0.0000',
             'created_at' => now(),
             'updated_at' => now(),
         ]);

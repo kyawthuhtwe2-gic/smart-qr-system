@@ -29,16 +29,15 @@ class SalesSchemaAndModelTest extends TestCase
 
         $shop->refresh();
 
-        $this->assertSame('0.0000', $shop->tax_rate);
         $this->assertSame('Existing Shop', Shop::current()->name);
         $this->assertSame('Existing Category', Category::findOrFail($category->id)->name);
         $this->assertSame('Existing Item', Item::findOrFail($item->id)->name);
-        $this->assertTrue(Schema::hasColumns('shops', ['tax_rate']));
+        $this->assertFalse(Schema::hasColumn('shops', 'tax_rate'));
     }
 
     public function test_sales_and_related_models_preserve_decimal_values_and_relationships(): void
     {
-        $shop = Shop::factory()->create(['tax_rate' => '7.2500']);
+        $shop = Shop::factory()->create();
         $sale = Sale::factory()->create([
             'shop_id' => $shop->id,
             'subtotal' => '123456789.99',

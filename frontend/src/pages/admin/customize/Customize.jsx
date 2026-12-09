@@ -174,7 +174,7 @@ export default function Customize({ embedded = false }) {
     description: shopInfo?.description || '',
     address: shopInfo?.address || '',
     phone: shopInfo?.phone || '',
-    currency: shopInfo?.currency || 'USD',
+    currency: shopInfo?.currency || '',
   };
 
   return (

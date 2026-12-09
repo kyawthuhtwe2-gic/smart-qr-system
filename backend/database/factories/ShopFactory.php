@@ -23,7 +23,6 @@ class ShopFactory extends Factory
             'phone' => fake()->phoneNumber(),
             'currency' => 'USD',
             'is_active' => true,
-            'tax_rate' => '0.0000',
         ];
     }
 

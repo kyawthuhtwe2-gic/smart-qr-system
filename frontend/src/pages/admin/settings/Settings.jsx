@@ -25,7 +25,7 @@ const TABS = [
 
 const TAB_IDS = TABS.map((t) => t.id);
 
-const EMPTY = { name: '', description: '', address: '', phone: '', currency: 'USD', is_active: true };
+const EMPTY = { name: '', description: '', address: '', phone: '', currency: '', is_active: true };
 
 function Section({ icon: Icon, title, children }) {
   return (

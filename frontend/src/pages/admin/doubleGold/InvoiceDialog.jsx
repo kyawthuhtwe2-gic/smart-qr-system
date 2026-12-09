@@ -42,7 +42,7 @@ export default function InvoiceDialog({ invoiceId, onClose }) {
   }, [onClose]);
 
   const sale = invoice?.sale;
-  const currency = invoice?.currency || 'USD';
+  const currency = invoice?.currency || '';
 
   return createPortal(
     <div className="dg-invoice-dialog">

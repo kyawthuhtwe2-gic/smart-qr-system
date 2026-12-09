@@ -64,7 +64,7 @@ class SalesService
 
                 $discountType = $data['discount_type'] ?? 'none';
                 $discountValue = Money::normalizeRate((string) ($data['discount_value'] ?? '0'));
-                $totals = $this->calculateTotals($lines, $discountType, $discountValue, (string) $shop->tax_rate);
+                $totals = $this->calculateTotals($lines, $discountType, $discountValue, $this->taxRate());
                 $sale = Sale::query()->create([
                     'shop_id' => $shop->id,
                     'idempotency_key' => $data['idempotency_key'],
@@ -77,7 +77,7 @@ class SalesService
                     'discount_type' => $discountType,
                     'discount_value' => $discountValue,
                     'discount_amount' => $totals['discount_amount'],
-                    'tax_rate' => $shop->tax_rate,
+                    'tax_rate' => $this->taxRate(),
                     'tax_amount' => $totals['tax_amount'],
                     'grand_total' => $totals['grand_total'],
                     'customer_name_snapshot' => $data['customer_name'] ?? null,
@@ -375,5 +375,13 @@ class SalesService
         }
 
         return ['sale' => $sale->load(['saleItems', 'payments']), 'created' => false];
+    }
+
+    /**
+     * Sales tax percentage from SHOP_TAX_RATE, as a 4-decimal string.
+     */
+    private function taxRate(): string
+    {
+        return number_format((float) config('shop.tax_rate', 0), 4, '.', '');
     }
 }

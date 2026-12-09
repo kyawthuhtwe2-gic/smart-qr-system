@@ -12,7 +12,7 @@ use LogicException;
 /**
  * The application supports exactly one shop record.
  */
-#[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'tax_rate'])]
+#[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active'])]
 class Shop extends Model
 {
     public const PACKAGE_GOLD = 'gold';
@@ -38,7 +38,6 @@ class Shop extends Model
     {
         return [
             'is_active' => 'boolean',
-            'tax_rate' => 'decimal:4',
         ];
     }
 

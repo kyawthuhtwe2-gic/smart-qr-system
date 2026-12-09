@@ -24,7 +24,6 @@ class ReportsApiTest extends TestCase
 
         config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
         $this->shop = Shop::factory()->create([
-            'tax_rate' => '0.0000',
             'currency' => 'USD',
         ]);
         Sanctum::actingAs(User::factory()->create());
@@ -135,7 +134,6 @@ class ReportsApiTest extends TestCase
         $otherShopId = DB::table('shops')->insertGetId([
             'name' => 'Other Shop',
             'currency' => 'USD',
-            'tax_rate' => '0.0000',
             'created_at' => now(),
             'updated_at' => now(),
         ]);

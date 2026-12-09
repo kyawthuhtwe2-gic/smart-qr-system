@@ -3,7 +3,7 @@ import { getShopSettings } from '../api/settings';
 
 /** Shop currency code for formatting prices in admin screens. */
 export default function useCurrency() {
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('');
 
   useEffect(() => {
     let active = true;
