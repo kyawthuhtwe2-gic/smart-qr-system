@@ -482,7 +482,33 @@ export default function Sales() {
   return (
     <div className="dg-sales">
       <div className="dg-sales-main">
-        <PageHeader title="Sales" subtitle="Select products, then complete checkout with cash." />
+        <PageHeader
+          title="Sales"
+          subtitle="Select products, then complete checkout with cash."
+          actions={(
+            <div className="d-flex align-items-center gap-2">
+                <div className="dg-view-toggle btn-group" role="group" aria-label="Product layout">
+                  <button type="button" className={`btn btn-ic fb-trigger ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
+                    <LayoutGrid size={18} aria-hidden="true" />
+                  </button>
+                  <button type="button" className={`btn btn-ic fb-trigger ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
+                    <List size={18} aria-hidden="true" />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className={`btn btn-ic fb-trigger dg-unavailable-toggle ${onlyUnavailable ? 'btn-primary' : 'btn-outline-secondary'}`}
+                  aria-pressed={onlyUnavailable}
+                  aria-label={`Unavailable items: ${unavailableCount}`}
+                  title={onlyUnavailable ? 'Showing unavailable items only. Click to show all.' : 'Show unavailable items only'}
+                  onClick={() => { setOnlyUnavailable((value) => !value); setProductPage(1); }}
+                >
+                  <Bell size={18} aria-hidden="true" />
+                  {unavailableCount > 0 && <span className="dg-unavailable-badge">{unavailableCount > 99 ? '99+' : unavailableCount}</span>}
+                </button>
+            </div>
+          )}
+        />
         <div className="dg-sales-sticky-filters">
           <FilterBar
             filters={[
@@ -514,25 +540,6 @@ export default function Sales() {
               setProductPage(1);
             }}
           >
-            <div className="dg-view-toggle btn-group" role="group" aria-label="Product layout">
-              <button type="button" className={`btn btn-ic fb-trigger ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
-                <LayoutGrid size={18} aria-hidden="true" />
-              </button>
-              <button type="button" className={`btn btn-ic fb-trigger ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
-                <List size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <button
-              type="button"
-              className={`btn btn-ic fb-trigger dg-unavailable-toggle ${onlyUnavailable ? 'btn-primary' : 'btn-outline-secondary'}`}
-              aria-pressed={onlyUnavailable}
-              aria-label={`Unavailable items: ${unavailableCount}`}
-              title={onlyUnavailable ? 'Showing unavailable items only. Click to show all.' : 'Show unavailable items only'}
-              onClick={() => { setOnlyUnavailable((value) => !value); setProductPage(1); }}
-            >
-              <Bell size={18} aria-hidden="true" />
-              {unavailableCount > 0 && <span className="dg-unavailable-badge">{unavailableCount > 99 ? '99+' : unavailableCount}</span>}
-            </button>
             {compactLayout && !cartSlot && cartMenu}
           </FilterBar>
           {compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}
