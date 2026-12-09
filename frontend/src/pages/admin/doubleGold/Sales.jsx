@@ -42,6 +42,8 @@ const readStoredView = () => {
   }
 };
 
+const isSellable = (item) => item.is_available && item.stock_quantity > 0;
+
 export default function Sales() {
   const toast = useToast();
   const currency = useCurrency();
@@ -212,7 +214,12 @@ export default function Sales() {
   const searchPending = search.trim() !== debouncedSearch.trim();
 
   const addToCart = (item) => {
-    if (!item.is_available || sale) {
+    if (!isSellable(item) || sale) {
+      return;
+    }
+    const inCart = cart.find((line) => line.item.id === item.id)?.quantity || 0;
+    if (inCart >= item.stock_quantity) {
+      toast.error(`Only ${item.stock_quantity} of ${item.name} in stock.`);
       return;
     }
     saleKey.current = newIdempotencyKey();
@@ -227,6 +234,11 @@ export default function Sales() {
   };
 
   const updateQuantity = (itemId, quantity) => {
+    const line = cart.find((l) => l.item.id === itemId);
+    if (line && quantity > line.item.stock_quantity) {
+      toast.error(`Only ${line.item.stock_quantity} of ${line.item.name} in stock.`);
+      return;
+    }
     saleKey.current = newIdempotencyKey();
     setCart((current) => current
       .map((line) => (line.item.id === itemId ? { ...line, quantity } : line))
@@ -278,11 +290,14 @@ export default function Sales() {
       paymentKey.current = newIdempotencyKey();
       setCashReceived('');
       toast.success('Cash payment recorded.');
+      loadProducts();
       if (issuedInvoiceError) {
         toast.error('Payment succeeded, but the invoice could not be issued.');
       }
     } catch (requestError) {
-      setCheckoutError(parseApiError(requestError).message);
+      const parsed = parseApiError(requestError);
+      setCheckoutError(parsed.errors?.items?.[0] || parsed.message);
+      loadProducts();
     } finally {
       setBusy(false);
     }
@@ -342,7 +357,7 @@ export default function Sales() {
                   <div className="dg-quantity-controls">
                     <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity - 1)}><Minus size={14} /></button>
                     <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
-                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity + 1)}><Plus size={14} /></button>
+                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity + 1)} disabled={line.quantity >= (cart.find((c) => c.item.id === line.id)?.item.stock_quantity ?? Infinity)}><Plus size={14} /></button>
                     <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.name}`} onClick={() => updateQuantity(line.id, 0)}><Trash2 size={14} /></button>
                   </div>
                 ) : <span className="dg-cart-quantity">× {line.quantity}</span>}
@@ -534,7 +549,7 @@ export default function Sales() {
                   </thead>
                   <tbody>
                     {products.map((item, index) => (
-                      <tr key={item.id} className={item.is_available ? '' : 'dg-row-unavailable'}>
+                      <tr key={item.id} className={isSellable(item) ? '' : 'dg-row-unavailable'}>
                         <td data-label="No">{(productPage - 1) * PAGE_SIZE + index + 1}</td>
                         <td data-label="">
                           {item.image_url ? (
@@ -547,11 +562,11 @@ export default function Sales() {
                         <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
                         <td data-label="Price" className="text-end">{formatPrice(item.price, currency)}</td>
                         <td data-label="" className="text-end cell-actions">
-                          {item.is_available ? (
+                          {isSellable(item) ? (
                             <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
                               <Plus size={18} aria-hidden="true" />
                             </button>
-                          ) : <span className="badge text-bg-secondary">Unavailable</span>}
+                          ) : <span className="badge text-bg-secondary">{item.is_available ? 'Out of stock' : 'Unavailable'}</span>}
                         </td>
                       </tr>
                     ))}
@@ -562,14 +577,14 @@ export default function Sales() {
           ) : (
             <div className="dg-product-grid">
               {products.map((item) => (
-                <article className={`dg-product-card card${item.is_available ? '' : ' unavailable'}`} key={item.id}>
+                <article className={`dg-product-card card${isSellable(item) ? '' : ' unavailable'}`} key={item.id}>
                   <div className="dg-product-media">
                     {item.image_url ? (
                       <img className="dg-product-image" src={item.image_url} alt="" />
                     ) : (
                       <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
                     )}
-                    {item.is_available && (
+                    {isSellable(item) && (
                       <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
                         <Plus size={18} aria-hidden="true" />
                       </button>
@@ -580,7 +595,7 @@ export default function Sales() {
                     <h2 className="dg-product-name">{item.name}</h2>
                     <div className="dg-product-footer">
                       <strong>{formatPrice(item.price, currency)}</strong>
-                      {!item.is_available && <span className="badge text-bg-secondary">Unavailable</span>}
+                      {!item.is_available ? <span className="badge text-bg-secondary">Unavailable</span> : item.stock_quantity <= 0 ? <span className="badge text-bg-secondary">Out of stock</span> : <span className="text-secondary small">{item.stock_quantity} left</span>}
                     </div>
                   </div>
                 </article>

@@ -24,7 +24,7 @@ class SchemaAndModelTest extends TestCase
             'users' => ['id', 'name', 'email', 'password', 'role', 'created_at', 'updated_at'],
             'shops' => ['id', 'name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'tax_rate', 'created_at', 'updated_at'],
             'categories' => ['id', 'name', 'is_active', 'sort_order', 'created_at', 'updated_at', 'deleted_at'],
-            'items' => ['id', 'category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order', 'created_at', 'updated_at', 'deleted_at'],
+            'items' => ['id', 'category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order', 'created_at', 'updated_at', 'deleted_at', 'stock_quantity'],
             'shop_tables' => ['id', 'table_number', 'qr_token', 'is_active', 'created_at', 'updated_at'],
             'settings' => ['id', 'key', 'value', 'created_at', 'updated_at'],
             'sales' => ['id', 'shop_id', 'idempotency_key', 'status', 'payment_status', 'subtotal', 'discount_type', 'discount_value', 'discount_amount', 'tax_rate', 'tax_amount', 'grand_total', 'customer_name_snapshot', 'customer_phone_snapshot', 'customer_email_snapshot', 'completed_at', 'created_at', 'updated_at'],

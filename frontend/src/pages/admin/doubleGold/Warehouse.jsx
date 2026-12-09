@@ -1,0 +1,226 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowUpDown, Boxes, Image as ImageIcon, PackagePlus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
+import { listCategories } from '../../../api/categories';
+import { adjustStock, listStock } from '../../../api/warehouse';
+import { parseApiError } from '../../../api/client';
+import { useToast } from '../../../context/ToastContext';
+import useDebounce from '../../../hooks/useDebounce';
+import Alert from '../../../components/common/Alert';
+import ConfirmModal from '../../../components/common/ConfirmModal';
+import EmptyState from '../../../components/common/EmptyState';
+import FilterBar from '../../../components/common/FilterBar';
+import PageHeader from '../../../components/common/PageHeader';
+import Pagination from '../../../components/common/Pagination';
+import FormField from '../../../components/forms/FormField';
+import { LoadingBlock } from '../../../components/common/Spinner';
+import PurchaseForm from './PurchaseForm';
+
+const DEFAULT_SORT = 'name:asc';
+const SORTS = [
+  { value: 'name:asc', label: 'Name A–Z' },
+  { value: 'stock_quantity:asc', label: 'Stock low–high' },
+  { value: 'stock_quantity:desc', label: 'Stock high–low' },
+  { value: 'updated_at:desc', label: 'Recently updated' },
+];
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) || 10;
+
+export default function Warehouse() {
+  const toast = useToast();
+  const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
+  const [page, setPage] = useState(1);
+  const [categories, setCategories] = useState([]);
+  const [result, setResult] = useState({ data: [], meta: null });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [purchaseOpen, setPurchaseOpen] = useState(false);
+  const [adjusting, setAdjusting] = useState(null);
+  const [adjustChange, setAdjustChange] = useState('');
+  const [adjustNote, setAdjustNote] = useState('');
+  const [adjustErrors, setAdjustErrors] = useState({});
+  const [adjustError, setAdjustError] = useState('');
+  const [adjustBusy, setAdjustBusy] = useState(false);
+  const debouncedSearch = useDebounce(filters.search);
+  const { category_ids: categoryIds, stock_status: stockStatus, sort } = filters;
+
+  useEffect(() => {
+    listCategories({ per_page: 100, sort_by: 'sort_order' })
+      .then((r) => setCategories(r.data))
+      .catch(() => {});
+  }, []);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [sort_by, sort_dir] = sort.split(':');
+      const params = { page, per_page: PAGE_SIZE, sort_by, sort_dir };
+      if (debouncedSearch.trim()) {
+        params.search = debouncedSearch.trim();
+      }
+      if (categoryIds.length > 0) {
+        params.category_ids = categoryIds;
+      }
+      if (stockStatus) {
+        params.stock_status = stockStatus;
+      }
+      setResult(await listStock(params));
+    } catch (err) {
+      setError(parseApiError(err).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, debouncedSearch, categoryIds, stockStatus, sort]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const openAdjust = (item) => {
+    setAdjusting(item);
+    setAdjustChange('');
+    setAdjustNote('');
+    setAdjustErrors({});
+    setAdjustError('');
+  };
+
+  const submitAdjust = async () => {
+    const change = Number(adjustChange);
+    const errors = {};
+    if (adjustChange.trim() === '' || !Number.isInteger(change) || change === 0) {
+      errors.quantity_change = ['Enter a whole number, not zero. Use a minus sign to remove stock.'];
+    } else if (adjusting.stock_quantity + change < 0) {
+      errors.quantity_change = [`Only ${adjusting.stock_quantity} in stock.`];
+    }
+    if (!adjustNote.trim()) {
+      errors.note = ['Enter the reason for the adjustment.'];
+    }
+    setAdjustErrors(errors);
+    setAdjustError('');
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+    setAdjustBusy(true);
+    try {
+      await adjustStock(adjusting.id, { quantity_change: change, note: adjustNote.trim() });
+      toast.success(`Stock updated for ${adjusting.name}.`);
+      setAdjusting(null);
+      await load();
+    } catch (err) {
+      const parsed = parseApiError(err);
+      setAdjustErrors(parsed.errors);
+      setAdjustError(parsed.errors.items?.[0] || (Object.keys(parsed.errors).length > 0 ? '' : parsed.message));
+    } finally {
+      setAdjustBusy(false);
+    }
+  };
+
+  const filtered = Boolean(debouncedSearch.trim() || categoryIds.length > 0 || stockStatus);
+
+  return (
+    <div className="dg-page">
+      <PageHeader
+        title="Warehouse"
+        subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
+        actions={
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
+            <PackagePlus size={17} aria-hidden="true" />
+            Record purchase
+          </button>
+        }
+      />
+
+      <FilterBar
+        filters={[
+          { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search by name' },
+          { key: 'category_ids', label: 'Category', icon: Tags, type: 'select', multiple: true, options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
+          {
+            key: 'stock_status',
+            label: 'Stock',
+            icon: Boxes,
+            type: 'select',
+            options: [
+              { value: '', label: 'Any stock level' },
+              { value: 'in_stock', label: 'In stock' },
+              { value: 'out_of_stock', label: 'Out of stock' },
+            ],
+          },
+          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+        ]}
+        values={filters}
+        onChange={(key, v) => {
+          setFilters((f) => ({ ...f, [key]: v }));
+          setPage(1);
+        }}
+      />
+
+      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
+
+      <div className="card">
+        {loading ? (
+          <LoadingBlock />
+        ) : result.data.length === 0 ? (
+          <EmptyState icon={WarehouseIcon} title={filtered ? 'No matching items' : 'No items yet'}>
+            {filtered ? 'Try changing or clearing the filters.' : 'Add items first, then record a purchase to stock them.'}
+          </EmptyState>
+        ) : (
+          <div className="table-responsive">
+            <table className="table app-table responsive-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th className="col-no">No</th>
+                  <th className="col-thumb"><span className="visually-hidden">Image</span></th>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th className="col-count text-end">In stock</th>
+                  <th className="col-actions text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.data.map((item, index) => (
+                  <tr key={item.id}>
+                    <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
+                    <td data-label="">
+                      {item.image_url ? <img src={item.image_url} alt="" className="thumb" /> : <span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>}
+                    </td>
+                    <td data-label="Item"><span className="fw-semibold">{item.name}</span></td>
+                    <td data-label="Category">{item.category?.name}</td>
+                    <td data-label="In stock" className="text-end">
+                      <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>
+                        {item.stock_quantity > 0 ? item.stock_quantity : 'Out of stock'}
+                      </span>
+                    </td>
+                    <td data-label="" className="text-end text-nowrap cell-actions">
+                      <button type="button" className="btn btn-sm btn-outline-primary btn-ic" onClick={() => openAdjust(item)}>
+                        <SlidersHorizontal size={15} aria-hidden="true" /> Adjust
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <Pagination meta={result.meta} onPage={setPage} />
+
+      {purchaseOpen && (
+        <PurchaseForm
+          onClose={() => setPurchaseOpen(false)}
+          onSaved={() => {
+            setPurchaseOpen(false);
+            load();
+          }}
+        />
+      )}
+
+      {adjusting && (
+        <ConfirmModal title={`Adjust stock: ${adjusting.name}`} confirmLabel="Save adjustment" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
+          <p className="mb-2">Current stock: <strong>{adjusting.stock_quantity}</strong></p>
+          <FormField label="Change (+ add, − remove)" name="quantity_change" type="number" step="1" value={adjustChange} errors={adjustErrors} onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }} required />
+          <FormField as="textarea" label="Reason" name="note" rows="2" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
+        </ConfirmModal>
+      )}
+    </div>
+  );
+}

@@ -17,6 +17,8 @@ class PackageFeatures
         'sales' => Shop::PACKAGE_DOUBLE_GOLD,
         'invoices' => Shop::PACKAGE_DOUBLE_GOLD,
         'reports' => Shop::PACKAGE_DOUBLE_GOLD,
+        'suppliers' => Shop::PACKAGE_DOUBLE_GOLD,
+        'warehouse' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
 
     public static function allows(string $package, string $feature): bool

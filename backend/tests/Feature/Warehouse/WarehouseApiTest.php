@@ -1,0 +1,187 @@
+<?php
+
+namespace Tests\Feature\Warehouse;
+
+use App\Models\Item;
+use App\Models\Purchase;
+use App\Models\Shop;
+use App\Models\StockMovement;
+use App\Models\Supplier;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class WarehouseApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['shop.default_package' => Shop::PACKAGE_DOUBLE_GOLD]);
+        Shop::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
+    }
+
+    public function test_gold_package_is_denied_supplier_and_warehouse_routes(): void
+    {
+        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+
+        $this->getJson('/api/v1/suppliers')->assertForbidden();
+        $this->getJson('/api/v1/warehouse/stock')->assertForbidden();
+        $this->postJson('/api/v1/warehouse/purchases', [])->assertForbidden();
+    }
+
+    public function test_supplier_crud_and_delete_guard(): void
+    {
+        $created = $this->postJson('/api/v1/suppliers', ['name' => 'Fresh Foods', 'phone' => '09123'])
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'Fresh Foods')
+            ->assertJsonPath('data.is_active', true);
+        $id = $created->json('data.id');
+
+        $this->postJson('/api/v1/suppliers', ['name' => 'Fresh Foods'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('name');
+
+        $this->putJson("/api/v1/suppliers/{$id}", ['name' => 'Fresh Foods Ltd', 'is_active' => false])
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
+
+        $this->getJson('/api/v1/suppliers?search=Ltd')->assertOk()->assertJsonCount(1, 'data');
+
+        Purchase::factory()->create(['supplier_id' => $id]);
+        $this->deleteJson("/api/v1/suppliers/{$id}")->assertUnprocessable();
+
+        $other = Supplier::factory()->create();
+        $this->deleteJson("/api/v1/suppliers/{$other->id}")->assertOk();
+        $this->assertSoftDeleted('suppliers', ['id' => $other->id]);
+    }
+
+    public function test_purchase_adds_stock_and_records_movements(): void
+    {
+        $supplier = Supplier::factory()->create();
+        $item = Item::factory()->create(['stock_quantity' => 5]);
+
+        $response = $this->postJson('/api/v1/warehouse/purchases', [
+            'idempotency_key' => 'purchase-1',
+            'supplier_id' => $supplier->id,
+            'purchased_at' => now()->toDateString(),
+            'reference' => 'PO-1',
+            'items' => [['item_id' => $item->id, 'quantity' => 10, 'unit_cost' => '1500.50']],
+        ])->assertCreated();
+
+        $response->assertJsonPath('data.total_cost', '15005.00');
+        $this->assertSame(15, $item->fresh()->stock_quantity);
+        $this->assertDatabaseHas('stock_movements', [
+            'item_id' => $item->id,
+            'type' => StockMovement::TYPE_PURCHASE,
+            'quantity_change' => 10,
+            'quantity_after' => 15,
+        ]);
+    }
+
+    public function test_purchase_is_idempotent(): void
+    {
+        $supplier = Supplier::factory()->create();
+        $item = Item::factory()->create(['stock_quantity' => 0]);
+        $payload = [
+            'idempotency_key' => 'purchase-same',
+            'supplier_id' => $supplier->id,
+            'purchased_at' => now()->toDateString(),
+            'items' => [['item_id' => $item->id, 'quantity' => 4, 'unit_cost' => '100']],
+        ];
+
+        $this->postJson('/api/v1/warehouse/purchases', $payload)->assertCreated();
+        $this->postJson('/api/v1/warehouse/purchases', $payload)->assertOk();
+
+        $this->assertSame(4, $item->fresh()->stock_quantity);
+        $this->assertDatabaseCount('purchases', 1);
+    }
+
+    public function test_purchase_rejects_inactive_supplier_and_future_date(): void
+    {
+        $inactive = Supplier::factory()->create(['is_active' => false]);
+        $item = Item::factory()->create();
+
+        $this->postJson('/api/v1/warehouse/purchases', [
+            'idempotency_key' => 'purchase-inactive',
+            'supplier_id' => $inactive->id,
+            'purchased_at' => now()->toDateString(),
+            'items' => [['item_id' => $item->id, 'quantity' => 1, 'unit_cost' => '10']],
+        ])->assertUnprocessable()->assertJsonValidationErrors('supplier_id');
+
+        $active = Supplier::factory()->create();
+        $this->postJson('/api/v1/warehouse/purchases', [
+            'idempotency_key' => 'purchase-future',
+            'supplier_id' => $active->id,
+            'purchased_at' => now()->addDay()->toDateString(),
+            'items' => [['item_id' => $item->id, 'quantity' => 1, 'unit_cost' => '10']],
+        ])->assertUnprocessable()->assertJsonValidationErrors('purchased_at');
+    }
+
+    public function test_stock_adjustment_cannot_go_below_zero(): void
+    {
+        $item = Item::factory()->create(['stock_quantity' => 3]);
+
+        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => -5, 'note' => 'Damaged'])
+            ->assertUnprocessable();
+        $this->assertSame(3, $item->fresh()->stock_quantity);
+
+        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => -2, 'note' => 'Damaged'])
+            ->assertCreated()
+            ->assertJsonPath('data.quantity_after', 1);
+
+        $this->getJson("/api/v1/warehouse/stock/{$item->id}/movements")->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_stock_list_filters_by_status(): void
+    {
+        Item::factory()->create(['name' => 'Has Stock', 'stock_quantity' => 4]);
+        Item::factory()->create(['name' => 'No Stock', 'stock_quantity' => 0]);
+
+        $this->getJson('/api/v1/warehouse/stock?stock_status=in_stock')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Has Stock');
+        $this->getJson('/api/v1/warehouse/stock?stock_status=out_of_stock')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'No Stock');
+    }
+
+    public function test_sale_deducts_stock_and_blocks_when_insufficient(): void
+    {
+        $item = Item::factory()->create(['price' => '10.00', 'stock_quantity' => 3]);
+
+        $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'sale-stock-1',
+            'items' => [['item_id' => $item->id, 'quantity' => 2]],
+        ])->assertCreated();
+        $this->assertSame(1, $item->fresh()->stock_quantity);
+        $this->assertDatabaseHas('stock_movements', ['item_id' => $item->id, 'type' => StockMovement::TYPE_SALE, 'quantity_change' => -2]);
+
+        $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'sale-stock-2',
+            'items' => [['item_id' => $item->id, 'quantity' => 2]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('items');
+        $this->assertSame(1, $item->fresh()->stock_quantity);
+        $this->assertDatabaseMissing('sales', ['idempotency_key' => 'sale-stock-2']);
+    }
+
+    public function test_sale_retry_with_same_key_does_not_deduct_twice(): void
+    {
+        $item = Item::factory()->create(['price' => '10.00', 'stock_quantity' => 5]);
+        $payload = ['idempotency_key' => 'sale-retry', 'items' => [['item_id' => $item->id, 'quantity' => 2]]];
+
+        $this->postJson('/api/v1/sales', $payload)->assertCreated();
+        $this->postJson('/api/v1/sales', $payload)->assertOk();
+
+        $this->assertSame(3, $item->fresh()->stock_quantity);
+    }
+
+    public function test_item_api_returns_stock_quantity(): void
+    {
+        $item = Item::factory()->create(['stock_quantity' => 7]);
+
+        $this->getJson("/api/v1/items/{$item->id}")->assertOk()->assertJsonPath('data.stock_quantity', 7);
+    }
+}

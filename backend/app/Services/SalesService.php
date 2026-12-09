@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Shop;
+use App\Models\StockMovement;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class SalesService
 {
+    public function __construct(private readonly StockService $stock) {}
+
     /**
      * @param  array<string, mixed>  $data
      * @return array{sale: Sale, created: bool}
@@ -94,6 +97,7 @@ class SalesService
                         'quantity' => $line['quantity'],
                         'line_total' => Money::multiplyByQuantity($line['unit_price'], $line['quantity']),
                     ]);
+                    $this->stock->change($item, StockMovement::TYPE_SALE, -$line['quantity'], ['sale_id' => $sale->id]);
                 }
 
                 return ['sale' => $sale->load(['saleItems', 'payments']), 'created' => true];
@@ -162,6 +166,7 @@ class SalesService
                     'quantity' => (int) $data['quantity'],
                     'line_total' => Money::multiplyByQuantity((string) $item->price, (int) $data['quantity']),
                 ]);
+                $this->stock->change($item, StockMovement::TYPE_SALE, -(int) $data['quantity'], ['sale_id' => $sale->id]);
 
                 $sale->update([
                     'subtotal' => $totals['subtotal'],

@@ -29,6 +29,7 @@ class Item extends Model
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
+            'stock_quantity' => 'integer',
         ];
     }
 

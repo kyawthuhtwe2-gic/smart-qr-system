@@ -24,6 +24,7 @@ class ItemFactory extends Factory
             'image_path' => null,
             'is_available' => true,
             'is_featured' => false,
+            'stock_quantity' => 1000,
             'sort_order' => fake()->numberBetween(0, 100),
         ];
     }
@@ -31,6 +32,11 @@ class ItemFactory extends Factory
     public function unavailable(): static
     {
         return $this->state(fn () => ['is_available' => false]);
+    }
+
+    public function outOfStock(): static
+    {
+        return $this->state(fn () => ['stock_quantity' => 0]);
     }
 
     public function featured(): static

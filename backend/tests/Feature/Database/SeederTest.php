@@ -60,7 +60,7 @@ class SeederTest extends TestCase
         $this->assertSame($tokens, ShopTable::orderBy('id')->pluck('qr_token')->all());
     }
 
-    public function test_reseeding_does_not_overwrite_admin_password_or_edited_data(): void
+    public function test_reseeding_refreshes_item_prices_but_keeps_admin_password_and_other_edits(): void
     {
         $this->configureAdmin();
         $this->seed(DatabaseSeeder::class);
@@ -74,7 +74,7 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertTrue(Hash::check('changed-by-admin-9', $admin->fresh()->password));
-        $this->assertSame('99.00', Item::where('name', 'Pad Thai')->first()->price);
+        $this->assertSame('6000.00', Item::where('name', 'Pad Thai')->first()->price);
         $this->assertSame('Renamed', Shop::first()->name);
     }
 

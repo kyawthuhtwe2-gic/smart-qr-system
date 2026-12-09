@@ -9,12 +9,15 @@ use App\Http\Controllers\Api\V1\MenuThemeController;
 use App\Http\Controllers\Api\V1\PaymentsController;
 use App\Http\Controllers\Api\V1\PublicBrandingController;
 use App\Http\Controllers\Api\V1\PublicMenuController;
+use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\RefundsController;
 use App\Http\Controllers\Api\V1\ReportsController;
 use App\Http\Controllers\Api\V1\SaleItemsController;
 use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\ShopSettingsController;
 use App\Http\Controllers\Api\V1\ShopTableController;
+use App\Http\Controllers\Api\V1\StockController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TableQrController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +79,19 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue']);
             Route::get('invoices', [InvoicesController::class, 'index']);
             Route::get('invoices/{invoice}', [InvoicesController::class, 'show']);
+        });
+
+        Route::middleware(['admin', 'package.feature:suppliers'])->group(function () {
+            Route::apiResource('suppliers', SupplierController::class);
+        });
+
+        Route::prefix('warehouse')->middleware(['admin', 'package.feature:warehouse'])->group(function () {
+            Route::get('stock', [StockController::class, 'index']);
+            Route::post('stock/{item}/adjust', [StockController::class, 'adjust']);
+            Route::get('stock/{item}/movements', [StockController::class, 'movements']);
+            Route::get('purchases', [PurchaseController::class, 'index']);
+            Route::post('purchases', [PurchaseController::class, 'store']);
+            Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
         });
 
         Route::prefix('reports')->middleware(['admin', 'package.feature:reports'])->group(function () {

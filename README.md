@@ -157,6 +157,8 @@ VITE_SALES_HISTORY_PAGE_SIZE=6
 VITE_INVOICES_PAGE_SIZE=6
 VITE_SALES_PAGE_SIZE=12
 VITE_DASHBOARD_PAGE_SIZE=3
+VITE_SUPPLIERS_PAGE_SIZE=10
+VITE_WAREHOUSE_PAGE_SIZE=10
 ```
 
 **Root `.env`** (Docker only): holds `DB_PASSWORD`, same value as in `backend/.env`. `dockerwithrun.bat` creates it from `backend/.env` when missing.

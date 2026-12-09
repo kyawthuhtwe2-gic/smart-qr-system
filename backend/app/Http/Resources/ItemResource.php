@@ -26,6 +26,7 @@ class ItemResource extends JsonResource
             'description' => $this->description,
             'price' => $this->price,
             'image_url' => app(ImageService::class)->url($this->image_path),
+            'stock_quantity' => (int) $this->stock_quantity,
             'is_available' => $this->is_available,
             'is_featured' => $this->is_featured,
             'sort_order' => $this->sort_order,
