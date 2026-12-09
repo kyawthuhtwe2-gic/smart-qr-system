@@ -19,7 +19,18 @@ class PackageFeatures
         'reports' => Shop::PACKAGE_DOUBLE_GOLD,
         'suppliers' => Shop::PACKAGE_DOUBLE_GOLD,
         'warehouse' => Shop::PACKAGE_DOUBLE_GOLD,
+        'sync' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
+
+    /**
+     * Feature keys included in a package.
+     *
+     * @return list<string>
+     */
+    public static function forPackage(string $package): array
+    {
+        return array_values(array_filter(array_keys(self::FEATURE_PACKAGES), fn (string $feature) => self::allows($package, $feature)));
+    }
 
     public static function allows(string $package, string $feature): bool
     {

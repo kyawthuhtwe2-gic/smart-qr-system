@@ -54,6 +54,21 @@ class StockService
         ]);
     }
 
+    /**
+     * Hide every item with no stock. Items hidden by hand that still have stock are left alone.
+     *
+     * @return array{hidden: int, hidden_with_stock: int}
+     */
+    public function syncAvailability(): array
+    {
+        $hidden = Item::query()->where('stock_quantity', '<=', 0)->where('is_available', true)->update(['is_available' => false]);
+
+        return [
+            'hidden' => $hidden,
+            'hidden_with_stock' => Item::query()->where('stock_quantity', '>', 0)->where('is_available', false)->count(),
+        ];
+    }
+
     public function assertInStock(Item $item, int $quantity): void
     {
         if ((int) $item->stock_quantity < $quantity) {

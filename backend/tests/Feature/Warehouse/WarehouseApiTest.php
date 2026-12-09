@@ -121,6 +121,22 @@ class WarehouseApiTest extends TestCase
         $this->assertTrue($stocked->fresh()->is_available);
     }
 
+    public function test_package_and_sync_endpoints(): void
+    {
+        $this->getJson('/api/v1/settings/package')->assertOk()
+            ->assertJsonPath('data.package', 'double_gold')
+            ->assertJsonFragment(['warehouse']);
+
+        $empty = Item::factory()->create(['stock_quantity' => 0, 'is_available' => true]);
+        $this->postJson('/api/v1/settings/sync/availability')->assertOk()->assertJsonPath('data.hidden', 1);
+        $this->assertFalse($empty->fresh()->is_available);
+        $this->getJson('/api/v1/settings/sync/summary')->assertOk()->assertJsonPath('data.out_of_stock', 1);
+
+        config(['shop.default_package' => Shop::PACKAGE_GOLD]);
+        $this->getJson('/api/v1/settings/package')->assertOk()->assertJsonMissing(['warehouse']);
+        $this->postJson('/api/v1/settings/sync/availability')->assertForbidden();
+    }
+
     public function test_purchase_adds_stock_and_records_movements(): void
     {
         $supplier = Supplier::factory()->create();

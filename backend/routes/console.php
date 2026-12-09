@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Item;
+use App\Services\StockService;
 use App\Support\PackageFeatures;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -16,8 +16,9 @@ Artisan::command('stock:sync-availability', function () {
         return 1;
     }
 
-    $hidden = Item::query()->where('stock_quantity', '<=', 0)->where('is_available', true)->update(['is_available' => false]);
-    $shown = Item::query()->where('stock_quantity', '>', 0)->where('is_available', false)->count();
+    $result = app(StockService::class)->syncAvailability();
+    $hidden = $result['hidden'];
+    $shown = $result['hidden_with_stock'];
 
     $this->info("Hid {$hidden} item(s) with no stock.");
     if ($shown > 0) {

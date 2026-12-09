@@ -19,3 +19,8 @@ export const getShopLogoBlob = () => client.get('/settings/shop/logo', { respons
 
 /** Shop name + logo only. No login needed, used by the login screen. */
 export const getPublicBranding = () => client.get('/public/branding').then((r) => r.data.data.shop);
+
+export const getPackage = () => client.get('/settings/package').then((r) => r.data.data);
+export const syncMigrate = () => client.post('/settings/sync/migrate').then((r) => r.data.data);
+export const syncAvailability = () => client.post('/settings/sync/availability').then((r) => r.data.data);
+export const getSyncSummary = () => client.get('/settings/sync/summary').then((r) => r.data.data);

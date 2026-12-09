@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InvoicesController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MenuThemeController;
+use App\Http\Controllers\Api\V1\PackageSyncController;
 use App\Http\Controllers\Api\V1\PaymentsController;
 use App\Http\Controllers\Api\V1\PublicBrandingController;
 use App\Http\Controllers\Api\V1\PublicMenuController;
@@ -48,6 +49,12 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::get('settings/shop', [ShopSettingsController::class, 'show']);
         Route::put('settings/shop', [ShopSettingsController::class, 'update'])->middleware('throttle:uploads');
         Route::get('settings/shop/logo', [ShopSettingsController::class, 'logo']);
+        Route::get('settings/package', [PackageSyncController::class, 'package'])->middleware('admin');
+        Route::prefix('settings/sync')->middleware(['admin', 'package.feature:sync', 'throttle:heavy'])->group(function () {
+            Route::post('migrate', [PackageSyncController::class, 'migrate']);
+            Route::post('availability', [PackageSyncController::class, 'availability']);
+            Route::get('summary', [PackageSyncController::class, 'summary']);
+        });
         Route::get('settings/menu-theme', [MenuThemeController::class, 'show']);
         Route::put('settings/menu-theme', [MenuThemeController::class, 'update']);
 

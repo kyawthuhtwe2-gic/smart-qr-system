@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Coins, IdCard, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
+import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
@@ -13,11 +13,13 @@ import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 // Heavy tabs load on first visit only.
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
+const PackageTab = lazy(() => import('./PackageTab'));
 
 const TABS = [
   { id: 'general', label: 'Profile', icon: Store },
   { id: 'card', label: 'Business card', icon: IdCard },
   { id: 'customize', label: 'Customize', icon: Paintbrush },
+  { id: 'package', label: 'Package', icon: Package },
 ];
 
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: 'USD', is_active: true };
@@ -201,6 +203,14 @@ export default function Settings() {
         <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
           <Suspense fallback={<LoadingBlock />}>
             <Customize embedded />
+          </Suspense>
+        </div>
+      )}
+
+      {visited.package && (
+        <div id="panel-package" role="tabpanel" aria-labelledby="tab-package" hidden={tab !== 'package'}>
+          <Suspense fallback={<LoadingBlock />}>
+            <PackageTab />
           </Suspense>
         </div>
       )}
