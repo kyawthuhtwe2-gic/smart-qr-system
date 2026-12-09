@@ -228,3 +228,9 @@
     background: #fff !important;
   }
 }
+
+/* Dialog footer: Close sits right next to Print, on its left. */
+.dg-invoice-dialog .modal-footer.dg-print-actions {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
