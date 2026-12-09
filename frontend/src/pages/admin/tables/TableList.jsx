@@ -22,7 +22,7 @@ import StatusBadge from '../../../components/common/StatusBadge';
 const DEFAULT_SORT = 'table_number:asc';
 
 const FILTERS = [
-  { key: 'search', label: 'QR code name', type: 'text', pinned: true, placeholder: 'Search QR codes name' },
+  { key: 'search', label: 'QR code name', type: 'text', pinned: true, placeholder: 'Search QR code name' },
   {
     key: 'status',
     label: 'Status',

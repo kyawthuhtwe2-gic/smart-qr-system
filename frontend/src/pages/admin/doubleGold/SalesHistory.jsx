@@ -71,7 +71,7 @@ export default function SalesHistory() {
       <div className="dg-sales-history-filters">
         <FilterBar
           filters={[
-            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search customer, sale or invoice no.' },
+            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search sale no., customer or invoice no.' },
             { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
           ]}
           values={{ search, sort }}

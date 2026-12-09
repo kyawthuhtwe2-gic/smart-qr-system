@@ -28,6 +28,13 @@ const REPORT_OPTIONS = [
 ];
 
 const NO_EXPORT = ['dashboard'];
+const SEARCH_HINTS = {
+  sales: 'Search sale no. or customer',
+  refunds: 'Search refund, sale or reason',
+  invoices: 'Search invoice no. or customer',
+  stock: 'Search item name',
+  purchases: 'Search supplier or reference',
+};
 const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased'];
 
 const DEFAULT_PERIODS = {
@@ -338,7 +345,7 @@ export default function Reports() {
       label: 'Search',
       type: 'text',
       pinned: true,
-      placeholder: 'Sale, customer, item or supplier',
+      placeholder: SEARCH_HINTS[report],
     });
   }
   return (
