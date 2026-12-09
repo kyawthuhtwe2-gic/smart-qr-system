@@ -495,17 +495,6 @@ export default function Sales() {
                     <List size={18} aria-hidden="true" />
                   </button>
                 </div>
-                <button
-                  type="button"
-                  className={`btn btn-ic fb-trigger dg-unavailable-toggle ${onlyUnavailable ? 'btn-primary' : 'btn-outline-secondary'}`}
-                  aria-pressed={onlyUnavailable}
-                  aria-label={`Unavailable items: ${unavailableCount}`}
-                  title={onlyUnavailable ? 'Showing unavailable items only. Click to show all.' : 'Show unavailable items only'}
-                  onClick={() => { setOnlyUnavailable((value) => !value); setProductPage(1); }}
-                >
-                  <Bell size={18} aria-hidden="true" />
-                  {unavailableCount > 0 && <span className="dg-unavailable-badge">{unavailableCount > 99 ? '99+' : unavailableCount}</span>}
-                </button>
             </div>
           )}
         />
@@ -540,6 +529,17 @@ export default function Sales() {
               setProductPage(1);
             }}
           >
+            <button
+              type="button"
+              className={`btn btn-ic fb-trigger dg-unavailable-toggle ${onlyUnavailable ? 'btn-primary' : 'btn-outline-secondary'}`}
+              aria-pressed={onlyUnavailable}
+              aria-label={`Unavailable items: ${unavailableCount}`}
+              title={onlyUnavailable ? 'Showing unavailable items only. Click to show all.' : 'Show unavailable items only'}
+              onClick={() => { setOnlyUnavailable((value) => !value); setProductPage(1); }}
+            >
+              <Bell size={18} aria-hidden="true" />
+              {unavailableCount > 0 && <span className="dg-unavailable-badge">{unavailableCount > 99 ? '99+' : unavailableCount}</span>}
+            </button>
             {compactLayout && !cartSlot && cartMenu}
           </FilterBar>
           {compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}

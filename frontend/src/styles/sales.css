@@ -402,6 +402,7 @@
 
 .dg-unavailable-toggle {
   position: relative;
+  order: 1;
   flex: 0 0 auto;
   min-width: 40px;
   padding-inline: 0.7rem;
@@ -421,4 +422,13 @@
   font-weight: 700;
   line-height: 18px;
   text-align: center;
+}
+
+/* Keep the bell next to Sort, with Clear after it. */
+.dg-sales-sticky-filters .fb-clear {
+  order: 2;
+}
+
+.dg-sales-sticky-filters .dg-cart-menu {
+  order: 3;
 }
