@@ -124,7 +124,7 @@ export default function Warehouse() {
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setPurchaseOpen(true)}>
             <PackagePlus size={17} aria-hidden="true" />
-            Record purchase
+            Purchase
           </button>
         }
       />

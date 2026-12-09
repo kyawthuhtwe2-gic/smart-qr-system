@@ -115,7 +115,7 @@ export default function PurchaseForm({ onClose, onSaved }) {
   };
 
   return (
-    <FormDialog title="Record purchase" size="lg" loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title="Purchase" size="lg" loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <div className="row g-3">
         <div className="col-md-6">
