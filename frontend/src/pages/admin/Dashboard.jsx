@@ -33,8 +33,8 @@ const STATS = {
   items: { title: 'Items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Package, to: '/admin/items', fetch: listItems, row: itemRow },
   available: { title: 'Available items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CheckCircle2, to: '/admin/items', fetch: (p) => listItems({ ...p, is_available: 1 }), row: itemRow },
   unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/admin/items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
-  featured: { title: 'Featured items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
-  notFeatured: { title: 'Not featured items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: StarOff, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 0 }), row: itemRow },
+  featured: { title: 'Recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
+  notFeatured: { title: 'Not recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: StarOff, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 0 }), row: itemRow },
   tables: { title: 'QR Codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: listTables, row: tableRow },
   qr: { title: 'Active QR codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 1 }), row: tableRow },
 };
@@ -181,10 +181,10 @@ export default function Dashboard() {
                 <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.featured)} label="Featured" value={stats.featured_items} icon={Star} tone="warning" />
+                <StatCard onClick={() => setOpenStat(STATS.featured)} label="Recommended" value={stats.featured_items} icon={Star} tone="warning" />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not featured" value={stats.not_featured_items} icon={StarOff} />
+                <StatCard onClick={() => setOpenStat(STATS.notFeatured)} label="Not recommended" value={stats.not_featured_items} icon={StarOff} />
               </div>
               <div className="dash-stat">
                 <StatCard onClick={() => setOpenStat(STATS.tables)} label="QR Codes" value={stats.total_tables} icon={QrCode} />
@@ -248,7 +248,7 @@ export default function Dashboard() {
                               {item.is_featured && (
                                 <span className="app-badge app-badge-warning ms-2">
                                   <Star size={13} aria-hidden="true" />
-                                  Featured
+                                  Recommended
                                 </span>
                               )}
                             </span>

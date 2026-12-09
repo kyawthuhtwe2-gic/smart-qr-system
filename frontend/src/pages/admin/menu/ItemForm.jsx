@@ -127,7 +127,7 @@ export default function ItemForm({ id = null, defaultCategoryId = '', onClose, o
           <CheckField label="Available" name="is_available" checked={form.is_available} onChange={handleChange} />
         </div>
         <div className="col-6">
-          <CheckField label="Featured" name="is_featured" checked={form.is_featured} onChange={handleChange} />
+          <CheckField label="Recommended" name="is_featured" checked={form.is_featured} onChange={handleChange} />
         </div>
       </div>
     </FormDialog>

@@ -28,7 +28,7 @@ function ItemCard({ item, currency, design = 'grid' }) {
         {item.is_featured && (
           <span className="pm-featured">
             <Star size={12} aria-hidden="true" />
-            Featured
+            Recommended
           </span>
         )}
         {item.description && <p className="pm-card-text">{item.description}</p>}

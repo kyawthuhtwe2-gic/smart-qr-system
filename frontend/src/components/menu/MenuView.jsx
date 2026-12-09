@@ -69,7 +69,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
           <section className="pm-section" aria-labelledby="featured-title">
             <h2 id="featured-title" className="pm-section-title">
               <Star size={20} className="text-warning" aria-hidden="true" />
-              Featured
+              Recommended
             </h2>
             <div className="pm-grid">
               {featured.map((item) => (

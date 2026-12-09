@@ -156,7 +156,7 @@ export default function ItemList() {
           { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search by name' },
           { key: 'category_ids', label: 'Category', icon: Tags, type: 'select', multiple: true, options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
           { key: 'is_available', label: 'Availability', icon: CircleCheck, type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
-          { key: 'is_featured', label: 'Featured', icon: Star, type: 'select', options: [{ value: '', label: 'Featured or not' }, { value: '1', label: 'Featured' }, { value: '0', label: 'Not featured' }] },
+          { key: 'is_featured', label: 'Recommended', icon: Star, type: 'select', options: [{ value: '', label: 'Recommended or not' }, { value: '1', label: 'Recommended' }, { value: '0', label: 'Not recommended' }] },
           { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
         values={filters}
@@ -220,7 +220,7 @@ export default function ItemList() {
                       {item.is_featured && (
                         <span className="app-badge app-badge-warning ms-2">
                           <Star size={13} aria-hidden="true" />
-                          Featured
+                          Recommended
                         </span>
                       )}
                     </td>
