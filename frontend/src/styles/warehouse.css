@@ -1,0 +1,31 @@
+@media (min-width: 768px) {
+  .warehouse-stock-table,
+  .warehouse-purchase-table,
+  .warehouse-supplier-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .warehouse-stock-table th:nth-child(1) { width: 6%; }
+  .warehouse-stock-table th:nth-child(2) { width: 8%; }
+  .warehouse-stock-table th:nth-child(3) { width: 29%; }
+  .warehouse-stock-table th:nth-child(4) { width: 27%; }
+  .warehouse-stock-table th:nth-child(5) { width: 16%; }
+  .warehouse-stock-table th:nth-child(6) { width: 14%; }
+
+  .warehouse-purchase-table th:nth-child(1) { width: 6%; }
+  .warehouse-purchase-table th:nth-child(2) { width: 16%; }
+  .warehouse-purchase-table th:nth-child(3) { width: 19%; }
+  .warehouse-purchase-table th:nth-child(4) { width: 17%; }
+  .warehouse-purchase-table th:nth-child(5) { width: 10%; }
+  .warehouse-purchase-table th:nth-child(6) { width: 17%; }
+  .warehouse-purchase-table th:nth-child(7) { width: 15%; }
+
+  .warehouse-supplier-table th:nth-child(1) { width: 6%; }
+  .warehouse-supplier-table th:nth-child(2) { width: 20%; }
+  .warehouse-supplier-table th:nth-child(3) { width: 18%; }
+  .warehouse-supplier-table th:nth-child(4) { width: 15%; }
+  .warehouse-supplier-table th:nth-child(5) { width: 12%; }
+  .warehouse-supplier-table th:nth-child(6) { width: 13%; }
+  .warehouse-supplier-table th:nth-child(7) { width: 16%; }
+}

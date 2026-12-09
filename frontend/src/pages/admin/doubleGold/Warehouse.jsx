@@ -164,7 +164,7 @@ export default function Warehouse() {
           </EmptyState>
         ) : (
           <div className="table-responsive">
-            <table className="table app-table responsive-table align-middle mb-0">
+            <table className="table app-table responsive-table warehouse-stock-table align-middle mb-0">
               <thead>
                 <tr>
                   <th className="col-no">No</th>
