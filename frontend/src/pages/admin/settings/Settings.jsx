@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
@@ -22,6 +23,8 @@ const TABS = [
   { id: 'package', label: 'Package', icon: Package },
 ];
 
+const TAB_IDS = TABS.map((t) => t.id);
+
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: 'USD', is_active: true };
 
 function Section({ icon: Icon, title, children }) {
@@ -40,8 +43,11 @@ export default function Settings() {
   const toast = useToast();
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
-  const [tab, setTab] = useState('general');
-  const [visited, setVisited] = useState({ general: true }); // keep visited tabs mounted: no refetch or rebuild on switch
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The tab lives in the URL (?tab=package), so a refresh or shared link keeps it.
+  const requestedTab = searchParams.get('tab');
+  const tab = TAB_IDS.includes(requestedTab) ? requestedTab : 'general';
+  const [visited, setVisited] = useState({ general: true, [tab]: true }); // keep visited tabs mounted: no refetch or rebuild on switch
   const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -126,7 +132,7 @@ export default function Settings() {
               aria-controls={`panel-${id}`}
               className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
               onClick={() => {
-                setTab(id);
+                setSearchParams(id === 'general' ? {} : { tab: id }, { replace: true });
                 setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
               }}
             >
