@@ -120,6 +120,7 @@ export default function PackageTab() {
         <FormDialog
           title="Upgrade to Double Gold"
           submitLabel="Upgrade"
+          showSubmitIcon={false}
           submitting={activating}
           onSubmit={submitActivation}
           onClose={() => !activating && setActivationOpen(false)}
