@@ -16,7 +16,7 @@ class ReportInvoiceResource extends JsonResource
             'id' => $this->id,
             'invoice_number' => $this->invoice_number,
             'issued_at' => $this->issued_at,
-            'customer_name' => $this->customer_name_snapshot,
+            'customer_name' => $this->customer_name_snapshot ?: 'Walk-in customer',
             'payment_status' => $this->payment_status,
             'grand_total' => $this->sale?->grand_total,
         ];
