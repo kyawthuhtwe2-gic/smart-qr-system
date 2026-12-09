@@ -17,7 +17,7 @@ class CategoryService
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes($filters['search'], '%_\\').'%';
-            $query->where('name', 'like', $term);
+            $query->whereLike('name', $term);
         }
 
         if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null) {

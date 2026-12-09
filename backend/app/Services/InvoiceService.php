@@ -98,8 +98,8 @@ class InvoiceService
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
             $query->where(function ($query) use ($term): void {
-                $query->where('invoice_number', 'like', $term)
-                    ->orWhere('customer_name_snapshot', 'like', $term);
+                $query->whereLike('invoice_number', $term)
+                    ->orWhereLike('customer_name_snapshot', $term);
             });
         }
 

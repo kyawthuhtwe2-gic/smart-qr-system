@@ -83,7 +83,7 @@ class ReportsService
                 if (ctype_digit($search)) {
                     $query->where('id', (int) $search);
                 }
-                $query->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
+                $query->orWhereLike('customer_name_snapshot', '%'.addcslashes($search, '%_\\').'%');
             });
         }
 
@@ -211,7 +211,7 @@ class ReportsService
             ->orderBy('items.name');
 
         if (filled($filters['search'] ?? null)) {
-            $query->where('items.name', 'like', '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%');
+            $query->whereLike('items.name', '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%');
         }
 
         return [
@@ -253,7 +253,7 @@ class ReportsService
 
         if (filled($filters['search'] ?? null)) {
             $search = '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%';
-            $query->where(fn ($q) => $q->where('suppliers.name', 'like', $search)->orWhere('purchases.reference', 'like', $search));
+            $query->where(fn ($q) => $q->whereLike('suppliers.name', $search)->orWhereLike('purchases.reference', $search));
         }
 
         return [
@@ -288,7 +288,7 @@ class ReportsService
                         ->orWhere('sale_id', (int) $search)
                         ->orWhere('payment_id', (int) $search);
                 }
-                $query->orWhere('reason', 'like', '%'.addcslashes($search, '%_\\').'%');
+                $query->orWhereLike('reason', '%'.addcslashes($search, '%_\\').'%');
             });
         }
 
@@ -319,8 +319,8 @@ class ReportsService
         if (filled($filters['search'] ?? null)) {
             $search = trim((string) $filters['search']);
             $query->where(function (EloquentBuilder $query) use ($search): void {
-                $query->where('invoice_number', 'like', '%'.addcslashes($search, '%_\\').'%')
-                    ->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
+                $query->whereLike('invoice_number', '%'.addcslashes($search, '%_\\').'%')
+                    ->orWhereLike('customer_name_snapshot', '%'.addcslashes($search, '%_\\').'%');
             });
         }
 

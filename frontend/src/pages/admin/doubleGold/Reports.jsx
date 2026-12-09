@@ -27,7 +27,7 @@ const REPORT_OPTIONS = [
   ['purchases', 'Supplier purchases'],
 ];
 
-const NO_EXPORT = ['dashboard', 'stock', 'purchases'];
+const NO_EXPORT = ['dashboard'];
 const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased'];
 
 const DEFAULT_PERIODS = {

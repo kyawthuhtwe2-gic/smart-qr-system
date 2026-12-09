@@ -27,7 +27,7 @@ class StockController extends Controller
         $query = Item::query()->with('category');
 
         if (filled($filters['search'] ?? null)) {
-            $query->where('name', 'like', '%'.addcslashes(trim($filters['search']), '%_\\').'%');
+            $query->whereLike('name', '%'.addcslashes(trim($filters['search']), '%_\\').'%');
         }
 
         if (! empty($filters['category_ids'] ?? [])) {

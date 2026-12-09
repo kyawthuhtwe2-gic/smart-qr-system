@@ -24,7 +24,7 @@ class ItemService
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes($filters['search'], '%_\\').'%';
-            $query->where('name', 'like', $term);
+            $query->whereLike('name', $term);
         }
 
         if (filled($filters['category_id'] ?? null)) {

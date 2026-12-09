@@ -138,6 +138,34 @@ class WarehouseApiTest extends TestCase
         $this->postJson('/api/v1/settings/sync/availability')->assertForbidden();
     }
 
+    public function test_stock_and_purchase_reports_export_to_excel_and_pdf(): void
+    {
+        $supplier = Supplier::factory()->create();
+        $item = Item::factory()->create(['stock_quantity' => 2]);
+        $this->postJson('/api/v1/warehouse/purchases', [
+            'idempotency_key' => 'export-1',
+            'supplier_id' => $supplier->id,
+            'purchased_at' => now()->toDateString(),
+            'items' => [['item_id' => $item->id, 'quantity' => 3, 'unit_cost' => '2.00']],
+        ])->assertCreated();
+
+        foreach (['stock', 'purchases'] as $report) {
+            $this->get("/api/v1/reports/export?report={$report}&format=xlsx&period=today")->assertOk();
+            $pdf = $this->get("/api/v1/reports/export?report={$report}&format=pdf&period=today")->assertOk();
+            $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
+        }
+    }
+
+    public function test_search_ignores_letter_case(): void
+    {
+        Supplier::factory()->create(['name' => 'Fresh Foods']);
+        Item::factory()->create(['name' => 'Iced Coffee']);
+
+        $this->getJson('/api/v1/suppliers?search=FRESH')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/suppliers?search=fresh')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/warehouse/stock?search=iced COFFEE')->assertOk()->assertJsonCount(1, 'data');
+    }
+
     public function test_purchase_adds_stock_and_records_movements(): void
     {
         $supplier = Supplier::factory()->create();

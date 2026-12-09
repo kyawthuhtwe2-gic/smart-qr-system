@@ -60,7 +60,7 @@ class PublicMenuService
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes($filters['search'], '%_\\').'%';
-            $query->where(fn (Builder $q) => $q->where('name', 'like', $term)->orWhere('description', 'like', $term));
+            $query->where(fn (Builder $q) => $q->whereLike('name', $term)->orWhereLike('description', $term));
         }
 
         if (filled($filters['category_id'] ?? null)) {

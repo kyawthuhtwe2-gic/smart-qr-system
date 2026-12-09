@@ -17,9 +17,9 @@ class SupplierService
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
             $query->where(function ($query) use ($term): void {
-                $query->where('name', 'like', $term)
-                    ->orWhere('contact_name', 'like', $term)
-                    ->orWhere('phone', 'like', $term);
+                $query->whereLike('name', $term)
+                    ->orWhereLike('contact_name', $term)
+                    ->orWhereLike('phone', $term);
             });
         }
 

@@ -17,7 +17,7 @@ class TableService
         $query = ShopTable::query();
 
         if (filled($filters['search'] ?? null)) {
-            $query->where('table_number', 'like', '%'.addcslashes($filters['search'], '%_\\').'%');
+            $query->whereLike('table_number', '%'.addcslashes($filters['search'], '%_\\').'%');
         }
 
         if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null) {

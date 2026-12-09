@@ -203,7 +203,7 @@ class SalesService
                 if (ctype_digit($search)) {
                     $query->where('id', (int) $search);
                 }
-                $query->orWhere('customer_name_snapshot', 'like', '%'.addcslashes($search, '%_\\').'%');
+                $query->orWhereLike('customer_name_snapshot', '%'.addcslashes($search, '%_\\').'%');
             });
         }
 

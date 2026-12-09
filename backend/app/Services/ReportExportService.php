@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Http\Resources\Reports\ReportInvoiceResource;
 use App\Http\Resources\Reports\ReportProductResource;
+use App\Http\Resources\Reports\ReportPurchaseResource;
 use App\Http\Resources\Reports\ReportRefundResource;
 use App\Http\Resources\Reports\ReportSaleResource;
+use App\Http\Resources\Reports\ReportStockResource;
 use App\Models\Shop;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -277,6 +279,40 @@ class ReportExportService
             ];
         }
 
+        if ($report === 'stock') {
+            return [
+                'columns' => $this->columns([
+                    'item_name' => ['Item', 'text'],
+                    'category_name' => ['Category', 'text'],
+                    'stock_quantity' => ['In stock', 'number'],
+                    'status' => ['Status', 'text'],
+                ]),
+                'rows' => $this->allPages(
+                    fn (array $pageFilters): LengthAwarePaginator => $this->reports->stock($shop, $pageFilters)['paginator'],
+                    $filters,
+                    fn ($record): array => (new ReportStockResource($record))->resolve(request()),
+                ),
+            ];
+        }
+
+        if ($report === 'purchases') {
+            return [
+                'columns' => $this->columns([
+                    'id' => ['Purchase #', 'number'],
+                    'purchased_on' => ['Date', 'text'],
+                    'supplier_name' => ['Supplier', 'text'],
+                    'reference' => ['Reference', 'text'],
+                    'units' => ['Units', 'number'],
+                    'total_cost' => ['Total cost ('.$shop->currency.')', 'number'],
+                ]),
+                'rows' => $this->allPages(
+                    fn (array $pageFilters): LengthAwarePaginator => $this->reports->purchases($shop, $pageFilters)['paginator'],
+                    $filters,
+                    fn ($record): array => (new ReportPurchaseResource($record))->resolve(request()),
+                ),
+            ];
+        }
+
         $rows = $this->allPages(
             fn (array $pageFilters): LengthAwarePaginator => $this->reports->refunds($shop, $pageFilters)['paginator'],
             $filters,
@@ -377,6 +413,22 @@ class ReportExportService
             return [
                 ['label' => 'Invoices', 'value' => (string) count($rows), 'type' => 'number'],
                 $moneyTotal('Invoice total', 'grand_total'),
+            ];
+        }
+
+        if ($report === 'stock') {
+            return [
+                ['label' => 'Items', 'value' => (string) count($rows), 'type' => 'number'],
+                $countTotal('Units in stock', 'stock_quantity'),
+                ['label' => 'Out of stock items', 'value' => (string) count(array_filter($rows, fn (array $row): bool => (int) ($row['stock_quantity'] ?? 0) <= 0)), 'type' => 'number'],
+            ];
+        }
+
+        if ($report === 'purchases') {
+            return [
+                ['label' => 'Purchases', 'value' => (string) count($rows), 'type' => 'number'],
+                $countTotal('Units purchased', 'units'),
+                $moneyTotal('Total cost', 'total_cost'),
             ];
         }
 

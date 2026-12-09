@@ -31,8 +31,8 @@ class PurchaseService
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
             $query->where(function ($query) use ($term): void {
-                $query->where('reference', 'like', $term)
-                    ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', $term));
+                $query->whereLike('reference', $term)
+                    ->orWhereHas('supplier', fn ($supplier) => $supplier->whereLike('name', $term));
             });
         }
 
