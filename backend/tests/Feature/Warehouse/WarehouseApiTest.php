@@ -125,6 +125,7 @@ class WarehouseApiTest extends TestCase
     {
         $this->getJson('/api/v1/settings/package')->assertOk()
             ->assertJsonPath('data.package', 'double_gold')
+            ->assertJsonCount(7, 'data.packages.gold')
             ->assertJsonFragment(['warehouse']);
 
         $empty = Item::factory()->create(['stock_quantity' => 0, 'is_available' => true]);
@@ -133,7 +134,7 @@ class WarehouseApiTest extends TestCase
         $this->getJson('/api/v1/settings/sync/summary')->assertOk()->assertJsonPath('data.out_of_stock', 1);
 
         config(['shop.default_package' => Shop::PACKAGE_GOLD]);
-        $this->getJson('/api/v1/settings/package')->assertOk()->assertJsonMissing(['warehouse']);
+        $this->assertNotContains('warehouse', $this->getJson('/api/v1/settings/package')->assertOk()->json('data.features'));
         $this->postJson('/api/v1/settings/sync/availability')->assertForbidden();
     }
 

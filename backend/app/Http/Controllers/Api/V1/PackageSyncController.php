@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Item;
 use App\Models\Purchase;
+use App\Models\Shop;
 use App\Models\Supplier;
 use App\Services\StockService;
 use App\Support\ApiResponse;
@@ -26,6 +27,10 @@ class PackageSyncController extends Controller
         return ApiResponse::success([
             'package' => $package,
             'features' => PackageFeatures::forPackage($package),
+            'packages' => [
+                'gold' => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
+                'double_gold' => PackageFeatures::forPackage(Shop::PACKAGE_DOUBLE_GOLD),
+            ],
         ], 'Package retrieved successfully');
     }
 
