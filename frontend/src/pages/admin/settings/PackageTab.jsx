@@ -24,7 +24,6 @@ const FEATURES = [
   { key: 'shop_settings', label: 'Shop settings' },
   { key: 'menu_customization', label: 'Menu customization' },
   { key: 'business_card', label: 'Business card' },
-  { key: 'sync', label: 'Database sync' },
 ];
 
 export default function PackageTab() {
