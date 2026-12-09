@@ -24,14 +24,13 @@ import '../../../styles/sales.css';
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SALES_PAGE_SIZE, 10) || 12;
 
 const SORTS = [
-  { value: 'sort_order:asc', label: 'Item order' },
   { value: 'name:asc', label: 'Name A–Z' },
   { value: 'price:asc', label: 'Price low–high' },
   { value: 'price:desc', label: 'Price high–low' },
   { value: 'updated_at:desc', label: 'Recently updated' },
 ];
 
-const DEFAULT_SORT = 'sort_order:asc';
+const DEFAULT_SORT = 'name:asc';
 const VIEW_STORAGE_KEY = 'sales:view';
 
 const readStoredView = () => {
