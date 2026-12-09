@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Item;
 use App\Models\StockMovement;
+use App\Support\PackageFeatures;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,7 +26,21 @@ class StockService
             ]);
         }
 
-        $item->forceFill(['stock_quantity' => $after])->save();
+        $before = (int) $item->stock_quantity;
+        $item->forceFill(['stock_quantity' => $after]);
+
+        // Double gold keeps the menu in step with stock: empty hides the item,
+        // restocking from empty shows it again. Items an admin hid by hand while
+        // stock was above zero are left alone because only these two transitions act.
+        if (PackageFeatures::allows((string) config('shop.default_package'), 'warehouse')) {
+            if ($after <= 0 && $before > 0) {
+                $item->is_available = false;
+            } elseif ($after > 0 && $before <= 0) {
+                $item->is_available = true;
+            }
+        }
+
+        $item->save();
 
         return StockMovement::query()->create([
             'item_id' => $item->id,

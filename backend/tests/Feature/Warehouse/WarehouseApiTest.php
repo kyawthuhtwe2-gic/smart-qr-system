@@ -88,6 +88,21 @@ class WarehouseApiTest extends TestCase
         $this->getJson('/api/v1/reports/stock')->assertForbidden();
     }
 
+    public function test_menu_availability_follows_stock_on_double_gold(): void
+    {
+        $item = Item::factory()->create(['stock_quantity' => 3, 'is_available' => true]);
+
+        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => -3, 'note' => 'sold out'])->assertCreated();
+        $this->assertFalse($item->fresh()->is_available);
+
+        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => 5, 'note' => 'restock'])->assertCreated();
+        $this->assertTrue($item->fresh()->is_available);
+
+        $hidden = Item::factory()->create(['stock_quantity' => 5, 'is_available' => false]);
+        $this->postJson("/api/v1/warehouse/stock/{$hidden->id}/adjust", ['quantity_change' => 1, 'note' => 'x'])->assertCreated();
+        $this->assertFalse($hidden->fresh()->is_available);
+    }
+
     public function test_purchase_adds_stock_and_records_movements(): void
     {
         $supplier = Supplier::factory()->create();
