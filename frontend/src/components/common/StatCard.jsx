@@ -1,13 +1,13 @@
 export default function StatCard({ label, value, icon: Icon, tone = 'primary', onClick }) {
   const body = (
     <div className="card-body">
-      <span className={`stat-icon tone-${tone}`}>
-        <Icon size={22} aria-hidden="true" />
-      </span>
-      <div className="stat-text">
+      <div className="stat-main">
+        <span className={`stat-icon tone-${tone}`}>
+          <Icon size={22} aria-hidden="true" />
+        </span>
         <div className="stat-label">{label}</div>
-        <div className="stat-value">{value}</div>
       </div>
+      <div className="stat-value">{value}</div>
     </div>
   );
 

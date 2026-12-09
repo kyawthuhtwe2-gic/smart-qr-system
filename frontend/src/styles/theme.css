@@ -1758,36 +1758,43 @@ body.nav-open {
 }
 
 .dash-stats-wrap .stat-card .card-body {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-  padding: 0.85rem 0.9rem;
-  min-height: 102px;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  min-height: 76px;
+}
+
+.dash-stats-wrap .stat-main {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  gap: 0.55rem;
 }
 
 .dash-stats-wrap .stat-icon {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 7px;
   background: transparent;
+  flex: 0 0 24px;
 }
 
 .dash-stats-wrap .stat-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.dash-stats-wrap .stat-text {
-  width: 100%;
+  width: 19px;
+  height: 19px;
 }
 
 .dash-stats-wrap .stat-card .stat-label {
+  min-width: 0;
   font-size: 0.7rem;
   letter-spacing: 0.01em;
 }
 
 .dash-stats-wrap .stat-card .stat-value {
-  font-size: 1.4rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 1.35rem;
 }
 
 .dash-stats-wrap .stat-card-btn:hover {
@@ -1811,24 +1818,33 @@ body.nav-open {
   }
 
   .dash-stats-wrap .stat-card .card-body {
-    gap: 0.4rem;
-    padding: 0.7rem;
-    min-height: 94px;
+    gap: 0.45rem;
+    padding: 0.65rem;
+    min-height: 72px;
   }
 
   .dash-stats-wrap .stat-icon {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
   }
 
   .dash-stats-wrap .stat-icon svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .dash-stats-wrap .stat-main {
+    gap: 0.4rem;
   }
 
   .dash-stats-wrap .stat-card .stat-label {
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     line-height: 1.2;
+  }
+
+  .dash-stats-wrap .stat-card .stat-value {
+    font-size: 1.15rem;
   }
 
   .app-content-double-gold {
@@ -1879,22 +1895,43 @@ body.nav-open {
 
   .dash-stats-wrap .stat-card .card-body {
     gap: 0.4rem;
-    padding: 0.7rem 0.75rem;
-    min-height: 98px;
+    padding: 0.55rem 0.45rem;
+    min-height: 70px;
   }
 
   .dash-stats-wrap .stat-icon {
-    width: 25px;
-    height: 25px;
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
   }
 
   .dash-stats-wrap .stat-card .stat-label {
-    font-size: 0.66rem;
+    font-size: 0.6rem;
     line-height: 1.15;
   }
 
   .dash-stats-wrap .stat-card .stat-value {
-    font-size: 1.3rem;
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .dash-stats-wrap .stat-card .card-body {
+    padding-inline: 0.7rem;
+  }
+
+  .dash-stats-wrap .stat-icon {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+
+  .dash-stats-wrap .stat-card .stat-label {
+    font-size: 0.68rem;
+  }
+
+  .dash-stats-wrap .stat-card .stat-value {
+    font-size: 1.2rem;
   }
 }
 
