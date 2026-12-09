@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays, ChartNoAxesCombined, Download, FileSpreadsheet, FileText, FilterX } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -214,10 +214,30 @@ function paramsForDownload(filters, report, format) {
 }
 
 export default function Reports() {
-  const [report, setReport] = useState('dashboard');
-  const [period, setPeriod] = useState('today');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  // Report, date range and custom dates live in the URL so a refresh keeps them.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedReport = searchParams.get('report');
+  const report = REPORT_OPTIONS.some(([id]) => id === requestedReport) ? requestedReport : 'dashboard';
+  const requestedPeriod = searchParams.get('period');
+  const period = PERIOD_OPTIONS.some(([id]) => id === requestedPeriod) ? requestedPeriod : (DEFAULT_PERIODS[report] || 'last_30_days');
+  const startDate = searchParams.get('start') || '';
+  const endDate = searchParams.get('end') || '';
+  const updateParams = useCallback((changes) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      Object.entries(changes).forEach(([key, value]) => {
+        if (value) {
+          next.set(key, value);
+        } else {
+          next.delete(key);
+        }
+      });
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+  const setPeriod = (value) => updateParams({ period: value, ...(value === 'custom' ? {} : { start: '', end: '' }) });
+  const setStartDate = (value) => updateParams({ start: value });
+  const setEndDate = (value) => updateParams({ end: value });
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [payload, setPayload] = useState(null);
@@ -268,8 +288,7 @@ export default function Reports() {
   const summary = summaryFor(report, payload);
 
   const updateReport = (value) => {
-    setReport(value);
-    setPeriod(DEFAULT_PERIODS[value] || 'last_30_days');
+    updateParams({ report: value === 'dashboard' ? '' : value, period: '', start: '', end: '' });
     setPage(1);
     setSearch('');
   };
@@ -397,9 +416,7 @@ export default function Reports() {
             type="button"
             className="btn btn-outline-danger btn-ic reports-clear"
             onClick={() => {
-              setPeriod('today');
-              setStartDate('');
-              setEndDate('');
+              updateParams({ period: '', start: '', end: '' });
               setSearch('');
               setPage(1);
             }}
