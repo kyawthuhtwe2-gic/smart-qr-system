@@ -35,7 +35,6 @@ export default function Warehouse() {
   const [purchaseOpen, setPurchaseOpen] = useState(false);
   const [adjusting, setAdjusting] = useState(null);
   const [adjustChange, setAdjustChange] = useState('');
-  const [adjustSign, setAdjustSign] = useState(1);
   const [adjustNote, setAdjustNote] = useState('');
   const [adjustErrors, setAdjustErrors] = useState({});
   const [adjustError, setAdjustError] = useState('');
@@ -79,18 +78,21 @@ export default function Warehouse() {
   const openAdjust = (item) => {
     setAdjusting(item);
     setAdjustChange('');
-    setAdjustSign(1);
     setAdjustNote('');
     setAdjustErrors({});
     setAdjustError('');
   };
 
+  const stepAdjust = (delta) => {
+    setAdjustChange(String((Number.parseInt(adjustChange, 10) || 0) + delta));
+    setAdjustErrors((c) => ({ ...c, quantity_change: undefined }));
+  };
+
   const submitAdjust = async () => {
-    const amount = Number(adjustChange);
-    const change = adjustSign * amount;
+    const change = Number(adjustChange);
     const errors = {};
-    if (adjustChange.trim() === '' || !Number.isInteger(amount) || amount <= 0) {
-      errors.quantity_change = ['Enter a whole number above zero.'];
+    if (adjustChange.trim() === '' || !Number.isInteger(change) || change === 0) {
+      errors.quantity_change = ['Enter a whole number, not zero. Negative removes stock.'];
     } else if (adjusting.stock_quantity + change < 0) {
       errors.quantity_change = [`Only ${adjusting.stock_quantity} in stock.`];
     }
@@ -218,28 +220,28 @@ export default function Warehouse() {
       )}
 
       {adjusting && (
-        <ConfirmModal title={`${adjusting.name}`} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
-          <div className="mb-3">
-            <div className="small text-secondary text-uppercase">Current stock</div>
-            <div><span className="fs-4 fw-bold">{adjusting.stock_quantity}</span> <span className="text-secondary">Units</span></div>
-          </div>
+        <ConfirmModal title={(
+          <span className="d-flex justify-content-between align-items-baseline gap-3">
+            <span>{adjusting.name}</span>
+            <span className="fs-6 fw-normal text-secondary text-nowrap">Current stock <strong className="text-body">{adjusting.stock_quantity}</strong> Units</span>
+          </span>
+        )} confirmLabel="Save" busy={adjustBusy} error={adjustError} onConfirm={submitAdjust} onCancel={() => !adjustBusy && setAdjusting(null)}>
           <label className="fw-semibold d-block mb-2" htmlFor="quantity_change">Quantity Adjustment</label>
           <div className="d-flex align-items-center gap-2 mb-3">
             <input
               id="quantity_change"
               name="quantity_change"
               type="number"
-              min="1"
               step="1"
-              className={`form-control rounded-pill flex-grow-1${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
+              className={`form-control flex-grow-1${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
               value={adjustChange}
               onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }}
               required
             />
-            <button type="button" className={`btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center ${adjustSign === -1 ? 'btn-danger' : 'btn-outline-danger'}`} style={{ width: 40, height: 40 }} aria-label="Remove stock" aria-pressed={adjustSign === -1} onClick={() => setAdjustSign(-1)}>
+            <button type="button" className={`btn btn-sm d-inline-flex align-items-center justify-content-center btn-outline-danger`} style={{ width: 40, height: 40 }} aria-label="Decrease quantity" onClick={() => stepAdjust(-1)}>
               <Minus size={18} aria-hidden="true" />
             </button>
-            <button type="button" className={`btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center ${adjustSign === 1 ? 'btn-success' : 'btn-outline-success'}`} style={{ width: 40, height: 40 }} aria-label="Add stock" aria-pressed={adjustSign === 1} onClick={() => setAdjustSign(1)}>
+            <button type="button" className={`btn btn-sm d-inline-flex align-items-center justify-content-center btn-outline-success`} style={{ width: 40, height: 40 }} aria-label="Increase quantity" onClick={() => stepAdjust(1)}>
               <Plus size={18} aria-hidden="true" />
             </button>
           </div>
