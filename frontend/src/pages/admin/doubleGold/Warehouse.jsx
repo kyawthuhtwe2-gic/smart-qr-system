@@ -6,7 +6,7 @@ import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import useDebounce from '../../../hooks/useDebounce';
 import Alert from '../../../components/common/Alert';
-import ConfirmModal from '../../../components/common/ConfirmModal';
+import FormDialog from '../../../components/common/FormDialog';
 import EmptyState from '../../../components/common/EmptyState';
 import FilterBar from '../../../components/common/FilterBar';
 import PageHeader from '../../../components/common/PageHeader';
@@ -220,22 +220,17 @@ export default function Warehouse() {
       )}
 
       {adjusting && (
-        <ConfirmModal
-          title={(
-            <span className="d-flex justify-content-between align-items-center gap-3">
-              <span>{adjusting.name}</span>
-              <span className="text-end text-nowrap lh-sm">
-                <span className="d-block small fw-normal text-secondary text-uppercase">Current stock</span>
-                <span className="fs-5 fw-bold">{adjusting.stock_quantity}</span> <span className="fs-6 fw-normal text-secondary">Units</span>
-              </span>
-            </span>
-          )}
-          confirmLabel="Save"
-          busy={adjustBusy}
-          error={adjustError}
-          onConfirm={submitAdjust}
-          onCancel={() => !adjustBusy && setAdjusting(null)}
+        <FormDialog
+          title={`Adjust stock: ${adjusting.name}`}
+          submitting={adjustBusy}
+          onSubmit={(e) => { e.preventDefault(); submitAdjust(); }}
+          onClose={() => !adjustBusy && setAdjusting(null)}
         >
+          {adjustError && <Alert>{adjustError}</Alert>}
+          <div className="mb-3">
+            <div className="small text-secondary text-uppercase">Current stock</div>
+            <span className="fs-4 fw-bold">{adjusting.stock_quantity}</span> <span className="text-secondary">Units</span>
+          </div>
           <label className="form-label fw-semibold mb-1" htmlFor="quantity_change">Quantity adjustment</label>
           <div className="d-flex align-items-center gap-2">
             <button type="button" className="btn btn-outline-danger d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }} aria-label="Decrease quantity" onClick={() => stepAdjust(-1)}>
@@ -269,7 +264,7 @@ export default function Warehouse() {
           <div className="mt-3">
             <FormField as="textarea" label="Reason" name="note" rows="2" placeholder="Why is the stock changing?" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
           </div>
-        </ConfirmModal>
+        </FormDialog>
       )}
     </div>
   );
