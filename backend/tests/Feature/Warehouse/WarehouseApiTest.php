@@ -166,6 +166,26 @@ class WarehouseApiTest extends TestCase
         $this->getJson('/api/v1/warehouse/stock?search=iced COFFEE')->assertOk()->assertJsonCount(1, 'data');
     }
 
+    public function test_sales_purge_command_deletes_sales_data_and_can_restore_stock(): void
+    {
+        $item = Item::factory()->create(['price' => '5.00', 'stock_quantity' => 10]);
+        $sale = $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'purge-1',
+            'items' => [['item_id' => $item->id, 'quantity' => 4]],
+        ])->assertCreated();
+        $this->assertSame(6, $item->fresh()->stock_quantity);
+        $this->assertDatabaseCount('sales', 1);
+
+        $this->artisan('sales:purge')->expectsConfirmation('Permanently delete all of the above?', 'no')->assertFailed();
+        $this->assertDatabaseCount('sales', 1);
+
+        $this->artisan('sales:purge', ['--force' => true, '--restore-stock' => true])->assertSuccessful();
+        $this->assertDatabaseCount('sales', 0);
+        $this->assertDatabaseCount('sale_items', 0);
+        $this->assertDatabaseMissing('stock_movements', ['type' => StockMovement::TYPE_SALE]);
+        $this->assertSame(10, $item->fresh()->stock_quantity);
+    }
+
     public function test_purchase_adds_stock_and_records_movements(): void
     {
         $supplier = Supplier::factory()->create();
