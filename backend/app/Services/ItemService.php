@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Item;
+use App\Support\PackageFeatures;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,7 @@ class ItemService
         try {
             $item = DB::transaction(function () use ($data, $path) {
                 $data['image_path'] = $path;
+                $data = $this->applyStockRule($data, 0);
                 $data['sort_order'] ??= ((int) Item::query()->where('category_id', $data['category_id'])->max('sort_order')) + 1;
 
                 return Item::create($data);
@@ -92,7 +94,7 @@ class ItemService
                     $data['image_path'] = null;
                 }
 
-                $item->update($data);
+                $item->update($this->applyStockRule($data, (int) $item->stock_quantity));
             });
         } catch (Throwable $e) {
             $this->images->delete($newPath, self::IMAGE_DIR);
@@ -110,9 +112,24 @@ class ItemService
 
     public function setAvailability(Item $item, bool $available): Item
     {
-        $item->update(['is_available' => $available]);
+        $item->update($this->applyStockRule(['is_available' => $available], (int) $item->stock_quantity));
 
         return $item->load('category');
+    }
+
+    /**
+     * On the double gold package an item with no stock cannot be available.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function applyStockRule(array $data, int $stock): array
+    {
+        if ($stock <= 0 && PackageFeatures::allows((string) config('shop.default_package'), 'warehouse')) {
+            $data['is_available'] = false;
+        }
+
+        return $data;
     }
 
     public function delete(Item $item): void

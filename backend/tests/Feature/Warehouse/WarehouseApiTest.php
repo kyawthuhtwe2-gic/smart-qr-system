@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Warehouse;
 
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Purchase;
 use App\Models\Shop;
@@ -101,6 +102,23 @@ class WarehouseApiTest extends TestCase
         $hidden = Item::factory()->create(['stock_quantity' => 5, 'is_available' => false]);
         $this->postJson("/api/v1/warehouse/stock/{$hidden->id}/adjust", ['quantity_change' => 1, 'note' => 'x'])->assertCreated();
         $this->assertFalse($hidden->fresh()->is_available);
+    }
+
+    public function test_zero_stock_items_cannot_be_available_and_sync_command_hides_them(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->postJson('/api/v1/items', ['category_id' => $category->id, 'name' => 'New dish', 'price' => '5.00', 'is_available' => true])
+            ->assertCreated()
+            ->assertJsonPath('data.is_available', false);
+
+        $stocked = Item::factory()->create(['stock_quantity' => 4, 'is_available' => true]);
+        $this->patchJson("/api/v1/items/{$stocked->id}/availability", ['is_available' => true])->assertOk()->assertJsonPath('data.is_available', true);
+
+        $empty = Item::factory()->create(['stock_quantity' => 0, 'is_available' => true]);
+        $this->artisan('stock:sync-availability')->assertSuccessful();
+        $this->assertFalse($empty->fresh()->is_available);
+        $this->assertTrue($stocked->fresh()->is_available);
     }
 
     public function test_purchase_adds_stock_and_records_movements(): void
