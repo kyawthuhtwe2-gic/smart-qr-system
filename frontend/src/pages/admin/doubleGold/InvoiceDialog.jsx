@@ -127,7 +127,7 @@ export default function InvoiceDialog({ invoiceId, onClose }) {
                 </article>
               )}
             </div>
-            <div className="modal-footer dg-print-actions">
+            <div className="modal-footer">
               <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Close</button>
               <button type="button" className="btn btn-primary btn-ic" disabled={!sale} onClick={() => window.print()}>
                 <Printer size={16} aria-hidden="true" /> Print
