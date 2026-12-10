@@ -13,7 +13,9 @@ export const PERMISSION_OPTIONS = [
   { key: 'categories', label: 'Categories', editKey: 'categories_edit' },
   { key: 'items', label: 'Items', editKey: 'items_edit' },
   { key: 'qr_codes', label: 'QR codes', editKey: 'qr_codes_edit' },
-  { key: 'settings', label: 'Settings', editKey: 'settings_edit' },
+  { key: 'shop_settings', label: 'Shop setting', editKey: 'shop_settings_edit' },
+  { key: 'business_card', label: 'Business card', editKey: 'business_card_edit' },
+  { key: 'customize', label: 'Customize', editKey: 'customize_edit' },
 ];
 
 /** True for admins, or for employees holding at least one of the permissions (edit includes view). */

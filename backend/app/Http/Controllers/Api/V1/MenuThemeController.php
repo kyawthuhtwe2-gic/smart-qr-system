@@ -23,7 +23,7 @@ class MenuThemeController extends Controller
 
     public function update(UpdateMenuThemeRequest $request): JsonResponse
     {
-        Gate::authorize('update', Shop::class);
+        Gate::authorize('updateTheme', Shop::class);
 
         return ApiResponse::success(['theme' => $this->themes->update($request->validated())], 'Menu design saved successfully');
     }

@@ -57,7 +57,7 @@ class RoleAccessTest extends TestCase
 
     public function test_view_permissions_are_read_only(): void
     {
-        $this->actAsEmployee(['dashboard', 'categories', 'items', 'qr_codes', 'settings']);
+        $this->actAsEmployee(['dashboard', 'categories', 'items', 'qr_codes', 'shop_settings', 'customize']);
 
         $this->getJson('/api/v1/dashboard')->assertOk();
         $this->getJson('/api/v1/categories')->assertOk();

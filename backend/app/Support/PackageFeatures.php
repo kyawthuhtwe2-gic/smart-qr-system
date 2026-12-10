@@ -45,8 +45,12 @@ class PackageFeatures
         'items_edit' => ['items', 'items_edit'],
         'qr_codes' => ['qr_codes'],
         'qr_codes_edit' => ['qr_codes', 'qr_codes_edit'],
-        'settings' => ['shop_settings', 'menu_customization', 'business_card'],
-        'settings_edit' => ['shop_settings', 'menu_customization', 'business_card', 'settings_edit'],
+        'shop_settings' => ['shop_settings'],
+        'shop_settings_edit' => ['shop_settings', 'shop_settings_edit'],
+        'business_card' => ['business_card', 'qr_codes'],
+        'business_card_edit' => ['business_card', 'qr_codes', 'business_card_edit'],
+        'customize' => ['menu_customization'],
+        'customize_edit' => ['menu_customization', 'customize_edit'],
     ];
 
     public static function forPackage(string $package): array

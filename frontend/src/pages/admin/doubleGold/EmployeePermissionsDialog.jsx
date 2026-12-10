@@ -6,7 +6,7 @@ import Alert from '../../../components/common/Alert';
 import FormDialog from '../../../components/common/FormDialog';
 import { PERMISSION_OPTIONS } from '../../../utils/permissions';
 
-/** Pick what an employee may open. Cancel discards the changes; Apply saves them. */
+/** Pick what an employee may open, as a table. Cancel discards the changes; Apply saves them. */
 export default function EmployeePermissionsDialog({ employee, onClose, onSaved }) {
   const toast = useToast();
   const [permissions, setPermissions] = useState(employee.permissions || []);
@@ -14,19 +14,23 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
   const [error, setError] = useState('');
 
   // Ticking Edit access also ticks View only; unticking View only also removes Edit access.
-  const toggle = (key, editKey, viewKey) => {
+  const toggle = (key, editKey, isEdit) => {
     setPermissions((prev) => {
       const held = new Set(prev);
-      if (held.has(key)) {
+      if (isEdit) {
+        if (held.has(editKey)) {
+          held.delete(editKey);
+        } else {
+          held.add(editKey);
+          held.add(key);
+        }
+      } else if (held.has(key)) {
         held.delete(key);
-        if (!viewKey) {
+        if (editKey) {
           held.delete(editKey);
         }
       } else {
         held.add(key);
-        if (viewKey) {
-          held.add(viewKey);
-        }
       }
       return [...held];
     });
@@ -49,33 +53,35 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
   };
 
   return (
-    <FormDialog title={`Permissions: ${employee.name}`} submitLabel="Apply" showSubmitIcon={false} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title={`Permissions: ${employee.name}`} submitLabel="Apply" showSubmitIcon={false} size="lg" submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
-      <div className="row g-3">
-        {PERMISSION_OPTIONS.map(({ key, label, editKey }) => (
-          <div key={key} className="col-sm-6">
-            {editKey ? (
-              <>
-                <div className="fw-semibold small mb-1">{label}</div>
-                <div className="d-flex gap-3">
-                  <div className="form-check">
-                    <input id={`perm-${key}`} type="checkbox" className="form-check-input" checked={permissions.includes(key)} onChange={() => toggle(key, editKey)} />
-                    <label htmlFor={`perm-${key}`} className="form-check-label">View only</label>
-                  </div>
-                  <div className="form-check">
-                    <input id={`perm-${editKey}`} type="checkbox" className="form-check-input" checked={permissions.includes(editKey)} onChange={() => toggle(editKey, editKey, key)} />
-                    <label htmlFor={`perm-${editKey}`} className="form-check-label">Edit access</label>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="form-check">
-                <input id={`perm-${key}`} type="checkbox" className="form-check-input" checked={permissions.includes(key)} onChange={() => toggle(key)} />
-                <label htmlFor={`perm-${key}`} className="form-check-label fw-semibold">{label}</label>
-              </div>
-            )}
-          </div>
-        ))}
+      <div className="table-responsive">
+        <table className="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col" className="text-center">View only</th>
+              <th scope="col" className="text-center">Edit access</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PERMISSION_OPTIONS.map(({ key, label, editKey }) => (
+              <tr key={key}>
+                <th scope="row" className="fw-semibold">{label}</th>
+                <td className="text-center">
+                  <input type="checkbox" className="form-check-input" aria-label={`${label} view only`} checked={permissions.includes(key)} onChange={() => toggle(key, editKey, false)} />
+                </td>
+                <td className="text-center">
+                  {editKey ? (
+                    <input type="checkbox" className="form-check-input" aria-label={`${label} edit access`} checked={permissions.includes(editKey)} onChange={() => toggle(key, editKey, true)} />
+                  ) : (
+                    <span className="text-secondary" aria-label="Not applicable">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </FormDialog>
   );

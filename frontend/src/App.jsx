@@ -27,7 +27,7 @@ const DASHBOARD = ['dashboard'];
 const CATEGORIES = ['categories'];
 const ITEMS = ['items'];
 const QR_CODES = ['qr_codes'];
-const SETTINGS = ['settings', 'employees', 'reports'];
+const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'reports'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
 const WAREHOUSE = ['warehouse'];
@@ -45,7 +45,9 @@ const LANDING = [
   ['categories', '/categories'],
   ['items', '/items'],
   ['qr_codes', '/tables'],
-  ['settings', '/settings'],
+  ['shop_settings', '/settings'],
+  ['business_card', '/settings'],
+  ['customize', '/settings'],
   ['employees', '/settings?tab=employees'],
   ['reports', '/settings?tab=reports'],
 ];

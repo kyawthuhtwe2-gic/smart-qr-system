@@ -20,9 +20,9 @@ const Reports = lazy(() => import('../doubleGold/Reports'));
 
 // `permissions`: the employee permissions that show the tab (admins see all). Package is admin only.
 const TABS = [
-  { id: 'general', label: 'Profile', icon: Store, permissions: ['settings'] },
-  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['settings'] },
-  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['settings'] },
+  { id: 'general', label: 'Profile', icon: Store, permissions: ['shop_settings'] },
+  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'] },
+  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'] },
   { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'] },
   { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
   { id: 'package', label: 'Package', icon: Package, permissions: [] },
@@ -48,7 +48,9 @@ export default function Settings() {
   const { can } = useOutletContext();
   const tabs = TABS.filter((t) => can(t.permissions));
   // View-only employees may look at Profile, Business card and Customize but not change them.
-  const viewOnly = !can(['settings_edit']);
+  const viewOnly = !can(['shop_settings_edit']);
+  const cardReadOnly = !can(['business_card_edit']);
+  const customizeReadOnly = !can(['customize_edit']);
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -224,14 +226,14 @@ export default function Settings() {
 
       {visited.card && (
         <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'}>
-          <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} readOnly={viewOnly} />}</Suspense>
+          <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} readOnly={cardReadOnly} />}</Suspense>
         </div>
       )}
 
       {visited.customize && (
         <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
           <Suspense fallback={<LoadingBlock />}>
-            <Customize embedded readOnly={viewOnly} />
+            <Customize embedded readOnly={customizeReadOnly} />
           </Suspense>
         </div>
       )}
