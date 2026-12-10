@@ -61,14 +61,15 @@ export default function AdminLayout() {
   const role = user?.role;
   const isStaff = role === 'staff';
   const isAdmin = role === 'admin';
-  const quickLinks = DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin);
+  const adminLinks = DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin);
   const operationLinks = OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role));
+  const quickLinks = isAdmin ? adminLinks : operationLinks;
   const sidebarLinks = isStaff ? [] : NAV;
   const featureLinks = isDoubleGold
-    ? [...sidebarLinks, ...operationLinks, ...quickLinks]
+    ? [...sidebarLinks, ...operationLinks, ...adminLinks]
     : NAV;
   const currentFeature =
-    [...operationLinks, ...quickLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
+    [...operationLinks, ...adminLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
@@ -369,7 +370,7 @@ export default function AdminLayout() {
             </div>
           )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
-          {isDoubleGold && operationLinks.length > 0 && (
+          {isDoubleGold && isAdmin && operationLinks.length > 0 && (
             <div className="double-gold-operations-dropdown" ref={operationsMenuRef}>
               <button
                 type="button"
