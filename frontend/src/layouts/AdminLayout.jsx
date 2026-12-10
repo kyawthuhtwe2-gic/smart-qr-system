@@ -35,7 +35,6 @@ const OPERATION_LINKS = [
 ];
 
 const DOUBLE_GOLD_NAV = [
-  { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/employees', label: 'Employees', icon: Users, adminOnly: true },
   { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
 ];
@@ -65,15 +64,15 @@ export default function AdminLayout() {
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
   const adminLinks = withPrefix(DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin));
   const operationLinks = withPrefix(OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role)));
-  const quickLinks = isAdmin ? [...adminLinks, ...operationLinks] : operationLinks;
-  const sidebarLinks = isStaff ? [] : withPrefix(NAV.filter(({ to }) => !(isDoubleGold && isAdmin && to === '/settings')));
+  const inlineLinks = [...operationLinks, ...adminLinks];
+  const quickLinks = isAdmin ? [...operationLinks, ...adminLinks] : operationLinks;
+  const sidebarLinks = isStaff ? [] : withPrefix(NAV);
   const featureLinks = isDoubleGold
     ? [...sidebarLinks, ...operationLinks, ...adminLinks]
     : sidebarLinks;
   const currentFeature =
     [...operationLinks, ...adminLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
-  const inlineLinks = isAdmin ? [...adminLinks, ...operationLinks] : operationLinks;
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
     : [];
@@ -350,7 +349,7 @@ export default function AdminLayout() {
           )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && inlineLinks.length > 0 && (
-            <nav className="double-gold-inline-nav" aria-label="Main navigation">
+            <nav className="double-gold-inline-nav" aria-label="Quick">
               {inlineLinks.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                   <Icon size={18} aria-hidden="true" />
