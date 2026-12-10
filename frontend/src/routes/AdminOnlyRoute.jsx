@@ -2,8 +2,8 @@ import { Navigate, useOutletContext } from 'react-router-dom';
 import { LoadingBlock } from '../components/common/Spinner';
 
 /**
- * Role gate. Admins always pass; `roles` lists the other roles allowed on the page
- * (assistance users for shop pages, none for admin-only pages). Everyone else lands on Sales.
+ * Role gate. Admins always pass; `roles` lists the other roles allowed on the page.
+ * Assistance users fall back to Dashboard; other unauthorized roles see an access message.
  */
 export default function AdminOnlyRoute({ children, roles = [] }) {
   const { role, packageLoaded } = useOutletContext();
@@ -13,7 +13,11 @@ export default function AdminOnlyRoute({ children, roles = [] }) {
   }
 
   if (role !== 'admin' && !roles.includes(role)) {
-    return <Navigate to="/admin/sales" replace />;
+    if (role === 'assistance') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+
+    return <div className="alert alert-warning m-3" role="alert">Your account does not have access to this page. Contact your shop administrator.</div>;
   }
 
   return children;

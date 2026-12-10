@@ -24,15 +24,6 @@ class PackageFeatures
         'sync' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
 
-    /**
-     * Features an employee role may use on top of what its package gives the shop.
-     * Admins may use everything. Assistance users also get every Gold feature (see roleAllows).
-     */
-    private const ROLE_FEATURES = [
-        'assistance' => ['sales', 'invoices', 'warehouse', 'suppliers', 'expenses'],
-        'staff' => ['sales', 'invoices'],
-    ];
-
     public static function roleAllows(string $role, string $feature): bool
     {
         if ($role === 'admin') {
@@ -43,7 +34,7 @@ class PackageFeatures
             return true;
         }
 
-        return in_array($feature, self::ROLE_FEATURES[$role] ?? [], true);
+        return false;
     }
 
     /**

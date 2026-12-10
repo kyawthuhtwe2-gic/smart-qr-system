@@ -26,14 +26,14 @@ const NAV = [
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
-// Staff only get the point of sale and its history.
-const STAFF_PATHS = ['/admin/sales', '/admin/sales_history'];
-
-const DOUBLE_GOLD_NAV = [
+const ADMIN_OPERATION_LINKS = [
   { to: '/admin/sales', label: 'Sales', icon: Store },
   { to: '/admin/sales_history', label: 'Sales history', icon: History },
   { to: '/admin/warehouse', label: 'Warehouse', icon: Warehouse },
   { to: '/admin/expenses', label: 'Expenses', icon: Wallet },
+];
+
+const DOUBLE_GOLD_NAV = [
   { to: '/admin/employees', label: 'Employees', icon: Users, adminOnly: true },
   { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
 ];
@@ -49,23 +49,25 @@ export default function AdminLayout() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [featureSearch, setFeatureSearch] = useState('');
   const [featureMenuOpen, setFeatureMenuOpen] = useState(false);
+  const [operationsMenuOpen, setOperationsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountPopup, setAccountPopup] = useState(null);
   const accountButtonRef = useRef(null);
   const accountPopupRef = useRef(null);
   const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
+  const operationsMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
   const role = user?.role;
   const isStaff = role === 'staff';
-  // Double gold: staff get Sales + history, assistance users everything except Reports, admins all.
-  const quickLinks = isStaff
-    ? DOUBLE_GOLD_NAV.filter(({ to }) => STAFF_PATHS.includes(to))
-    : DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || role === 'admin');
+  const isAdmin = role === 'admin';
+  const quickLinks = DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin);
   const sidebarLinks = isStaff ? [] : NAV;
-  const featureLinks = isStaff ? quickLinks : isDoubleGold ? [...sidebarLinks, ...quickLinks] : NAV;
+  const featureLinks = isDoubleGold
+    ? [...sidebarLinks, ...(isAdmin ? ADMIN_OPERATION_LINKS : []), ...quickLinks]
+    : NAV;
   const currentFeature =
-    quickLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
+    [...ADMIN_OPERATION_LINKS, ...quickLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
@@ -77,6 +79,7 @@ export default function AdminLayout() {
     setFeatureSearch('');
     setSearchOpen(false);
     setFeatureMenuOpen(false);
+    setOperationsMenuOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -107,6 +110,29 @@ export default function AdminLayout() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [featureMenuOpen]);
+
+  useEffect(() => {
+    if (!operationsMenuOpen) {
+      return undefined;
+    }
+
+    const onPointerDown = (event) => {
+      if (!operationsMenuRef.current?.contains(event.target)) {
+        setOperationsMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOperationsMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [operationsMenuOpen]);
 
   // Collapsed rail: the account avatar opens a popup with the full account details.
   useEffect(() => {
@@ -342,7 +368,38 @@ export default function AdminLayout() {
             </div>
           )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
-          {isDoubleGold && (
+          {isDoubleGold && isAdmin && (
+            <div className="double-gold-operations-dropdown" ref={operationsMenuRef}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary double-gold-menu-trigger"
+                aria-label="Open sales and operations menu"
+                aria-haspopup="menu"
+                aria-expanded={operationsMenuOpen}
+                onClick={() => setOperationsMenuOpen((current) => !current)}
+              >
+                <span className="double-gold-menu-label">Operations</span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+              {operationsMenuOpen && (
+                <nav className="double-gold-menu-list" role="menu" aria-label="Sales and operations">
+                  {ADMIN_OPERATION_LINKS.map(({ to, label, icon: Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      role="menuitem"
+                      className="double-gold-top-link"
+                      onClick={() => setOperationsMenuOpen(false)}
+                    >
+                      <Icon size={18} aria-hidden="true" />
+                      {label}
+                    </NavLink>
+                  ))}
+                </nav>
+              )}
+            </div>
+          )}
+          {isDoubleGold && quickLinks.length > 0 && (
             <nav className="double-gold-inline-nav" aria-label="Quick">
               {quickLinks.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
@@ -352,7 +409,7 @@ export default function AdminLayout() {
               ))}
             </nav>
           )}
-          {isDoubleGold && (
+          {isDoubleGold && quickLinks.length > 0 && (
             <div className="double-gold-menu" ref={featureMenuRef}>
               <button
                 type="button"

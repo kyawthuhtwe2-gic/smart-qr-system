@@ -893,6 +893,11 @@ button.app-badge:hover {
   margin-left: auto;
 }
 
+.double-gold-operations-dropdown {
+  position: relative;
+  flex: 0 0 auto;
+}
+
 .double-gold-menu-trigger {
   display: inline-flex;
   align-items: center;

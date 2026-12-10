@@ -61,52 +61,39 @@ class EmployeeLoginTest extends TestCase
             ->assertUnauthorized();
     }
 
-    public function test_employee_can_use_sales_but_not_admin_areas(): void
+    public function test_employee_operational_modules_are_admin_only(): void
     {
         $employee = $this->employeeWithLogin();
         Sanctum::actingAs($employee->user);
 
-        $this->getJson('/api/v1/sales')->assertOk();
+        $this->getJson('/api/v1/sales')->assertForbidden();
+        $this->getJson('/api/v1/invoices')->assertForbidden();
+        $this->getJson('/api/v1/warehouse/expenses')->assertForbidden();
+        $this->getJson('/api/v1/warehouse/stock')->assertForbidden();
+        $this->getJson('/api/v1/warehouse/purchases')->assertForbidden();
         $this->getJson('/api/v1/items')->assertOk();
         $this->getJson('/api/v1/categories')->assertOk();
 
         $this->getJson('/api/v1/employees')->assertForbidden();
         $this->getJson('/api/v1/suppliers')->assertForbidden();
-        $this->getJson('/api/v1/warehouse/stock')->assertForbidden();
         $this->getJson('/api/v1/reports/sales')->assertForbidden();
         $this->getJson('/api/v1/dashboard')->assertForbidden();
         $this->getJson('/api/v1/settings/package')->assertForbidden();
         $this->postJson('/api/v1/categories', ['name' => 'Hacked'])->assertForbidden();
     }
 
-    public function test_employee_sales_are_recorded_as_theirs_and_visible_only_to_them(): void
+    public function test_employee_cannot_create_sales(): void
     {
-        $moe = $this->employeeWithLogin('Moe');
-        $kyaw = $this->employeeWithLogin('Kyaw');
+        $employee = $this->employeeWithLogin();
         $item = Item::factory()->create(['price' => '5.00', 'stock_quantity' => 10]);
 
-        Sanctum::actingAs($moe->user);
-        $saleId = $this->postJson('/api/v1/sales', [
-            'idempotency_key' => 'moe-sale-1',
+        Sanctum::actingAs($employee->user);
+        $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'employee-sale-1',
             'items' => [['item_id' => $item->id, 'quantity' => 1]],
-            // An employee cannot sell on someone else's behalf.
-            'employee_id' => $kyaw->id,
-        ])->assertSuccessful()->assertJsonPath('data.employee_name', 'Moe')->json('data.id');
+        ])->assertForbidden();
 
-        $this->getJson('/api/v1/sales')->assertOk()->assertJsonCount(1, 'data');
-        $this->getJson("/api/v1/sales/{$saleId}")->assertOk();
-
-        Sanctum::actingAs($kyaw->user);
-        $this->getJson('/api/v1/sales')->assertOk()->assertJsonCount(0, 'data');
-        $this->getJson("/api/v1/sales/{$saleId}")->assertNotFound();
-        $this->postJson("/api/v1/sales/{$saleId}/payments", [
-            'idempotency_key' => 'kyaw-pay-1',
-            'payment_method' => 'cash',
-            'amount' => '5.00',
-            'tendered_amount' => '5.00',
-        ])->assertNotFound();
-
-        $this->assertSame(1, Sale::query()->where('employee_id', $moe->id)->count());
+        $this->assertSame(0, Sale::query()->count());
     }
 
     public function test_employee_cannot_refund(): void
