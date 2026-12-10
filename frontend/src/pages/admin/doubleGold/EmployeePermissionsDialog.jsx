@@ -65,7 +65,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
     <FormDialog title={`Permissions: ${employee.name}`} submitLabel="Apply" showSubmitIcon={false} size="lg" submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <div className="table-responsive">
-        <table className="table align-middle mb-0">
+        <table className="table app-table responsive-table employee-permissions-table align-middle mb-0">
           <thead>
             <tr>
               <th scope="col">Feature</th>
@@ -82,14 +82,15 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
                   {option.label}
                   {option.description && <small className="d-block fw-normal text-secondary">{option.description}</small>}
                 </th>
-                <td className="text-center">
+                <td className="text-center" data-label="View">
                   <input type="checkbox" className="form-check-input" aria-label={`${option.label} view`} checked={permissions.includes(option.key)} onChange={() => toggleView(option)} />
                 </td>
                 {['insert', 'update', 'delete'].map((action) => {
                   const actionKey = option[`${action}Key`];
                   const actionLabel = option[`${action}Label`] || `${option.label} ${action}`;
+                  const actionHeading = action.charAt(0).toUpperCase() + action.slice(1);
                   return (
-                    <td key={action} className="text-center">
+                    <td key={action} className="text-center" data-label={actionHeading}>
                       {actionKey ? (
                         <>
                           <input
