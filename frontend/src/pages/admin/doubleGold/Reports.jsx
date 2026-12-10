@@ -25,6 +25,8 @@ const REPORT_OPTIONS = [
   ['refunds', 'Refund history'],
   ['stock', 'Stock levels'],
   ['purchases', 'Supplier purchases'],
+  ['expenses', 'Expenses'],
+  ['profit', 'Profit'],
 ];
 
 const NO_EXPORT = ['dashboard'];
@@ -34,8 +36,9 @@ const SEARCH_HINTS = {
   invoices: 'Search invoice no. or customer',
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
+  expenses: 'Search title or category',
 };
-const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased'];
+const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
 
 const DEFAULT_PERIODS = {
   dashboard: 'today',
@@ -152,6 +155,19 @@ const COLUMNS = {
     ['reference', 'Reference'],
     ['units', 'Units'],
     ['total_cost', 'Total cost'],
+  ],
+  expenses: [
+    ['expense_date', 'Date'],
+    ['title', 'Title'],
+    ['category', 'Category'],
+    ['amount', 'Amount'],
+  ],
+  profit: [
+    ['period', 'Date'],
+    ['revenue', 'Net revenue'],
+    ['purchases', 'Purchases'],
+    ['expenses', 'Expenses'],
+    ['profit', 'Profit'],
   ],
   invoices: [
     ['invoice_number', 'Invoice #'],
@@ -358,7 +374,7 @@ export default function Reports() {
     },
   ];
 
-  if (['sales', 'refunds', 'invoices', 'stock', 'purchases'].includes(report)) {
+  if (['sales', 'refunds', 'invoices', 'stock', 'purchases', 'expenses'].includes(report)) {
     reportFilters.push({
       key: 'search',
       label: 'Search',
@@ -371,7 +387,7 @@ export default function Reports() {
     <div className="dg-page reports-page">
       <PageHeader
         title="Reports"
-        subtitle="View sales, periods, products, categories, cash, invoices and refunds in one place."
+        subtitle="View sales, periods, products, categories, cash, invoices, refunds, expenses and profit in one place."
         actions={!NO_EXPORT.includes(report) && (
           <>
             <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
@@ -476,6 +492,40 @@ export default function Reports() {
                           <span style={{ height: `${Math.max(3, (item.amount / maxTrend) * 100)}%` }} />
                         </div>
                         <small>{dateLabel}</small>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {report === 'profit' && rows.length > 0 && (
+            <section className="card reports-chart" aria-label="Profit chart">
+              <header className="reports-chart-header">
+                <div className="reports-chart-title">
+                  <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
+                  <div>
+                    <h2>Profit by day</h2>
+                    <p>Net revenue minus purchases and expenses</p>
+                  </div>
+                </div>
+                <div className="reports-chart-highlights">
+                  <div><span>Total profit</span><strong>{formatted(summary?.profit, 'money')}</strong></div>
+                </div>
+              </header>
+              <div className="reports-chart-scroll">
+                <div className="reports-bars profit-bars" role="list" aria-label="Daily profit values">
+                  {rows.map((item) => {
+                    const value = Number(item.profit || 0);
+                    const max = Math.max(1, ...rows.map((r) => Math.abs(Number(r.profit || 0))));
+                    const [, month, day] = String(item.period).split('-');
+                    return (
+                      <div className="reports-bar-item" key={item.period} role="listitem" aria-label={`${item.period}: ${formatted(value, 'money')}`} title={`${item.period}: ${formatted(value, 'money')}`}>
+                        <div className="reports-bar-track">
+                          <span style={{ height: `${Math.max(3, (Math.abs(value) / max) * 100)}%`, background: value < 0 ? 'var(--bs-danger, #dc3545)' : undefined }} />
+                        </div>
+                        <small>{month && day ? `${month}/${day}` : item.period}</small>
                       </div>
                     );
                   })}
@@ -627,7 +677,7 @@ export default function Reports() {
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
                             {key === 'id' && report === 'sales'
                               ? <Link to={`/admin/sales_history/${row.id}`}>#{row.id}</Link>
-                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost'].includes(key)
+                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'purchases', 'expenses', 'profit'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>

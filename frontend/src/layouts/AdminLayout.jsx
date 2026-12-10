@@ -204,7 +204,7 @@ export default function AdminLayout() {
 
         <nav className="sidebar-nav">
           {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === '/admin/warehouse' && location.pathname.startsWith('/admin/suppliers')) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === '/admin/warehouse' && (location.pathname.startsWith('/admin/suppliers') || location.pathname.startsWith('/admin/expenses'))) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
               <Icon size={19} aria-hidden="true" />
               <span className="app-nav-label">{label}</span>
             </NavLink>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\InvoicesController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MenuThemeController;
@@ -100,6 +101,8 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('purchases', [PurchaseController::class, 'index']);
             Route::post('purchases', [PurchaseController::class, 'store']);
             Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
+            Route::get('expenses/categories', [ExpenseController::class, 'categories']);
+            Route::apiResource('expenses', ExpenseController::class)->except('show');
         });
 
         Route::prefix('reports')->middleware(['admin', 'package.feature:reports'])->group(function () {
@@ -115,6 +118,8 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('refunds', [ReportsController::class, 'refunds']);
             Route::get('stock', [ReportsController::class, 'stock'])->middleware('package.feature:warehouse');
             Route::get('purchases', [ReportsController::class, 'purchases'])->middleware('package.feature:warehouse');
+            Route::get('expenses', [ReportsController::class, 'expenses'])->middleware('package.feature:warehouse');
+            Route::get('profit', [ReportsController::class, 'profit'])->middleware('package.feature:warehouse');
             Route::get('export', [ReportsController::class, 'export'])->middleware('throttle:heavy');
         });
     });

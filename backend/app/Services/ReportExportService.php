@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Resources\Reports\ReportExpenseResource;
 use App\Http\Resources\Reports\ReportInvoiceResource;
 use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportPurchaseResource;
@@ -295,6 +296,35 @@ class ReportExportService
             ];
         }
 
+        if ($report === 'expenses') {
+            return [
+                'columns' => $this->columns([
+                    'expense_date' => ['Date', 'text'],
+                    'title' => ['Title', 'text'],
+                    'category' => ['Category', 'text'],
+                    'amount' => ['Amount ('.$shop->currency.')', 'number'],
+                ]),
+                'rows' => $this->allPages(
+                    fn (array $pageFilters): LengthAwarePaginator => $this->reports->expenses($shop, $pageFilters)['paginator'],
+                    $filters,
+                    fn ($record): array => (new ReportExpenseResource($record))->resolve(request()),
+                ),
+            ];
+        }
+
+        if ($report === 'profit') {
+            return [
+                'columns' => $this->columns([
+                    'period' => ['Date', 'text'],
+                    'revenue' => ['Net revenue ('.$shop->currency.')', 'number'],
+                    'purchases' => ['Purchases ('.$shop->currency.')', 'number'],
+                    'expenses' => ['Expenses ('.$shop->currency.')', 'number'],
+                    'profit' => ['Profit ('.$shop->currency.')', 'number'],
+                ]),
+                'rows' => $this->reports->profit($shop, $filters)['data'],
+            ];
+        }
+
         if ($report === 'purchases') {
             return [
                 'columns' => $this->columns([
@@ -429,6 +459,22 @@ class ReportExportService
                 ['label' => 'Purchases', 'value' => (string) count($rows), 'type' => 'number'],
                 $countTotal('Units purchased', 'units'),
                 $moneyTotal('Total cost', 'total_cost'),
+            ];
+        }
+
+        if ($report === 'expenses') {
+            return [
+                ['label' => 'Expenses', 'value' => (string) count($rows), 'type' => 'number'],
+                $moneyTotal('Total expenses', 'amount'),
+            ];
+        }
+
+        if ($report === 'profit') {
+            return [
+                $moneyTotal('Net revenue', 'revenue'),
+                $moneyTotal('Purchases', 'purchases'),
+                $moneyTotal('Expenses', 'expenses'),
+                $moneyTotal('Profit', 'profit'),
             ];
         }
 

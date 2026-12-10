@@ -13,6 +13,8 @@ const REPORT_PATHS = {
   refunds: 'refunds',
   stock: 'stock',
   purchases: 'purchases',
+  expenses: 'expenses',
+  profit: 'profit',
 };
 
 export function getReport(report, params, signal) {

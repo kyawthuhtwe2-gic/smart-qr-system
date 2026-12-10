@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\ExportReportRequest;
 use App\Http\Requests\Reports\ReportFiltersRequest;
 use App\Http\Resources\Reports\ReportCategoryResource;
+use App\Http\Resources\Reports\ReportExpenseResource;
 use App\Http\Resources\Reports\ReportInvoiceResource;
 use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportPurchaseResource;
@@ -129,6 +130,26 @@ class ReportsController extends Controller
         $result = $this->reports->purchases(CurrentShop::require(), $request->validated());
 
         return $this->paginatedWithSummary($request, $result['paginator'], ReportPurchaseResource::class, $result['summary'], $result['filters'], 'Purchase report retrieved successfully');
+    }
+
+    public function expenses(ReportFiltersRequest $request): JsonResponse
+    {
+        $result = $this->reports->expenses(CurrentShop::require(), $request->validated());
+
+        return $this->paginatedWithSummary($request, $result['paginator'], ReportExpenseResource::class, $result['summary'], $result['filters'], 'Expense report retrieved successfully');
+    }
+
+    public function profit(ReportFiltersRequest $request): JsonResponse
+    {
+        $result = $this->reports->profit(CurrentShop::require(), $request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profit report retrieved successfully',
+            'data' => $result['data'],
+            'summary' => $result['summary'],
+            'filters' => $result['filters'],
+        ]);
     }
 
     public function invoices(ReportFiltersRequest $request): JsonResponse

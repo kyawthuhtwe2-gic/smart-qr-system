@@ -787,6 +787,114 @@ class ReportsService
         ];
     }
 
+    /**
+     * Expense records within the date range.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, mixed>, filters: array<string, mixed>}
+     */
+    public function expenses(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $base = DB::table('expenses')
+            ->whereBetween('expense_date', [$range['start']->toDateString(), $range['end']->toDateString()]);
+
+        $totals = (clone $base)
+            ->selectRaw('COUNT(*) as expense_count, COALESCE(SUM(amount), 0) as total_amount')
+            ->first();
+
+        $query = (clone $base)
+            ->select('id', 'expense_date', 'title', 'category', 'amount')
+            ->orderByDesc('expense_date')
+            ->orderByDesc('id');
+
+        if (filled($filters['search'] ?? null)) {
+            $search = '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%';
+            $query->where(fn ($q) => $q->whereLike('title', $search)->orWhereLike('category', $search));
+        }
+
+        return [
+            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'summary' => [
+                'expense_count' => (int) $totals->expense_count,
+                'total_amount' => $this->money($totals->total_amount),
+            ],
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * Profit = net revenue (sales minus refunds) minus stock purchases minus expenses.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{summary: array<string, string>, data: array<int, array<string, string>>, filters: array<string, mixed>}
+     */
+    public function profit(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $startDate = $range['start']->toDateString();
+        $endDate = $range['end']->toDateString();
+        $rows = [];
+
+        foreach ($this->periods($shop, $filters, 'day')['data'] as $period) {
+            $rows[$period['period']] = $this->emptyProfitRow($period['period']);
+            $rows[$period['period']]['revenue'] = $period['net_revenue'];
+        }
+
+        $purchases = DB::table('purchases')
+            ->whereBetween('purchased_at', [$startDate, $endDate])
+            ->selectRaw('DATE(purchased_at) AS bucket, COALESCE(SUM(total_cost), 0) AS total')
+            ->groupByRaw('DATE(purchased_at)')
+            ->get();
+        foreach ($purchases as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] ??= $this->emptyProfitRow($key);
+            $rows[$key]['purchases'] = $this->money($row->total);
+        }
+
+        $expenses = DB::table('expenses')
+            ->whereBetween('expense_date', [$startDate, $endDate])
+            ->selectRaw('DATE(expense_date) AS bucket, COALESCE(SUM(amount), 0) AS total')
+            ->groupByRaw('DATE(expense_date)')
+            ->get();
+        foreach ($expenses as $row) {
+            $key = (string) $row->bucket;
+            $rows[$key] ??= $this->emptyProfitRow($key);
+            $rows[$key]['expenses'] = $this->money($row->total);
+        }
+
+        ksort($rows);
+        $totals = ['revenue' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00'];
+        foreach ($rows as &$row) {
+            $row['profit'] = Money::subtract(Money::subtract($row['revenue'], $row['purchases']), $row['expenses']);
+            foreach (array_keys($totals) as $field) {
+                $totals[$field] = Money::add($totals[$field], $row[$field]);
+            }
+        }
+        unset($row);
+
+        $profit = Money::subtract(Money::subtract($totals['revenue'], $totals['purchases']), $totals['expenses']);
+
+        return [
+            'summary' => [
+                'revenue' => $totals['revenue'],
+                'purchases' => $totals['purchases'],
+                'expenses' => $totals['expenses'],
+                'profit' => $profit,
+            ],
+            'data' => array_values($rows),
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function emptyProfitRow(string $period): array
+    {
+        return ['period' => $period, 'revenue' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
+    }
+
     private function money(mixed $value): string
     {
         return Money::roundToCents((string) ($value ?? '0'));
