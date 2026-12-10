@@ -109,7 +109,7 @@ export default function Employees() {
     <div className="dg-page">
       <PageHeader
         title="Employees"
-        subtitle="Assistance users can access Gold shop features. Operational pages are available to admins only."
+        subtitle="Assistance users can access Gold features, sales, warehouse and expenses. Staff can access sales and their own sales history."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />

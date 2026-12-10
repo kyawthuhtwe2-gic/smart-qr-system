@@ -26,11 +26,11 @@ const NAV = [
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
-const ADMIN_OPERATION_LINKS = [
-  { to: '/admin/sales', label: 'Sales', icon: Store },
-  { to: '/admin/sales_history', label: 'Sales history', icon: History },
-  { to: '/admin/warehouse', label: 'Warehouse', icon: Warehouse },
-  { to: '/admin/expenses', label: 'Expenses', icon: Wallet },
+const OPERATION_LINKS = [
+  { to: '/admin/sales', label: 'Sales', icon: Store, roles: ['assistance', 'staff'] },
+  { to: '/admin/sales_history', label: 'Sales history', icon: History, roles: ['assistance', 'staff'] },
+  { to: '/admin/warehouse', label: 'Warehouse', icon: Warehouse, roles: ['assistance'] },
+  { to: '/admin/expenses', label: 'Expenses', icon: Wallet, roles: ['assistance'] },
 ];
 
 const DOUBLE_GOLD_NAV = [
@@ -62,12 +62,13 @@ export default function AdminLayout() {
   const isStaff = role === 'staff';
   const isAdmin = role === 'admin';
   const quickLinks = DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin);
+  const operationLinks = OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role));
   const sidebarLinks = isStaff ? [] : NAV;
   const featureLinks = isDoubleGold
-    ? [...sidebarLinks, ...(isAdmin ? ADMIN_OPERATION_LINKS : []), ...quickLinks]
+    ? [...sidebarLinks, ...operationLinks, ...quickLinks]
     : NAV;
   const currentFeature =
-    [...ADMIN_OPERATION_LINKS, ...quickLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
+    [...operationLinks, ...quickLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
@@ -368,7 +369,7 @@ export default function AdminLayout() {
             </div>
           )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
-          {isDoubleGold && isAdmin && (
+          {isDoubleGold && operationLinks.length > 0 && (
             <div className="double-gold-operations-dropdown" ref={operationsMenuRef}>
               <button
                 type="button"
@@ -383,7 +384,7 @@ export default function AdminLayout() {
               </button>
               {operationsMenuOpen && (
                 <nav className="double-gold-menu-list" role="menu" aria-label="Sales and operations">
-                  {ADMIN_OPERATION_LINKS.map(({ to, label, icon: Icon }) => (
+                  {operationLinks.map(({ to, label, icon: Icon }) => (
                     <NavLink
                       key={to}
                       to={to}

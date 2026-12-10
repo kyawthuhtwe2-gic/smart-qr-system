@@ -24,6 +24,11 @@ class PackageFeatures
         'sync' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
 
+    private const ROLE_FEATURES = [
+        'assistance' => ['sales', 'invoices', 'warehouse', 'suppliers', 'expenses'],
+        'staff' => ['sales', 'invoices'],
+    ];
+
     public static function roleAllows(string $role, string $feature): bool
     {
         if ($role === 'admin') {
@@ -34,7 +39,7 @@ class PackageFeatures
             return true;
         }
 
-        return false;
+        return in_array($feature, self::ROLE_FEATURES[$role] ?? [], true);
     }
 
     /**

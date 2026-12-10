@@ -61,13 +61,13 @@ class EmployeeLoginTest extends TestCase
             ->assertUnauthorized();
     }
 
-    public function test_employee_operational_modules_are_admin_only(): void
+    public function test_staff_can_use_sales_but_not_warehouse_or_expenses(): void
     {
         $employee = $this->employeeWithLogin();
         Sanctum::actingAs($employee->user);
 
-        $this->getJson('/api/v1/sales')->assertForbidden();
-        $this->getJson('/api/v1/invoices')->assertForbidden();
+        $this->getJson('/api/v1/sales')->assertOk();
+        $this->getJson('/api/v1/invoices')->assertOk();
         $this->getJson('/api/v1/warehouse/expenses')->assertForbidden();
         $this->getJson('/api/v1/warehouse/stock')->assertForbidden();
         $this->getJson('/api/v1/warehouse/purchases')->assertForbidden();
@@ -82,18 +82,33 @@ class EmployeeLoginTest extends TestCase
         $this->postJson('/api/v1/categories', ['name' => 'Hacked'])->assertForbidden();
     }
 
-    public function test_employee_cannot_create_sales(): void
+    public function test_employee_sales_are_recorded_as_theirs_and_visible_only_to_them(): void
     {
-        $employee = $this->employeeWithLogin();
+        $moe = $this->employeeWithLogin('Moe');
+        $kyaw = $this->employeeWithLogin('Kyaw');
         $item = Item::factory()->create(['price' => '5.00', 'stock_quantity' => 10]);
 
-        Sanctum::actingAs($employee->user);
-        $this->postJson('/api/v1/sales', [
-            'idempotency_key' => 'employee-sale-1',
+        Sanctum::actingAs($moe->user);
+        $saleId = $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'moe-sale-1',
             'items' => [['item_id' => $item->id, 'quantity' => 1]],
-        ])->assertForbidden();
+            'employee_id' => $kyaw->id,
+        ])->assertSuccessful()->assertJsonPath('data.employee_name', 'Moe')->json('data.id');
 
-        $this->assertSame(0, Sale::query()->count());
+        $this->getJson('/api/v1/sales')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson("/api/v1/sales/{$saleId}")->assertOk();
+
+        Sanctum::actingAs($kyaw->user);
+        $this->getJson('/api/v1/sales')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/api/v1/sales/{$saleId}")->assertNotFound();
+        $this->postJson("/api/v1/sales/{$saleId}/payments", [
+            'idempotency_key' => 'kyaw-pay-1',
+            'payment_method' => 'cash',
+            'amount' => '5.00',
+            'tendered_amount' => '5.00',
+        ])->assertNotFound();
+
+        $this->assertSame(1, Sale::query()->where('employee_id', $moe->id)->count());
     }
 
     public function test_employee_cannot_refund(): void
