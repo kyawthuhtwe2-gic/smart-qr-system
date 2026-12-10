@@ -109,7 +109,7 @@ export default function Employees() {
     <div className="dg-page">
       <PageHeader
         title="Employees"
-        subtitle="Assistance users get all Gold features plus Sales, Sales history, Warehouse and Expenses. Staff get Sales and Sales history and only see their own sales."
+        subtitle="Assistance users can access Gold shop features. Operational pages are available to admins only."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
@@ -179,9 +179,8 @@ export default function Employees() {
                   <th className="col-no">No</th>
                   <th>Employee</th>
                   <th>Type</th>
-                  <th>Login email</th>
+                  <th>Email</th>
                   <th>Phone</th>
-                  <th className="col-count text-center">Sales</th>
                   <th className="col-status">Status</th>
                   <th className="col-actions text-end">Actions</th>
                 </tr>
@@ -194,7 +193,6 @@ export default function Employees() {
                     <td data-label="Type" className="text-capitalize">{employee.type}</td>
                     <td data-label="Login email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
-                    <td data-label="Sales" className="text-md-center">{employee.sales_count}</td>
                     <td data-label="Status">
                       <StatusBadge on={employee.is_active} onClick={() => toggleActive(employee)} />
                     </td>
