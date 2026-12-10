@@ -2588,10 +2588,15 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   .settings-page-tabs .nav-link {
     width: auto;
     flex-direction: row;
+    justify-content: center;
     min-height: 42px;
-    padding: 0 1rem;
+    padding: 0 0.75rem;
     font-size: 0.875rem;
     white-space: nowrap;
+  }
+
+  .settings-page-tabs .settings-tab-label {
+    display: none;
   }
 }
 

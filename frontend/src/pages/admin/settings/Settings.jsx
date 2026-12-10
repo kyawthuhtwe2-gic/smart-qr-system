@@ -135,6 +135,7 @@ export default function Settings() {
               id={`tab-${id}`}
               aria-selected={tab === id}
               aria-controls={`panel-${id}`}
+              aria-label={label}
               className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
               onClick={() => {
                 setSearchParams((current) => {
@@ -150,7 +151,7 @@ export default function Settings() {
               }}
             >
               <Icon size={16} aria-hidden="true" />
-              {label}
+              <span className="settings-tab-label">{label}</span>
             </button>
           </li>
         ))}
