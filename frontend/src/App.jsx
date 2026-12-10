@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useOutletContext } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import AdminOnlyRoute from './routes/AdminOnlyRoute';
@@ -24,6 +25,7 @@ import Warehouse from './pages/admin/doubleGold/Warehouse';
 import { LoadingBlock } from './components/common/Spinner';
 
 const ASSISTANCE = ['assistance'];
+const Employees = lazy(() => import('./pages/admin/doubleGold/Employees'));
 
 function AdminLanding() {
   const { packageKey, packageLoaded, role } = useOutletContext();
@@ -60,7 +62,7 @@ export default function App() {
           <Route path="/admin/sales_history/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
           <Route path="/admin/invoices" element={<Navigate to="/admin/sales_history" replace />} />
           <Route path="/admin/invoices/:invoiceId" element={<Navigate to="/admin/sales_history" replace />} />
-          <Route path="/admin/employees" element={<Navigate to="/admin/settings?tab=employees" replace />} />
+          <Route path="/admin/employees" element={<AdminOnlyRoute><DoubleGoldRoute><Suspense fallback={<LoadingBlock page />}><Employees /></Suspense></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/suppliers" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/expenses" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/warehouse" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
