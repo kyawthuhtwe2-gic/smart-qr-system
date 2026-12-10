@@ -424,19 +424,6 @@ export default function Sales() {
             </div>
           )}
 
-          {!sale && !paymentEntry && employees.length > 0 && (
-            <FormField
-              as="select"
-              label="Employee"
-              name="employee"
-              value={employeeId}
-              onChange={(event) => { saleKey.current = newIdempotencyKey(); setEmployeeId(event.target.value); }}
-            >
-              <option value="">No employee</option>
-              {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
-            </FormField>
-          )}
-
           {!sale && !paymentEntry && (
             <div className="dg-discount-entry">
               {taxRateError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert>}
@@ -449,10 +436,21 @@ export default function Sales() {
                 step="0.0001"
                 value={taxRate}
                 onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
-                help={taxRateLoading ? 'Loading default tax rate...' : 'Default rate is shown; adjust it for this sale if needed.'}
                 disabled={taxRateLoading || Boolean(taxRateError)}
                 required
               />
+              {employees.length > 0 && (
+                <FormField
+                  as="select"
+                  label="Employee"
+                  name="employee"
+                  value={employeeId}
+                  onChange={(event) => { saleKey.current = newIdempotencyKey(); setEmployeeId(event.target.value); }}
+                >
+                  <option value="">No employee</option>
+                  {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
+                </FormField>
+              )}
               <FormField
                 as="select"
                 label="Discount"
@@ -475,7 +473,6 @@ export default function Sales() {
                   onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
                 />
               )}
-              <p className="dg-cash-note">The server validates and applies the tax and discount.</p>
             </div>
           )}
 
