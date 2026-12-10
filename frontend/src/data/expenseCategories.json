@@ -1,23 +1,18 @@
-{
-  "debit": [
-    "Rent",
-    "Electricity",
-    "Water",
-    "Internet & Phone",
-    "Salary & Wages",
-    "Transport & Delivery",
-    "Packaging",
-    "Cleaning & Maintenance",
-    "Marketing",
-    "Tax & Fees",
-    "Equipment",
-    "Other"
-  ],
-  "credit": [
-    "Capital Injection",
-    "Loan",
-    "Refund Received",
-    "Other Income",
-    "Other"
-  ]
-}
+[
+  { "name": "Rent", "type": "debit" },
+  { "name": "Electricity", "type": "debit" },
+  { "name": "Water", "type": "debit" },
+  { "name": "Internet & Phone", "type": "debit" },
+  { "name": "Salary & Wages", "type": "debit" },
+  { "name": "Transport & Delivery", "type": "debit" },
+  { "name": "Packaging", "type": "debit" },
+  { "name": "Cleaning & Maintenance", "type": "debit" },
+  { "name": "Marketing", "type": "debit" },
+  { "name": "Tax & Fees", "type": "debit" },
+  { "name": "Equipment", "type": "debit" },
+  { "name": "Other Expense", "type": "debit" },
+  { "name": "Capital Injection", "type": "credit" },
+  { "name": "Loan", "type": "credit" },
+  { "name": "Refund Received", "type": "credit" },
+  { "name": "Other Income", "type": "credit" }
+]

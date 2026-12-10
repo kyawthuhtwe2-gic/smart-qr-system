@@ -805,22 +805,62 @@ class ReportsService
             ->selectRaw("COALESCE(SUM(CASE WHEN type = 'credit' THEN amount ELSE 0 END), 0) as total_credit")
             ->first();
 
-        $query = (clone $base)
-            ->select('id', 'expense_date', 'type', 'title', 'category', 'amount')
-            ->orderByDesc('expense_date')
-            ->orderByDesc('id');
+        $query = (clone $base)->select('id', 'expense_date', 'type', 'title', 'category', 'amount');
 
-        if (filled($filters['search'] ?? null)) {
-            $search = '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%';
-            $query->where(fn ($q) => $q->whereLike('title', $search)->orWhereLike('category', $search));
+        $search = filled($filters['search'] ?? null) ? trim((string) $filters['search']) : null;
+        if ($search !== null) {
+            $term = '%'.addcslashes($search, '%_').'%';
+            $query->where(fn ($q) => $q->whereLike('title', $term)->orWhereLike('category', $term));
         }
 
+        $rows = $query->get()->map(fn (object $row): object => (object) [
+            'id' => $row->id,
+            'expense_date' => $row->expense_date,
+            'type' => $row->type,
+            'title' => $row->title,
+            'category' => $row->category,
+            'amount' => $row->amount,
+        ]);
+
+        // Sales revenue (net of refunds) is an automatic daily credit.
+        $salesRevenue = '0.00';
+        $salesRows = collect($this->periods($shop, $filters, 'day')['data'])
+            ->filter(fn (array $day): bool => bccomp($day['net_revenue'], '0.00', 2) !== 0)
+            ->map(function (array $day) use (&$salesRevenue): object {
+                $salesRevenue = Money::add($salesRevenue, $day['net_revenue']);
+
+                return (object) [
+                    'id' => null,
+                    'expense_date' => $day['period'],
+                    'type' => 'credit',
+                    'title' => 'Sales revenue',
+                    'category' => 'Sales (auto)',
+                    'amount' => $day['net_revenue'],
+                ];
+            });
+
+        if ($search === null || stripos('sales revenue sales (auto)', $search) !== false) {
+            $rows = $rows->concat($salesRows);
+        }
+
+        $rows = $rows->sort(fn (object $a, object $b): int => [$b->expense_date, (int) $b->id] <=> [$a->expense_date, (int) $a->id])->values();
+
+        $perPage = (int) ($filters['per_page'] ?? 15);
+        $page = (int) ($filters['page'] ?? 1);
+        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
+            $rows->forPage($page, $perPage)->values(),
+            $rows->count(),
+            $perPage,
+            $page,
+        );
+
         return [
-            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'paginator' => $paginator,
             'summary' => [
                 'expense_count' => (int) $totals->expense_count,
+                'sales_revenue' => $salesRevenue,
                 'total_debit' => $this->money($totals->total_debit),
-                'total_credit' => $this->money($totals->total_credit),
+                'total_credit' => Money::add($this->money($totals->total_credit), $salesRevenue),
             ],
             'filters' => $this->rangeMetadata($range),
         ];

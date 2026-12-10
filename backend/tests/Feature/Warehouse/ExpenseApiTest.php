@@ -77,6 +77,7 @@ class ExpenseApiTest extends TestCase
         $this->getJson('/api/v1/reports/expenses?period=today')
             ->assertOk()
             ->assertJsonPath('summary.total_debit', '15.00')
+            ->assertJsonPath('summary.sales_revenue', '0.00')
             ->assertJsonPath('summary.total_credit', '5.00');
 
         foreach (['profit', 'expenses'] as $report) {

@@ -25,16 +25,14 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
-  // Categories follow the entry type; keep an older saved value selectable when editing.
-  const categories = expenseCategories[form.type] || [];
-  const options = form.category && !categories.includes(form.category) ? [form.category, ...categories] : categories;
+  // The category decides the type (debit or credit). An older saved category not in the JSON keeps its own type.
+  const legacy = form.category && !expenseCategories.some((c) => c.name === form.category) ? form.category : '';
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    // Changing the type resets a category that does not belong to the new list.
-    const reset = name === 'type' && !(expenseCategories[value] || []).includes(form.category) ? { category: '' } : {};
-    setForm({ ...form, [name]: value, ...reset });
-    setErrors((current) => ({ ...current, [e.target.name]: undefined }));
+    const picked = name === 'category' ? expenseCategories.find((c) => c.name === value) : null;
+    setForm({ ...form, [name]: value, ...(picked ? { type: picked.type } : {}) });
+    setErrors((current) => ({ ...current, [name]: undefined }));
   };
 
   const handleSubmit = async (e) => {
@@ -59,10 +57,21 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
   return (
     <FormDialog title={editing ? 'Edit entry' : 'Add expense'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
-      <FormField as="select" label="Type" name="type" value={form.type} onChange={handleChange} errors={errors}>
-        <option value="debit">Debit (money out)</option>
-        <option value="credit">Credit (money in)</option>
+      <FormField as="select" label="Category" name="category" value={form.category} onChange={handleChange} errors={errors}>
+        <option value="">Select a category</option>
+        {legacy && <option value={legacy}>{legacy}</option>}
+        {[['debit', 'Debit (money out)'], ['credit', 'Credit (money in)']].map(([type, label]) => (
+          <optgroup key={type} label={label}>
+            {expenseCategories.filter((c) => c.type === type).map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+          </optgroup>
+        ))}
       </FormField>
+      <div className="mb-3 small">
+        Type:{' '}
+        <span className={`badge ${form.type === 'credit' ? 'text-bg-success' : 'text-bg-danger'}`}>
+          {form.type === 'credit' ? 'Credit (money in)' : 'Debit (money out)'}
+        </span>
+      </div>
       <FormField label="Title" name="title" value={form.title} onChange={handleChange} errors={errors} placeholder="Rent, electricity, delivery…" required />
       <div className="row g-3">
         <div className="col-md-6">
@@ -72,10 +81,6 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
           <FormField label="Date" name="expense_date" type="date" max={today()} value={form.expense_date} onChange={handleChange} errors={errors} required />
         </div>
       </div>
-      <FormField as="select" label="Category" name="category" value={form.category} onChange={handleChange} errors={errors}>
-        <option value="">Select a category</option>
-        {options.map((c) => <option key={c} value={c}>{c}</option>)}
-      </FormField>
       <FormField as="textarea" label="Notes" name="notes" rows="2" value={form.notes} onChange={handleChange} errors={errors} />
     </FormDialog>
   );

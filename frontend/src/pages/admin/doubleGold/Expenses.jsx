@@ -47,7 +47,7 @@ export default function Expenses() {
 
   const loadCategories = useCallback(() => {
     // Filter list = predefined JSON categories plus any older custom ones already saved.
-    const predefined = [...new Set(Object.values(expenseCategories).flat())];
+    const predefined = expenseCategories.map((c) => c.name);
     listExpenseCategories()
       .then((saved) => setCategories([...new Set([...predefined, ...saved])].sort()))
       .catch(() => setCategories(predefined.sort()));

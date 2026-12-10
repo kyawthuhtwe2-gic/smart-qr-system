@@ -452,7 +452,7 @@ export default function Reports() {
         <>
           {summary && (
             <section className="reports-summary" aria-label="Report summary">
-              {(report === 'dashboard' ? DASHBOARD_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), key.includes('sales') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money']))
+              {(report === 'dashboard' ? DASHBOARD_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), (key.includes('sales') && key !== 'sales_revenue') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money']))
                 .map(([key, label, kind]) => (
                   <article className="card reports-stat" key={key}>
                     <span>{label}</span>
