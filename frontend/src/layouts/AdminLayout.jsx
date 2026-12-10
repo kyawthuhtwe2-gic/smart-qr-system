@@ -25,7 +25,7 @@ const NAV = [
   { to: '/categories', label: 'Categories', icon: Tags, permissions: ['categories'] },
   { to: '/items', label: 'Items', icon: Package, permissions: ['items'] },
   { to: '/tables', label: 'QR Codes', icon: QrCode, permissions: ['qr_codes'] },
-  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'reports'] },
+  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'reports', 'package'] },
 ];
 
 const OPERATION_LINKS = [

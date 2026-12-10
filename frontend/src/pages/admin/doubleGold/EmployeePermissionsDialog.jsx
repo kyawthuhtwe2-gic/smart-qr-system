@@ -70,7 +70,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
             <tr>
               <th scope="col">Feature</th>
               <th scope="col" className="text-center">View</th>
-              <th scope="col" className="text-center">Insert</th>
+              <th scope="col" className="text-center">Insert / Buy</th>
               <th scope="col" className="text-center">Update</th>
               <th scope="col" className="text-center">Delete</th>
             </tr>
@@ -84,7 +84,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
                 </td>
                 {['insert', 'update', 'delete'].map((action) => {
                   const actionKey = option[`${action}Key`];
-                  const actionLabel = action === 'update' && option.updateLabel ? option.updateLabel : `${option.label} ${action}`;
+                  const actionLabel = option[`${action}Label`] || `${option.label} ${action}`;
                   return (
                     <td key={action} className="text-center">
                       {actionKey ? (
@@ -92,7 +92,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
                           type="checkbox"
                           className="form-check-input"
                           aria-label={actionLabel}
-                          title={option.updateLabel && action === 'update' ? option.updateLabel : undefined}
+                          title={option[`${action}Label`] || undefined}
                           checked={permissions.includes(actionKey)}
                           onChange={() => toggleAction(option, actionKey)}
                         />

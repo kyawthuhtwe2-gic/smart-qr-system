@@ -88,6 +88,8 @@ class PackageFeatures
         'customize' => ['menu_customization'],
         'customize_update' => ['menu_customization', 'customize_update', 'customize_edit'],
         'customize_edit' => ['menu_customization', 'customize_edit', 'customize_update'],
+        'package' => ['package'],
+        'package_buy' => ['package', 'package_buy'],
     ];
 
     public static function forPackage(string $package): array

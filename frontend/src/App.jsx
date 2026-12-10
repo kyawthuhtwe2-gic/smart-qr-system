@@ -27,7 +27,7 @@ const DASHBOARD = ['dashboard'];
 const CATEGORIES = ['categories'];
 const ITEMS = ['items'];
 const QR_CODES = ['qr_codes'];
-const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'reports'];
+const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'reports', 'package'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
 const WAREHOUSE = ['warehouse'];
@@ -50,6 +50,7 @@ const LANDING = [
   ['customize', '/settings'],
   ['employees', '/settings?tab=employees'],
   ['reports', '/settings?tab=reports'],
+  ['package', '/settings?tab=package'],
 ];
 
 function RolePrefixRoute({ prefix }) {

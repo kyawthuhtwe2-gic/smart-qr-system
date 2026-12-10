@@ -51,8 +51,8 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::get('settings/shop', [ShopSettingsController::class, 'show']);
         Route::put('settings/shop', [ShopSettingsController::class, 'update'])->middleware('throttle:uploads');
         Route::get('settings/shop/logo', [ShopSettingsController::class, 'logo']);
-        Route::get('settings/package', [PackageSyncController::class, 'package'])->middleware('admin');
-        Route::post('settings/package/activate', [PackageSyncController::class, 'activate'])->middleware(['admin', 'throttle:5,1']);
+        Route::get('settings/package', [PackageSyncController::class, 'package'])->middleware('can.edit:package');
+        Route::post('settings/package/activate', [PackageSyncController::class, 'activate'])->middleware(['can.edit:package_buy', 'throttle:5,1']);
         Route::prefix('settings/sync')->middleware(['admin', 'package.feature:sync', 'throttle:heavy'])->group(function () {
             Route::post('migrate', [PackageSyncController::class, 'migrate']);
             Route::post('availability', [PackageSyncController::class, 'availability']);

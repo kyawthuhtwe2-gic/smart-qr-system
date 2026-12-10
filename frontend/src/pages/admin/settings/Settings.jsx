@@ -18,14 +18,14 @@ const PackageTab = lazy(() => import('./PackageTab'));
 const Employees = lazy(() => import('../doubleGold/Employees'));
 const Reports = lazy(() => import('../doubleGold/Reports'));
 
-// `permissions`: the employee permissions that show the tab (admins see all). Package is admin only.
+// `permissions`: the employee permissions that show the tab (admins see all).
 const TABS = [
   { id: 'general', label: 'Profile', icon: Store, permissions: ['shop_settings'] },
   { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'] },
   { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'] },
   { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'] },
   { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
-  { id: 'package', label: 'Package', icon: Package, permissions: [] },
+  { id: 'package', label: 'Package', icon: Package, permissions: ['package'] },
 ];
 
 

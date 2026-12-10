@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CircleCheck, Lock } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { activatePackage, getPackage } from '../../../api/settings';
 import Alert from '../../../components/common/Alert';
@@ -32,6 +33,7 @@ const FEATURES = [
 ];
 
 export default function PackageTab() {
+  const { can } = useOutletContext();
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const [syncOpen, setSyncOpen] = useState(false);
@@ -107,7 +109,7 @@ export default function PackageTab() {
                     })}
                   </ul>
 
-                  {key === 'double_gold' && info.package === 'gold' && (
+                  {key === 'double_gold' && info.package === 'gold' && can(['package_buy']) && (
                     <button type="button" className="btn btn-primary mt-auto align-self-start" onClick={() => setActivationOpen(true)}>
                       Upgrade to Double Gold
                     </button>

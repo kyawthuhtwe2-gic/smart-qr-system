@@ -17,6 +17,7 @@ export const PERMISSION_OPTIONS = [
   { key: 'shop_settings', label: 'Shop setting', updateKey: 'shop_settings_update', legacyEditKey: 'shop_settings_edit' },
   { key: 'business_card', label: 'Business card', updateKey: 'business_card_update', legacyEditKey: 'business_card_edit' },
   { key: 'customize', label: 'Customize', updateKey: 'customize_update', legacyEditKey: 'customize_edit' },
+  { key: 'package', label: 'Package', insertKey: 'package_buy', insertLabel: 'Buy package' },
 ];
 
 const ACTIONS = ['insert', 'update', 'delete'];

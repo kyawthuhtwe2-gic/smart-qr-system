@@ -28,3 +28,11 @@ test('all sales grants sales visibility without granting write access', () => {
   assert.equal(hasAnyPermission(user, ['sales_insert']), false);
   assert.equal(hasAnyPermission(user, ['sales_update']), false);
 });
+
+test('buying a package grants package visibility but not other package actions', () => {
+  const user = { role: 'employee', permissions: ['package_buy'] };
+
+  assert.equal(hasAnyPermission(user, ['package']), true);
+  assert.equal(hasAnyPermission(user, ['package_buy']), true);
+  assert.equal(hasAnyPermission(user, ['package_update']), false);
+});
