@@ -45,10 +45,10 @@ function Section({ icon: Icon, title, children }) {
 
 export default function Settings() {
   const toast = useToast();
-  const { role, can } = useOutletContext();
+  const { can } = useOutletContext();
   const tabs = TABS.filter((t) => can(t.permissions));
-  // Employees may look at Profile, Business card and Customize, but only admins can change them.
-  const viewOnly = role !== 'admin';
+  // View-only Gold employees may look at Profile, Business card and Customize but not change them.
+  const viewOnly = !can(['gold_edit']);
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -160,7 +160,7 @@ export default function Settings() {
         ))}
       </ul>
 
-      {viewOnly && ['general', 'card', 'customize'].includes(tab) && <Alert type="warning">View only. Ask the shop administrator to change these settings.</Alert>}
+      {viewOnly && tab === 'general' && <Alert type="warning">View only. Ask the shop administrator to change these settings.</Alert>}
 
       {tabs.some((t) => t.id === 'general') && (
       <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
@@ -224,19 +224,15 @@ export default function Settings() {
 
       {visited.card && (
         <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'}>
-          <fieldset disabled={viewOnly} className="settings-readonly">
-            <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} />}</Suspense>
-          </fieldset>
+          <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} readOnly={viewOnly} />}</Suspense>
         </div>
       )}
 
       {visited.customize && (
         <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
-          <fieldset disabled={viewOnly} className="settings-readonly">
-            <Suspense fallback={<LoadingBlock />}>
-              <Customize embedded />
-            </Suspense>
-          </fieldset>
+          <Suspense fallback={<LoadingBlock />}>
+            <Customize embedded readOnly={viewOnly} />
+          </Suspense>
         </div>
       )}
 

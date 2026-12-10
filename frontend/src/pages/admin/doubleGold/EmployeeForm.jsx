@@ -82,18 +82,16 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
       <fieldset className="mb-3">
         <legend className="form-label fs-6">Permissions</legend>
         <div className="row g-2">
-          {PERMISSION_OPTIONS.map(({ key, label, help }) => (
+          {PERMISSION_OPTIONS.map(({ key, label }) => (
             <div key={key} className="col-sm-6">
               <div className="form-check">
                 <input id={`permission-${key}`} type="checkbox" className="form-check-input" checked={form.permissions.includes(key)} onChange={() => togglePermission(key)} />
                 <label htmlFor={`permission-${key}`} className="form-check-label">{label}</label>
-                {help && <div className="form-text mt-0">{help}</div>}
               </div>
             </div>
           ))}
         </div>
         {(errors.permissions || errors['permissions.0']) && <div className="text-danger small mt-1">{(errors.permissions || errors['permissions.0'])[0]}</div>}
-        <div className="form-text">Employees without Reports only see their own sales.</div>
       </fieldset>
       <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />
       <FormField

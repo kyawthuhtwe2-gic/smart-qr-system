@@ -66,4 +66,14 @@ class RoleAccessTest extends TestCase
         $this->postJson('/api/v1/tables', ['name' => 'T1'])->assertForbidden();
         $this->putJson('/api/v1/settings/menu-theme', [])->assertForbidden();
     }
+
+    public function test_gold_edit_permission_allows_changing_settings_and_qr_codes(): void
+    {
+        $this->actAsEmployee(['gold_edit']);
+
+        $this->getJson('/api/v1/dashboard')->assertOk();
+        $this->getJson('/api/v1/tables')->assertOk();
+        $this->postJson('/api/v1/tables', ['table_number' => 'T1'])->assertCreated();
+        $this->postJson('/api/v1/categories', ['name' => 'Drinks'])->assertCreated();
+    }
 }

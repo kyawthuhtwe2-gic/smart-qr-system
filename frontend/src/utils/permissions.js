@@ -6,7 +6,8 @@ export const PERMISSION_OPTIONS = [
   { key: 'expenses', label: 'Expenses' },
   { key: 'employees', label: 'Employees' },
   { key: 'reports', label: 'Reports' },
-  { key: 'gold', label: 'Gold package', help: 'Dashboard, categories, items, and view-only QR codes and settings.' },
+  { key: 'gold', label: 'Gold package (view only)' },
+  { key: 'gold_edit', label: 'Gold package (edit)' },
 ];
 
 export const permissionLabel = (key) => PERMISSION_OPTIONS.find((p) => p.key === key)?.label || key;
@@ -16,6 +17,10 @@ export function hasAnyPermission(user, keys) {
   if (user?.role === 'admin') {
     return true;
   }
-  const held = user?.permissions || [];
+  // Edit access includes view access.
+  const held = [...(user?.permissions || [])];
+  if (held.includes('gold_edit')) {
+    held.push('gold');
+  }
   return keys.some((key) => held.includes(key));
 }

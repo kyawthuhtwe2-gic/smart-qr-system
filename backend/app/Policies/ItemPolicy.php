@@ -19,16 +19,16 @@ class ItemPolicy
 
     public function create(User $user): bool
     {
-        return $user->canUse('items');
+        return $user->canUse('gold_edit');
     }
 
     public function update(User $user, Item $item): bool
     {
-        return $user->canUse('items');
+        return $user->canUse('gold_edit');
     }
 
     public function delete(User $user, Item $item): bool
     {
-        return $user->canUse('items');
+        return $user->canUse('gold_edit');
     }
 }

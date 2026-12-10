@@ -77,7 +77,7 @@ function ColorField({ id, label, ariaLabel, value, onChange }) {
   );
 }
 
-function BusinessCard({ shop }) {
+function BusinessCard({ shop, readOnly = false }) {
   const toast = useToast();
   const frontRef = useRef(null);
   const backRef = useRef(null);
@@ -227,6 +227,7 @@ function BusinessCard({ shop }) {
       {shop && (
         <div className="bc-layout">
           <div className="card bc-controls">
+            <fieldset disabled={readOnly} className="settings-readonly">
             <div className="card-body settings-form">
               <div className="bc-head">
                 <h2 className="h6 card-title-ic text-secondary text-uppercase mb-0">
@@ -279,6 +280,7 @@ function BusinessCard({ shop }) {
                 {dirty && <p className="bc-unsaved" role="status">Unsaved changes</p>}
               </div>
             </div>
+            </fieldset>
           </div>
 
           <div className="bc-cards card">

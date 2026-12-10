@@ -26,7 +26,7 @@ class PackageFeatures
 
     /**
      * Permissions an admin can give an employee, and the features each one unlocks.
-     * `gold` covers the Gold package features, but settings and QR codes stay view-only for employees.
+     * `gold` is view-only access to the Gold package features; `gold_edit` adds permission to change them.
      *
      * @var array<string, list<string>>
      */
@@ -37,6 +37,7 @@ class PackageFeatures
         'expenses' => ['expenses'],
         'employees' => ['employees'],
         'reports' => ['reports'],
+        'gold_edit' => ['gold_edit', 'dashboard', 'categories', 'items', 'qr_codes', 'shop_settings', 'menu_customization', 'business_card'],
         'gold' => ['dashboard', 'categories', 'items', 'qr_codes', 'shop_settings', 'menu_customization', 'business_card'],
     ];
 

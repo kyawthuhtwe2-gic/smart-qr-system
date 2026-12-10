@@ -107,7 +107,7 @@ function ScaledFrame({ width, height, maxScale = 1, device, children }) {
   );
 }
 
-export default function Customize({ embedded = false }) {
+export default function Customize({ embedded = false, readOnly = false }) {
   const toast = useToast();
   const [saved, setSaved] = useState(DEFAULT_THEME);
   const [theme, setTheme] = useState(DEFAULT_THEME);
@@ -196,6 +196,7 @@ export default function Customize({ embedded = false }) {
 
       <div className={`cz-layout cz-show-${tab}`}>
         <form onSubmit={handleSave} noValidate className="card cz-panel">
+          <fieldset disabled={readOnly} className="settings-readonly">
           <div className="card-body p-4">
             <SectionHead icon={Paintbrush} title="Customize" standard />
             <div className="cz-designs" role="radiogroup" aria-label="Menu design">
@@ -244,6 +245,7 @@ export default function Customize({ embedded = false }) {
             </div>
             {dirty && <p className="cz-unsaved" role="status">Unsaved changes</p>}
           </div>
+          </fieldset>
         </form>
 
         <section className="cz-preview" aria-label="Preview">

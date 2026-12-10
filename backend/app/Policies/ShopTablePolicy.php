@@ -19,21 +19,21 @@ class ShopTablePolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('gold_edit');
     }
 
     public function update(User $user, ShopTable $table): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('gold_edit');
     }
 
     public function delete(User $user, ShopTable $table): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('gold_edit');
     }
 
     public function regenerateQr(User $user, ShopTable $table): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('gold_edit');
     }
 }

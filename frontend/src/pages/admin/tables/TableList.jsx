@@ -53,8 +53,8 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 
 
 export default function TableList() {
   const toast = useToast();
-  // Only admins change QR codes; employees with the Gold permission can view, preview, print and download.
-  const canEdit = useOutletContext()?.role === 'admin';
+  // Employees with view-only Gold can preview, print and download but not change QR codes.
+  const canEdit = useOutletContext()?.can(['gold_edit']);
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
   const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);

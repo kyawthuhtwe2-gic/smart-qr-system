@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, ArrowUpDown, CircleCheck, Image as ImageIcon, Pencil, Plus, Star, Tags, Trash2, Package } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
@@ -35,6 +35,8 @@ const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_ITEMS_PAGE_SIZE, 10) || 6;
 export default function ItemList() {
   const rolePath = useRolePath();
   const toast = useToast();
+  // View-only Gold employees cannot add, edit or delete.
+  const canEdit = useOutletContext()?.can(['gold_edit']);
   const currency = useCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
@@ -146,10 +148,12 @@ export default function ItemList() {
         title={categories.find((c) => String(c.id) === String(singleCategoryId))?.name || 'Items'}
         subtitle="Items, prices and availability. Changes appear to customers immediately."
         actions={
+          canEdit && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add item
           </button>
+          )
         }
       />
 
@@ -178,7 +182,7 @@ export default function ItemList() {
             icon={Package}
             title={filtered ? 'No matching items' : 'No items yet'}
             action={
-              !filtered && (
+              !filtered && canEdit && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add item
@@ -231,10 +235,12 @@ export default function ItemList() {
                       {formatPrice(item.price, currency)}
                     </td>
                     <td data-label="Availability">
-                      <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} onClick={() => toggleAvailability(item)} />
+                      <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} onClick={canEdit ? () => toggleAvailability(item) : undefined} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
+                        {canEdit && (
+                          <>
                         <IconButton icon={Pencil} label={`Edit ${item.name}`} onClick={() => setDialog(item.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
@@ -245,6 +251,8 @@ export default function ItemList() {
                             setToDelete(item);
                           }}
                         />
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
