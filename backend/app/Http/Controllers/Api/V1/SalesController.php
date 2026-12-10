@@ -25,6 +25,14 @@ class SalesController extends Controller
         );
     }
 
+    public function config(): JsonResponse
+    {
+        return ApiResponse::success(
+            ['tax_rate' => $this->sales->defaultTaxRate()],
+            'Sales configuration retrieved successfully',
+        );
+    }
+
     public function store(StoreSaleRequest $request): JsonResponse
     {
         $result = $this->sales->create(CurrentShop::require(), $request->validated(), $request->user());

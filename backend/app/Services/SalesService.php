@@ -72,7 +72,8 @@ class SalesService
 
                 $discountType = $data['discount_type'] ?? 'none';
                 $discountValue = Money::normalizeRate((string) ($data['discount_value'] ?? '0'));
-                $totals = $this->calculateTotals($lines, $discountType, $discountValue, $this->taxRate());
+                $taxRate = Money::normalizeRate((string) ($data['tax_rate'] ?? $this->defaultTaxRate()));
+                $totals = $this->calculateTotals($lines, $discountType, $discountValue, $taxRate);
                 $sale = Sale::query()->create([
                     'shop_id' => $shop->id,
                     'idempotency_key' => $data['idempotency_key'],
@@ -85,7 +86,7 @@ class SalesService
                     'discount_type' => $discountType,
                     'discount_value' => $discountValue,
                     'discount_amount' => $totals['discount_amount'],
-                    'tax_rate' => $this->taxRate(),
+                    'tax_rate' => $taxRate,
                     'tax_amount' => $totals['tax_amount'],
                     'grand_total' => $totals['grand_total'],
                     'customer_name_snapshot' => $data['customer_name'] ?? null,
@@ -269,7 +270,7 @@ class SalesService
         }
 
         if (bccomp($taxRate, '0', 4) < 0 || bccomp($taxRate, '100', 4) > 0) {
-            throw ValidationException::withMessages(['tax_rate' => ['The shop tax rate must be between 0 and 100 percent.']]);
+            throw ValidationException::withMessages(['tax_rate' => ['The tax rate must be between 0 and 100 percent.']]);
         }
 
         $discountAmount = match ($discountType) {
@@ -367,7 +368,7 @@ class SalesService
             ->values()
             ->all();
 
-        return hash('sha256', json_encode([
+        $request = [
             'items' => $items,
             'discount_type' => $data['discount_type'] ?? 'none',
             'discount_value' => Money::normalizeRate((string) ($data['discount_value'] ?? '0')),
@@ -375,7 +376,13 @@ class SalesService
             'customer_phone' => $data['customer_phone'] ?? null,
             'customer_email' => $data['customer_email'] ?? null,
             'employee_id' => filled($data['employee_id'] ?? null) ? (int) $data['employee_id'] : null,
-        ], JSON_THROW_ON_ERROR));
+        ];
+        $taxRate = Money::normalizeRate((string) ($data['tax_rate'] ?? $this->defaultTaxRate()));
+        if (bccomp($taxRate, $this->defaultTaxRate(), 4) !== 0) {
+            $request['tax_rate'] = $taxRate;
+        }
+
+        return hash('sha256', json_encode($request, JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -397,9 +404,9 @@ class SalesService
     }
 
     /**
-     * Sales tax percentage from SHOP_TAX_RATE, as a 4-decimal string.
+     * Default sales tax percentage from SHOP_TAX_RATE, as a 4-decimal string.
      */
-    private function taxRate(): string
+    public function defaultTaxRate(): string
     {
         return number_format((float) config('shop.tax_rate', 0), 4, '.', '');
     }

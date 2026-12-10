@@ -77,6 +77,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::apiResource('items', ItemController::class)->except(['store', 'update'])->parameters(['items' => 'item']);
 
         Route::prefix('sales')->middleware(['package.feature:sales'])->group(function () {
+            Route::get('config', [SalesController::class, 'config']);
             Route::get('/', [SalesController::class, 'index']);
             Route::post('/', [SalesController::class, 'store'])->middleware('can.edit:sales_insert');
             Route::get('{sale}', [SalesController::class, 'show']);

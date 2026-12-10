@@ -23,6 +23,7 @@ class StoreSaleRequest extends IdempotentRequest
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
             'discount_type' => ['sometimes', 'in:none,fixed,percent'],
             'discount_value' => ['sometimes', 'regex:/^\d{1,8}(?:\.\d{1,4})?$/'],
+            'tax_rate' => ['sometimes', 'regex:/^\d{1,3}(?:\.\d{1,4})?$/'],
             'customer_name' => ['nullable', 'string', 'max:255'],
             'customer_phone' => ['nullable', 'string', 'max:50'],
             'employee_id' => ['nullable', 'integer', Rule::exists('employees', 'id')->whereNull('deleted_at')->where('is_active', true)],

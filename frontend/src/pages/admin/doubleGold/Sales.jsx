@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
-import { createSale, issueInvoice, recordCashPayment } from '../../../api/sales';
+import { createSale, getSalesConfig, issueInvoice, recordCashPayment } from '../../../api/sales';
 import { listItems } from '../../../api/items';
 import { listEmployees } from '../../../api/employees';
 import { useAuth } from '../../../context/AuthContext';
@@ -69,6 +69,10 @@ export default function Sales() {
   const isEmployee = user?.role !== 'admin'; // employees sell as themselves
   const [employees, setEmployees] = useState([]);
   const [employeeId, setEmployeeId] = useState('');
+  const [defaultTaxRate, setDefaultTaxRate] = useState('');
+  const [taxRate, setTaxRate] = useState('');
+  const [taxRateLoading, setTaxRateLoading] = useState(true);
+  const [taxRateError, setTaxRateError] = useState('');
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
   const [cashReceived, setCashReceived] = useState('');
@@ -89,6 +93,27 @@ export default function Sales() {
   const categoryRequestId = useRef(0);
   const saleKey = useRef(newIdempotencyKey());
   const paymentKey = useRef(newIdempotencyKey());
+
+  const loadSalesConfig = useCallback(async () => {
+    setTaxRateLoading(true);
+    setTaxRateError('');
+    try {
+      const config = await getSalesConfig();
+      if (typeof config.tax_rate !== 'string' || config.tax_rate === '') {
+        throw new Error('The server did not provide a default tax rate.');
+      }
+      setDefaultTaxRate(config.tax_rate);
+      setTaxRate(config.tax_rate);
+    } catch (requestError) {
+      setTaxRateError(parseApiError(requestError).message);
+    } finally {
+      setTaxRateLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSalesConfig();
+  }, [loadSalesConfig]);
 
   // Header slot (rendered by AdminLayout) that hosts the cart trigger on compact screens.
   useEffect(() => {
@@ -278,6 +303,7 @@ export default function Sales() {
         checkoutSale = await createSale({
           idempotency_key: saleKey.current,
           items: cart.map(({ item, quantity }) => ({ item_id: item.id, quantity })),
+          tax_rate: taxRate,
           discount_type: discountType,
           discount_value: discountType === 'none' ? '0' : discountValue,
           ...(employeeId ? { employee_id: Number(employeeId) } : {}),
@@ -306,6 +332,7 @@ export default function Sales() {
       setCompleted({ sale: checkoutSale, payment, invoice });
       setSale(null);
       setCart([]);
+      setTaxRate(defaultTaxRate);
       setDiscountType('none');
       setDiscountValue('0');
       setEmployeeId('');
@@ -412,6 +439,20 @@ export default function Sales() {
 
           {!sale && !paymentEntry && (
             <div className="dg-discount-entry">
+              {taxRateError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert>}
+              <FormField
+                label="Tax rate (%)"
+                name="tax-rate"
+                type="number"
+                min="0"
+                max="100"
+                step="0.0001"
+                value={taxRate}
+                onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
+                help={taxRateLoading ? 'Loading default tax rate...' : 'Default rate is shown; adjust it for this sale if needed.'}
+                disabled={taxRateLoading || Boolean(taxRateError)}
+                required
+              />
               <FormField
                 as="select"
                 label="Discount"
@@ -434,7 +475,7 @@ export default function Sales() {
                   onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
                 />
               )}
-              <p className="dg-cash-note">The server validates and applies this discount.</p>
+              <p className="dg-cash-note">The server validates and applies the tax and discount.</p>
             </div>
           )}
 
@@ -484,7 +525,7 @@ export default function Sales() {
           ) : !sale && (
             <div className="dg-cart-summary">
               {checkoutError && <Alert>{checkoutError}</Alert>}
-              <button type="button" className="btn btn-primary w-100" disabled={busy || !canInsert} title={canInsert ? undefined : 'Insert access is required'} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
+              <button type="button" className="btn btn-primary w-100" disabled={busy || !canInsert || taxRateLoading || Boolean(taxRateError)} title={!canInsert ? 'Insert access is required' : undefined} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
                 Continue to payment
               </button>
             </div>
