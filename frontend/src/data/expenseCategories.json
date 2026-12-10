@@ -1,0 +1,23 @@
+{
+  "debit": [
+    "Rent",
+    "Electricity",
+    "Water",
+    "Internet & Phone",
+    "Salary & Wages",
+    "Transport & Delivery",
+    "Packaging",
+    "Cleaning & Maintenance",
+    "Marketing",
+    "Tax & Fees",
+    "Equipment",
+    "Other"
+  ],
+  "credit": [
+    "Capital Injection",
+    "Loan",
+    "Refund Received",
+    "Other Income",
+    "Other"
+  ]
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Pencil, Plus, Scale, Tags, Trash2, Wallet } from 'lucide-react';
+import expenseCategories from '../../../data/expenseCategories.json';
 import { deleteExpense, listExpenseCategories, listExpenses } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -45,7 +46,11 @@ export default function Expenses() {
   const { type, category, sort } = filters;
 
   const loadCategories = useCallback(() => {
-    listExpenseCategories().then(setCategories).catch(() => {});
+    // Filter list = predefined JSON categories plus any older custom ones already saved.
+    const predefined = [...new Set(Object.values(expenseCategories).flat())];
+    listExpenseCategories()
+      .then((saved) => setCategories([...new Set([...predefined, ...saved])].sort()))
+      .catch(() => setCategories(predefined.sort()));
   }, []);
 
   useEffect(() => {

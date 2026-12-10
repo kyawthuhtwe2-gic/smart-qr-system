@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { createExpense, listExpenseCategories, updateExpense } from '../../../api/warehouse';
+import { useState } from 'react';
+import expenseCategories from '../../../data/expenseCategories.json';
+import { createExpense, updateExpense } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
@@ -20,17 +21,19 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
     expense_date: expense?.expense_date || today(),
     notes: expense?.notes || '',
   });
-  const [categories, setCategories] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
-  useEffect(() => {
-    listExpenseCategories().then(setCategories).catch(() => {});
-  }, []);
+  // Categories follow the entry type; keep an older saved value selectable when editing.
+  const categories = expenseCategories[form.type] || [];
+  const options = form.category && !categories.includes(form.category) ? [form.category, ...categories] : categories;
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    // Changing the type resets a category that does not belong to the new list.
+    const reset = name === 'type' && !(expenseCategories[value] || []).includes(form.category) ? { category: '' } : {};
+    setForm({ ...form, [name]: value, ...reset });
     setErrors((current) => ({ ...current, [e.target.name]: undefined }));
   };
 
@@ -69,10 +72,10 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
           <FormField label="Date" name="expense_date" type="date" max={today()} value={form.expense_date} onChange={handleChange} errors={errors} required />
         </div>
       </div>
-      <FormField label="Category" name="category" list="expense-categories" value={form.category} onChange={handleChange} errors={errors} placeholder="Optional" />
-      <datalist id="expense-categories">
-        {categories.map((c) => <option key={c} value={c} />)}
-      </datalist>
+      <FormField as="select" label="Category" name="category" value={form.category} onChange={handleChange} errors={errors}>
+        <option value="">Select a category</option>
+        {options.map((c) => <option key={c} value={c}>{c}</option>)}
+      </FormField>
       <FormField as="textarea" label="Notes" name="notes" rows="2" value={form.notes} onChange={handleChange} errors={errors} />
     </FormDialog>
   );
