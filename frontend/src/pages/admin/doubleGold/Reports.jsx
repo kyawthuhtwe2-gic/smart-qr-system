@@ -25,7 +25,6 @@ const REPORT_OPTIONS = [
   ['refunds', 'Refunds'],
   ['stock', 'Stock levels'],
   ['purchases', 'Supplier purchases'],
-  ['expenses', 'Debit & credit'],
 ];
 
 const NO_EXPORT = ['dashboard'];
@@ -35,6 +34,7 @@ const SEARCH_HINTS = {
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
   expenses: 'Search category',
+  profit: 'Search debit & credit category',
 };
 const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
 
@@ -158,6 +158,21 @@ const COLUMNS = {
   ],
 };
 
+const PROFIT_CARDS = [
+  ['revenue', 'Net sales', 'money'],
+  ['credits', 'Credits (money in)', 'money'],
+  ['purchases', 'Stock purchases', 'money'],
+  ['expenses', 'Debits (money out)', 'money'],
+  ['profit', 'Profit', 'money'],
+];
+
+const ENTRY_COLUMNS = [
+  ['expense_date', 'Date'],
+  ['type', 'Type'],
+  ['category', 'Category'],
+  ['amount', 'Amount'],
+];
+
 const DASHBOARD_CARDS = [
   ['completed_sales', 'Completed sales', 'count'],
   ['gross_sales', 'Gross sales', 'money'],
@@ -236,6 +251,8 @@ export default function Reports() {
   const [page, setPage] = useState(1);
   const [payload, setPayload] = useState(null);
   const [meta, setMeta] = useState(null);
+  // Profit also lists the debit & credit entries behind the numbers.
+  const [entries, setEntries] = useState({ rows: [], meta: null, summary: null });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState('');
   const [error, setError] = useState('');
@@ -249,13 +266,20 @@ export default function Reports() {
       setLoading(false);
       setPayload(null);
       setMeta(null);
+      setEntries({ rows: [], meta: null, summary: null });
       return;
     }
 
     setLoading(true);
     setError('');
     try {
-      const response = await getReport(report, filters, signal);
+      const [response, entryResponse] = await Promise.all([
+        getReport(report, filters, signal),
+        report === 'profit' ? getReport('expenses', filters, signal) : Promise.resolve(null),
+      ]);
+      setEntries(entryResponse
+        ? { rows: entryResponse.data || [], meta: entryResponse.meta || null, summary: entryResponse.summary || null }
+        : { rows: [], meta: null, summary: null });
       setPayload(Array.isArray(response.data)
         ? { data: response.data, summary: response.summary, filters: response.filters }
         : {
@@ -352,7 +376,7 @@ export default function Reports() {
     },
   ];
 
-  if (['sales', 'refunds', 'stock', 'purchases', 'expenses'].includes(report)) {
+  if (['sales', 'refunds', 'stock', 'purchases', 'expenses', 'profit'].includes(report)) {
     reportFilters.push({
       key: 'search',
       label: 'Search',
@@ -428,7 +452,7 @@ export default function Reports() {
         <>
           {summary && (
             <section className="reports-summary" aria-label="Report summary">
-              {(report === 'dashboard' ? DASHBOARD_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), (key.includes('sales') && key !== 'sales_revenue') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money']))
+              {(report === 'dashboard' ? DASHBOARD_CARDS : report === 'profit' ? PROFIT_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), (key.includes('sales') && key !== 'sales_revenue') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money']))
                 .map(([key, label, kind]) => (
                   <article className="card reports-stat" key={key}>
                     <span>{label}</span>
@@ -667,7 +691,35 @@ export default function Reports() {
               </div>
             )}
           </section>
-          <Pagination meta={meta} onPage={setPage} />
+          {report === 'profit' && (
+            <section className="card reports-table-card" aria-label="Debit and credit entries">
+              <h2 className="h6 px-3 pt-3 mb-0">Debit &amp; credit entries</h2>
+              <p className="small text-secondary px-3 mb-2">
+                Credits {formatted(entries.summary?.total_credit, 'money')} (includes sales) · Debits {formatted(entries.summary?.total_debit, 'money')}
+              </p>
+              {entries.rows.length === 0 ? (
+                <EmptyState title="No entries found">Try a different date range or search term.</EmptyState>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table app-table responsive-table align-middle mb-0">
+                    <thead><tr>{ENTRY_COLUMNS.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
+                    <tbody>
+                      {entries.rows.map((row, rowIndex) => (
+                        <tr key={`${row.id ?? 'sales'}-${row.expense_date}-${rowIndex}`}>
+                          {ENTRY_COLUMNS.map(([key, label]) => (
+                            <td key={key} data-label={label}>
+                              {key === 'amount' ? `${row.type === 'Credit' ? '+' : '−'}${formatted(row.amount, 'money')}` : formatted(row[key])}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+          <Pagination meta={report === 'profit' ? entries.meta : meta} onPage={setPage} />
         </>
       )}
       {report === 'dashboard' && !loading && !error && rows.length === 0 && (
