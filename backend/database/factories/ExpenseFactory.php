@@ -16,6 +16,7 @@ class ExpenseFactory extends Factory
     public function definition(): array
     {
         return [
+            'type' => Expense::TYPE_DEBIT,
             'title' => fake()->words(2, true),
             'category' => 'Utilities',
             'amount' => '10.00',

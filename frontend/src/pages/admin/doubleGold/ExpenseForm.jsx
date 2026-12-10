@@ -13,6 +13,7 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
   const editing = Boolean(expense);
   const toast = useToast();
   const [form, setForm] = useState({
+    type: expense?.type || 'debit',
     title: expense?.title || '',
     category: expense?.category || '',
     amount: expense?.amount || '',
@@ -41,7 +42,7 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
     try {
       const payload = { ...form, category: form.category.trim() || null, notes: form.notes || null };
       await (editing ? updateExpense(expense.id, payload) : createExpense(payload));
-      toast.success(editing ? 'Expense updated.' : 'Expense recorded.');
+      toast.success(editing ? 'Entry updated.' : 'Entry recorded.');
       onSaved();
     } catch (err) {
       const parsed = parseApiError(err);
@@ -53,8 +54,12 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
   };
 
   return (
-    <FormDialog title={editing ? 'Edit expense' : 'Add expense'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title={editing ? 'Edit entry' : 'Add expense'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
+      <FormField as="select" label="Type" name="type" value={form.type} onChange={handleChange} errors={errors}>
+        <option value="debit">Debit (money out)</option>
+        <option value="credit">Credit (money in)</option>
+      </FormField>
       <FormField label="Title" name="title" value={form.title} onChange={handleChange} errors={errors} placeholder="Rent, electricity, delivery…" required />
       <div className="row g-3">
         <div className="col-md-6">

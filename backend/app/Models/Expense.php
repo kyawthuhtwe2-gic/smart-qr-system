@@ -7,11 +7,17 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['title', 'category', 'amount', 'expense_date', 'notes', 'created_by'])]
+#[Fillable(['type', 'title', 'category', 'amount', 'expense_date', 'notes', 'created_by'])]
 class Expense extends Model
 {
     /** @use HasFactory<ExpenseFactory> */
     use HasFactory;
+
+    /** Money out (reduces profit). */
+    public const TYPE_DEBIT = 'debit';
+
+    /** Money in (increases profit). */
+    public const TYPE_CREDIT = 'credit';
 
     /**
      * @return array<string, string>

@@ -17,6 +17,7 @@ class StoreExpenseRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'type' => ['required', 'in:debit,credit'],
             'title' => ['required', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:100'],
             'amount' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/', 'not_regex:/^0+(?:\.0+)?$/'],

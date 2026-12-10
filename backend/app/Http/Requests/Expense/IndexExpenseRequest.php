@@ -19,6 +19,7 @@ class IndexExpenseRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'in:debit,credit'],
             'sort_by' => ['nullable', 'in:expense_date,amount,id'],
             'sort_dir' => ['nullable', 'in:asc,desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],

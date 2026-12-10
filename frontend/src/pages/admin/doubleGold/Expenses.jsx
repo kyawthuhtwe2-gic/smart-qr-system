@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Pencil, Plus, Tags, Trash2, Wallet } from 'lucide-react';
+import { ArrowUpDown, Pencil, Plus, Scale, Tags, Trash2, Wallet } from 'lucide-react';
 import { deleteExpense, listExpenseCategories, listExpenses } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -32,7 +32,7 @@ export default function Expenses() {
   const currency = useCurrency();
   // null = closed, 'new' = add dialog, otherwise the expense being edited.
   const [dialog, setDialog] = useState(null);
-  const [filters, setFilters] = useState({ search: '', category: '', sort: DEFAULT_SORT });
+  const [filters, setFilters] = useState({ search: '', type: '', category: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
   const [result, setResult] = useState({ data: [], meta: null });
@@ -42,7 +42,7 @@ export default function Expenses() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const debouncedSearch = useDebounce(filters.search);
-  const { category, sort } = filters;
+  const { type, category, sort } = filters;
 
   const loadCategories = useCallback(() => {
     listExpenseCategories().then(setCategories).catch(() => {});
@@ -61,6 +61,9 @@ export default function Expenses() {
       if (debouncedSearch.trim()) {
         params.search = debouncedSearch.trim();
       }
+      if (type) {
+        params.type = type;
+      }
       if (category) {
         params.category = category;
       }
@@ -70,7 +73,7 @@ export default function Expenses() {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, category, sort]);
+  }, [page, debouncedSearch, type, category, sort]);
 
   useEffect(() => {
     load();
@@ -103,7 +106,7 @@ export default function Expenses() {
     }
   };
 
-  const filtered = Boolean(debouncedSearch.trim() || category);
+  const filtered = Boolean(debouncedSearch.trim() || type || category);
 
   return (
     <div className="dg-page">
@@ -122,6 +125,17 @@ export default function Expenses() {
       <FilterBar
         filters={[
           { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search title or category' },
+          {
+            key: 'type',
+            label: 'Type',
+            icon: Scale,
+            type: 'select',
+            options: [
+              { value: '', label: 'Debit & credit' },
+              { value: 'debit', label: 'Debit' },
+              { value: 'credit', label: 'Credit' },
+            ],
+          },
           {
             key: 'category',
             label: 'Category',
@@ -145,7 +159,7 @@ export default function Expenses() {
           <LoadingBlock />
         ) : result.data.length === 0 ? (
           <EmptyState icon={Wallet} title={filtered ? 'No matching expenses' : 'No expenses yet'}>
-            {filtered ? 'Try changing or clearing the filters.' : 'Record rent, bills and other charges to see real profit in Reports.'}
+            {filtered ? 'Try changing or clearing the filters.' : 'Record debits (rent, bills) and credits (other income) to see real profit in Reports.'}
           </EmptyState>
         ) : (
           <div className="table-responsive">
@@ -154,6 +168,7 @@ export default function Expenses() {
                 <tr>
                   <th className="col-no">No</th>
                   <th>Date</th>
+                  <th>Type</th>
                   <th>Title</th>
                   <th>Category</th>
                   <th className="text-end">Amount</th>
@@ -165,9 +180,10 @@ export default function Expenses() {
                   <tr key={expense.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Date">{expense.expense_date}</td>
+                    <td data-label="Type"><span className={`badge ${expense.type === 'credit' ? 'text-bg-success' : 'text-bg-danger'}`}>{expense.type === 'credit' ? 'Credit' : 'Debit'}</span></td>
                     <td data-label="Title"><span className="fw-semibold">{expense.title}</span></td>
                     <td data-label="Category">{expense.category || '—'}</td>
-                    <td data-label="Amount" className="text-end">{formatPrice(expense.amount, currency)}</td>
+                    <td data-label="Amount" className="text-end">{expense.type === 'credit' ? '+' : '−'}{formatPrice(expense.amount, currency)}</td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
                         <IconButton icon={Pencil} label={`Edit ${expense.title}`} onClick={() => setDialog(expense)} variant="outline-primary" />
@@ -195,7 +211,7 @@ export default function Expenses() {
       {dialog && <ExpenseForm expense={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
 
       {toDelete && (
-        <ConfirmModal title="Delete expense" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
+        <ConfirmModal title="Delete entry" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
           Delete <strong>{toDelete.title}</strong> ({formatPrice(toDelete.amount, currency)})?
         </ConfirmModal>
       )}

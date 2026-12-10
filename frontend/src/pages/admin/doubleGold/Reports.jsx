@@ -25,7 +25,7 @@ const REPORT_OPTIONS = [
   ['refunds', 'Refund history'],
   ['stock', 'Stock levels'],
   ['purchases', 'Supplier purchases'],
-  ['expenses', 'Expenses'],
+  ['expenses', 'Debit & credit'],
   ['profit', 'Profit'],
 ];
 
@@ -158,6 +158,7 @@ const COLUMNS = {
   ],
   expenses: [
     ['expense_date', 'Date'],
+    ['type', 'Type'],
     ['title', 'Title'],
     ['category', 'Category'],
     ['amount', 'Amount'],
@@ -165,8 +166,9 @@ const COLUMNS = {
   profit: [
     ['period', 'Date'],
     ['revenue', 'Net revenue'],
+    ['credits', 'Credits'],
     ['purchases', 'Purchases'],
-    ['expenses', 'Expenses'],
+    ['expenses', 'Debits'],
     ['profit', 'Profit'],
   ],
   invoices: [
@@ -507,7 +509,7 @@ export default function Reports() {
                   <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
                   <div>
                     <h2>Profit by day</h2>
-                    <p>Net revenue minus purchases and expenses</p>
+                    <p>Net revenue plus credits, minus purchases and debits</p>
                   </div>
                 </div>
                 <div className="reports-chart-highlights">
@@ -677,7 +679,7 @@ export default function Reports() {
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
                             {key === 'id' && report === 'sales'
                               ? <Link to={`/admin/sales_history/${row.id}`}>#{row.id}</Link>
-                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'purchases', 'expenses', 'profit'].includes(key)
+                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'credits', 'purchases', 'expenses', 'profit'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>

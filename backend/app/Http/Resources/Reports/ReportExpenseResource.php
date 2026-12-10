@@ -15,6 +15,7 @@ class ReportExpenseResource extends JsonResource
         return [
             'id' => $this->id,
             'expense_date' => $this->expense_date,
+            'type' => ucfirst($this->type),
             'title' => $this->title,
             'category' => $this->category ?? 'Uncategorized',
             'amount' => number_format((float) $this->amount, 2, '.', ''),

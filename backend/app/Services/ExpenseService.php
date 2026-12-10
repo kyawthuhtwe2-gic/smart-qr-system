@@ -15,6 +15,10 @@ class ExpenseService
     {
         $query = Expense::query();
 
+        if (filled($filters['type'] ?? null)) {
+            $query->where('type', $filters['type']);
+        }
+
         if (filled($filters['category'] ?? null)) {
             $query->where('category', $filters['category']);
         }

@@ -800,11 +800,13 @@ class ReportsService
             ->whereBetween('expense_date', [$range['start']->toDateString(), $range['end']->toDateString()]);
 
         $totals = (clone $base)
-            ->selectRaw('COUNT(*) as expense_count, COALESCE(SUM(amount), 0) as total_amount')
+            ->selectRaw('COUNT(*) as expense_count')
+            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'debit' THEN amount ELSE 0 END), 0) as total_debit")
+            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'credit' THEN amount ELSE 0 END), 0) as total_credit")
             ->first();
 
         $query = (clone $base)
-            ->select('id', 'expense_date', 'title', 'category', 'amount')
+            ->select('id', 'expense_date', 'type', 'title', 'category', 'amount')
             ->orderByDesc('expense_date')
             ->orderByDesc('id');
 
@@ -817,7 +819,8 @@ class ReportsService
             'paginator' => $query->paginate($filters['per_page'] ?? 15),
             'summary' => [
                 'expense_count' => (int) $totals->expense_count,
-                'total_amount' => $this->money($totals->total_amount),
+                'total_debit' => $this->money($totals->total_debit),
+                'total_credit' => $this->money($totals->total_credit),
             ],
             'filters' => $this->rangeMetadata($range),
         ];
@@ -854,30 +857,32 @@ class ReportsService
 
         $expenses = DB::table('expenses')
             ->whereBetween('expense_date', [$startDate, $endDate])
-            ->selectRaw('DATE(expense_date) AS bucket, COALESCE(SUM(amount), 0) AS total')
-            ->groupByRaw('DATE(expense_date)')
+            ->selectRaw('DATE(expense_date) AS bucket, type, COALESCE(SUM(amount), 0) AS total')
+            ->groupByRaw('DATE(expense_date), type')
             ->get();
         foreach ($expenses as $row) {
             $key = (string) $row->bucket;
             $rows[$key] ??= $this->emptyProfitRow($key);
-            $rows[$key]['expenses'] = $this->money($row->total);
+            $field = $row->type === 'credit' ? 'credits' : 'expenses';
+            $rows[$key][$field] = $this->money($row->total);
         }
 
         ksort($rows);
-        $totals = ['revenue' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00'];
+        $totals = ['revenue' => '0.00', 'credits' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00'];
         foreach ($rows as &$row) {
-            $row['profit'] = Money::subtract(Money::subtract($row['revenue'], $row['purchases']), $row['expenses']);
+            $row['profit'] = $this->profitOf($row);
             foreach (array_keys($totals) as $field) {
                 $totals[$field] = Money::add($totals[$field], $row[$field]);
             }
         }
         unset($row);
 
-        $profit = Money::subtract(Money::subtract($totals['revenue'], $totals['purchases']), $totals['expenses']);
+        $profit = $this->profitOf($totals);
 
         return [
             'summary' => [
                 'revenue' => $totals['revenue'],
+                'credits' => $totals['credits'],
                 'purchases' => $totals['purchases'],
                 'expenses' => $totals['expenses'],
                 'profit' => $profit,
@@ -892,7 +897,19 @@ class ReportsService
      */
     private function emptyProfitRow(string $period): array
     {
-        return ['period' => $period, 'revenue' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
+        return ['period' => $period, 'revenue' => '0.00', 'credits' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
+    }
+
+    /**
+     * Net revenue + credits - purchases - debits.
+     *
+     * @param  array<string, string>  $amounts
+     */
+    private function profitOf(array $amounts): string
+    {
+        $income = Money::add($amounts['revenue'], $amounts['credits']);
+
+        return Money::subtract(Money::subtract($income, $amounts['purchases']), $amounts['expenses']);
     }
 
     private function money(mixed $value): string

@@ -300,6 +300,7 @@ class ReportExportService
             return [
                 'columns' => $this->columns([
                     'expense_date' => ['Date', 'text'],
+                    'type' => ['Type', 'text'],
                     'title' => ['Title', 'text'],
                     'category' => ['Category', 'text'],
                     'amount' => ['Amount ('.$shop->currency.')', 'number'],
@@ -317,8 +318,9 @@ class ReportExportService
                 'columns' => $this->columns([
                     'period' => ['Date', 'text'],
                     'revenue' => ['Net revenue ('.$shop->currency.')', 'number'],
+                    'credits' => ['Credits ('.$shop->currency.')', 'number'],
                     'purchases' => ['Purchases ('.$shop->currency.')', 'number'],
-                    'expenses' => ['Expenses ('.$shop->currency.')', 'number'],
+                    'expenses' => ['Debits ('.$shop->currency.')', 'number'],
                     'profit' => ['Profit ('.$shop->currency.')', 'number'],
                 ]),
                 'rows' => $this->reports->profit($shop, $filters)['data'],
@@ -465,15 +467,25 @@ class ReportExportService
         if ($report === 'expenses') {
             return [
                 ['label' => 'Expenses', 'value' => (string) count($rows), 'type' => 'number'],
-                $moneyTotal('Total expenses', 'amount'),
+                [
+                    'label' => 'Total debit ('.$currency.')',
+                    'value' => array_reduce($rows, fn (string $carry, array $row): string => ($row['type'] ?? '') === 'Debit' ? Money::add($carry, (string) $row['amount']) : $carry, '0.00'),
+                    'type' => 'number',
+                ],
+                [
+                    'label' => 'Total credit ('.$currency.')',
+                    'value' => array_reduce($rows, fn (string $carry, array $row): string => ($row['type'] ?? '') === 'Credit' ? Money::add($carry, (string) $row['amount']) : $carry, '0.00'),
+                    'type' => 'number',
+                ],
             ];
         }
 
         if ($report === 'profit') {
             return [
                 $moneyTotal('Net revenue', 'revenue'),
+                $moneyTotal('Credits', 'credits'),
                 $moneyTotal('Purchases', 'purchases'),
-                $moneyTotal('Expenses', 'expenses'),
+                $moneyTotal('Debits', 'expenses'),
                 $moneyTotal('Profit', 'profit'),
             ];
         }
