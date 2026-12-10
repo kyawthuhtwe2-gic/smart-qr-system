@@ -8,7 +8,6 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import PageHeader from '../../../components/common/PageHeader';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import FormField from '../../../components/forms/FormField';
-import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
 import { formatPrice } from '../../../utils/format';
@@ -27,9 +26,10 @@ export default function SaleDetails() {
   const { saleId } = useParams();
   const rolePath = useRolePath();
   const currency = useCurrency();
-  const { user } = useAuth();
   const toast = useToast();
-  const canInsert = useOutletContext()?.can(['sales_history_insert']);
+  const { can } = useOutletContext();
+  const canInsert = can(['sales_history_insert']);
+  const canRefund = can(['refunds_insert']);
   const [sale, setSale] = useState(null);
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -262,7 +262,7 @@ export default function SaleDetails() {
             {canAddPayment && canInsert && (
               <button type="button" className="btn btn-sm btn-primary btn-ic" onClick={openPayment}><Plus size={15} aria-hidden="true" /> Add payment</button>
             )}
-            {user?.role === 'admin' && sale.payments.length > 0 && (
+            {canRefund && sale.payments.length > 0 && (
               <button type="button" className="btn btn-sm btn-outline-danger" onClick={openRefund}>Record refund</button>
             )}
           </div>

@@ -111,9 +111,9 @@ class EmployeeLoginTest extends TestCase
         $this->assertSame(1, Sale::query()->where('employee_id', $moe->id)->count());
     }
 
-    public function test_employee_cannot_refund(): void
+    public function test_view_only_refund_permission_does_not_allow_recording_refunds(): void
     {
-        $moe = $this->employeeWithLogin();
+        $moe = Employee::factory()->withLogin()->withPermissions(['refunds'])->create();
         Sanctum::actingAs($moe->user);
 
         $this->postJson('/api/v1/sales/1/refunds', [])->assertForbidden();

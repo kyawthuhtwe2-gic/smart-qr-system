@@ -78,7 +78,10 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
           <tbody>
             {PERMISSION_OPTIONS.map((option) => (
               <tr key={option.key}>
-                <th scope="row" className="fw-semibold">{option.label}</th>
+                <th scope="row" className="fw-semibold">
+                  {option.label}
+                  {option.description && <small className="d-block fw-normal text-secondary">{option.description}</small>}
+                </th>
                 <td className="text-center">
                   <input type="checkbox" className="form-check-input" aria-label={`${option.label} view`} checked={permissions.includes(option.key)} onChange={() => toggleView(option)} />
                 </td>
@@ -88,14 +91,17 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
                   return (
                     <td key={action} className="text-center">
                       {actionKey ? (
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          aria-label={actionLabel}
-                          title={option[`${action}Label`] || undefined}
-                          checked={permissions.includes(actionKey)}
-                          onChange={() => toggleAction(option, actionKey)}
-                        />
+                        <>
+                          <input
+                            type="checkbox"
+                            className="form-check-input"
+                            aria-label={actionLabel}
+                            title={option[`${action}Label`] || undefined}
+                            checked={permissions.includes(actionKey)}
+                            onChange={() => toggleAction(option, actionKey)}
+                          />
+                          {option[`${action}Label`] && <small className="d-block text-secondary">{option[`${action}Label`]}</small>}
+                        </>
                       ) : (
                         <span className="text-secondary" aria-label="Not applicable">—</span>
                       )}

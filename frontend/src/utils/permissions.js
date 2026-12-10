@@ -3,21 +3,22 @@
  * Features expose only the CRUD operations supported by their current API.
  */
 export const PERMISSION_OPTIONS = [
-  { key: 'sales', label: 'Sales', insertKey: 'sales_insert', updateKey: 'sales_update', legacyEditKey: 'sales_edit' },
-  { key: 'sales_all', label: 'All sales' },
-  { key: 'sales_history', label: 'Sales history', insertKey: 'sales_history_insert', legacyEditKey: 'sales_history_edit' },
-  { key: 'warehouse', label: 'Warehouse', insertKey: 'warehouse_insert', updateKey: 'warehouse_update', deleteKey: 'warehouse_delete', legacyEditKey: 'warehouse_edit' },
-  { key: 'expenses', label: 'Expenses', insertKey: 'expenses_insert', updateKey: 'expenses_update', deleteKey: 'expenses_delete', legacyEditKey: 'expenses_edit' },
-  { key: 'employees', label: 'Employees', insertKey: 'employees_insert', updateKey: 'employees_update', deleteKey: 'employees_delete', legacyEditKey: 'employees_edit' },
-  { key: 'reports', label: 'Reports', updateKey: 'reports_update', updateLabel: 'Export reports', legacyEditKey: 'reports_edit' },
-  { key: 'dashboard', label: 'Dashboard' },
-  { key: 'categories', label: 'Categories', insertKey: 'categories_insert', updateKey: 'categories_update', deleteKey: 'categories_delete', legacyEditKey: 'categories_edit' },
-  { key: 'items', label: 'Items', insertKey: 'items_insert', updateKey: 'items_update', deleteKey: 'items_delete', legacyEditKey: 'items_edit' },
-  { key: 'qr_codes', label: 'QR codes', insertKey: 'qr_codes_insert', updateKey: 'qr_codes_update', deleteKey: 'qr_codes_delete', legacyEditKey: 'qr_codes_edit' },
-  { key: 'shop_settings', label: 'Shop setting', updateKey: 'shop_settings_update', legacyEditKey: 'shop_settings_edit' },
-  { key: 'business_card', label: 'Business card', updateKey: 'business_card_update', legacyEditKey: 'business_card_edit' },
-  { key: 'customize', label: 'Customize', updateKey: 'customize_update', legacyEditKey: 'customize_edit' },
-  { key: 'package', label: 'Package', insertKey: 'package_buy', insertLabel: 'Buy package' },
+  { key: 'sales', label: 'Sales', description: 'Access point-of-sale and sales records', insertKey: 'sales_insert', updateKey: 'sales_update', legacyEditKey: 'sales_edit' },
+  { key: 'sales_all', label: 'All sales', description: 'View sales made by other employees' },
+  { key: 'sales_history', label: 'Sales history', description: 'View completed sales and invoices', insertKey: 'sales_history_insert', legacyEditKey: 'sales_history_edit' },
+  { key: 'refunds', label: 'Refunds', description: 'Permission to record refunds to customers', insertKey: 'refunds_insert', insertLabel: 'Record refund' },
+  { key: 'warehouse', label: 'Warehouse', description: 'Access stock, purchase, and supplier records', insertKey: 'warehouse_insert', updateKey: 'warehouse_update', deleteKey: 'warehouse_delete', legacyEditKey: 'warehouse_edit' },
+  { key: 'expenses', label: 'Expenses', description: 'View and manage shop expenses', insertKey: 'expenses_insert', updateKey: 'expenses_update', deleteKey: 'expenses_delete', legacyEditKey: 'expenses_edit' },
+  { key: 'employees', label: 'Employees', description: 'View and manage employee accounts and access', insertKey: 'employees_insert', updateKey: 'employees_update', deleteKey: 'employees_delete', legacyEditKey: 'employees_edit' },
+  { key: 'reports', label: 'Reports', description: 'View business reports; export access is controlled separately', updateKey: 'reports_update', updateLabel: 'Export reports', legacyEditKey: 'reports_edit' },
+  { key: 'dashboard', label: 'Dashboard', description: 'View shop performance summaries' },
+  { key: 'categories', label: 'Categories', description: 'View and manage product categories', insertKey: 'categories_insert', updateKey: 'categories_update', deleteKey: 'categories_delete', legacyEditKey: 'categories_edit' },
+  { key: 'items', label: 'Items', description: 'View and manage menu items and prices', insertKey: 'items_insert', updateKey: 'items_update', deleteKey: 'items_delete', legacyEditKey: 'items_edit' },
+  { key: 'qr_codes', label: 'QR codes', description: 'View and manage tables and their QR codes', insertKey: 'qr_codes_insert', updateKey: 'qr_codes_update', deleteKey: 'qr_codes_delete', legacyEditKey: 'qr_codes_edit' },
+  { key: 'shop_settings', label: 'Shop setting', description: 'View shop profile and settings; editing is separate', updateKey: 'shop_settings_update', legacyEditKey: 'shop_settings_edit' },
+  { key: 'business_card', label: 'Business card', description: 'View the public business card; editing is separate', updateKey: 'business_card_update', legacyEditKey: 'business_card_edit' },
+  { key: 'customize', label: 'Customize', description: 'View menu appearance settings; editing is separate', updateKey: 'customize_update', legacyEditKey: 'customize_edit' },
+  { key: 'package', label: 'Package', description: 'View package options; buying an upgrade is separate', insertKey: 'package_buy', insertLabel: 'Buy package' },
 ];
 
 const ACTIONS = ['insert', 'update', 'delete'];
@@ -51,6 +52,9 @@ export function hasAnyPermission(user, keys) {
   const held = new Set(normalizePermissions(user?.permissions || []));
   if (held.has('sales_all')) {
     held.add('sales');
+  }
+  if (held.has('refunds')) {
+    held.add('sales_history');
   }
   return keys.some((key) => held.has(key));
 }

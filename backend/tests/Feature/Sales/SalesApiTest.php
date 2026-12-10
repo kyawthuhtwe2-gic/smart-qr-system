@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Sales;
 
+use App\Models\Employee;
 use App\Models\Item;
 use App\Models\Payment;
 use App\Models\Sale;
@@ -243,7 +244,34 @@ class SalesApiTest extends TestCase
         ]))->assertStatus(422)->assertJsonValidationErrors(['amount'], 'errors');
     }
 
-    public function test_refunds_require_an_admin_and_cannot_use_another_sales_payment(): void
+    public function test_employee_with_refund_permission_can_refund_their_sale(): void
+    {
+        $item = Item::factory()->create(['price' => '10.00']);
+        $sale = $this->createSale($item);
+        $payment = $this->postJson("/api/v1/sales/{$sale->id}/payments", [
+            'idempotency_key' => 'refund-employee-payment-1',
+            'payment_method' => Payment::METHOD_CARD,
+            'amount' => '10.75',
+        ])->assertCreated();
+        $employee = Employee::factory()->withLogin()->withPermissions(['refunds_insert'])->create();
+        $sale->update(['employee_id' => $employee->id]);
+        Sanctum::actingAs($employee->user);
+
+        $this->postJson("/api/v1/sales/{$sale->id}/refunds", [
+            'idempotency_key' => 'refund-employee-1',
+            'payment_id' => $payment->json('data.id'),
+            'amount' => '2.00',
+            'reason' => 'Customer return',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('refunds', [
+            'sale_id' => $sale->id,
+            'processed_by' => $employee->user->id,
+            'amount' => '2.00',
+        ]);
+    }
+
+    public function test_refunds_require_permission_and_cannot_use_another_sales_payment(): void
     {
         $item = Item::factory()->create(['price' => '10.00']);
         $sale = $this->createSale($item);

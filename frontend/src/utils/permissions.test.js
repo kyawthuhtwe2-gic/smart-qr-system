@@ -36,3 +36,12 @@ test('buying a package grants package visibility but not other package actions',
   assert.equal(hasAnyPermission(user, ['package_buy']), true);
   assert.equal(hasAnyPermission(user, ['package_update']), false);
 });
+
+test('refund permission opens sales history and grants only refund access', () => {
+  const user = { role: 'employee', permissions: ['refunds_insert'] };
+
+  assert.equal(hasAnyPermission(user, ['refunds']), true);
+  assert.equal(hasAnyPermission(user, ['refunds_insert']), true);
+  assert.equal(hasAnyPermission(user, ['sales_history']), true);
+  assert.equal(hasAnyPermission(user, ['sales_history_insert']), false);
+});

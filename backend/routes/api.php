@@ -82,7 +82,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('{sale}', [SalesController::class, 'show']);
             Route::post('{sale}/items', [SaleItemsController::class, 'store'])->middleware('can.edit:sales_update');
             Route::post('{sale}/payments', [PaymentsController::class, 'store'])->middleware('can.edit:sales_history_insert');
-            Route::post('{sale}/refunds', [RefundsController::class, 'store'])->middleware('admin');
+            Route::post('{sale}/refunds', [RefundsController::class, 'store'])->middleware('can.edit:refunds_insert');
         });
 
         Route::middleware(['package.feature:invoices'])->group(function () {

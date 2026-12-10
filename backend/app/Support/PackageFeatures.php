@@ -41,6 +41,8 @@ class PackageFeatures
         'sales_history' => ['invoices'],
         'sales_history_insert' => ['sales', 'invoices', 'sales_history_insert', 'invoice_issue'],
         'sales_history_edit' => ['invoices', 'sales_history_insert', 'invoice_issue'],
+        'refunds' => ['sales_history', 'refunds'],
+        'refunds_insert' => ['sales_history', 'refunds', 'refunds_insert'],
         'warehouse' => ['warehouse', 'suppliers'],
         'warehouse_insert' => ['warehouse', 'suppliers', 'warehouse_insert', 'suppliers_insert'],
         'warehouse_update' => ['warehouse', 'suppliers', 'warehouse_update', 'suppliers_update'],

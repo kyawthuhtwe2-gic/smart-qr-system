@@ -19,9 +19,9 @@ class RefundService
      * @param  array<string, mixed>  $data
      * @return array{refund: Refund, created: bool}
      */
-    public function create(Shop $shop, Sale $sale, User $admin, array $data): array
+    public function create(Shop $shop, Sale $sale, User $user, array $data): array
     {
-        if (! $admin->isAdmin()) {
+        if (! $user->canUse('refunds_insert')) {
             throw new AuthorizationException;
         }
 
@@ -32,7 +32,7 @@ class RefundService
         }
 
         try {
-            return DB::transaction(function () use ($shop, $sale, $admin, $data): array {
+            return DB::transaction(function () use ($shop, $sale, $user, $data): array {
                 $sale = $shop->sales()->lockForUpdate()->findOrFail($sale->id);
                 $existing = Refund::query()->where('idempotency_key', $data['idempotency_key'])->lockForUpdate()->first();
                 if ($existing) {
@@ -58,7 +58,7 @@ class RefundService
                     'amount' => $amount,
                     'reason' => $data['reason'],
                     'idempotency_key' => $data['idempotency_key'],
-                    'processed_by' => $admin->id,
+                    'processed_by' => $user->id,
                     'refunded_at' => now(),
                 ]);
 
