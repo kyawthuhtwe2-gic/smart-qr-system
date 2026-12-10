@@ -898,6 +898,13 @@ button.app-badge:hover {
   flex: 0 0 auto;
 }
 
+.double-gold-operation-trigger {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
 .double-gold-menu-trigger {
   display: inline-flex;
   align-items: center;

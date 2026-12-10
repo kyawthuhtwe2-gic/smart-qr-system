@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Users, Wallet, Warehouse, X } from 'lucide-react';
@@ -63,7 +63,7 @@ export default function AdminLayout() {
   const isAdmin = role === 'admin';
   const adminLinks = DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin);
   const operationLinks = OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role));
-  const quickLinks = isAdmin ? adminLinks : operationLinks;
+  const quickLinks = isAdmin ? [...operationLinks, ...adminLinks] : operationLinks;
   const sidebarLinks = isStaff ? [] : NAV;
   const featureLinks = isDoubleGold
     ? [...sidebarLinks, ...operationLinks, ...adminLinks]
@@ -71,6 +71,7 @@ export default function AdminLayout() {
   const currentFeature =
     [...operationLinks, ...adminLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
+  const isOperationsActive = operationLinks.includes(currentFeature);
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
     : [];
@@ -370,45 +371,54 @@ export default function AdminLayout() {
             </div>
           )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
-          {isDoubleGold && isAdmin && operationLinks.length > 0 && (
-            <div className="double-gold-operations-dropdown" ref={operationsMenuRef}>
-              <button
-                type="button"
-                className="btn btn-outline-secondary double-gold-menu-trigger"
-                aria-label="Open sales and operations menu"
-                aria-haspopup="menu"
-                aria-expanded={operationsMenuOpen}
-                onClick={() => setOperationsMenuOpen((current) => !current)}
-              >
-                <span className="double-gold-menu-label">Operations</span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-              {operationsMenuOpen && (
-                <nav className="double-gold-menu-list" role="menu" aria-label="Sales and operations">
-                  {operationLinks.map(({ to, label, icon: Icon }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      role="menuitem"
-                      className="double-gold-top-link"
-                      onClick={() => setOperationsMenuOpen(false)}
-                    >
+          {isDoubleGold && (adminLinks.length > 0 || operationLinks.length > 0) && (
+            <nav className="double-gold-inline-nav" aria-label="Quick">
+              {isAdmin
+                ? adminLinks.map(({ to, label, icon: Icon }, index) => (
+                    <Fragment key={to}>
+                      <NavLink to={to} className="double-gold-top-link" aria-label={label} title={label}>
+                        <Icon size={18} aria-hidden="true" />
+                        <span className="double-gold-top-link-label">{label}</span>
+                      </NavLink>
+                      {index === 0 && (
+                        <div className="double-gold-operations-dropdown" ref={operationsMenuRef}>
+                          <button
+                            type="button"
+                            className={`double-gold-top-link double-gold-operation-trigger${isOperationsActive ? ' active' : ''}`}
+                            aria-label="Open sales and operations menu"
+                            aria-haspopup="menu"
+                            aria-expanded={operationsMenuOpen}
+                            onClick={() => setOperationsMenuOpen((current) => !current)}
+                          >
+                            Operations
+                            <ChevronDown size={16} aria-hidden="true" />
+                          </button>
+                          {operationsMenuOpen && (
+                            <nav className="double-gold-menu-list" role="menu" aria-label="Sales and operations">
+                              {operationLinks.map(({ to: operationPath, label: operationLabel, icon: OperationIcon }) => (
+                                <NavLink
+                                  key={operationPath}
+                                  to={operationPath}
+                                  role="menuitem"
+                                  className="double-gold-top-link"
+                                  onClick={() => setOperationsMenuOpen(false)}
+                                >
+                                  <OperationIcon size={18} aria-hidden="true" />
+                                  {operationLabel}
+                                </NavLink>
+                              ))}
+                            </nav>
+                          )}
+                        </div>
+                      )}
+                    </Fragment>
+                  ))
+                : operationLinks.map(({ to, label, icon: Icon }) => (
+                    <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                       <Icon size={18} aria-hidden="true" />
-                      {label}
+                      <span className="double-gold-top-link-label">{label}</span>
                     </NavLink>
                   ))}
-                </nav>
-              )}
-            </div>
-          )}
-          {isDoubleGold && quickLinks.length > 0 && (
-            <nav className="double-gold-inline-nav" aria-label="Quick">
-              {quickLinks.map(({ to, label, icon: Icon }) => (
-                <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
-                  <Icon size={18} aria-hidden="true" />
-                  <span className="double-gold-top-link-label">{label}</span>
-                </NavLink>
-              ))}
             </nav>
           )}
           {isDoubleGold && quickLinks.length > 0 && (
