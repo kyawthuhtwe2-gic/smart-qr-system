@@ -813,7 +813,8 @@ class ReportsService
      * Profit = net sales (sales minus refunds) - cost of goods sold + other credits - debits.
      *
      * Buying stock is not a cost until the goods are sold, so purchases are reported as
-     * information only. The cost of a sold unit is the item's average purchase cost.
+     * information only. The cost of a sold unit is the item's average purchase cost as of
+     * the sale date.
      *
      * @param  array<string, mixed>  $filters
      * @return array{summary: array<string, string|int>, data: array<int, array<string, string>>, filters: array<string, mixed>}
@@ -830,16 +831,11 @@ class ReportsService
             $rows[$period['period']]['revenue'] = $period['net_revenue'];
         }
 
-        $itemCosts = DB::table('purchase_items')
-            ->select('item_id')
-            ->selectRaw('SUM(line_total) / NULLIF(SUM(quantity), 0) AS avg_cost')
-            ->groupBy('item_id');
-
+        $averagePurchaseCost = $this->averagePurchaseCostForSaleSql();
         $bucket = $this->bucketExpression('day', 'sales.completed_at');
         $costOfGoods = $this->eligibleSaleItems($shop, $range)
-            ->leftJoinSub($itemCosts, 'item_costs', 'item_costs.item_id', '=', 'sale_items.item_id')
             ->selectRaw("$bucket AS bucket")
-            ->selectRaw('COALESCE(SUM(sale_items.quantity * item_costs.avg_cost), 0) AS total')
+            ->selectRaw("COALESCE(SUM(sale_items.quantity * COALESCE($averagePurchaseCost, 0)), 0) AS total")
             ->groupByRaw($bucket)
             ->get();
         foreach ($costOfGoods as $row) {
@@ -849,8 +845,7 @@ class ReportsService
         }
 
         $unpricedItems = (int) $this->eligibleSaleItems($shop, $range)
-            ->leftJoinSub($itemCosts, 'item_costs', 'item_costs.item_id', '=', 'sale_items.item_id')
-            ->whereNull('item_costs.avg_cost')
+            ->whereRaw("$averagePurchaseCost IS NULL")
             ->distinct()
             ->count('sale_items.product_name_snapshot');
 
@@ -913,6 +908,15 @@ class ReportsService
         $income = Money::add(Money::subtract($amounts['revenue'], $amounts['cogs']), $amounts['credits']);
 
         return Money::subtract($income, $amounts['expenses']);
+    }
+
+    private function averagePurchaseCostForSaleSql(): string
+    {
+        return '(SELECT SUM(purchase_items.line_total) / NULLIF(SUM(purchase_items.quantity), 0)
+            FROM purchase_items
+            INNER JOIN purchases ON purchases.id = purchase_items.purchase_id
+            WHERE purchase_items.item_id = sale_items.item_id
+                AND purchases.purchased_at <= DATE(sales.completed_at))';
     }
 
     private function money(mixed $value): string

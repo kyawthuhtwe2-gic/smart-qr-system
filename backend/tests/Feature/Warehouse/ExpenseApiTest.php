@@ -69,6 +69,11 @@ class ExpenseApiTest extends TestCase
         // 10 units bought at 3.00 each = 30.00 of stock, only 2 of them sold.
         $purchase = Purchase::factory()->create(['total_cost' => '30.00']);
         $purchase->purchaseItems()->create(['item_id' => $item->id, 'quantity' => 10, 'unit_cost' => '3.00', 'line_total' => '30.00']);
+        $laterPurchase = Purchase::factory()->create([
+            'purchased_at' => now()->addDay()->toDateString(),
+            'total_cost' => '90.00',
+        ]);
+        $laterPurchase->purchaseItems()->create(['item_id' => $item->id, 'quantity' => 10, 'unit_cost' => '9.00', 'line_total' => '90.00']);
 
         $sale = Sale::factory()->create(['payment_status' => Sale::PAYMENT_STATUS_PAID, 'subtotal' => '20.00', 'grand_total' => '20.00']);
         SaleItem::factory()->create(['sale_id' => $sale->id, 'item_id' => $item->id, 'quantity' => 2, 'unit_price_snapshot' => '10.00', 'line_total' => '20.00']);
