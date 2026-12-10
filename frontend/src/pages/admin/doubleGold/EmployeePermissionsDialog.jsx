@@ -70,7 +70,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
             <tr>
               <th scope="col">Feature</th>
               <th scope="col" className="text-center">View</th>
-              <th scope="col" className="text-center">Insert / Buy</th>
+              <th scope="col" className="text-center">Insert</th>
               <th scope="col" className="text-center">Update</th>
               <th scope="col" className="text-center">Delete</th>
             </tr>
