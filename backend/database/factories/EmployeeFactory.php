@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -34,8 +34,8 @@ class EmployeeFactory extends Factory
         ]);
     }
 
-    public function manager(): static
+    public function assistance(): static
     {
-        return $this->withLogin(User::ROLE_MANAGER);
+        return $this->withLogin(User::ROLE_ASSISTANCE);
     }
 }

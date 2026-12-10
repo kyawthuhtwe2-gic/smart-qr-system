@@ -26,10 +26,10 @@ class PackageFeatures
 
     /**
      * Features an employee role may use on top of what its package gives the shop.
-     * Admins may use everything. Managers also get every Gold feature (see roleAllows).
+     * Admins may use everything. Assistance users also get every Gold feature (see roleAllows).
      */
     private const ROLE_FEATURES = [
-        'manager' => ['sales', 'invoices', 'warehouse', 'suppliers', 'expenses'],
+        'assistance' => ['sales', 'invoices', 'warehouse', 'suppliers', 'expenses'],
         'staff' => ['sales', 'invoices'],
     ];
 
@@ -39,7 +39,7 @@ class PackageFeatures
             return true;
         }
 
-        if ($role === 'manager' && (self::FEATURE_PACKAGES[$feature] ?? null) === Shop::PACKAGE_GOLD) {
+        if ($role === 'assistance' && (self::FEATURE_PACKAGES[$feature] ?? null) === Shop::PACKAGE_GOLD) {
             return true;
         }
 

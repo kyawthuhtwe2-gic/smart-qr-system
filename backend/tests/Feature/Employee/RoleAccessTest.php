@@ -19,9 +19,9 @@ class RoleAccessTest extends TestCase
         Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
     }
 
-    public function test_manager_reaches_shop_sales_warehouse_and_expenses_but_not_admin_areas(): void
+    public function test_assistance_role_reaches_shop_sales_warehouse_and_expenses_but_not_admin_areas(): void
     {
-        Sanctum::actingAs(Employee::factory()->manager()->create()->user);
+        Sanctum::actingAs(Employee::factory()->assistance()->create()->user);
 
         $this->getJson('/api/v1/dashboard')->assertOk();
         $this->getJson('/api/v1/sales')->assertOk();

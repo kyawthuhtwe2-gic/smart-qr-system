@@ -57,7 +57,7 @@ export default function AdminLayout() {
   const isDoubleGold = branding.packageKey === 'double_gold';
   const role = user?.role;
   const isStaff = role === 'staff';
-  // Double gold: staff get Sales + history, managers everything except Reports, admins all.
+  // Double gold: staff get Sales + history, assistance users everything except Reports, admins all.
   const quickLinks = isStaff
     ? DOUBLE_GOLD_NAV.filter(({ to }) => STAFF_PATHS.includes(to))
     : DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || role === 'admin');
@@ -199,7 +199,7 @@ export default function AdminLayout() {
           </button>
           <div className="brand-text">
             <div className="brand-name">{branding.name}</div>
-            <div className="brand-sub">{role === 'manager' ? 'Assistance' : role || 'User'}</div>
+            <div className="brand-sub">{role || 'User'}</div>
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
           <IconButton

@@ -109,7 +109,7 @@ export default function Employees() {
     <div className="dg-page">
       <PageHeader
         title="Employees"
-        subtitle="Managers get all Gold features plus Sales, Sales history, Warehouse and Expenses. Staff get Sales and Sales history and only see their own sales."
+        subtitle="Assistance users get all Gold features plus Sales, Sales history, Warehouse and Expenses. Staff get Sales and Sales history and only see their own sales."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
@@ -127,7 +127,7 @@ export default function Employees() {
             type: 'select',
             options: [
               { value: '', label: 'All types' },
-              { value: 'manager', label: 'Manager' },
+              { value: 'assistance', label: 'Assistance' },
               { value: 'staff', label: 'Staff' },
             ],
           },

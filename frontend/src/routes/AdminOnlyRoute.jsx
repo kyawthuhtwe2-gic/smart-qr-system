@@ -3,7 +3,7 @@ import { LoadingBlock } from '../components/common/Spinner';
 
 /**
  * Role gate. Admins always pass; `roles` lists the other roles allowed on the page
- * (managers for shop pages, none for admin-only pages). Everyone else lands on Sales.
+ * (assistance users for shop pages, none for admin-only pages). Everyone else lands on Sales.
  */
 export default function AdminOnlyRoute({ children, roles = [] }) {
   const { role, packageLoaded } = useOutletContext();

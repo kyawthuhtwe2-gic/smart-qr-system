@@ -65,7 +65,7 @@ export default function Sales() {
   const [unavailableCount, setUnavailableCount] = useState(0);
   const [productPage, setProductPage] = useState(1);
   const { user } = useAuth();
-  const isEmployee = user?.role !== 'admin'; // managers and staff sell as themselves
+  const isEmployee = user?.role !== 'admin'; // assistance users and staff sell as themselves
   const [employees, setEmployees] = useState([]);
   const [employeeId, setEmployeeId] = useState('');
   const [discountType, setDiscountType] = useState('none');

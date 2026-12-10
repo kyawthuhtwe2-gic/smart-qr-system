@@ -71,9 +71,9 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
     <FormDialog title={editing ? 'Edit employee' : 'Add employee'} loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} required />
-      <FormField as="select" label="Type" name="type" value={form.type} onChange={handleChange} errors={errors} help="Manager: all Gold features, Sales, Sales history, Warehouse and Expenses. Staff: Sales and Sales history only.">
+      <FormField as="select" label="Type" name="type" value={form.type} onChange={handleChange} errors={errors} help="Assistance: all Gold features, Sales, Sales history, Warehouse and Expenses. Staff: Sales and Sales history only.">
         <option value="staff">Staff</option>
-        <option value="manager">Manager</option>
+        <option value="assistance">Assistance</option>
       </FormField>
       <FormField label="Login email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />
       <FormField

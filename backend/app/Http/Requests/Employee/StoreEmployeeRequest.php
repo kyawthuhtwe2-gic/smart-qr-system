@@ -27,7 +27,7 @@ class StoreEmployeeRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('employees', 'name')->whereNull('deleted_at')->ignore($employee)],
-            'type' => ['required', Rule::in([User::ROLE_MANAGER, User::ROLE_STAFF])],
+            'type' => ['required', Rule::in([User::ROLE_ASSISTANCE, User::ROLE_STAFF])],
             'phone' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['sometimes', 'boolean'],

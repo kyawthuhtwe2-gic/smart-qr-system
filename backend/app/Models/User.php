@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use App\Support\PackageFeatures;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +24,7 @@ class User extends Authenticatable
     public const ROLE_ADMIN = 'admin';
 
     /** Runs the shop floor: all Gold features plus sales, warehouse and expenses. */
-    public const ROLE_MANAGER = 'manager';
+    public const ROLE_ASSISTANCE = 'assistance';
 
     /** Point of sale only, and sees only their own sales. */
     public const ROLE_STAFF = 'staff';
@@ -42,9 +42,9 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
-    public function isManager(): bool
+    public function isAssistance(): bool
     {
-        return $this->role === self::ROLE_MANAGER;
+        return $this->role === self::ROLE_ASSISTANCE;
     }
 
     public function isStaff(): bool
@@ -52,10 +52,10 @@ class User extends Authenticatable
         return $this->role === self::ROLE_STAFF;
     }
 
-    /** A manager or staff account (as opposed to the shop admin). */
+    /** An assistance or staff account (as opposed to the shop admin). */
     public function isEmployee(): bool
     {
-        return $this->isManager() || $this->isStaff();
+        return $this->isAssistance() || $this->isStaff();
     }
 
     private function hasActiveEmployee(): bool
@@ -69,10 +69,10 @@ class User extends Authenticatable
         return $this->isAdmin() || $this->hasActiveEmployee();
     }
 
-    /** Admins and active managers: the Gold features (dashboard, menu, items, QR codes, settings). */
+    /** Admins and active assistance users: the Gold features (dashboard, menu, items, QR codes, settings). */
     public function canManageShop(): bool
     {
-        return $this->isAdmin() || ($this->isManager() && $this->hasActiveEmployee());
+        return $this->isAdmin() || ($this->isAssistance() && $this->hasActiveEmployee());
     }
 
     /** Whether this account's role includes the feature (the package is checked separately). */
