@@ -34,7 +34,6 @@ const SEARCH_HINTS = {
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
   expenses: 'Search category',
-  profit: 'Search debit & credit category',
 };
 const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
 
@@ -151,9 +150,9 @@ const COLUMNS = {
   ],
   profit: [
     ['period', 'Date'],
-    ['revenue', 'Net revenue'],
-    ['credits', 'Credits'],
-    ['purchases', 'Purchases'],
+    ['revenue', 'Net sales'],
+    ['cogs', 'Cost of goods sold'],
+    ['credits', 'Other credits'],
     ['expenses', 'Debits'],
     ['profit', 'Profit'],
   ],
@@ -161,11 +160,14 @@ const COLUMNS = {
 
 const PROFIT_CARDS = [
   ['revenue', 'Net sales', 'money'],
-  ['credits', 'Credits (money in)', 'money'],
-  ['purchases', 'Stock purchases', 'money'],
-  ['expenses', 'Debits (money out)', 'money'],
+  ['cogs', 'Cost of goods sold', 'money'],
+  ['credits', 'Other credits', 'money'],
+  ['expenses', 'Debits', 'money'],
   ['profit', 'Profit', 'money'],
 ];
+
+const toneOf = (value) => (Number(value) < 0 ? 'text-danger' : '');
+
 
 const ENTRY_COLUMNS = [
   ['expense_date', 'Date'],
@@ -377,7 +379,7 @@ export default function Reports() {
     },
   ];
 
-  if (['sales', 'refunds', 'stock', 'purchases', 'expenses', 'profit'].includes(report)) {
+  if (['sales', 'refunds', 'stock', 'purchases', 'expenses'].includes(report)) {
     reportFilters.push({
       key: 'search',
       label: 'Search',
@@ -457,10 +459,23 @@ export default function Reports() {
                 .map(([key, label, kind]) => (
                   <article className="card reports-stat" key={key}>
                     <span>{label}</span>
-                    <strong>{formatted(summary[key], kind)}</strong>
+                    <strong className={key === 'profit' && report === 'profit' ? toneOf(summary[key]) : undefined}>{formatted(summary[key], kind)}</strong>
                   </article>
                 ))}
             </section>
+          )}
+
+          {report === 'profit' && summary && (
+            <div className="reports-note card">
+              <span>
+                Stock bought in this period: <strong>{formatted(summary.stock_bought, 'money')}</strong>. Stock is only counted as a cost once it is sold.
+              </span>
+              {Number(summary.unpriced_items) > 0 && (
+                <span className="text-warning-emphasis">
+                  {summary.unpriced_items} sold item(s) have no purchase cost yet, so profit is overstated. Record a purchase for them.
+                </span>
+              )}
+            </div>
           )}
 
           {trend.length > 0 && (report === 'dashboard' || report === 'cash') && (
@@ -503,39 +518,50 @@ export default function Reports() {
             </section>
           )}
 
-          {report === 'profit' && rows.length > 0 && (
-            <section className="card reports-chart" aria-label="Profit chart">
-              <header className="reports-chart-header">
-                <div className="reports-chart-title">
-                  <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
-                  <div>
-                    <h2>Profit by day</h2>
-                    <p>Net revenue plus credits, minus purchases and debits</p>
+          {report === 'profit' && rows.length > 0 && (() => {
+            const values = rows.map((r) => Number(r.profit || 0));
+            const maxGain = Math.max(0, ...values);
+            const maxLoss = Math.max(0, ...values.map((v) => -v));
+            const span = Math.max(1, maxGain + maxLoss);
+            return (
+              <section className="card reports-chart" aria-label="Profit chart">
+                <header className="reports-chart-header">
+                  <div className="reports-chart-title">
+                    <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
+                    <div>
+                      <h2>Profit by day</h2>
+                      <p>Net sales minus cost of goods sold and debits, plus other credits</p>
+                    </div>
+                  </div>
+                  <div className="reports-chart-highlights">
+                    <div><span>Total profit</span><strong className={toneOf(summary?.profit)}>{formatted(summary?.profit, 'money')}</strong></div>
+                  </div>
+                </header>
+                <div className="reports-chart-scroll">
+                  <div className="profit-bars" role="list" aria-label="Daily profit values">
+                    {rows.map((item) => {
+                      const value = Number(item.profit || 0);
+                      const [, month, day] = String(item.period).split('-');
+                      return (
+                        <div className="profit-bar-item" key={item.period} role="listitem" aria-label={`${item.period}: ${formatted(value, 'money')}`} title={`${item.period}: ${formatted(value, 'money')}`}>
+                          <div className="profit-bar-area" style={{ height: '190px' }}>
+                            <div className="profit-bar-up" style={{ flex: `${maxGain} 1 0` }}>
+                              {value > 0 && <span style={{ height: `${(value / Math.max(1, maxGain)) * 100}%` }} />}
+                            </div>
+                            <div className="profit-bar-down" style={{ flex: `${maxLoss} 1 0` }}>
+                              {value < 0 && <span style={{ height: `${(-value / Math.max(1, maxLoss)) * 100}%` }} />}
+                            </div>
+                          </div>
+                          <small>{month && day ? `${month}/${day}` : item.period}</small>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-                <div className="reports-chart-highlights">
-                  <div><span>Total profit</span><strong>{formatted(summary?.profit, 'money')}</strong></div>
-                </div>
-              </header>
-              <div className="reports-chart-scroll">
-                <div className="reports-bars profit-bars" role="list" aria-label="Daily profit values">
-                  {rows.map((item) => {
-                    const value = Number(item.profit || 0);
-                    const max = Math.max(1, ...rows.map((r) => Math.abs(Number(r.profit || 0))));
-                    const [, month, day] = String(item.period).split('-');
-                    return (
-                      <div className="reports-bar-item" key={item.period} role="listitem" aria-label={`${item.period}: ${formatted(value, 'money')}`} title={`${item.period}: ${formatted(value, 'money')}`}>
-                        <div className="reports-bar-track">
-                          <span style={{ height: `${Math.max(3, (Math.abs(value) / max) * 100)}%`, background: value < 0 ? 'var(--bs-danger, #dc3545)' : undefined }} />
-                        </div>
-                        <small>{month && day ? `${month}/${day}` : item.period}</small>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          )}
+                <p className="profit-bars-scale">Full scale: {formatted(span, 'money')}</p>
+              </section>
+            );
+          })()}
 
           {itemComparisons.length > 0 && (
             <section className="card reports-item-chart" aria-label={`${report === 'products' ? 'Product' : 'Category'} revenue comparison`}>
@@ -666,21 +692,22 @@ export default function Reports() {
             </div>
           ) : null}
 
-          <section className="card reports-table-card">
+          <section className={`card reports-table-card${report === 'profit' ? ' mb-3' : ''}`}>
+            {report === 'profit' && <h2 className="h6 px-3 pt-3 mb-2">Daily breakdown</h2>}
             {rows.length === 0 ? (
               <EmptyState title="No report data found">Try a different date range or search term.</EmptyState>
             ) : (
               <div className="table-responsive">
                 <table className="table app-table responsive-table align-middle mb-0">
-                  <thead><tr>{columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
+                  <thead><tr>{columns.map(([key, label]) => <th key={key} className={report === 'profit' && key !== 'period' ? 'text-end' : undefined}>{label}</th>)}</tr></thead>
                   <tbody>
                     {rows.map((row, rowIndex) => (
                       <tr key={row.id || row.period || row.product_name || row.category_name || rowIndex}>
                         {columns.map(([key]) => (
-                          <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]}>
+                          <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]} className={report === 'profit' && key !== 'period' ? `text-end${key === 'profit' ? ` fw-semibold ${toneOf(row[key])}` : ''}` : undefined}>
                             {key === 'id' && report === 'sales'
                               ? <Link to={`/admin/sales_history/${row.id}`}>#{row.id}</Link>
-                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'credits', 'purchases', 'expenses', 'profit'].includes(key)
+                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'credits', 'purchases', 'expenses', 'profit'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>
@@ -688,6 +715,16 @@ export default function Reports() {
                       </tr>
                     ))}
                   </tbody>
+                  {report === 'profit' && summary && (
+                    <tfoot>
+                      <tr className="fw-semibold">
+                        <td data-label="Date">Total</td>
+                        {columns.slice(1).map(([key, label]) => (
+                          <td key={key} data-label={label} className={`text-end ${key === 'profit' ? toneOf(summary[key]) : ''}`}>{formatted(summary[key], 'money')}</td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               </div>
             )}
@@ -696,19 +733,19 @@ export default function Reports() {
             <section className="card reports-table-card" aria-label="Debit and credit entries">
               <h2 className="h6 px-3 pt-3 mb-0">Debit &amp; credit entries</h2>
               <p className="small text-secondary px-3 mb-2">
-                Credits {formatted(entries.summary?.total_credit, 'money')} (includes sales) · Debits {formatted(entries.summary?.total_debit, 'money')}
+                Sales {formatted(entries.summary?.sales_revenue, 'money')} · Other credits {formatted(entries.summary?.other_credit, 'money')} · Debits {formatted(entries.summary?.total_debit, 'money')}
               </p>
               {entries.rows.length === 0 ? (
                 <EmptyState title="No entries found">Try a different date range or search term.</EmptyState>
               ) : (
                 <div className="table-responsive">
                   <table className="table app-table responsive-table align-middle mb-0">
-                    <thead><tr>{ENTRY_COLUMNS.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
+                    <thead><tr>{ENTRY_COLUMNS.map(([key, label]) => <th key={key} className={key === 'amount' ? 'text-end' : undefined}>{label}</th>)}</tr></thead>
                     <tbody>
                       {entries.rows.map((row, rowIndex) => (
                         <tr key={`${row.id ?? 'sales'}-${row.expense_date}-${rowIndex}`}>
                           {ENTRY_COLUMNS.map(([key, label]) => (
-                            <td key={key} data-label={label}>
+                            <td key={key} data-label={label} className={key === 'amount' ? `text-end ${row.type === 'Credit' ? 'text-success' : 'text-danger'}` : undefined}>
                               {key === 'amount' ? `${row.type === 'Credit' ? '+' : '−'}${formatted(row.amount, 'money')}` : formatted(row[key])}
                             </td>
                           ))}

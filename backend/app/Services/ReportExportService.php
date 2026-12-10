@@ -296,9 +296,9 @@ class ReportExportService
             return [
                 'columns' => $this->columns([
                     'period' => ['Date', 'text'],
-                    'revenue' => ['Net revenue ('.$shop->currency.')', 'number'],
-                    'credits' => ['Credits ('.$shop->currency.')', 'number'],
-                    'purchases' => ['Purchases ('.$shop->currency.')', 'number'],
+                    'revenue' => ['Net sales ('.$shop->currency.')', 'number'],
+                    'cogs' => ['Cost of goods sold ('.$shop->currency.')', 'number'],
+                    'credits' => ['Other credits ('.$shop->currency.')', 'number'],
                     'expenses' => ['Debits ('.$shop->currency.')', 'number'],
                     'profit' => ['Profit ('.$shop->currency.')', 'number'],
                 ]),
@@ -454,9 +454,9 @@ class ReportExportService
 
         if ($report === 'profit') {
             return [
-                $moneyTotal('Net revenue', 'revenue'),
-                $moneyTotal('Credits', 'credits'),
-                $moneyTotal('Purchases', 'purchases'),
+                $moneyTotal('Net sales', 'revenue'),
+                $moneyTotal('Cost of goods sold', 'cogs'),
+                $moneyTotal('Other credits', 'credits'),
                 $moneyTotal('Debits', 'expenses'),
                 $moneyTotal('Profit', 'profit'),
             ];

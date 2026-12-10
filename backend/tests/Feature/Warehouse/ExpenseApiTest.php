@@ -3,7 +3,10 @@
 namespace Tests\Feature\Warehouse;
 
 use App\Models\Expense;
+use App\Models\Item;
 use App\Models\Purchase;
+use App\Models\Sale;
+use App\Models\SaleItem;
 use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,24 +62,55 @@ class ExpenseApiTest extends TestCase
         $this->assertDatabaseMissing('expenses', ['id' => $id]);
     }
 
-    public function test_profit_report_subtracts_purchases_and_expenses_and_exports(): void
+    public function test_profit_counts_cost_of_goods_sold_not_stock_bought(): void
     {
-        Purchase::factory()->create(['total_cost' => '40.00']);
-        Expense::factory()->create(['amount' => '15.00']);
+        $item = Item::factory()->create();
+
+        // 10 units bought at 3.00 each = 30.00 of stock, only 2 of them sold.
+        $purchase = Purchase::factory()->create(['total_cost' => '30.00']);
+        $purchase->purchaseItems()->create(['item_id' => $item->id, 'quantity' => 10, 'unit_cost' => '3.00', 'line_total' => '30.00']);
+
+        $sale = Sale::factory()->create(['payment_status' => Sale::PAYMENT_STATUS_PAID, 'subtotal' => '20.00', 'grand_total' => '20.00']);
+        SaleItem::factory()->create(['sale_id' => $sale->id, 'item_id' => $item->id, 'quantity' => 2, 'unit_price_snapshot' => '10.00', 'line_total' => '20.00']);
+
+        Expense::factory()->create(['amount' => '4.00']);
         Expense::factory()->create(['amount' => '5.00', 'type' => Expense::TYPE_CREDIT]);
+
+        // 20.00 sales - 6.00 cost of 2 units + 5.00 credit - 4.00 debit = 15.00
+        $this->getJson('/api/v1/reports/profit?period=today')
+            ->assertOk()
+            ->assertJsonPath('summary.revenue', '20.00')
+            ->assertJsonPath('summary.cogs', '6.00')
+            ->assertJsonPath('summary.credits', '5.00')
+            ->assertJsonPath('summary.expenses', '4.00')
+            ->assertJsonPath('summary.stock_bought', '30.00')
+            ->assertJsonPath('summary.unpriced_items', 0)
+            ->assertJsonPath('summary.profit', '15.00');
+    }
+
+    public function test_profit_flags_sold_items_that_have_no_purchase_cost(): void
+    {
+        $item = Item::factory()->create();
+        $sale = Sale::factory()->create(['payment_status' => Sale::PAYMENT_STATUS_PAID, 'subtotal' => '10.00', 'grand_total' => '10.00']);
+        SaleItem::factory()->create(['sale_id' => $sale->id, 'item_id' => $item->id, 'quantity' => 1, 'line_total' => '10.00']);
 
         $this->getJson('/api/v1/reports/profit?period=today')
             ->assertOk()
-            ->assertJsonPath('summary.revenue', '0.00')
-            ->assertJsonPath('summary.purchases', '40.00')
-            ->assertJsonPath('summary.expenses', '15.00')
-            ->assertJsonPath('summary.credits', '5.00')
-            ->assertJsonPath('summary.profit', '-50.00');
+            ->assertJsonPath('summary.cogs', '0.00')
+            ->assertJsonPath('summary.unpriced_items', 1)
+            ->assertJsonPath('summary.profit', '10.00');
+    }
+
+    public function test_expense_report_and_exports(): void
+    {
+        Expense::factory()->create(['amount' => '15.00']);
+        Expense::factory()->create(['amount' => '5.00', 'type' => Expense::TYPE_CREDIT]);
 
         $this->getJson('/api/v1/reports/expenses?period=today')
             ->assertOk()
             ->assertJsonPath('summary.total_debit', '15.00')
             ->assertJsonPath('summary.sales_revenue', '0.00')
+            ->assertJsonPath('summary.other_credit', '5.00')
             ->assertJsonPath('summary.total_credit', '5.00');
 
         foreach (['profit', 'expenses'] as $report) {

@@ -802,6 +802,7 @@ class ReportsService
                 'expense_count' => (int) $totals->expense_count,
                 'sales_revenue' => $salesRevenue,
                 'total_debit' => $this->money($totals->total_debit),
+                'other_credit' => $this->money($totals->total_credit),
                 'total_credit' => Money::add($this->money($totals->total_credit), $salesRevenue),
             ],
             'filters' => $this->rangeMetadata($range),
@@ -809,10 +810,13 @@ class ReportsService
     }
 
     /**
-     * Profit = net revenue (sales minus refunds) minus stock purchases minus expenses.
+     * Profit = net sales (sales minus refunds) - cost of goods sold + other credits - debits.
+     *
+     * Buying stock is not a cost until the goods are sold, so purchases are reported as
+     * information only. The cost of a sold unit is the item's average purchase cost.
      *
      * @param  array<string, mixed>  $filters
-     * @return array{summary: array<string, string>, data: array<int, array<string, string>>, filters: array<string, mixed>}
+     * @return array{summary: array<string, string|int>, data: array<int, array<string, string>>, filters: array<string, mixed>}
      */
     public function profit(Shop $shop, array $filters): array
     {
@@ -826,23 +830,40 @@ class ReportsService
             $rows[$period['period']]['revenue'] = $period['net_revenue'];
         }
 
-        $purchases = DB::table('purchases')
-            ->whereBetween('purchased_at', [$startDate, $endDate])
-            ->selectRaw('DATE(purchased_at) AS bucket, COALESCE(SUM(total_cost), 0) AS total')
-            ->groupByRaw('DATE(purchased_at)')
+        $itemCosts = DB::table('purchase_items')
+            ->select('item_id')
+            ->selectRaw('SUM(line_total) / NULLIF(SUM(quantity), 0) AS avg_cost')
+            ->groupBy('item_id');
+
+        $bucket = $this->bucketExpression('day', 'sales.completed_at');
+        $costOfGoods = $this->eligibleSaleItems($shop, $range)
+            ->leftJoinSub($itemCosts, 'item_costs', 'item_costs.item_id', '=', 'sale_items.item_id')
+            ->selectRaw("$bucket AS bucket")
+            ->selectRaw('COALESCE(SUM(sale_items.quantity * item_costs.avg_cost), 0) AS total')
+            ->groupByRaw($bucket)
             ->get();
-        foreach ($purchases as $row) {
+        foreach ($costOfGoods as $row) {
             $key = (string) $row->bucket;
             $rows[$key] ??= $this->emptyProfitRow($key);
-            $rows[$key]['purchases'] = $this->money($row->total);
+            $rows[$key]['cogs'] = $this->money($row->total);
         }
 
-        $expenses = DB::table('expenses')
+        $unpricedItems = (int) $this->eligibleSaleItems($shop, $range)
+            ->leftJoinSub($itemCosts, 'item_costs', 'item_costs.item_id', '=', 'sale_items.item_id')
+            ->whereNull('item_costs.avg_cost')
+            ->distinct()
+            ->count('sale_items.product_name_snapshot');
+
+        $stockBought = $this->money(DB::table('purchases')
+            ->whereBetween('purchased_at', [$startDate, $endDate])
+            ->sum('total_cost'));
+
+        $entries = DB::table('expenses')
             ->whereBetween('expense_date', [$startDate, $endDate])
             ->selectRaw('DATE(expense_date) AS bucket, type, COALESCE(SUM(amount), 0) AS total')
             ->groupByRaw('DATE(expense_date), type')
             ->get();
-        foreach ($expenses as $row) {
+        foreach ($entries as $row) {
             $key = (string) $row->bucket;
             $rows[$key] ??= $this->emptyProfitRow($key);
             $field = $row->type === 'credit' ? 'credits' : 'expenses';
@@ -850,7 +871,7 @@ class ReportsService
         }
 
         ksort($rows);
-        $totals = ['revenue' => '0.00', 'credits' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00'];
+        $totals = ['revenue' => '0.00', 'cogs' => '0.00', 'credits' => '0.00', 'expenses' => '0.00'];
         foreach ($rows as &$row) {
             $row['profit'] = $this->profitOf($row);
             foreach (array_keys($totals) as $field) {
@@ -859,15 +880,15 @@ class ReportsService
         }
         unset($row);
 
-        $profit = $this->profitOf($totals);
-
         return [
             'summary' => [
                 'revenue' => $totals['revenue'],
+                'cogs' => $totals['cogs'],
                 'credits' => $totals['credits'],
-                'purchases' => $totals['purchases'],
                 'expenses' => $totals['expenses'],
-                'profit' => $profit,
+                'profit' => $this->profitOf($totals),
+                'stock_bought' => $stockBought,
+                'unpriced_items' => $unpricedItems,
             ],
             'data' => array_values($rows),
             'filters' => $this->rangeMetadata($range),
@@ -879,19 +900,19 @@ class ReportsService
      */
     private function emptyProfitRow(string $period): array
     {
-        return ['period' => $period, 'revenue' => '0.00', 'credits' => '0.00', 'purchases' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
+        return ['period' => $period, 'revenue' => '0.00', 'cogs' => '0.00', 'credits' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
     }
 
     /**
-     * Net revenue + credits - purchases - debits.
+     * Net sales - cost of goods sold + other credits - debits.
      *
      * @param  array<string, string>  $amounts
      */
     private function profitOf(array $amounts): string
     {
-        $income = Money::add($amounts['revenue'], $amounts['credits']);
+        $income = Money::add(Money::subtract($amounts['revenue'], $amounts['cogs']), $amounts['credits']);
 
-        return Money::subtract(Money::subtract($income, $amounts['purchases']), $amounts['expenses']);
+        return Money::subtract($income, $amounts['expenses']);
     }
 
     private function money(mixed $value): string

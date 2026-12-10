@@ -372,3 +372,81 @@
     height: 155px;
   }
 }
+
+/* Profit chart: bars rise above a zero line for gains and fall below it for losses. */
+.profit-bars {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 0 2px;
+}
+
+.profit-bar-item {
+  display: grid;
+  flex: 1 0 38px;
+  gap: 8px;
+  text-align: center;
+}
+
+.profit-bar-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profit-bar-up,
+.profit-bar-down {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  justify-content: center;
+}
+
+.profit-bar-up {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.profit-bar-down {
+  align-items: flex-start;
+}
+
+.profit-bar-up span,
+.profit-bar-down span {
+  display: block;
+  width: min(64%, 24px);
+  min-height: 3px;
+}
+
+.profit-bar-up span {
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bs-primary) 72%, white), var(--bs-primary));
+}
+
+.profit-bar-down span {
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--bs-danger) 72%, white), var(--bs-danger));
+}
+
+.profit-bar-item:hover span {
+  filter: brightness(1.08);
+}
+
+.profit-bar-item small {
+  color: var(--bs-secondary-color);
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.profit-bars-scale {
+  margin: 8px 0 0;
+  color: var(--bs-secondary-color);
+  font-size: .72rem;
+  text-align: right;
+}
+
+.reports-table-card tfoot td {
+  border-top: 2px solid var(--bs-border-color);
+}
