@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { ArrowUpDown, CircleCheck, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { deleteEmployee, listEmployees, updateEmployee } from '../../../api/employees';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -9,12 +9,12 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
 import FilterBar from '../../../components/common/FilterBar';
 import IconButton from '../../../components/common/IconButton';
-import { permissionLabel } from '../../../utils/permissions';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import EmployeeForm from './EmployeeForm';
+import EmployeePermissionsDialog from './EmployeePermissionsDialog';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -30,6 +30,7 @@ export default function Employees({ embedded = false }) {
   const toast = useToast();
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
+  const [permissionsFor, setPermissionsFor] = useState(null);
   const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });
@@ -73,7 +74,7 @@ export default function Employees({ embedded = false }) {
 
   const toggleActive = async (employee) => {
     try {
-      await updateEmployee(employee.id, { name: employee.name, email: employee.email || undefined, is_active: !employee.is_active });
+      await updateEmployee(employee.id, { name: employee.name, email: employee.email || undefined, is_active: !employee.is_active, permissions: employee.permissions });
       toast.success(`${employee.name} is now ${employee.is_active ? 'inactive' : 'active'}.`);
       await load();
     } catch (err) {
@@ -171,7 +172,6 @@ export default function Employees({ embedded = false }) {
                 <tr>
                   <th className="col-no">No</th>
                   <th>Employee</th>
-                  <th>Permissions</th>
                   <th>Email</th>
                   <th>Phone</th>
                   <th className="col-status">Status</th>
@@ -183,7 +183,6 @@ export default function Employees({ embedded = false }) {
                   <tr key={employee.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Employee"><span className="fw-semibold">{employee.name}</span></td>
-                    <td data-label="Permissions">{(employee.permissions || []).map(permissionLabel).join(', ') || '—'}</td>
                     <td data-label="Email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
                     <td data-label="Status">
@@ -191,6 +190,7 @@ export default function Employees({ embedded = false }) {
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
+                        <IconButton icon={ShieldCheck} label={`Permissions for ${employee.name}`} onClick={() => setPermissionsFor(employee)} variant="outline-secondary" />
                         <IconButton icon={Pencil} label={`Edit ${employee.name}`} onClick={() => setDialog(employee.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
@@ -213,6 +213,16 @@ export default function Employees({ embedded = false }) {
 
       <Pagination meta={result.meta} onPage={setPage} />
 
+      {permissionsFor && (
+        <EmployeePermissionsDialog
+          employee={permissionsFor}
+          onClose={() => setPermissionsFor(null)}
+          onSaved={() => {
+            setPermissionsFor(null);
+            load();
+          }}
+        />
+      )}
       {dialog && <EmployeeForm id={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
 
       {toDelete && (

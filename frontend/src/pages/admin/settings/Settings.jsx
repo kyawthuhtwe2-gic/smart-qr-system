@@ -20,9 +20,9 @@ const Reports = lazy(() => import('../doubleGold/Reports'));
 
 // `permissions`: the employee permissions that show the tab (admins see all). Package is admin only.
 const TABS = [
-  { id: 'general', label: 'Profile', icon: Store, permissions: ['gold'] },
-  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['gold'] },
-  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['gold'] },
+  { id: 'general', label: 'Profile', icon: Store, permissions: ['settings'] },
+  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['settings'] },
+  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['settings'] },
   { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'] },
   { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
   { id: 'package', label: 'Package', icon: Package, permissions: [] },
@@ -47,8 +47,8 @@ export default function Settings() {
   const toast = useToast();
   const { can } = useOutletContext();
   const tabs = TABS.filter((t) => can(t.permissions));
-  // View-only Gold employees may look at Profile, Business card and Customize but not change them.
-  const viewOnly = !can(['gold_edit']);
+  // View-only employees may look at Profile, Business card and Customize but not change them.
+  const viewOnly = !can(['settings_edit']);
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();

@@ -36,7 +36,7 @@ export default function ItemList() {
   const rolePath = useRolePath();
   const toast = useToast();
   // View-only Gold employees cannot add, edit or delete.
-  const canEdit = useOutletContext()?.can(['gold_edit']);
+  const canEdit = useOutletContext()?.can(['items_edit']);
   const currency = useCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.

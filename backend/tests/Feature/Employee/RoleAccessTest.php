@@ -55,25 +55,28 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/v1/settings/package')->assertForbidden();
     }
 
-    public function test_gold_permission_gives_view_only_settings_and_qr_codes(): void
+    public function test_view_permissions_are_read_only(): void
     {
-        $this->actAsEmployee(['gold']);
+        $this->actAsEmployee(['dashboard', 'categories', 'items', 'qr_codes', 'settings']);
 
         $this->getJson('/api/v1/dashboard')->assertOk();
-        $this->getJson('/api/v1/settings/shop')->assertOk();
+        $this->getJson('/api/v1/categories')->assertOk();
         $this->getJson('/api/v1/tables')->assertOk();
+        $this->getJson('/api/v1/settings/shop')->assertOk();
         $this->putJson('/api/v1/settings/shop', ['name' => 'Changed'])->assertForbidden();
-        $this->postJson('/api/v1/tables', ['name' => 'T1'])->assertForbidden();
+        $this->postJson('/api/v1/tables', ['table_number' => 'T1'])->assertForbidden();
+        $this->postJson('/api/v1/categories', ['name' => 'Drinks'])->assertForbidden();
         $this->putJson('/api/v1/settings/menu-theme', [])->assertForbidden();
     }
 
-    public function test_gold_edit_permission_allows_changing_settings_and_qr_codes(): void
+    public function test_edit_permissions_allow_changes_and_include_view(): void
     {
-        $this->actAsEmployee(['gold_edit']);
+        $this->actAsEmployee(['categories_edit', 'qr_codes_edit']);
 
-        $this->getJson('/api/v1/dashboard')->assertOk();
-        $this->getJson('/api/v1/tables')->assertOk();
+        $this->getJson('/api/v1/categories')->assertOk();
         $this->postJson('/api/v1/tables', ['table_number' => 'T1'])->assertCreated();
         $this->postJson('/api/v1/categories', ['name' => 'Drinks'])->assertCreated();
+        $this->getJson('/api/v1/dashboard')->assertForbidden();
+        $this->putJson('/api/v1/settings/shop', ['name' => 'Changed'])->assertForbidden();
     }
 }

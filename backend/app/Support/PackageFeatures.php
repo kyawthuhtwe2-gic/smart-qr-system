@@ -26,7 +26,8 @@ class PackageFeatures
 
     /**
      * Permissions an admin can give an employee, and the features each one unlocks.
-     * `gold` is view-only access to the Gold package features; `gold_edit` adds permission to change them.
+     * Categories, items, QR codes and settings come as a view permission plus an `_edit` permission
+     * that also allows changing them (edit includes view).
      *
      * @var array<string, list<string>>
      */
@@ -37,15 +38,17 @@ class PackageFeatures
         'expenses' => ['expenses'],
         'employees' => ['employees'],
         'reports' => ['reports'],
-        'gold_edit' => ['gold_edit', 'dashboard', 'categories', 'items', 'qr_codes', 'shop_settings', 'menu_customization', 'business_card'],
-        'gold' => ['dashboard', 'categories', 'items', 'qr_codes', 'shop_settings', 'menu_customization', 'business_card'],
+        'dashboard' => ['dashboard'],
+        'categories' => ['categories'],
+        'categories_edit' => ['categories', 'categories_edit'],
+        'items' => ['items'],
+        'items_edit' => ['items', 'items_edit'],
+        'qr_codes' => ['qr_codes'],
+        'qr_codes_edit' => ['qr_codes', 'qr_codes_edit'],
+        'settings' => ['shop_settings', 'menu_customization', 'business_card'],
+        'settings_edit' => ['shop_settings', 'menu_customization', 'business_card', 'settings_edit'],
     ];
 
-    /**
-     * Feature keys included in a package.
-     *
-     * @return list<string>
-     */
     public static function forPackage(string $package): array
     {
         return array_values(array_filter(array_keys(self::FEATURE_PACKAGES), fn (string $feature) => self::allows($package, $feature)));

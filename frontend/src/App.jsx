@@ -23,8 +23,11 @@ import Warehouse from './pages/admin/doubleGold/Warehouse';
 import { LoadingBlock } from './components/common/Spinner';
 import { appendRolePath, ROLE_PREFIXES, rolePrefixFor } from './utils/rolePaths';
 
-const GOLD = ['gold'];
-const SETTINGS = ['gold', 'employees', 'reports'];
+const DASHBOARD = ['dashboard'];
+const CATEGORIES = ['categories'];
+const ITEMS = ['items'];
+const QR_CODES = ['qr_codes'];
+const SETTINGS = ['settings', 'employees', 'reports'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
 const WAREHOUSE = ['warehouse'];
@@ -38,7 +41,11 @@ const LANDING = [
   ['sales_history', '/sales_history'],
   ['warehouse', '/warehouse'],
   ['expenses', '/expenses'],
-  ['gold', '/dashboard'],
+  ['dashboard', '/dashboard'],
+  ['categories', '/categories'],
+  ['items', '/items'],
+  ['qr_codes', '/tables'],
+  ['settings', '/settings'],
   ['employees', '/settings?tab=employees'],
   ['reports', '/settings?tab=reports'],
 ];
@@ -104,10 +111,10 @@ export default function App() {
           {Object.values(ROLE_PREFIXES).map((prefix) => (
             <Route key={prefix} path={prefix} element={<RolePrefixRoute prefix={prefix} />}>
               <Route index element={<AdminLanding prefix={prefix} />} />
-              <Route path="dashboard" element={<AdminOnlyRoute permissions={GOLD}><Dashboard /></AdminOnlyRoute>} />
-              <Route path="categories" element={<AdminOnlyRoute permissions={GOLD}><CategoryList /></AdminOnlyRoute>} />
-              <Route path="items" element={<AdminOnlyRoute permissions={GOLD}><ItemList /></AdminOnlyRoute>} />
-              <Route path="tables" element={<AdminOnlyRoute permissions={GOLD}><TableList /></AdminOnlyRoute>} />
+              <Route path="dashboard" element={<AdminOnlyRoute permissions={DASHBOARD}><Dashboard /></AdminOnlyRoute>} />
+              <Route path="categories" element={<AdminOnlyRoute permissions={CATEGORIES}><CategoryList /></AdminOnlyRoute>} />
+              <Route path="items" element={<AdminOnlyRoute permissions={ITEMS}><ItemList /></AdminOnlyRoute>} />
+              <Route path="tables" element={<AdminOnlyRoute permissions={QR_CODES}><TableList /></AdminOnlyRoute>} />
               <Route path="customize" element={<Navigate to={appendRolePath(prefix, '/settings')} replace />} />
               <Route path="settings" element={<AdminOnlyRoute permissions={SETTINGS}><Settings /></AdminOnlyRoute>} />
               <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><DoubleGoldRoute><Sales /></DoubleGoldRoute></AdminOnlyRoute>} />

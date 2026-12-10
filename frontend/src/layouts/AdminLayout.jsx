@@ -21,11 +21,11 @@ const readCollapsed = () => {
 };
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permissions: ['gold'] },
-  { to: '/categories', label: 'Categories', icon: Tags, permissions: ['gold'] },
-  { to: '/items', label: 'Items', icon: Package, permissions: ['gold'] },
-  { to: '/tables', label: 'QR Codes', icon: QrCode, permissions: ['gold'] },
-  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['gold', 'employees', 'reports'] },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permissions: ['dashboard'] },
+  { to: '/categories', label: 'Categories', icon: Tags, permissions: ['categories'] },
+  { to: '/items', label: 'Items', icon: Package, permissions: ['items'] },
+  { to: '/tables', label: 'QR Codes', icon: QrCode, permissions: ['qr_codes'] },
+  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['settings', 'employees', 'reports'] },
 ];
 
 const OPERATION_LINKS = [
