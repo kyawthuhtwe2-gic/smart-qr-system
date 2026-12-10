@@ -89,8 +89,7 @@ function PurchaseDetails({ purchase, currency, onClose }) {
 }
 
 export default function PurchaseHistory() {
-  // Without edit access the page is view only.
-  const canEdit = useOutletContext()?.can(['warehouse_edit']);
+  const canInsert = useOutletContext()?.can(['warehouse_insert']);
   const currency = useCurrency();
   const [filters, setFilters] = useState({ search: '', supplier_id: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
@@ -142,7 +141,7 @@ export default function PurchaseHistory() {
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
-          canEdit && (
+          canInsert && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setFormOpen(true)}>
             <Plus size={17} aria-hidden="true" />
             Add purchase

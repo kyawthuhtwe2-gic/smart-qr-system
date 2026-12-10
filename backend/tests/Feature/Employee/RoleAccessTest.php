@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Employee;
 
+use App\Models\Category;
 use App\Models\Employee;
 use App\Models\Invoice;
 use App\Models\Sale;
@@ -94,6 +95,40 @@ class RoleAccessTest extends TestCase
         $this->postJson('/api/v1/tables', ['table_number' => 'T1'])->assertForbidden();
         $this->postJson('/api/v1/categories', ['name' => 'Drinks'])->assertForbidden();
         $this->putJson('/api/v1/settings/menu-theme', [])->assertForbidden();
+    }
+
+    public function test_crud_permissions_are_enforced_independently(): void
+    {
+        $category = Category::factory()->create(['name' => 'Original']);
+        $insertOnly = Employee::factory()->withLogin()->withPermissions(['categories_insert'])->create();
+
+        Sanctum::actingAs($insertOnly->user()->firstOrFail());
+        $this->postJson('/api/v1/categories', ['name' => 'Inserted'])->assertCreated();
+        $this->putJson("/api/v1/categories/{$category->id}", ['name' => 'Changed'])->assertForbidden();
+        $this->deleteJson("/api/v1/categories/{$category->id}")->assertForbidden();
+
+        $updateOnly = Employee::factory()->withLogin()->withPermissions(['categories_update'])->create();
+        Sanctum::actingAs($updateOnly->user()->firstOrFail());
+        $this->postJson('/api/v1/categories', ['name' => 'Denied'])->assertForbidden();
+        $this->putJson("/api/v1/categories/{$category->id}", ['name' => 'Updated'])->assertOk();
+        $this->deleteJson("/api/v1/categories/{$category->id}")->assertForbidden();
+
+        $deleteOnly = Employee::factory()->withLogin()->withPermissions(['categories_delete'])->create();
+        Sanctum::actingAs($deleteOnly->user()->firstOrFail());
+        $this->postJson('/api/v1/categories', ['name' => 'Denied'])->assertForbidden();
+        $this->putJson("/api/v1/categories/{$category->id}", ['name' => 'Denied'])->assertForbidden();
+        $this->deleteJson("/api/v1/categories/{$category->id}")->assertOk();
+    }
+
+    public function test_resource_routes_require_the_matching_crud_action(): void
+    {
+        $employeeToEdit = Employee::factory()->create();
+        $insertOnly = Employee::factory()->withLogin()->withPermissions(['employees_insert'])->create();
+
+        Sanctum::actingAs($insertOnly->user()->firstOrFail());
+        $this->postJson('/api/v1/employees', [])->assertUnprocessable();
+        $this->putJson("/api/v1/employees/{$employeeToEdit->id}", [])->assertForbidden();
+        $this->deleteJson("/api/v1/employees/{$employeeToEdit->id}")->assertForbidden();
     }
 
     public function test_edit_permissions_allow_changes_and_include_view(): void

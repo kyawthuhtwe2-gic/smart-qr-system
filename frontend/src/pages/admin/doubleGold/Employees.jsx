@@ -29,8 +29,10 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_EMPLOYEES_PAGE_SIZE, 10) 
 
 export default function Employees({ embedded = false }) {
   const toast = useToast();
-  // Without edit access the page is view only.
-  const canEdit = useOutletContext()?.can(['employees_edit']);
+  const permissions = useOutletContext();
+  const canInsert = permissions?.can(['employees_insert']);
+  const canUpdate = permissions?.can(['employees_update']);
+  const canDelete = permissions?.can(['employees_delete']);
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
   const [permissionsFor, setPermissionsFor] = useState(null);
@@ -116,12 +118,12 @@ export default function Employees({ embedded = false }) {
   return (
     <div className="dg-page">
       {embedded ? (
-        canEdit && <div className="d-flex justify-content-end mb-3">{addEmployeeButton}</div>
+        canInsert && <div className="d-flex justify-content-end mb-3">{addEmployeeButton}</div>
       ) : (
         <PageHeader
           title="Employees"
-          subtitle="Choose what each employee can open. Employees without Reports only see their own sales."
-          actions={canEdit && addEmployeeButton}
+          subtitle="Choose what each employee can view or change. Employees without Reports or All sales only see their own sales."
+          actions={canInsert && addEmployeeButton}
         />
       )}
 
@@ -158,7 +160,7 @@ export default function Employees({ embedded = false }) {
             icon={Users}
             title={filtered ? 'No matching employees' : 'No employees yet'}
             action={
-              !filtered && canEdit && (
+              !filtered && canInsert && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add employee
@@ -189,15 +191,17 @@ export default function Employees({ embedded = false }) {
                     <td data-label="Email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
                     <td data-label="Status">
-                      <StatusBadge on={employee.is_active} onClick={canEdit ? () => toggleActive(employee) : undefined} />
+                      <StatusBadge on={employee.is_active} onClick={canUpdate ? () => toggleActive(employee) : undefined} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        {canEdit && (
+                        {canUpdate && (
                           <>
                         <IconButton icon={ShieldCheck} label={`Permissions for ${employee.name}`} onClick={() => setPermissionsFor(employee)} variant="success" />
                         <IconButton icon={Pencil} label={`Edit ${employee.name}`} onClick={() => setDialog(employee.id)} variant="outline-primary" />
-                        <IconButton
+                          </>
+                        )}
+                        {canDelete && <IconButton
                           icon={Trash2}
                           label={`Delete ${employee.name}`}
                           variant="outline-danger"
@@ -205,9 +209,7 @@ export default function Employees({ embedded = false }) {
                             setDeleteError('');
                             setToDelete(employee);
                           }}
-                        />
-                          </>
-                        )}
+                        />}
                       </div>
                     </td>
                   </tr>

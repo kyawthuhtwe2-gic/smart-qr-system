@@ -53,11 +53,13 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10)
 export default function CategoryList() {
   const rolePath = useRolePath();
   const toast = useToast();
-  // View-only Gold employees cannot add, edit or delete.
-  const canEdit = useOutletContext()?.can(['categories_edit']);
+  const permissions = useOutletContext();
+  const canInsert = permissions?.can(['categories_insert']);
+  const canUpdate = permissions?.can(['categories_update']);
+  const canDelete = permissions?.can(['categories_delete']);
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
-  const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
+  const [dialog, setDialog] = useState(searchParams.get('new') && canInsert ? 'new' : null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
@@ -144,7 +146,7 @@ export default function CategoryList() {
         title="Categories"
         subtitle="Group your items. Inactive categories are hidden from customers."
         actions={
-          canEdit && (
+          canInsert && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add category
@@ -172,7 +174,7 @@ export default function CategoryList() {
             icon={Tags}
             title={filtered ? 'No matching categories' : 'No categories yet'}
             action={
-              !filtered && canEdit && (
+              !filtered && canInsert && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add category
@@ -207,14 +209,12 @@ export default function CategoryList() {
                       {category.items_count}
                     </td>
                     <td data-label="Status">
-                      <StatusBadge on={category.is_active} onClick={canEdit ? () => toggleActive(category) : undefined} />
+                      <StatusBadge on={category.is_active} onClick={canUpdate ? () => toggleActive(category) : undefined} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        {canEdit && (
-                          <>
-                        <IconButton icon={Pencil} label={`Edit ${category.name}`} onClick={() => setDialog(category.id)} variant="outline-primary" />
-                        <IconButton
+                        {canUpdate && <IconButton icon={Pencil} label={`Edit ${category.name}`} onClick={() => setDialog(category.id)} variant="outline-primary" />}
+                        {canDelete && <IconButton
                           icon={Trash2}
                           label={`Delete ${category.name}`}
                           variant="outline-danger"
@@ -222,9 +222,7 @@ export default function CategoryList() {
                             setDeleteError('');
                             setToDelete(category);
                           }}
-                        />
-                          </>
-                        )}
+                        />}
                       </div>
                     </td>
                   </tr>

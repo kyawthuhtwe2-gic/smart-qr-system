@@ -227,8 +227,8 @@ function paramsForDownload(filters, report, format) {
 }
 
 export default function Reports({ embedded = false }) {
-  // Exporting needs edit access.
-  const canExport = useOutletContext()?.can(['reports_edit']);
+  // Export permission is represented by the Update column for reports.
+  const canExport = useOutletContext()?.can(['reports_update']);
   const rolePath = useRolePath();
   // Report, date range and custom dates live in the URL so a refresh keeps them.
   const [searchParams, setSearchParams] = useSearchParams();

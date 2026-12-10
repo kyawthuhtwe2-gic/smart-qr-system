@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureCrudPermission;
 use App\Http\Middleware\EnsureEditPermission;
 use App\Http\Middleware\EnsurePackageFeature;
 use App\Support\ApiResponse;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'package.feature' => EnsurePackageFeature::class,
             'can.edit' => EnsureEditPermission::class,
+            'can.crud' => EnsureCrudPermission::class,
         ]);
 
         // Behind a reverse proxy the client IP comes from X-Forwarded-For. Without

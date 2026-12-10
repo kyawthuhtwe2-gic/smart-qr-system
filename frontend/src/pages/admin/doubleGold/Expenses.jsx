@@ -30,8 +30,10 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) 
 
 export default function Expenses() {
   const toast = useToast();
-  // Without edit access the page is view only.
-  const canEdit = useOutletContext()?.can(['expenses_edit']);
+  const permissions = useOutletContext();
+  const canInsert = permissions?.can(['expenses_insert']);
+  const canUpdate = permissions?.can(['expenses_update']);
+  const canDelete = permissions?.can(['expenses_delete']);
   const currency = useCurrency();
   // null = closed, 'new' = add dialog, otherwise the expense being edited.
   const [dialog, setDialog] = useState(null);
@@ -121,7 +123,7 @@ export default function Expenses() {
         title="Expenses"
         subtitle="Record debits and credits. They feed the profit report."
         actions={
-          canEdit && (
+          canInsert && (
             <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
               <Plus size={17} aria-hidden="true" />
               Add expense
@@ -190,10 +192,8 @@ export default function Expenses() {
                     <td data-label="Amount" className="text-end">{expense.type === 'credit' ? '+' : '−'}{formatPrice(expense.amount, currency)}</td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        {canEdit && (
-                          <>
-                        <IconButton icon={Pencil} label={`Edit ${expense.category}`} onClick={() => setDialog(expense)} variant="outline-primary" />
-                        <IconButton
+                        {canUpdate && <IconButton icon={Pencil} label={`Edit ${expense.category}`} onClick={() => setDialog(expense)} variant="outline-primary" />}
+                        {canDelete && <IconButton
                           icon={Trash2}
                           label={`Delete ${expense.category}`}
                           variant="outline-danger"
@@ -201,9 +201,7 @@ export default function Expenses() {
                             setDeleteError('');
                             setToDelete(expense);
                           }}
-                        />
-                          </>
-                        )}
+                        />}
                       </div>
                     </td>
                   </tr>

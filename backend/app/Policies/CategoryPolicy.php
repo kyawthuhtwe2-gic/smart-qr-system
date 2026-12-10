@@ -19,16 +19,16 @@ class CategoryPolicy
 
     public function create(User $user): bool
     {
-        return $user->canUse('categories_edit');
+        return $user->canUse('categories_insert');
     }
 
     public function update(User $user, Category $category): bool
     {
-        return $user->canUse('categories_edit');
+        return $user->canUse('categories_update');
     }
 
     public function delete(User $user, Category $category): bool
     {
-        return $user->canUse('categories_edit');
+        return $user->canUse('categories_delete');
     }
 }

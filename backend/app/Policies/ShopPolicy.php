@@ -14,11 +14,11 @@ class ShopPolicy
 
     public function update(User $user, ?Shop $shop = null): bool
     {
-        return $user->canUse('shop_settings_edit');
+        return $user->canUse('shop_settings_update');
     }
 
     public function updateTheme(User $user, ?Shop $shop = null): bool
     {
-        return $user->canUse('customize_edit');
+        return $user->canUse('customize_update');
     }
 }

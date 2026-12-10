@@ -13,7 +13,7 @@ class EnsureEditPermission
     public function handle(Request $request, Closure $next, string $feature): Response
     {
         if (! $request->user()?->canUse($feature)) {
-            return ApiResponse::error('You have view-only access to this feature.', 403);
+            return ApiResponse::error('You do not have permission to perform this action.', 403);
         }
 
         return $next($request);

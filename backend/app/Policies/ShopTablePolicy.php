@@ -19,21 +19,21 @@ class ShopTablePolicy
 
     public function create(User $user): bool
     {
-        return $user->canUse('qr_codes_edit');
+        return $user->canUse('qr_codes_insert');
     }
 
     public function update(User $user, ShopTable $table): bool
     {
-        return $user->canUse('qr_codes_edit');
+        return $user->canUse('qr_codes_update');
     }
 
     public function delete(User $user, ShopTable $table): bool
     {
-        return $user->canUse('qr_codes_edit');
+        return $user->canUse('qr_codes_delete');
     }
 
     public function regenerateQr(User $user, ShopTable $table): bool
     {
-        return $user->canUse('qr_codes_edit');
+        return $user->canUse('qr_codes_update');
     }
 }

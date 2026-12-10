@@ -78,41 +78,41 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
 
         Route::prefix('sales')->middleware(['package.feature:sales'])->group(function () {
             Route::get('/', [SalesController::class, 'index']);
-            Route::post('/', [SalesController::class, 'store'])->middleware('can.edit:sales_edit');
+            Route::post('/', [SalesController::class, 'store'])->middleware('can.edit:sales_insert');
             Route::get('{sale}', [SalesController::class, 'show']);
-            Route::post('{sale}/items', [SaleItemsController::class, 'store'])->middleware('can.edit:sales_edit');
-            Route::post('{sale}/payments', [PaymentsController::class, 'store'])->middleware('can.edit:sales_edit');
+            Route::post('{sale}/items', [SaleItemsController::class, 'store'])->middleware('can.edit:sales_update');
+            Route::post('{sale}/payments', [PaymentsController::class, 'store'])->middleware('can.edit:sales_history_insert');
             Route::post('{sale}/refunds', [RefundsController::class, 'store'])->middleware('admin');
         });
 
         Route::middleware(['package.feature:invoices'])->group(function () {
-            Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue'])->middleware('package.feature:invoice_issue');
+            Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue'])->middleware(['package.feature:invoice_issue', 'can.edit:sales_history_insert']);
             Route::get('invoices', [InvoicesController::class, 'index']);
             Route::get('invoices/{invoice}', [InvoicesController::class, 'show']);
         });
 
         Route::middleware(['package.feature:suppliers'])->group(function () {
             Route::apiResource('suppliers', SupplierController::class)->only(['index', 'show']);
-            Route::apiResource('suppliers', SupplierController::class)->except(['index', 'show'])->middleware('can.edit:suppliers_edit');
+            Route::apiResource('suppliers', SupplierController::class)->except(['index', 'show'])->middleware('can.crud:warehouse');
         });
 
         Route::middleware(['package.feature:employees'])->group(function () {
             Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
-            Route::apiResource('employees', EmployeeController::class)->except(['index', 'show'])->middleware('can.edit:employees_edit');
+            Route::apiResource('employees', EmployeeController::class)->except(['index', 'show'])->middleware('can.crud:employees');
         });
 
         Route::prefix('warehouse')->middleware(['package.feature:expenses'])->group(function () {
             Route::get('expenses/categories', [ExpenseController::class, 'categories']);
             Route::get('expenses', [ExpenseController::class, 'index']);
-            Route::apiResource('expenses', ExpenseController::class)->only(['store', 'update', 'destroy'])->middleware('can.edit:expenses_edit');
+            Route::apiResource('expenses', ExpenseController::class)->only(['store', 'update', 'destroy'])->middleware('can.crud:expenses');
         });
 
         Route::prefix('warehouse')->middleware(['package.feature:warehouse'])->group(function () {
             Route::get('stock', [StockController::class, 'index']);
-            Route::post('stock/{item}/adjust', [StockController::class, 'adjust'])->middleware('can.edit:warehouse_edit');
+            Route::post('stock/{item}/adjust', [StockController::class, 'adjust'])->middleware('can.edit:warehouse_update');
             Route::get('stock/{item}/movements', [StockController::class, 'movements']);
             Route::get('purchases', [PurchaseController::class, 'index']);
-            Route::post('purchases', [PurchaseController::class, 'store'])->middleware('can.edit:warehouse_edit');
+            Route::post('purchases', [PurchaseController::class, 'store'])->middleware('can.edit:warehouse_insert');
             Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
         });
 
@@ -129,7 +129,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('purchases', [ReportsController::class, 'purchases'])->middleware('package.feature:warehouse');
             Route::get('expenses', [ReportsController::class, 'expenses'])->middleware('package.feature:warehouse');
             Route::get('profit', [ReportsController::class, 'profit'])->middleware('package.feature:warehouse');
-            Route::get('export', [ReportsController::class, 'export'])->middleware(['can.edit:reports_edit', 'throttle:heavy']);
+            Route::get('export', [ReportsController::class, 'export'])->middleware(['can.edit:reports_update', 'throttle:heavy']);
         });
     });
 });

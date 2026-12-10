@@ -19,16 +19,16 @@ class SupplierPolicy
 
     public function create(User $user): bool
     {
-        return $user->canUse('suppliers');
+        return $user->canUse('suppliers_insert');
     }
 
     public function update(User $user, Supplier $supplier): bool
     {
-        return $user->canUse('suppliers');
+        return $user->canUse('suppliers_update');
     }
 
     public function delete(User $user, Supplier $supplier): bool
     {
-        return $user->canUse('suppliers');
+        return $user->canUse('suppliers_delete');
     }
 }

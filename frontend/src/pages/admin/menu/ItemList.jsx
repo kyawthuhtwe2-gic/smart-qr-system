@@ -35,12 +35,14 @@ const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_ITEMS_PAGE_SIZE, 10) || 6;
 export default function ItemList() {
   const rolePath = useRolePath();
   const toast = useToast();
-  // View-only Gold employees cannot add, edit or delete.
-  const canEdit = useOutletContext()?.can(['items_edit']);
+  const permissions = useOutletContext();
+  const canInsert = permissions?.can(['items_insert']);
+  const canUpdate = permissions?.can(['items_update']);
+  const canDelete = permissions?.can(['items_delete']);
   const currency = useCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
-  const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
+  const [dialog, setDialog] = useState(searchParams.get('new') && canInsert ? 'new' : null);
   const [filters, setFilters] = useState({ search: '', category_ids: searchParams.get('category_id') ? [searchParams.get('category_id')] : [], is_available: '', is_featured: '', sort: 'sort_order:asc' });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
@@ -148,7 +150,7 @@ export default function ItemList() {
         title={categories.find((c) => String(c.id) === String(singleCategoryId))?.name || 'Items'}
         subtitle="Items, prices and availability. Changes appear to customers immediately."
         actions={
-          canEdit && (
+          canInsert && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add item
@@ -182,7 +184,7 @@ export default function ItemList() {
             icon={Package}
             title={filtered ? 'No matching items' : 'No items yet'}
             action={
-              !filtered && canEdit && (
+              !filtered && canInsert && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add item
@@ -235,14 +237,12 @@ export default function ItemList() {
                       {formatPrice(item.price, currency)}
                     </td>
                     <td data-label="Availability">
-                      <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} onClick={canEdit ? () => toggleAvailability(item) : undefined} />
+                      <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} onClick={canUpdate ? () => toggleAvailability(item) : undefined} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        {canEdit && (
-                          <>
-                        <IconButton icon={Pencil} label={`Edit ${item.name}`} onClick={() => setDialog(item.id)} variant="outline-primary" />
-                        <IconButton
+                        {canUpdate && <IconButton icon={Pencil} label={`Edit ${item.name}`} onClick={() => setDialog(item.id)} variant="outline-primary" />}
+                        {canDelete && <IconButton
                           icon={Trash2}
                           label={`Delete ${item.name}`}
                           variant="outline-danger"
@@ -250,9 +250,7 @@ export default function ItemList() {
                             setDeleteError('');
                             setToDelete(item);
                           }}
-                        />
-                          </>
-                        )}
+                        />}
                       </div>
                     </td>
                   </tr>

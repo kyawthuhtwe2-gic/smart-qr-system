@@ -4,48 +4,42 @@ import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
 import FormDialog from '../../../components/common/FormDialog';
-import { PERMISSION_OPTIONS } from '../../../utils/permissions';
+import { normalizePermissions, PERMISSION_OPTIONS } from '../../../utils/permissions';
 
-/** Pick what an employee may open, as a table. Cancel discards the changes; Apply saves them. */
+/** Edit an employee's view, insert, update, and delete access. Cancel discards changes. */
 export default function EmployeePermissionsDialog({ employee, onClose, onSaved }) {
   const toast = useToast();
-  const [permissions, setPermissions] = useState(employee.permissions || []);
+  const [permissions, setPermissions] = useState(() => normalizePermissions(employee.permissions || []));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Ticking Edit access also ticks View only; unticking View only also removes Edit access.
-  const toggle = (key, editKey, isEdit) => {
+  const toggleView = (option) => {
     setPermissions((prev) => {
       const held = new Set(prev);
-      if (isEdit) {
-        if (held.has(editKey)) {
-          held.delete(editKey);
-        } else {
-          held.add(editKey);
-          held.add(key);
-        }
-      } else if (held.has(key)) {
-        held.delete(key);
-        if (editKey) {
-          held.delete(editKey);
-        }
+      if (held.has(option.key)) {
+        held.delete(option.key);
+        held.delete(option.legacyEditKey);
+        ['insertKey', 'updateKey', 'deleteKey'].forEach((action) => {
+          if (option[action]) {
+            held.delete(option[action]);
+          }
+        });
       } else {
-        held.add(key);
+        held.add(option.key);
       }
       return [...held];
     });
   };
 
-  // Both: grants view and edit together, or clears both.
-  const toggleBoth = (key, editKey) => {
+  const toggleAction = (option, actionKey) => {
     setPermissions((prev) => {
       const held = new Set(prev);
-      if (held.has(key) && held.has(editKey)) {
-        held.delete(key);
-        held.delete(editKey);
+      held.delete(option.legacyEditKey);
+      if (held.has(actionKey)) {
+        held.delete(actionKey);
       } else {
-        held.add(key);
-        held.add(editKey);
+        held.add(actionKey);
+        held.add(option.key);
       }
       return [...held];
     });
@@ -75,32 +69,39 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
           <thead>
             <tr>
               <th scope="col">Feature</th>
-              <th scope="col" className="text-center">View only</th>
-              <th scope="col" className="text-center">Edit access</th>
-              <th scope="col" className="text-center">Both</th>
+              <th scope="col" className="text-center">View</th>
+              <th scope="col" className="text-center">Insert</th>
+              <th scope="col" className="text-center">Update</th>
+              <th scope="col" className="text-center">Delete</th>
             </tr>
           </thead>
           <tbody>
-            {PERMISSION_OPTIONS.map(({ key, label, editKey }) => (
-              <tr key={key}>
-                <th scope="row" className="fw-semibold">{label}</th>
+            {PERMISSION_OPTIONS.map((option) => (
+              <tr key={option.key}>
+                <th scope="row" className="fw-semibold">{option.label}</th>
                 <td className="text-center">
-                  <input type="checkbox" className="form-check-input" aria-label={`${label} view only`} checked={permissions.includes(key)} onChange={() => toggle(key, editKey, false)} />
+                  <input type="checkbox" className="form-check-input" aria-label={`${option.label} view`} checked={permissions.includes(option.key)} onChange={() => toggleView(option)} />
                 </td>
-                <td className="text-center">
-                  {editKey ? (
-                    <input type="checkbox" className="form-check-input" aria-label={`${label} edit access`} checked={permissions.includes(editKey)} onChange={() => toggle(key, editKey, true)} />
-                  ) : (
-                    <span className="text-secondary" aria-label="Not applicable">—</span>
-                  )}
-                </td>
-                <td className="text-center">
-                  {editKey ? (
-                    <input type="checkbox" className="form-check-input" aria-label={`${label} view and edit`} checked={permissions.includes(key) && permissions.includes(editKey)} onChange={() => toggleBoth(key, editKey)} />
-                  ) : (
-                    <span className="text-secondary" aria-label="Not applicable">—</span>
-                  )}
-                </td>
+                {['insert', 'update', 'delete'].map((action) => {
+                  const actionKey = option[`${action}Key`];
+                  const actionLabel = action === 'update' && option.updateLabel ? option.updateLabel : `${option.label} ${action}`;
+                  return (
+                    <td key={action} className="text-center">
+                      {actionKey ? (
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          aria-label={actionLabel}
+                          title={option.updateLabel && action === 'update' ? option.updateLabel : undefined}
+                          checked={permissions.includes(actionKey)}
+                          onChange={() => toggleAction(option, actionKey)}
+                        />
+                      ) : (
+                        <span className="text-secondary" aria-label="Not applicable">—</span>
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

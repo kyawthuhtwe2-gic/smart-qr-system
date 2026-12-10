@@ -29,8 +29,10 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SUPPLIERS_PAGE_SIZE, 10) 
 
 export default function Suppliers() {
   const toast = useToast();
-  // Without edit access the page is view only.
-  const canEdit = useOutletContext()?.can(['suppliers_edit']);
+  const permissions = useOutletContext();
+  const canInsert = permissions?.can(['warehouse_insert']);
+  const canUpdate = permissions?.can(['warehouse_update']);
+  const canDelete = permissions?.can(['warehouse_delete']);
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
   const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
@@ -112,7 +114,7 @@ export default function Suppliers() {
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
-          canEdit && (
+          canInsert && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add supplier
@@ -156,7 +158,7 @@ export default function Suppliers() {
             icon={Truck}
             title={filtered ? 'No matching suppliers' : 'No suppliers yet'}
             action={
-              !filtered && canEdit && (
+              !filtered && canInsert && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add supplier
@@ -189,14 +191,12 @@ export default function Suppliers() {
                     <td data-label="Phone">{supplier.phone || '—'}</td>
                     <td data-label="Purchases" className="text-md-center">{supplier.purchases_count}</td>
                     <td data-label="Status">
-                      <StatusBadge on={supplier.is_active} onClick={canEdit ? () => toggleActive(supplier) : undefined} />
+                      <StatusBadge on={supplier.is_active} onClick={canUpdate ? () => toggleActive(supplier) : undefined} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        {canEdit && (
-                          <>
-                        <IconButton icon={Pencil} label={`Edit ${supplier.name}`} onClick={() => setDialog(supplier.id)} variant="outline-primary" />
-                        <IconButton
+                        {canUpdate && <IconButton icon={Pencil} label={`Edit ${supplier.name}`} onClick={() => setDialog(supplier.id)} variant="outline-primary" />}
+                        {canDelete && <IconButton
                           icon={Trash2}
                           label={`Delete ${supplier.name}`}
                           variant="outline-danger"
@@ -204,9 +204,7 @@ export default function Suppliers() {
                             setDeleteError('');
                             setToDelete(supplier);
                           }}
-                        />
-                          </>
-                        )}
+                        />}
                       </div>
                     </td>
                   </tr>

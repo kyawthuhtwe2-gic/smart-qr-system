@@ -48,9 +48,9 @@ export default function Settings() {
   const { can } = useOutletContext();
   const tabs = TABS.filter((t) => can(t.permissions));
   // View-only employees may look at Profile, Business card and Customize but not change them.
-  const viewOnly = !can(['shop_settings_edit']);
-  const cardReadOnly = !can(['business_card_edit']);
-  const customizeReadOnly = !can(['customize_edit']);
+  const viewOnly = !can(['shop_settings_update']);
+  const cardReadOnly = !can(['business_card_update']);
+  const customizeReadOnly = !can(['customize_update']);
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();

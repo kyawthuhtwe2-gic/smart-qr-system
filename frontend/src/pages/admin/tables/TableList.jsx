@@ -53,11 +53,13 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 
 
 export default function TableList() {
   const toast = useToast();
-  // Employees with view-only Gold can preview, print and download but not change QR codes.
-  const canEdit = useOutletContext()?.can(['qr_codes_edit']);
+  const permissions = useOutletContext();
+  const canInsert = permissions?.can(['qr_codes_insert']);
+  const canUpdate = permissions?.can(['qr_codes_update']);
+  const canDelete = permissions?.can(['qr_codes_delete']);
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
-  const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
+  const [dialog, setDialog] = useState(searchParams.get('new') && canInsert ? 'new' : null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
@@ -184,7 +186,7 @@ export default function TableList() {
         title="QR Codes"
         subtitle="Each table, counter or shelf has its own QR code. Inactive QR codes reject scans."
         actions={
-          canEdit && (
+          canInsert && (
             <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
               <Plus size={17} aria-hidden="true" />
               Add QR code
@@ -212,7 +214,7 @@ export default function TableList() {
             icon={QrCode}
             title={filtered ? 'No matching tables' : 'No tables yet'}
             action={
-              !filtered && canEdit && (
+              !filtered && canInsert && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add QR code
@@ -241,7 +243,7 @@ export default function TableList() {
                       {table.table_number}
                     </td>
                     <td data-label="Status">
-                      <StatusBadge on={table.is_active} onClick={canEdit ? () => toggleActive(table) : undefined} title="Click to toggle. Inactive tables reject QR scans." />
+                      <StatusBadge on={table.is_active} onClick={canUpdate ? () => toggleActive(table) : undefined} title="Click to toggle. Inactive tables reject QR scans." />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
@@ -273,10 +275,8 @@ export default function TableList() {
                           disabled={downloadingId === table.id}
                           onClick={() => download(table)}
                         />
-                        {canEdit && (
-                          <>
-                        <IconButton icon={Pencil} label={`Edit ${table.table_number}`} onClick={() => setDialog(table.id)} variant="outline-primary" />
-                        <IconButton
+                        {canUpdate && <IconButton icon={Pencil} label={`Edit ${table.table_number}`} onClick={() => setDialog(table.id)} variant="outline-primary" />}
+                        {canDelete && <IconButton
                           icon={Trash2}
                           label={`Delete ${table.table_number}`}
                           variant="outline-danger"
@@ -284,9 +284,7 @@ export default function TableList() {
                             setDeleteError('');
                             setToDelete(table);
                           }}
-                        />
-                          </>
-                        )}
+                        />}
                       </div>
                     </td>
                   </tr>

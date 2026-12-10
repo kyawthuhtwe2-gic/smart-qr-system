@@ -48,8 +48,7 @@ const isSellable = (item) => item.is_available && item.stock_quantity > 0;
 
 export default function Sales() {
   const toast = useToast();
-  // Without edit access the page is view only.
-  const canEdit = useOutletContext()?.can(['sales_edit']);
+  const canInsert = useOutletContext()?.can(['sales_insert']);
   const currency = useCurrency();
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [categories, setCategories] = useState([]);
@@ -485,7 +484,7 @@ export default function Sales() {
           ) : !sale && (
             <div className="dg-cart-summary">
               {checkoutError && <Alert>{checkoutError}</Alert>}
-              <button type="button" className="btn btn-primary w-100" disabled={busy || !canEdit} title={canEdit ? undefined : 'View only access'} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
+              <button type="button" className="btn btn-primary w-100" disabled={busy || !canInsert} title={canInsert ? undefined : 'Insert access is required'} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
                 Continue to payment
               </button>
             </div>
