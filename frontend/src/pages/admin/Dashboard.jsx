@@ -162,8 +162,7 @@ export default function Dashboard() {
               <span className="dash-card-icon">
                 <LayoutDashboard size={18} aria-hidden="true" />
               </span>
-              <h2 className="dash-card-title">{isDoubleGold ? 'Shop overview' : 'Overview'}</h2>
-              {isDoubleGold && <span className="dash-mobile-hint">Tap a tile to view details</span>}
+              <h2 className="dash-card-title">Overview</h2>
             </div>
             <div className="dash-stats">
               <div className="dash-stat">
