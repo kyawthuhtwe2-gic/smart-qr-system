@@ -29,8 +29,8 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:logout', onLogout);
   }, []);
 
-  const login = useCallback(async (email, password, accountType) => {
-    const data = await authApi.login(email, password, accountType);
+  const login = useCallback(async (email, password) => {
+    const data = await authApi.login(email, password);
     localStorage.setItem(TOKEN_KEY, data.token);
     setUser(data.user);
   }, []);

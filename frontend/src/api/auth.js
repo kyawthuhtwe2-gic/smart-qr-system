@@ -1,7 +1,7 @@
 import client from './client';
 
-export const login = (email, password, accountType = 'admin') =>
-  client.post('/auth/login', { email, password, account_type: accountType }).then((r) => r.data.data);
+export const login = (email, password) =>
+  client.post('/auth/login', { email, password }).then((r) => r.data.data);
 
 export const logout = () => client.post('/auth/logout');
 

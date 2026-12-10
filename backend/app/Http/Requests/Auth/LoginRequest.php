@@ -16,7 +16,6 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
-            'account_type' => ['sometimes', 'string', 'in:admin,employee'],
         ];
     }
 }

@@ -6,11 +6,10 @@ import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
 import FormField from '../../components/forms/FormField';
 
-export default function Login({ accountType = 'admin' }) {
+export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const isAdminLogin = accountType === 'admin';
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
@@ -28,7 +27,7 @@ export default function Login({ accountType = 'admin' }) {
     setError('');
     setErrors({});
     try {
-      await login(form.email, form.password, accountType);
+      await login(form.email, form.password);
       navigate(location.state?.from?.pathname || '/admin', { replace: true });
     } catch (err) {
       const parsed = parseApiError(err);
@@ -41,8 +40,8 @@ export default function Login({ accountType = 'admin' }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2 className="h5 fw-bold mb-1">{isAdminLogin ? 'Admin sign in' : 'Employee sign in'}</h2>
-      <p className="text-secondary mb-4">{isAdminLogin ? 'Sign in to manage your shop.' : 'Sign in to your employee account.'}</p>
+      <h2 className="h5 fw-bold mb-1">Welcome back</h2>
+      <p className="text-secondary mb-4">Sign in to manage your menu.</p>
       {error && <Alert>{error}</Alert>}
       <FormField label="Email" name="email" type="email" icon={Mail} value={form.email} onChange={handleChange} errors={errors} autoComplete="username" required />
       <FormField label="Password" name="password" type="password" icon={Lock} value={form.password} onChange={handleChange} errors={errors} autoComplete="current-password" required />
@@ -50,11 +49,8 @@ export default function Login({ accountType = 'admin' }) {
         {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <LogIn size={17} aria-hidden="true" />}
         {submitting ? 'Signing in...' : 'Sign in'}
       </button>
-      <div className="text-center mt-3 d-flex flex-column gap-2">
-        {isAdminLogin && <Link to="/admin/forgot-password">Forgot password?</Link>}
-        <Link to={isAdminLogin ? '/employee/login' : '/admin/login'}>
-          {isAdminLogin ? 'Employee sign in' : 'Admin sign in'}
-        </Link>
+      <div className="text-center mt-3">
+        <Link to="/admin/forgot-password">Forgot password?</Link>
       </div>
     </form>
   );
