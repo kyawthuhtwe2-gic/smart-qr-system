@@ -3,6 +3,8 @@
 namespace Tests\Feature\Employee;
 
 use App\Models\Employee;
+use App\Models\Invoice;
+use App\Models\Sale;
 use App\Models\Shop;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -39,6 +41,31 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/v1/suppliers')->assertForbidden();
         $this->getJson('/api/v1/employees')->assertForbidden();
         $this->getJson('/api/v1/reports/sales')->assertForbidden();
+    }
+
+    public function test_all_sales_permission_allows_reading_other_employees_sales_and_invoices(): void
+    {
+        $shop = Shop::query()->firstOrFail();
+        $owner = Employee::factory()->withLogin()->withPermissions(['sales', 'sales_history'])->create();
+        $otherEmployee = Employee::factory()->create();
+        $ownSale = Sale::factory()->create(['shop_id' => $shop->id, 'employee_id' => $owner->id]);
+        $otherSale = Sale::factory()->create(['shop_id' => $shop->id, 'employee_id' => $otherEmployee->id]);
+        Invoice::factory()->create(['sale_id' => $ownSale->id]);
+        $otherInvoice = Invoice::factory()->create(['sale_id' => $otherSale->id]);
+
+        Sanctum::actingAs($owner->user()->firstOrFail());
+        $this->getJson('/api/v1/sales')->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson("/api/v1/sales/{$otherSale->id}")->assertNotFound();
+        $this->getJson('/api/v1/invoices')->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson("/api/v1/invoices/{$otherInvoice->id}")->assertNotFound();
+
+        $allSalesViewer = Employee::factory()->withLogin()->withPermissions(['sales_all', 'sales_history'])->create();
+        Sanctum::actingAs($allSalesViewer->user()->firstOrFail());
+        $this->getJson('/api/v1/sales')->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson("/api/v1/sales/{$otherSale->id}")->assertOk();
+        $this->getJson('/api/v1/invoices')->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson("/api/v1/invoices/{$otherInvoice->id}")->assertOk();
+        $this->postJson('/api/v1/sales', [])->assertForbidden();
     }
 
     public function test_each_permission_opens_its_own_area(): void

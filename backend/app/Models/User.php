@@ -87,10 +87,14 @@ class User extends Authenticatable
         return false;
     }
 
-    /** Employees without the reports permission only see the sales they made themselves. */
+    /** Employees without Reports or All sales only see the sales they made themselves. */
     public function seesOwnSalesOnly(): bool
     {
-        return $this->isEmployee() && ! in_array('reports', $this->permissionKeys(), true);
+        $permissions = $this->permissionKeys();
+
+        return $this->isEmployee()
+            && ! in_array('reports', $permissions, true)
+            && ! in_array('sales_all', $permissions, true);
     }
 
     /**

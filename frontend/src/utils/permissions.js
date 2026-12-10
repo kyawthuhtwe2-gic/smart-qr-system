@@ -4,6 +4,7 @@
  */
 export const PERMISSION_OPTIONS = [
   { key: 'sales', label: 'Sales', editKey: 'sales_edit' },
+  { key: 'sales_all', label: 'All sales' },
   { key: 'sales_history', label: 'Sales history', editKey: 'sales_history_edit' },
   { key: 'warehouse', label: 'Warehouse', editKey: 'warehouse_edit' },
   { key: 'expenses', label: 'Expenses', editKey: 'expenses_edit' },
@@ -25,5 +26,8 @@ export function hasAnyPermission(user, keys) {
   }
   const held = new Set(user?.permissions || []);
   PERMISSION_OPTIONS.forEach(({ key, editKey }) => editKey && held.has(editKey) && held.add(key));
+  if (held.has('sales_all')) {
+    held.add('sales');
+  }
   return keys.some((key) => held.has(key));
 }
