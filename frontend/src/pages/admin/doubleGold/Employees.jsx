@@ -9,6 +9,7 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
 import FilterBar from '../../../components/common/FilterBar';
 import IconButton from '../../../components/common/IconButton';
+import { permissionLabel } from '../../../utils/permissions';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
@@ -29,7 +30,7 @@ export default function Employees({ embedded = false }) {
   const toast = useToast();
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
-  const [filters, setFilters] = useState({ search: '', type: '', is_active: '', sort: DEFAULT_SORT });
+  const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
@@ -38,7 +39,7 @@ export default function Employees({ embedded = false }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const debouncedSearch = useDebounce(filters.search);
-  const { is_active: isActive, type, sort } = filters;
+  const { is_active: isActive, sort } = filters;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,9 +52,6 @@ export default function Employees({ embedded = false }) {
       }
       if (isActive !== '') {
         params.is_active = isActive;
-      }
-      if (type) {
-        params.type = type;
       }
       setResult(await listEmployees(params));
     } catch (err) {
@@ -103,7 +101,7 @@ export default function Employees({ embedded = false }) {
     }
   };
 
-  const filtered = Boolean(debouncedSearch.trim() || isActive !== '' || type !== '');
+  const filtered = Boolean(debouncedSearch.trim() || isActive !== '');
   const addEmployeeButton = (
     <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
       <Plus size={17} aria-hidden="true" />
@@ -118,7 +116,7 @@ export default function Employees({ embedded = false }) {
       ) : (
         <PageHeader
           title="Employees"
-          subtitle="Assistance users can access Gold features, sales, warehouse and expenses. Staff can access sales and their own sales history."
+          subtitle="Choose what each employee can open. Employees without Reports only see their own sales."
           actions={addEmployeeButton}
         />
       )}
@@ -126,16 +124,6 @@ export default function Employees({ embedded = false }) {
       <FilterBar
         filters={[
           { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search name or phone' },
-          {
-            key: 'type',
-            label: 'Type',
-            type: 'select',
-            options: [
-              { value: '', label: 'All types' },
-              { value: 'assistance', label: 'Assistance' },
-              { value: 'staff', label: 'Staff' },
-            ],
-          },
           {
             key: 'is_active',
             label: 'Status',
@@ -174,7 +162,7 @@ export default function Employees({ embedded = false }) {
               )
             }
           >
-            {filtered ? 'Try changing or clearing the filters.' : 'Add a employee, then choose them when making a sale.'}
+            {filtered ? 'Try changing or clearing the filters.' : 'Add an employee, then choose them when making a sale.'}
           </EmptyState>
         ) : (
           <div className="table-responsive">
@@ -183,7 +171,7 @@ export default function Employees({ embedded = false }) {
                 <tr>
                   <th className="col-no">No</th>
                   <th>Employee</th>
-                  <th>Type</th>
+                  <th>Permissions</th>
                   <th>Email</th>
                   <th>Phone</th>
                   <th className="col-status">Status</th>
@@ -195,7 +183,7 @@ export default function Employees({ embedded = false }) {
                   <tr key={employee.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Employee"><span className="fw-semibold">{employee.name}</span></td>
-                    <td data-label="Type" className="text-capitalize">{employee.type}</td>
+                    <td data-label="Permissions">{(employee.permissions || []).map(permissionLabel).join(', ') || '—'}</td>
                     <td data-label="Email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
                     <td data-label="Status">

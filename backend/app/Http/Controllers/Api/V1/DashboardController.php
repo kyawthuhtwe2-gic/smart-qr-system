@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()->canManageShop(), 403);
+        abort_unless($request->user()->canUse('dashboard'), 403);
 
         return ApiResponse::success([
             'stats' => $this->dashboard->stats(),

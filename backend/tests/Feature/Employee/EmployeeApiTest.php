@@ -34,12 +34,12 @@ class EmployeeApiTest extends TestCase
 
     public function test_employee_crud_and_delete_guard(): void
     {
-        $id = $this->postJson('/api/v1/employees', ['name' => 'Aye', 'type' => 'staff', 'phone' => '0911', 'email' => 'aye@example.com', 'password' => 'secret-pass-1'])
+        $id = $this->postJson('/api/v1/employees', ['name' => 'Aye', 'permissions' => ['sales', 'sales_history'], 'phone' => '0911', 'email' => 'aye@example.com', 'password' => 'secret-pass-1'])
             ->assertCreated()
             ->assertJsonPath('data.is_active', true)
             ->json('data.id');
 
-        $this->postJson('/api/v1/employees', ['name' => 'Aye', 'type' => 'staff', 'email' => 'other@example.com', 'password' => 'secret-pass-1'])
+        $this->postJson('/api/v1/employees', ['name' => 'Aye', 'permissions' => ['sales', 'sales_history'], 'email' => 'other@example.com', 'password' => 'secret-pass-1'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('name');
 

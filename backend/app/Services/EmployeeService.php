@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\User;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +20,6 @@ class EmployeeService
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
             $query->where(fn ($q) => $q->whereLike('name', $term)->orWhereLike('phone', $term));
-        }
-
-        if (filled($filters['type'] ?? null)) {
-            $query->where('type', $filters['type']);
         }
 
         if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null) {
@@ -43,7 +39,7 @@ class EmployeeService
     public function create(array $data): Employee
     {
         return DB::transaction(function () use ($data): Employee {
-            $attributes = Arr::only($data, ['name', 'type', 'phone', 'notes', 'is_active']);
+            $attributes = Arr::only($data, ['name', 'permissions', 'phone', 'notes', 'is_active']);
             $attributes['is_active'] ??= true;
             $employee = Employee::query()->create($attributes);
 
@@ -61,7 +57,7 @@ class EmployeeService
     public function update(Employee $employee, array $data): Employee
     {
         return DB::transaction(function () use ($employee, $data): Employee {
-            $employee->update(Arr::only($data, ['name', 'type', 'phone', 'notes', 'is_active']));
+            $employee->update(Arr::only($data, ['name', 'permissions', 'phone', 'notes', 'is_active']));
             $user = $employee->user;
 
             if ($user === null) {
@@ -70,8 +66,6 @@ class EmployeeService
                 }
             } else {
                 $user->name = $employee->name;
-                $roleChanged = $user->role !== $employee->type;
-                $user->role = $employee->type;
                 if (filled($data['email'] ?? null)) {
                     $user->email = $data['email'];
                 }
@@ -80,8 +74,8 @@ class EmployeeService
                 }
                 $user->save();
 
-                // A deactivated employee, or one whose role or password changed, is signed out everywhere.
-                if (! $employee->is_active || $roleChanged || filled($data['password'] ?? null)) {
+                // A deactivated employee, or one whose password changed, is signed out everywhere.
+                if (! $employee->is_active || filled($data['password'] ?? null)) {
                     $user->tokens()->delete();
                 }
             }
@@ -119,7 +113,7 @@ class EmployeeService
             'name' => $employee->name,
             'email' => $data['email'],
             'password' => $data['password'],
-            'role' => $employee->type,
+            'role' => User::ROLE_EMPLOYEE,
         ])->save();
 
         $employee->user_id = $user->id;

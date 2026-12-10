@@ -18,13 +18,14 @@ const PackageTab = lazy(() => import('./PackageTab'));
 const Employees = lazy(() => import('../doubleGold/Employees'));
 const Reports = lazy(() => import('../doubleGold/Reports'));
 
+// `permissions`: the employee permissions that show the tab (admins see all). Package is admin only.
 const TABS = [
-  { id: 'general', label: 'Profile', icon: Store },
-  { id: 'card', label: 'Business card', icon: IdCard },
-  { id: 'customize', label: 'Customize', icon: Paintbrush },
-  { id: 'employees', label: 'Employees', icon: Users, adminOnly: true },
-  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
-  { id: 'package', label: 'Package', icon: Package, adminOnly: true },
+  { id: 'general', label: 'Profile', icon: Store, permissions: ['gold'] },
+  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['gold'] },
+  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['gold'] },
+  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'] },
+  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
+  { id: 'package', label: 'Package', icon: Package, permissions: [] },
 ];
 
 
@@ -44,15 +45,17 @@ function Section({ icon: Icon, title, children }) {
 
 export default function Settings() {
   const toast = useToast();
-  const { role } = useOutletContext();
-  const tabs = TABS.filter((t) => !t.adminOnly || role === 'admin');
+  const { role, can } = useOutletContext();
+  const tabs = TABS.filter((t) => can(t.permissions));
+  // Employees may look at Profile, Business card and Customize, but only admins can change them.
+  const viewOnly = role !== 'admin';
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   // The tab lives in the URL (?tab=package), so a refresh or shared link keeps it.
   const requestedTab = searchParams.get('tab');
-  const tab = tabs.some((t) => t.id === requestedTab) ? requestedTab : 'general';
-  const [visited, setVisited] = useState({ general: true, [tab]: true }); // keep visited tabs mounted: no refetch or rebuild on switch
+  const tab = tabs.some((t) => t.id === requestedTab) ? requestedTab : tabs[0]?.id;
+  const [visited, setVisited] = useState({ [tab]: true }); // keep visited tabs mounted: no refetch or rebuild on switch
   const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -157,7 +160,11 @@ export default function Settings() {
         ))}
       </ul>
 
+      {viewOnly && ['general', 'card', 'customize'].includes(tab) && <Alert type="warning">View only. Ask the shop administrator to change these settings.</Alert>}
+
+      {tabs.some((t) => t.id === 'general') && (
       <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
+      <fieldset disabled={viewOnly} className="settings-readonly">
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body settings-form">
           {error && <Alert>{error}</Alert>}
@@ -211,19 +218,25 @@ export default function Settings() {
           </button>
         </form>
       </div>
+      </fieldset>
       </div>
+      )}
 
       {visited.card && (
         <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'}>
-          <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} />}</Suspense>
+          <fieldset disabled={viewOnly} className="settings-readonly">
+            <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} />}</Suspense>
+          </fieldset>
         </div>
       )}
 
       {visited.customize && (
         <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <Customize embedded />
-          </Suspense>
+          <fieldset disabled={viewOnly} className="settings-readonly">
+            <Suspense fallback={<LoadingBlock />}>
+              <Customize embedded />
+            </Suspense>
+          </fieldset>
         </div>
       )}
 

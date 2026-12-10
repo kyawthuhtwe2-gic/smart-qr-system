@@ -24,23 +24,21 @@ class PackageFeatures
         'sync' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
 
-    private const ROLE_FEATURES = [
-        'assistance' => ['sales', 'invoices', 'warehouse', 'suppliers', 'expenses'],
-        'staff' => ['sales', 'invoices'],
+    /**
+     * Permissions an admin can give an employee, and the features each one unlocks.
+     * `gold` covers the Gold package features, but settings and QR codes stay view-only for employees.
+     *
+     * @var array<string, list<string>>
+     */
+    public const PERMISSIONS = [
+        'sales' => ['sales'],
+        'sales_history' => ['invoices'],
+        'warehouse' => ['warehouse', 'suppliers'],
+        'expenses' => ['expenses'],
+        'employees' => ['employees'],
+        'reports' => ['reports'],
+        'gold' => ['dashboard', 'categories', 'items', 'qr_codes', 'shop_settings', 'menu_customization', 'business_card'],
     ];
-
-    public static function roleAllows(string $role, string $feature): bool
-    {
-        if ($role === 'admin') {
-            return true;
-        }
-
-        if ($role === 'assistance' && (self::FEATURE_PACKAGES[$feature] ?? null) === Shop::PACKAGE_GOLD) {
-            return true;
-        }
-
-        return in_array($feature, self::ROLE_FEATURES[$role] ?? [], true);
-    }
 
     /**
      * Feature keys included in a package.

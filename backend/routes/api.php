@@ -95,7 +95,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::apiResource('suppliers', SupplierController::class);
         });
 
-        Route::middleware(['admin', 'package.feature:employees'])->group(function () {
+        Route::middleware(['package.feature:employees'])->group(function () {
             Route::apiResource('employees', EmployeeController::class);
         });
 
@@ -113,7 +113,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
         });
 
-        Route::prefix('reports')->middleware(['admin', 'package.feature:reports'])->group(function () {
+        Route::prefix('reports')->middleware(['package.feature:reports'])->group(function () {
             Route::get('dashboard', [ReportsController::class, 'dashboard'])->middleware('throttle:heavy');
             Route::get('sales', [ReportsController::class, 'sales']);
             Route::get('daily', [ReportsController::class, 'daily']);

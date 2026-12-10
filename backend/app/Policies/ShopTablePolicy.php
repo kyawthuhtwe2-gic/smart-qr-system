@@ -9,31 +9,31 @@ class ShopTablePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('qr_codes');
     }
 
     public function view(User $user, ShopTable $table): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('qr_codes');
     }
 
     public function create(User $user): bool
     {
-        return $user->canManageShop();
+        return $user->isAdmin();
     }
 
     public function update(User $user, ShopTable $table): bool
     {
-        return $user->canManageShop();
+        return $user->isAdmin();
     }
 
     public function delete(User $user, ShopTable $table): bool
     {
-        return $user->canManageShop();
+        return $user->isAdmin();
     }
 
     public function regenerateQr(User $user, ShopTable $table): bool
     {
-        return $user->canManageShop();
+        return $user->isAdmin();
     }
 }

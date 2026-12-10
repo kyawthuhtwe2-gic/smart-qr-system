@@ -8,6 +8,7 @@ import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
 import ConfirmModal from '../components/common/ConfirmModal';
 import { rolePrefixFor } from '../utils/rolePaths';
+import { hasAnyPermission } from '../utils/permissions';
 
 const COLLAPSE_STORAGE_KEY = 'admin:sidebar-collapsed';
 
@@ -20,18 +21,18 @@ const readCollapsed = () => {
 };
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/categories', label: 'Categories', icon: Tags },
-  { to: '/items', label: 'Items', icon: Package },
-  { to: '/tables', label: 'QR Codes', icon: QrCode },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permissions: ['gold'] },
+  { to: '/categories', label: 'Categories', icon: Tags, permissions: ['gold'] },
+  { to: '/items', label: 'Items', icon: Package, permissions: ['gold'] },
+  { to: '/tables', label: 'QR Codes', icon: QrCode, permissions: ['gold'] },
+  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['gold', 'employees', 'reports'] },
 ];
 
 const OPERATION_LINKS = [
-  { to: '/sales', label: 'Sales', icon: Store, roles: ['assistance', 'staff'] },
-  { to: '/sales_history', label: 'Sales history', icon: History, roles: ['assistance', 'staff'] },
-  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, roles: ['assistance'] },
-  { to: '/expenses', label: 'Expenses', icon: Wallet, roles: ['assistance'] },
+  { to: '/sales', label: 'Sales', icon: Store, permissions: ['sales'] },
+  { to: '/sales_history', label: 'Sales history', icon: History, permissions: ['sales_history'] },
+  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'] },
+  { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'] },
 ];
 
 export default function AdminLayout() {
@@ -54,13 +55,11 @@ export default function AdminLayout() {
   const isDoubleGold = branding.packageKey === 'double_gold';
   const role = user?.role;
   const prefix = rolePrefixFor(role);
-  const isStaff = role === 'staff';
-  const isAdmin = role === 'admin';
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
-  const operationLinks = withPrefix(OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role)));
+  const operationLinks = withPrefix(OPERATION_LINKS.filter(({ permissions }) => hasAnyPermission(user, permissions)));
   const inlineLinks = operationLinks;
   const quickLinks = operationLinks;
-  const sidebarLinks = isStaff ? [] : withPrefix(NAV);
+  const sidebarLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
   const featureLinks = isDoubleGold
     ? [...sidebarLinks, ...operationLinks]
     : sidebarLinks;
@@ -200,7 +199,7 @@ export default function AdminLayout() {
           </button>
           <div className="brand-text">
             <div className="brand-name">{branding.name}</div>
-            <div className="brand-sub">{role || 'User'}</div>
+            <div className="brand-sub">{role === 'employee' ? 'Employee' : role || 'User'}</div>
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
           <IconButton
@@ -387,7 +386,7 @@ export default function AdminLayout() {
         </header>
 
         <main className={`app-content${isDoubleGold ? ' app-content-double-gold' : ''}`}>
-          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, role: user?.role }} />
+          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, role: user?.role, can: (keys) => hasAnyPermission(user, keys) }} />
         </main>
       </div>
 

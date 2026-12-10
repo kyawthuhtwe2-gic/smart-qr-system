@@ -6,8 +6,9 @@ import Alert from '../../../components/common/Alert';
 import FormDialog from '../../../components/common/FormDialog';
 import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
+import { PERMISSION_OPTIONS } from '../../../utils/permissions';
 
-const EMPTY = { name: '', type: 'staff', phone: '', email: '', password: '', notes: '', is_active: true };
+const EMPTY = { name: '', permissions: ['sales', 'sales_history'], phone: '', email: '', password: '', notes: '', is_active: true };
 
 /** Add (no `id`) or edit employee dialog. */
 export default function EmployeeForm({ id = null, onClose, onSaved }) {
@@ -29,7 +30,7 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
     getEmployee(id)
       .then((w) => {
         if (active) {
-          setForm({ name: w.name, type: w.type || 'staff', phone: w.phone || '', email: w.email || '', password: '', notes: w.notes || '', is_active: w.is_active });
+          setForm({ name: w.name, permissions: w.permissions || [], phone: w.phone || '', email: w.email || '', password: '', notes: w.notes || '', is_active: w.is_active });
           setHasLogin(Boolean(w.email));
         }
       })
@@ -43,6 +44,13 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
     setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
+  };
+
+  const togglePermission = (key) => {
+    setForm((prev) => ({
+      ...prev,
+      permissions: prev.permissions.includes(key) ? prev.permissions.filter((p) => p !== key) : [...prev.permissions, key],
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -71,10 +79,22 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
     <FormDialog title={editing ? 'Edit employee' : 'Add employee'} loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} required />
-      <FormField as="select" label="Type" name="type" value={form.type} onChange={handleChange} errors={errors}>
-        <option value="staff">Staff</option>
-        <option value="assistance">Assistance</option>
-      </FormField>
+      <fieldset className="mb-3">
+        <legend className="form-label fs-6">Permissions</legend>
+        <div className="row g-2">
+          {PERMISSION_OPTIONS.map(({ key, label, help }) => (
+            <div key={key} className="col-sm-6">
+              <div className="form-check">
+                <input id={`permission-${key}`} type="checkbox" className="form-check-input" checked={form.permissions.includes(key)} onChange={() => togglePermission(key)} />
+                <label htmlFor={`permission-${key}`} className="form-check-label">{label}</label>
+                {help && <div className="form-text mt-0">{help}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+        {(errors.permissions || errors['permissions.0']) && <div className="text-danger small mt-1">{(errors.permissions || errors['permissions.0'])[0]}</div>}
+        <div className="form-text">Employees without Reports only see their own sales.</div>
+      </fieldset>
       <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />
       <FormField
         label={editing && hasLogin ? 'New password' : 'Password'}

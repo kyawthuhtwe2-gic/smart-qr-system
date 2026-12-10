@@ -23,11 +23,8 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
-    /** Runs the shop floor: all Gold features plus sales, warehouse and expenses. */
-    public const ROLE_ASSISTANCE = 'assistance';
-
-    /** Point of sale only, and sees only their own sales. */
-    public const ROLE_STAFF = 'staff';
+    /** A shop employee: what they may do is the permission list on their employee record. */
+    public const ROLE_EMPLOYEE = 'employee';
 
     protected function casts(): array
     {
@@ -42,47 +39,58 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
-    public function isAssistance(): bool
-    {
-        return $this->role === self::ROLE_ASSISTANCE;
-    }
-
-    public function isStaff(): bool
-    {
-        return $this->role === self::ROLE_STAFF;
-    }
-
-    /** An assistance or staff account (as opposed to the shop admin). */
     public function isEmployee(): bool
     {
-        return $this->isAssistance() || $this->isStaff();
+        return $this->role === self::ROLE_EMPLOYEE;
     }
 
-    private function hasActiveEmployee(): bool
+    private function activeEmployee(): ?Employee
     {
-        return $this->isEmployee() && (bool) $this->employee?->is_active;
+        $employee = $this->isEmployee() ? $this->employee : null;
+
+        return $employee?->is_active ? $employee : null;
     }
 
     /** Admins, plus employees whose account has not been deactivated. */
     public function canLogin(): bool
     {
-        return $this->isAdmin() || $this->hasActiveEmployee();
+        return $this->isAdmin() || $this->activeEmployee() !== null;
     }
 
-    /** Admins and active assistance users: the Gold features (dashboard, menu, items, QR codes, settings). */
-    public function canManageShop(): bool
+    /**
+     * Permission keys this account holds (see PackageFeatures::PERMISSIONS). Admins hold all of them.
+     *
+     * @return list<string>
+     */
+    public function permissionKeys(): array
     {
-        return $this->isAdmin() || ($this->isAssistance() && $this->hasActiveEmployee());
+        if ($this->isAdmin()) {
+            return array_keys(PackageFeatures::PERMISSIONS);
+        }
+
+        return array_values(array_intersect(array_keys(PackageFeatures::PERMISSIONS), $this->activeEmployee()?->permissions ?? []));
     }
 
-    /** Whether this account's role includes the feature (the package is checked separately). */
+    /** Whether one of this account's permissions covers the feature (the package is checked separately). */
     public function canUse(string $feature): bool
     {
         if ($this->isAdmin()) {
             return true;
         }
 
-        return $this->hasActiveEmployee() && PackageFeatures::roleAllows((string) $this->role, $feature);
+        foreach ($this->permissionKeys() as $permission) {
+            if (in_array($feature, PackageFeatures::PERMISSIONS[$permission], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Employees without the reports permission only see the sales they made themselves. */
+    public function seesOwnSalesOnly(): bool
+    {
+        return $this->isEmployee() && ! in_array('reports', $this->permissionKeys(), true);
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Employee;
 
 use App\Models\Employee;
-use App\Models\User;
+use App\Support\PackageFeatures;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +27,8 @@ class StoreEmployeeRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('employees', 'name')->whereNull('deleted_at')->ignore($employee)],
-            'type' => ['required', Rule::in([User::ROLE_ASSISTANCE, User::ROLE_STAFF])],
+            'permissions' => ['required', 'array', 'min:1'],
+            'permissions.*' => ['string', 'distinct', Rule::in(array_keys(PackageFeatures::PERMISSIONS))],
             'phone' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['sometimes', 'boolean'],

@@ -14,21 +14,21 @@ class CategoryPolicy
 
     public function view(User $user, Category $category): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('categories');
     }
 
     public function create(User $user): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('categories');
     }
 
     public function update(User $user, Category $category): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('categories');
     }
 
     public function delete(User $user, Category $category): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('categories');
     }
 }

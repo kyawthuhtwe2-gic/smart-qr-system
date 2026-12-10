@@ -31,23 +31,23 @@ class EmployeeLoginTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $this->postJson('/api/v1/employees', ['name' => 'Aye', 'type' => 'staff', 'email' => 'aye@example.com', 'password' => 'secret-pass-1'])
+        $this->postJson('/api/v1/employees', ['name' => 'Aye', 'permissions' => ['sales', 'sales_history'], 'email' => 'aye@example.com', 'password' => 'secret-pass-1'])
             ->assertCreated()
             ->assertJsonPath('data.email', 'aye@example.com');
 
-        $this->assertDatabaseHas('users', ['email' => 'aye@example.com', 'role' => User::ROLE_STAFF]);
+        $this->assertDatabaseHas('users', ['email' => 'aye@example.com', 'role' => User::ROLE_EMPLOYEE]);
 
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/v1/auth/login', ['email' => 'aye@example.com', 'password' => 'secret-pass-1'])
             ->assertOk()
-            ->assertJsonPath('data.user.role', 'staff');
+            ->assertJsonPath('data.user.role', 'employee');
     }
 
     public function test_employee_requires_email_and_password_on_create(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $this->postJson('/api/v1/employees', ['name' => 'No Login', 'type' => 'staff'])
+        $this->postJson('/api/v1/employees', ['name' => 'No Login', 'permissions' => ['sales', 'sales_history']])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['email', 'password']);
     }

@@ -14,21 +14,21 @@ class ItemPolicy
 
     public function view(User $user, Item $item): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('items');
     }
 
     public function create(User $user): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('items');
     }
 
     public function update(User $user, Item $item): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('items');
     }
 
     public function delete(User $user, Item $item): bool
     {
-        return $user->canManageShop();
+        return $user->canUse('items');
     }
 }

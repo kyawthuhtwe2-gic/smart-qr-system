@@ -14,6 +14,6 @@ class ShopPolicy
 
     public function update(User $user, ?Shop $shop = null): bool
     {
-        return $user->canManageShop();
+        return $user->isAdmin();
     }
 }

@@ -28,7 +28,7 @@ class AuthService
             return null;
         }
 
-        // Assistance and staff accounts are a Double Gold feature.
+        // Employee accounts are a Double Gold feature.
         if (! $user->isAdmin() && CurrentShop::packageKey() !== Shop::PACKAGE_DOUBLE_GOLD) {
             return null;
         }

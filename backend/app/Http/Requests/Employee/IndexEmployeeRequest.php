@@ -18,7 +18,6 @@ class IndexEmployeeRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:100'],
-            'type' => ['nullable', 'in:assistance,staff'],
             'is_active' => ['nullable', 'boolean'],
             'sort_by' => ['nullable', 'in:name,created_at'],
             'sort_dir' => ['nullable', 'in:asc,desc'],

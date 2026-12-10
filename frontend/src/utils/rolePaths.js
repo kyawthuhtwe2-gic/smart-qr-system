@@ -1,7 +1,6 @@
 export const ROLE_PREFIXES = Object.freeze({
   admin: '/admin',
-  assistance: '/assistance',
-  staff: '/staff',
+  employee: '/employee',
 });
 
 export function rolePrefixFor(role) {
@@ -9,11 +8,8 @@ export function rolePrefixFor(role) {
 }
 
 export function rolePrefixFromPath(pathname) {
-  if (pathname === ROLE_PREFIXES.staff || pathname.startsWith(`${ROLE_PREFIXES.staff}/`)) {
-    return ROLE_PREFIXES.staff;
-  }
-  if (pathname === ROLE_PREFIXES.assistance || pathname.startsWith(`${ROLE_PREFIXES.assistance}/`)) {
-    return ROLE_PREFIXES.assistance;
+  if (pathname === ROLE_PREFIXES.employee || pathname.startsWith(`${ROLE_PREFIXES.employee}/`)) {
+    return ROLE_PREFIXES.employee;
   }
   return ROLE_PREFIXES.admin;
 }

@@ -3,13 +3,13 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Employee;
 use App\Models\Item;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Shop;
 use App\Models\StockMovement;
 use App\Models\User;
-use App\Models\Employee;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -207,7 +207,7 @@ class SalesService
     {
         $query = $shop->sales()->with(['saleItems', 'payments', 'invoice']);
 
-        if ($viewer?->isStaff()) {
+        if ($viewer?->seesOwnSalesOnly()) {
             $query->where('employee_id', $viewer->employee?->id);
         }
 
@@ -241,7 +241,7 @@ class SalesService
     public function find(Shop $shop, int $saleId, ?User $viewer = null): Sale
     {
         return $shop->sales()
-            ->when($viewer?->isStaff(), fn ($query) => $query->where('employee_id', $viewer->employee?->id))
+            ->when($viewer?->seesOwnSalesOnly(), fn ($query) => $query->where('employee_id', $viewer->employee?->id))
             ->with(['saleItems', 'payments', 'invoice'])
             ->withSum(['payments as cash_applied' => fn ($query) => $query->where('payment_method', 'cash')], 'amount_applied')
             ->withSum(['payments as cash_tendered' => fn ($query) => $query->where('payment_method', 'cash')], 'tendered_amount')

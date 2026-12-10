@@ -23,8 +23,25 @@ import Warehouse from './pages/admin/doubleGold/Warehouse';
 import { LoadingBlock } from './components/common/Spinner';
 import { appendRolePath, ROLE_PREFIXES, rolePrefixFor } from './utils/rolePaths';
 
-const ASSISTANCE = ['assistance'];
-const SALES_ROLES = ['assistance', 'staff'];
+const GOLD = ['gold'];
+const SETTINGS = ['gold', 'employees', 'reports'];
+const SALES = ['sales'];
+const SALES_HISTORY = ['sales_history'];
+const WAREHOUSE = ['warehouse'];
+const EXPENSES = ['expenses'];
+const EMPLOYEES = ['employees'];
+const REPORTS = ['reports'];
+
+// Where each role lands after login: the first page it may open.
+const LANDING = [
+  ['sales', '/sales'],
+  ['sales_history', '/sales_history'],
+  ['warehouse', '/warehouse'],
+  ['expenses', '/expenses'],
+  ['gold', '/dashboard'],
+  ['employees', '/settings?tab=employees'],
+  ['reports', '/settings?tab=reports'],
+];
 
 function RolePrefixRoute({ prefix }) {
   const context = useOutletContext();
@@ -52,13 +69,22 @@ function SettingsTabRedirect({ prefix, tab }) {
 }
 
 function AdminLanding({ prefix }) {
-  const { packageKey, packageLoaded, role } = useOutletContext();
+  const { packageKey, packageLoaded, role, can } = useOutletContext();
 
   if (!packageLoaded) {
     return <LoadingBlock page />;
   }
 
-  return <Navigate to={appendRolePath(prefix, packageKey === 'double_gold' && ['admin', ...SALES_ROLES].includes(role) ? '/sales' : '/dashboard')} replace />;
+  if (role === 'admin') {
+    return <Navigate to={appendRolePath(prefix, packageKey === 'double_gold' ? '/sales' : '/dashboard')} replace />;
+  }
+
+  const target = LANDING.find(([permission]) => can([permission]));
+  if (!target) {
+    return <div className="alert alert-warning m-3" role="alert">No permissions are assigned to your account yet. Contact your shop administrator.</div>;
+  }
+
+  return <Navigate to={appendRolePath(prefix, target[1])} replace />;
 }
 
 export default function App() {
@@ -78,24 +104,24 @@ export default function App() {
           {Object.values(ROLE_PREFIXES).map((prefix) => (
             <Route key={prefix} path={prefix} element={<RolePrefixRoute prefix={prefix} />}>
               <Route index element={<AdminLanding prefix={prefix} />} />
-              <Route path="dashboard" element={<AdminOnlyRoute roles={ASSISTANCE}><Dashboard /></AdminOnlyRoute>} />
-              <Route path="categories" element={<AdminOnlyRoute roles={ASSISTANCE}><CategoryList /></AdminOnlyRoute>} />
-              <Route path="items" element={<AdminOnlyRoute roles={ASSISTANCE}><ItemList /></AdminOnlyRoute>} />
-              <Route path="tables" element={<AdminOnlyRoute roles={ASSISTANCE}><TableList /></AdminOnlyRoute>} />
+              <Route path="dashboard" element={<AdminOnlyRoute permissions={GOLD}><Dashboard /></AdminOnlyRoute>} />
+              <Route path="categories" element={<AdminOnlyRoute permissions={GOLD}><CategoryList /></AdminOnlyRoute>} />
+              <Route path="items" element={<AdminOnlyRoute permissions={GOLD}><ItemList /></AdminOnlyRoute>} />
+              <Route path="tables" element={<AdminOnlyRoute permissions={GOLD}><TableList /></AdminOnlyRoute>} />
               <Route path="customize" element={<Navigate to={appendRolePath(prefix, '/settings')} replace />} />
-              <Route path="settings" element={<AdminOnlyRoute roles={ASSISTANCE}><Settings /></AdminOnlyRoute>} />
-              <Route path="sales" element={<AdminOnlyRoute roles={SALES_ROLES}><DoubleGoldRoute><Sales /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="sales_history" element={<AdminOnlyRoute roles={SALES_ROLES}><DoubleGoldRoute><SalesHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="sales_history/:saleId" element={<AdminOnlyRoute roles={SALES_ROLES}><DoubleGoldRoute><SaleDetails /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="settings" element={<AdminOnlyRoute permissions={SETTINGS}><Settings /></AdminOnlyRoute>} />
+              <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><DoubleGoldRoute><Sales /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="sales_history" element={<AdminOnlyRoute permissions={SALES_HISTORY}><DoubleGoldRoute><SalesHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="sales_history/:saleId" element={<AdminOnlyRoute permissions={SALES_HISTORY}><DoubleGoldRoute><SaleDetails /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="invoices" element={<Navigate to={appendRolePath(prefix, '/sales_history')} replace />} />
               <Route path="invoices/:invoiceId" element={<Navigate to={appendRolePath(prefix, '/sales_history')} replace />} />
-              <Route path="employees" element={<AdminOnlyRoute><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="employees" /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="suppliers" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="expenses" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="warehouse" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="warehouse/purchases" element={<AdminOnlyRoute roles={ASSISTANCE}><DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="reports" element={<AdminOnlyRoute><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="reports" /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="reports/*" element={<AdminOnlyRoute><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="reports" /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="employees" element={<AdminOnlyRoute permissions={EMPLOYEES}><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="employees" /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="suppliers" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="expenses" element={<AdminOnlyRoute permissions={EXPENSES}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="warehouse" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="warehouse/purchases" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="reports" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="reports" /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="reports/*" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="reports" /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="*" element={<Navigate to={prefix} replace />} />
             </Route>
           ))}

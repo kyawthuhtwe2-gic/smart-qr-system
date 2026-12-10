@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { ArrowUpDown, Check, CircleCheck, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../api/tables';
@@ -53,6 +53,8 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 
 
 export default function TableList() {
   const toast = useToast();
+  // Only admins change QR codes; employees with the Gold permission can view, preview, print and download.
+  const canEdit = useOutletContext()?.role === 'admin';
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
   const [dialog, setDialog] = useState(searchParams.get('new') ? 'new' : null);
@@ -182,10 +184,12 @@ export default function TableList() {
         title="QR Codes"
         subtitle="Each table, counter or shelf has its own QR code. Inactive QR codes reject scans."
         actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
-            <Plus size={17} aria-hidden="true" />
-            Add QR code
-          </button>
+          canEdit && (
+            <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+              <Plus size={17} aria-hidden="true" />
+              Add QR code
+            </button>
+          )
         }
       />
 
@@ -208,7 +212,7 @@ export default function TableList() {
             icon={QrCode}
             title={filtered ? 'No matching tables' : 'No tables yet'}
             action={
-              !filtered && (
+              !filtered && canEdit && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add QR code
@@ -237,7 +241,7 @@ export default function TableList() {
                       {table.table_number}
                     </td>
                     <td data-label="Status">
-                      <StatusBadge on={table.is_active} onClick={() => toggleActive(table)} title="Click to toggle. Inactive tables reject QR scans." />
+                      <StatusBadge on={table.is_active} onClick={canEdit ? () => toggleActive(table) : undefined} title="Click to toggle. Inactive tables reject QR scans." />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
@@ -269,6 +273,8 @@ export default function TableList() {
                           disabled={downloadingId === table.id}
                           onClick={() => download(table)}
                         />
+                        {canEdit && (
+                          <>
                         <IconButton icon={Pencil} label={`Edit ${table.table_number}`} onClick={() => setDialog(table.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
@@ -279,6 +285,8 @@ export default function TableList() {
                             setToDelete(table);
                           }}
                         />
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

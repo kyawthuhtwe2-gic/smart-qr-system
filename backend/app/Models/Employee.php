@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 // `user_id` is not fillable: the login account is linked by EmployeeService only.
-#[Fillable(['name', 'type', 'phone', 'notes', 'is_active'])]
+#[Fillable(['name', 'permissions', 'phone', 'notes', 'is_active'])]
 class Employee extends Model
 {
     /** @use HasFactory<EmployeeFactory> */
@@ -22,7 +22,7 @@ class Employee extends Model
      */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'permissions' => 'array'];
     }
 
     /**
