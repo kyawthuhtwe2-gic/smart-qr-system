@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Coins, IdCard, Package, Users, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
+import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
@@ -15,13 +15,11 @@ import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
 const PackageTab = lazy(() => import('./PackageTab'));
-const Employees = lazy(() => import('../doubleGold/Employees'));
 
 const TABS = [
   { id: 'general', label: 'Profile', icon: Store },
   { id: 'card', label: 'Business card', icon: IdCard },
   { id: 'customize', label: 'Customize', icon: Paintbrush },
-  { id: 'employees', label: 'Employees', icon: Users, doubleGold: true, adminOnly: true },
   { id: 'package', label: 'Package', icon: Package, adminOnly: true },
 ];
 
@@ -42,9 +40,8 @@ function Section({ icon: Icon, title, children }) {
 
 export default function Settings() {
   const toast = useToast();
-  const { packageKey, role } = useOutletContext();
-  // Employees is a Double Gold tab, right of Customize.
-  const tabs = TABS.filter((t) => (!t.doubleGold || packageKey === 'double_gold') && (!t.adminOnly || role === 'admin'));
+  const { role } = useOutletContext();
+  const tabs = TABS.filter((t) => !t.adminOnly || role === 'admin');
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -213,14 +210,6 @@ export default function Settings() {
         <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
           <Suspense fallback={<LoadingBlock />}>
             <Customize embedded />
-          </Suspense>
-        </div>
-      )}
-
-      {visited.employees && tabs.some((t) => t.id === 'employees') && (
-        <div id="panel-employees" role="tabpanel" aria-labelledby="tab-employees" hidden={tab !== 'employees'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <Employees />
           </Suspense>
         </div>
       )}
