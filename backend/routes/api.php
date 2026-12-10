@@ -21,7 +21,7 @@ use App\Http\Controllers\Api\V1\ShopTableController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TableQrController;
-use App\Http\Controllers\Api\V1\WaiterController;
+use App\Http\Controllers\Api\V1\EmployeeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:global')->group(function () {
@@ -95,8 +95,8 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::apiResource('suppliers', SupplierController::class);
         });
 
-        Route::middleware(['admin', 'package.feature:waiters'])->group(function () {
-            Route::apiResource('waiters', WaiterController::class);
+        Route::middleware(['admin', 'package.feature:employees'])->group(function () {
+            Route::apiResource('employees', EmployeeController::class);
         });
 
         Route::prefix('warehouse')->middleware(['admin', 'package.feature:warehouse'])->group(function () {

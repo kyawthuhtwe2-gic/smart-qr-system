@@ -2,12 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Waiter;
+use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Waiter */
-class WaiterResource extends JsonResource
+/** @mixin Employee */
+class EmployeeResource extends JsonResource
 {
     /**
      * @return array<string, mixed>

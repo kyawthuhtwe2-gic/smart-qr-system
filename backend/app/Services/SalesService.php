@@ -9,7 +9,7 @@ use App\Models\SaleItem;
 use App\Models\Shop;
 use App\Models\StockMovement;
 use App\Models\User;
-use App\Models\Waiter;
+use App\Models\Employee;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -27,8 +27,8 @@ class SalesService
      */
     public function create(Shop $shop, array $data, ?User $seller = null): array
     {
-        if ($seller?->isWaiter()) {
-            $data['waiter_id'] = $seller->waiter?->id;
+        if ($seller?->isEmployee()) {
+            $data['employee_id'] = $seller->employee?->id;
         }
 
         $existing = Sale::query()->where('idempotency_key', $data['idempotency_key'])->first();
@@ -44,7 +44,7 @@ class SalesService
                     return $this->existingSaleResult($existing, $shop, $data);
                 }
 
-                $waiter = filled($data['waiter_id'] ?? null) ? Waiter::query()->find($data['waiter_id']) : null;
+                $employee = filled($data['employee_id'] ?? null) ? Employee::query()->find($data['employee_id']) : null;
 
                 $ids = array_column($data['items'], 'item_id');
                 $items = Item::query()
@@ -91,8 +91,8 @@ class SalesService
                     'customer_name_snapshot' => $data['customer_name'] ?? null,
                     'customer_phone_snapshot' => $data['customer_phone'] ?? null,
                     'customer_email_snapshot' => $data['customer_email'] ?? null,
-                    'waiter_id' => $waiter?->id,
-                    'waiter_name_snapshot' => $waiter?->name,
+                    'employee_id' => $employee?->id,
+                    'employee_name_snapshot' => $employee?->name,
                     'completed_at' => now(),
                 ]);
 
@@ -207,8 +207,8 @@ class SalesService
     {
         $query = $shop->sales()->with(['saleItems', 'payments', 'invoice']);
 
-        if ($viewer?->isWaiter()) {
-            $query->where('waiter_id', $viewer->waiter?->id);
+        if ($viewer?->isEmployee()) {
+            $query->where('employee_id', $viewer->employee?->id);
         }
 
         if (filled($filters['search'] ?? null)) {
@@ -218,12 +218,12 @@ class SalesService
                     $query->where('id', (int) $search);
                 }
                 $query->orWhereLike('customer_name_snapshot', '%'.addcslashes($search, '%_\\').'%')
-                    ->orWhereLike('waiter_name_snapshot', '%'.addcslashes($search, '%_\\').'%')
+                    ->orWhereLike('employee_name_snapshot', '%'.addcslashes($search, '%_\\').'%')
                     ->orWhereHas('invoice', fn ($invoice) => $invoice->whereLike('invoice_number', '%'.addcslashes($search, '%_\\').'%'));
             });
         }
 
-        foreach (['status', 'payment_status', 'waiter_id'] as $filter) {
+        foreach (['status', 'payment_status', 'employee_id'] as $filter) {
             if (filled($filters[$filter] ?? null)) {
                 $query->where($filter, $filters[$filter]);
             }
@@ -241,7 +241,7 @@ class SalesService
     public function find(Shop $shop, int $saleId, ?User $viewer = null): Sale
     {
         return $shop->sales()
-            ->when($viewer?->isWaiter(), fn ($query) => $query->where('waiter_id', $viewer->waiter?->id))
+            ->when($viewer?->isEmployee(), fn ($query) => $query->where('employee_id', $viewer->employee?->id))
             ->with(['saleItems', 'payments', 'invoice'])
             ->withSum(['payments as cash_applied' => fn ($query) => $query->where('payment_method', 'cash')], 'amount_applied')
             ->withSum(['payments as cash_tendered' => fn ($query) => $query->where('payment_method', 'cash')], 'tendered_amount')
@@ -350,7 +350,7 @@ class SalesService
             && $sale->customer_name_snapshot === ($data['customer_name'] ?? null)
             && $sale->customer_phone_snapshot === ($data['customer_phone'] ?? null)
             && $sale->customer_email_snapshot === ($data['customer_email'] ?? null)
-            && $sale->waiter_id === (filled($data['waiter_id'] ?? null) ? (int) $data['waiter_id'] : null);
+            && $sale->employee_id === (filled($data['employee_id'] ?? null) ? (int) $data['employee_id'] : null);
     }
 
     /**
@@ -374,7 +374,7 @@ class SalesService
             'customer_name' => $data['customer_name'] ?? null,
             'customer_phone' => $data['customer_phone'] ?? null,
             'customer_email' => $data['customer_email'] ?? null,
-            'waiter_id' => filled($data['waiter_id'] ?? null) ? (int) $data['waiter_id'] : null,
+            'employee_id' => filled($data['employee_id'] ?? null) ? (int) $data['employee_id'] : null,
         ], JSON_THROW_ON_ERROR));
     }
 

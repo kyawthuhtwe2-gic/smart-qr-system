@@ -3,13 +3,13 @@
 namespace Database\Factories;
 
 use App\Models\User;
-use App\Models\Waiter;
+use App\Models\Employee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Waiter>
+ * @extends Factory<Employee>
  */
-class WaiterFactory extends Factory
+class EmployeeFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -24,11 +24,11 @@ class WaiterFactory extends Factory
         ];
     }
 
-    /** A waiter that can sign in. */
+    /** A employee that can sign in. */
     public function withLogin(): static
     {
         return $this->state(fn (): array => [
-            'user_id' => User::factory()->state(['role' => User::ROLE_WAITER]),
+            'user_id' => User::factory()->state(['role' => User::ROLE_EMPLOYEE]),
         ]);
     }
 }

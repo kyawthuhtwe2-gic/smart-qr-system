@@ -95,7 +95,7 @@ class InvoiceService
     {
         $query = Invoice::query()
             ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id)
-                ->when($viewer?->isWaiter(), fn ($sales) => $sales->where('waiter_id', $viewer->waiter?->id)));
+                ->when($viewer?->isEmployee(), fn ($sales) => $sales->where('employee_id', $viewer->employee?->id)));
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
@@ -122,7 +122,7 @@ class InvoiceService
     {
         return Invoice::query()
             ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id)
-                ->when($viewer?->isWaiter(), fn ($sales) => $sales->where('waiter_id', $viewer->waiter?->id)))
+                ->when($viewer?->isEmployee(), fn ($sales) => $sales->where('employee_id', $viewer->employee?->id)))
             ->with(['sale.saleItems', 'sale.payments'])
             ->findOrFail($invoiceId);
     }

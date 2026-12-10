@@ -33,8 +33,8 @@ class SaleResource extends JsonResource
             'customer_name' => $this->customer_name_snapshot,
             'customer_phone' => $this->customer_phone_snapshot,
             'customer_email' => $this->customer_email_snapshot,
-            'waiter_id' => $this->waiter_id,
-            'waiter_name' => $this->waiter_name_snapshot,
+            'employee_id' => $this->employee_id,
+            'employee_name' => $this->employee_name_snapshot,
             'completed_at' => $this->completed_at,
             'invoice' => $this->whenLoaded('invoice', fn () => $this->invoice
                 ? ['id' => $this->invoice->id, 'invoice_number' => $this->invoice->invoice_number]

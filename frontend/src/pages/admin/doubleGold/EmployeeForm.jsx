@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createWaiter, getWaiter, updateWaiter } from '../../../api/waiters';
+import { createEmployee, getEmployee, updateEmployee } from '../../../api/employees';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
@@ -9,8 +9,8 @@ import FormField from '../../../components/forms/FormField';
 
 const EMPTY = { name: '', phone: '', email: '', password: '', notes: '', is_active: true };
 
-/** Add (no `id`) or edit waiter dialog. */
-export default function WaiterForm({ id = null, onClose, onSaved }) {
+/** Add (no `id`) or edit employee dialog. */
+export default function EmployeeForm({ id = null, onClose, onSaved }) {
   const editing = Boolean(id);
   const toast = useToast();
   const [form, setForm] = useState(EMPTY);
@@ -18,7 +18,7 @@ export default function WaiterForm({ id = null, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
-  // The login email of an existing waiter; a password is only required when one is first set.
+  // The login email of an existing employee; a password is only required when one is first set.
   const [hasLogin, setHasLogin] = useState(false);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function WaiterForm({ id = null, onClose, onSaved }) {
       return undefined;
     }
     let active = true;
-    getWaiter(id)
+    getEmployee(id)
       .then((w) => {
         if (active) {
           setForm({ name: w.name, phone: w.phone || '', email: w.email || '', password: '', notes: w.notes || '', is_active: w.is_active });
@@ -55,8 +55,8 @@ export default function WaiterForm({ id = null, onClose, onSaved }) {
       if (!payload.password) {
         delete payload.password;
       }
-      await (editing ? updateWaiter(id, payload) : createWaiter(payload));
-      toast.success(editing ? 'Waiter updated.' : 'Waiter added.');
+      await (editing ? updateEmployee(id, payload) : createEmployee(payload));
+      toast.success(editing ? 'Employee updated.' : 'Employee added.');
       onSaved();
     } catch (err) {
       const parsed = parseApiError(err);
@@ -68,7 +68,7 @@ export default function WaiterForm({ id = null, onClose, onSaved }) {
   };
 
   return (
-    <FormDialog title={editing ? 'Edit waiter' : 'Add waiter'} loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title={editing ? 'Edit employee' : 'Add employee'} loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} required />
       <FormField label="Login email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />

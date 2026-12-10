@@ -68,7 +68,7 @@ const COLUMNS = {
   sales: [
     ['id', 'Sale #'],
     ['payment_status', 'Payment status'],
-    ['waiter_name', 'Waiter'],
+    ['employee_name', 'Employee'],
     ['completed_at', 'Completed'],
     ['subtotal', 'Subtotal'],
     ['discount_amount', 'Discount'],

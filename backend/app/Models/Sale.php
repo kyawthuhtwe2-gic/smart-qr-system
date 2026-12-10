@@ -26,8 +26,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'customer_name_snapshot',
     'customer_phone_snapshot',
     'customer_email_snapshot',
-    'waiter_id',
-    'waiter_name_snapshot',
+    'employee_id',
+    'employee_name_snapshot',
     'completed_at',
 ])]
 class Sale extends Model
@@ -68,11 +68,11 @@ class Sale extends Model
     }
 
     /**
-     * @return BelongsTo<Waiter, $this>
+     * @return BelongsTo<Employee, $this>
      */
-    public function waiter(): BelongsTo
+    public function employee(): BelongsTo
     {
-        return $this->belongsTo(Waiter::class)->withTrashed();
+        return $this->belongsTo(Employee::class)->withTrashed();
     }
 
     /**

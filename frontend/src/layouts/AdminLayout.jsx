@@ -27,9 +27,9 @@ const NAV = [
 ];
 
 // Double gold only: sits right below QR Codes in the sidebar.
-const WAITER_NAV = { to: '/admin/waiters', label: 'Waiters', icon: Users };
+const EMPLOYEE_NAV = { to: '/admin/employees', label: 'Employees', icon: Users };
 
-const WAITER_PATHS = ['/admin/sales', '/admin/sales_history'];
+const EMPLOYEE_PATHS = ['/admin/sales', '/admin/sales_history'];
 
 const DOUBLE_GOLD_NAV = [
   { to: '/admin/sales', label: 'Sales', icon: Store },
@@ -57,15 +57,15 @@ export default function AdminLayout() {
   const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
-  const isWaiter = user?.role === 'waiter';
-  // A waiter account only gets the point of sale and its history.
-  const quickLinks = isWaiter ? DOUBLE_GOLD_NAV.filter(({ to }) => WAITER_PATHS.includes(to)) : DOUBLE_GOLD_NAV;
-  const sidebarLinks = isWaiter
+  const isEmployee = user?.role === 'employee';
+  // A employee account only gets the point of sale and its history.
+  const quickLinks = isEmployee ? DOUBLE_GOLD_NAV.filter(({ to }) => EMPLOYEE_PATHS.includes(to)) : DOUBLE_GOLD_NAV;
+  const sidebarLinks = isEmployee
     ? []
     : isDoubleGold
-    ? NAV.flatMap((link) => (link.to === '/admin/tables' ? [link, WAITER_NAV] : [link]))
+    ? NAV.flatMap((link) => (link.to === '/admin/tables' ? [link, EMPLOYEE_NAV] : [link]))
     : NAV;
-  const featureLinks = isWaiter ? quickLinks : isDoubleGold ? [...sidebarLinks, ...DOUBLE_GOLD_NAV] : NAV;
+  const featureLinks = isEmployee ? quickLinks : isDoubleGold ? [...sidebarLinks, ...DOUBLE_GOLD_NAV] : NAV;
   const currentFeature =
     quickLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };

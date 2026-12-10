@@ -71,7 +71,7 @@ export default function SalesHistory() {
       <div className="dg-sales-history-filters">
         <FilterBar
           filters={[
-            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search sale no., customer, waiter or invoice no.' },
+            { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search sale no., customer, employee or invoice no.' },
             { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
           ]}
           values={{ search, sort }}
@@ -96,7 +96,7 @@ export default function SalesHistory() {
                   <th>Sale</th>
                   <th>Date</th>
                   <th>Customer</th>
-                  <th>Waiter</th>
+                  <th>Employee</th>
                   <th>Payment</th>
                   <th>Invoice</th>
                   <th className="text-end">Total</th>
@@ -109,7 +109,7 @@ export default function SalesHistory() {
                     <td data-label="Sale"><Link className="fw-semibold" to={`/admin/sales_history/${sale.id}`}>#{sale.id}</Link></td>
                     <td data-label="Date">{formatDateTime(sale.completed_at || sale.created_at)}</td>
                     <td data-label="Customer">{sale.customer_name || 'Walk-in'}</td>
-                    <td data-label="Waiter">{sale.waiter_name || '—'}</td>
+                    <td data-label="Employee">{sale.employee_name || '—'}</td>
                     <td data-label="Payment"><span className={`badge ${statusClass(sale.payment_status)}`}>{paymentStatusLabel(sale.payment_status)}</span></td>
                     <td data-label="Invoice">
                       {sale.invoice ? <button type="button" className="btn btn-link p-0" onClick={() => setInvoiceId(sale.invoice.id)}>{sale.invoice.invoice_number}</button> : <span className="text-secondary">—</span>}

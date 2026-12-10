@@ -3,19 +3,19 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Models\Waiter;
+use App\Models\Employee;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-class WaiterService
+class EmployeeService
 {
     /**
      * @param  array<string, mixed>  $filters
      */
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $query = Waiter::query()->with('user')->withCount('sales');
+        $query = Employee::query()->with('user')->withCount('sales');
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
@@ -32,40 +32,40 @@ class WaiterService
     }
 
     /**
-     * Creates the waiter and the login account they sign in with.
+     * Creates the employee and the login account they sign in with.
      *
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data): Waiter
+    public function create(array $data): Employee
     {
-        return DB::transaction(function () use ($data): Waiter {
+        return DB::transaction(function () use ($data): Employee {
             $attributes = Arr::only($data, ['name', 'phone', 'notes', 'is_active']);
             $attributes['is_active'] ??= true;
-            $waiter = Waiter::query()->create($attributes);
+            $employee = Employee::query()->create($attributes);
 
             if (filled($data['email'] ?? null)) {
-                $this->attachLogin($waiter, $data);
+                $this->attachLogin($employee, $data);
             }
 
-            return $waiter->load('user')->loadCount('sales');
+            return $employee->load('user')->loadCount('sales');
         });
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    public function update(Waiter $waiter, array $data): Waiter
+    public function update(Employee $employee, array $data): Employee
     {
-        return DB::transaction(function () use ($waiter, $data): Waiter {
-            $waiter->update(Arr::only($data, ['name', 'phone', 'notes', 'is_active']));
-            $user = $waiter->user;
+        return DB::transaction(function () use ($employee, $data): Employee {
+            $employee->update(Arr::only($data, ['name', 'phone', 'notes', 'is_active']));
+            $user = $employee->user;
 
             if ($user === null) {
                 if (filled($data['email'] ?? null)) {
-                    $this->attachLogin($waiter, $data);
+                    $this->attachLogin($employee, $data);
                 }
             } else {
-                $user->name = $waiter->name;
+                $user->name = $employee->name;
                 if (filled($data['email'] ?? null)) {
                     $user->email = $data['email'];
                 }
@@ -74,28 +74,28 @@ class WaiterService
                 }
                 $user->save();
 
-                // A deactivated waiter, or one whose password changed, is signed out everywhere.
-                if (! $waiter->is_active || filled($data['password'] ?? null)) {
+                // A deactivated employee, or one whose password changed, is signed out everywhere.
+                if (! $employee->is_active || filled($data['password'] ?? null)) {
                     $user->tokens()->delete();
                 }
             }
 
-            return $waiter->refresh()->load('user')->loadCount('sales');
+            return $employee->refresh()->load('user')->loadCount('sales');
         });
     }
 
-    public function hasSales(Waiter $waiter): bool
+    public function hasSales(Employee $employee): bool
     {
-        return $waiter->sales()->exists();
+        return $employee->sales()->exists();
     }
 
-    public function delete(Waiter $waiter): void
+    public function delete(Employee $employee): void
     {
-        DB::transaction(function () use ($waiter): void {
-            $user = $waiter->user;
-            $waiter->user_id = null;
-            $waiter->save();
-            $waiter->delete();
+        DB::transaction(function () use ($employee): void {
+            $user = $employee->user;
+            $employee->user_id = null;
+            $employee->save();
+            $employee->delete();
 
             $user?->tokens()->delete();
             $user?->delete();
@@ -105,18 +105,18 @@ class WaiterService
     /**
      * @param  array<string, mixed>  $data
      */
-    private function attachLogin(Waiter $waiter, array $data): void
+    private function attachLogin(Employee $employee, array $data): void
     {
         $user = new User;
         // `role` is not mass assignable on purpose, so it is set explicitly here.
         $user->forceFill([
-            'name' => $waiter->name,
+            'name' => $employee->name,
             'email' => $data['email'],
             'password' => $data['password'],
-            'role' => User::ROLE_WAITER,
+            'role' => User::ROLE_EMPLOYEE,
         ])->save();
 
-        $waiter->user_id = $user->id;
-        $waiter->save();
+        $employee->user_id = $user->id;
+        $employee->save();
     }
 }

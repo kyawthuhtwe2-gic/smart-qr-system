@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Admins and active waiters. Use on the routes a waiter is allowed to reach (sales, invoices). */
+/** Admins and active employees. Use on the routes a employee is allowed to reach (sales, invoices). */
 class EnsureStaff
 {
     public function handle(Request $request, Closure $next): Response

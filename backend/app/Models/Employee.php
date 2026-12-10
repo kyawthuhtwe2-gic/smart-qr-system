@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\WaiterFactory;
+use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,11 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-// `user_id` is not fillable: the login account is linked by WaiterService only.
+// `user_id` is not fillable: the login account is linked by EmployeeService only.
 #[Fillable(['name', 'phone', 'notes', 'is_active'])]
-class Waiter extends Model
+class Employee extends Model
 {
-    /** @use HasFactory<WaiterFactory> */
+    /** @use HasFactory<EmployeeFactory> */
     use HasFactory, SoftDeletes;
 
     /**

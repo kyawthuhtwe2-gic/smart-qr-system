@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Waiter;
+namespace App\Http\Requests\Employee;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class IndexWaiterRequest extends FormRequest
+class IndexEmployeeRequest extends FormRequest
 {
     public function authorize(): bool
     {

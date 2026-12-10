@@ -22,7 +22,7 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
-    public const ROLE_WAITER = 'waiter';
+    public const ROLE_EMPLOYEE = 'employee';
 
     protected function casts(): array
     {
@@ -37,23 +37,23 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
-    public function isWaiter(): bool
+    public function isEmployee(): bool
     {
-        return $this->role === self::ROLE_WAITER;
+        return $this->role === self::ROLE_EMPLOYEE;
     }
 
-    /** Admins, plus waiters whose account has not been deactivated. */
+    /** Admins, plus employees whose account has not been deactivated. */
     public function isStaff(): bool
     {
-        return $this->isAdmin() || ($this->isWaiter() && (bool) $this->waiter?->is_active);
+        return $this->isAdmin() || ($this->isEmployee() && (bool) $this->employee?->is_active);
     }
 
     /**
-     * @return HasOne<Waiter, $this>
+     * @return HasOne<Employee, $this>
      */
-    public function waiter(): HasOne
+    public function employee(): HasOne
     {
-        return $this->hasOne(Waiter::class);
+        return $this->hasOne(Employee::class);
     }
 
     /**

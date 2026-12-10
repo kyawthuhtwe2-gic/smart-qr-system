@@ -243,10 +243,10 @@ export default function SaleDetails() {
           <div>{sale.customer_name || 'Walk-in customer'}</div>
           {sale.customer_phone && <div className="text-secondary">{sale.customer_phone}</div>}
           {sale.customer_email && <div className="text-secondary">{sale.customer_email}</div>}
-          {sale.waiter_name && (
+          {sale.employee_name && (
             <>
-              <h3 className="dg-section-title">Waiter</h3>
-              <div>{sale.waiter_name}</div>
+              <h3 className="dg-section-title">Employee</h3>
+              <div>{sale.employee_name}</div>
             </>
           )}
         </aside>

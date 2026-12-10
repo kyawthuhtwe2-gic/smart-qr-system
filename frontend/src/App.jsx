@@ -20,7 +20,7 @@ import Reports from './pages/admin/doubleGold/Reports';
 import Suppliers from './pages/admin/doubleGold/Suppliers';
 import PurchaseHistory from './pages/admin/doubleGold/PurchaseHistory';
 import Expenses from './pages/admin/doubleGold/Expenses';
-import Waiters from './pages/admin/doubleGold/Waiters';
+import Employees from './pages/admin/doubleGold/Employees';
 import Warehouse from './pages/admin/doubleGold/Warehouse';
 import { LoadingBlock } from './components/common/Spinner';
 
@@ -31,7 +31,7 @@ function AdminLanding() {
     return <LoadingBlock page />;
   }
 
-  return <Navigate to={packageKey === 'double_gold' || role === 'waiter' ? '/admin/sales' : '/admin/dashboard'} replace />;
+  return <Navigate to={packageKey === 'double_gold' || role === 'employee' ? '/admin/sales' : '/admin/dashboard'} replace />;
 }
 
 export default function App() {
@@ -59,7 +59,7 @@ export default function App() {
           <Route path="/admin/sales_history/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
           <Route path="/admin/invoices" element={<Navigate to="/admin/sales_history" replace />} />
           <Route path="/admin/invoices/:invoiceId" element={<Navigate to="/admin/sales_history" replace />} />
-          <Route path="/admin/waiters" element={<AdminOnlyRoute><DoubleGoldRoute><Waiters /></DoubleGoldRoute></AdminOnlyRoute>} />
+          <Route path="/admin/employees" element={<AdminOnlyRoute><DoubleGoldRoute><Employees /></DoubleGoldRoute></AdminOnlyRoute>} />
         <Route path="/admin/suppliers" element={<AdminOnlyRoute><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/expenses" element={<AdminOnlyRoute><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/warehouse" element={<AdminOnlyRoute><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />

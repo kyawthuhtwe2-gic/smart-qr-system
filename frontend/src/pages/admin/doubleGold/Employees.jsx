@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Users } from 'lucide-react';
-import { deleteWaiter, listWaiters, updateWaiter } from '../../../api/waiters';
+import { deleteEmployee, listEmployees, updateEmployee } from '../../../api/employees';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import useDebounce from '../../../hooks/useDebounce';
@@ -13,7 +13,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import WaiterForm from './WaiterForm';
+import EmployeeForm from './EmployeeForm';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -23,9 +23,9 @@ const SORTS = [
   { value: 'created_at:desc', label: 'Newest first' },
   { value: 'created_at:asc', label: 'Oldest first' },
 ];
-const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAITERS_PAGE_SIZE, 10) || 10;
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_EMPLOYEES_PAGE_SIZE, 10) || 10;
 
-export default function Waiters() {
+export default function Employees() {
   const toast = useToast();
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
@@ -52,7 +52,7 @@ export default function Waiters() {
       if (isActive !== '') {
         params.is_active = isActive;
       }
-      setResult(await listWaiters(params));
+      setResult(await listEmployees(params));
     } catch (err) {
       setError(parseApiError(err).message);
     } finally {
@@ -70,10 +70,10 @@ export default function Waiters() {
     load();
   };
 
-  const toggleActive = async (waiter) => {
+  const toggleActive = async (employee) => {
     try {
-      await updateWaiter(waiter.id, { name: waiter.name, email: waiter.email || undefined, is_active: !waiter.is_active });
-      toast.success(`${waiter.name} is now ${waiter.is_active ? 'inactive' : 'active'}.`);
+      await updateEmployee(employee.id, { name: employee.name, email: employee.email || undefined, is_active: !employee.is_active });
+      toast.success(`${employee.name} is now ${employee.is_active ? 'inactive' : 'active'}.`);
       await load();
     } catch (err) {
       toast.error(parseApiError(err).message);
@@ -84,7 +84,7 @@ export default function Waiters() {
     setDeleting(true);
     setDeleteError('');
     try {
-      await deleteWaiter(toDelete.id);
+      await deleteEmployee(toDelete.id);
       toast.success(`${toDelete.name} deleted.`);
       setToDelete(null);
       if (result.data.length === 1 && page > 1) {
@@ -94,7 +94,7 @@ export default function Waiters() {
       }
     } catch (err) {
       const parsed = parseApiError(err);
-      setDeleteError(parsed.errors.waiter?.[0] || parsed.message);
+      setDeleteError(parsed.errors.employee?.[0] || parsed.message);
     } finally {
       setDeleting(false);
     }
@@ -105,12 +105,12 @@ export default function Waiters() {
   return (
     <div className="dg-page">
       <PageHeader
-        title="Waiters"
-        subtitle="Waiters sign in with their own account to use Sales and Sales history. They only see their own sales."
+        title="Employees"
+        subtitle="Employees sign in with their own account to use Sales and Sales history. They only see their own sales."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
-            Add waiter
+            Add employee
           </button>
         }
       />
@@ -146,17 +146,17 @@ export default function Waiters() {
         ) : result.data.length === 0 ? (
           <EmptyState
             icon={Users}
-            title={filtered ? 'No matching waiters' : 'No waiters yet'}
+            title={filtered ? 'No matching employees' : 'No employees yet'}
             action={
               !filtered && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
-                  Add waiter
+                  Add employee
                 </button>
               )
             }
           >
-            {filtered ? 'Try changing or clearing the filters.' : 'Add a waiter, then choose them when making a sale.'}
+            {filtered ? 'Try changing or clearing the filters.' : 'Add a employee, then choose them when making a sale.'}
           </EmptyState>
         ) : (
           <div className="table-responsive">
@@ -164,7 +164,7 @@ export default function Waiters() {
               <thead>
                 <tr>
                   <th className="col-no">No</th>
-                  <th>Waiter</th>
+                  <th>Employee</th>
                   <th>Login email</th>
                   <th>Phone</th>
                   <th className="col-count text-center">Sales</th>
@@ -173,26 +173,26 @@ export default function Waiters() {
                 </tr>
               </thead>
               <tbody>
-                {result.data.map((waiter, index) => (
-                  <tr key={waiter.id}>
+                {result.data.map((employee, index) => (
+                  <tr key={employee.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td data-label="Waiter"><span className="fw-semibold">{waiter.name}</span></td>
-                    <td data-label="Login email">{waiter.email || '—'}</td>
-                    <td data-label="Phone">{waiter.phone || '—'}</td>
-                    <td data-label="Sales" className="text-md-center">{waiter.sales_count}</td>
+                    <td data-label="Employee"><span className="fw-semibold">{employee.name}</span></td>
+                    <td data-label="Login email">{employee.email || '—'}</td>
+                    <td data-label="Phone">{employee.phone || '—'}</td>
+                    <td data-label="Sales" className="text-md-center">{employee.sales_count}</td>
                     <td data-label="Status">
-                      <StatusBadge on={waiter.is_active} onClick={() => toggleActive(waiter)} />
+                      <StatusBadge on={employee.is_active} onClick={() => toggleActive(employee)} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        <IconButton icon={Pencil} label={`Edit ${waiter.name}`} onClick={() => setDialog(waiter.id)} variant="outline-primary" />
+                        <IconButton icon={Pencil} label={`Edit ${employee.name}`} onClick={() => setDialog(employee.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
-                          label={`Delete ${waiter.name}`}
+                          label={`Delete ${employee.name}`}
                           variant="outline-danger"
                           onClick={() => {
                             setDeleteError('');
-                            setToDelete(waiter);
+                            setToDelete(employee);
                           }}
                         />
                       </div>
@@ -207,14 +207,14 @@ export default function Waiters() {
 
       <Pagination meta={result.meta} onPage={setPage} />
 
-      {dialog && <WaiterForm id={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
+      {dialog && <EmployeeForm id={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
 
       {toDelete && (
-        <ConfirmModal title="Delete waiter" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
+        <ConfirmModal title="Delete employee" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
           Delete <strong>{toDelete.name}</strong>?
           {toDelete.sales_count > 0 && (
             <div className="text-secondary small mt-2">
-              This waiter has {toDelete.sales_count} sale(s) and can't be deleted. Mark them inactive instead.
+              This employee has {toDelete.sales_count} sale(s) and can't be deleted. Mark them inactive instead.
             </div>
           )}
         </ConfirmModal>

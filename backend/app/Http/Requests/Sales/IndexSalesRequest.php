@@ -18,7 +18,7 @@ class IndexSalesRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:100'],
-            'waiter_id' => ['nullable', 'integer'],
+            'employee_id' => ['nullable', 'integer'],
             'payment_status' => ['nullable', 'in:paid,partially_paid,unpaid'],
             'sort_by' => ['nullable', 'in:id,created_at,completed_at,grand_total'],
             'sort_dir' => ['nullable', 'in:asc,desc'],

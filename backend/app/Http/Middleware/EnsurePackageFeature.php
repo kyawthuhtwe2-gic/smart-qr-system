@@ -16,7 +16,7 @@ class EnsurePackageFeature
         $shop = CurrentShop::get();
 
         $user = $request->user();
-        $permitted = in_array($feature, PackageFeatures::WAITER_FEATURES, true) ? $user?->isStaff() : $user?->isAdmin();
+        $permitted = in_array($feature, PackageFeatures::EMPLOYEE_FEATURES, true) ? $user?->isStaff() : $user?->isAdmin();
 
         if (! $permitted || ! $shop || ! PackageFeatures::allows((string) $shop->package_key, $feature)) {
             return ApiResponse::error('This feature is not available for the current package.', 403, [

@@ -6,7 +6,7 @@ import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { createSale, issueInvoice, recordCashPayment } from '../../../api/sales';
 import { listItems } from '../../../api/items';
-import { listWaiters } from '../../../api/waiters';
+import { listEmployees } from '../../../api/employees';
 import { useAuth } from '../../../context/AuthContext';
 import Alert from '../../../components/common/Alert';
 import ConfirmModal from '../../../components/common/ConfirmModal';
@@ -65,9 +65,9 @@ export default function Sales() {
   const [unavailableCount, setUnavailableCount] = useState(0);
   const [productPage, setProductPage] = useState(1);
   const { user } = useAuth();
-  const isWaiter = user?.role === 'waiter';
-  const [waiters, setWaiters] = useState([]);
-  const [waiterId, setWaiterId] = useState('');
+  const isEmployee = user?.role === 'employee';
+  const [employees, setEmployees] = useState([]);
+  const [employeeId, setEmployeeId] = useState('');
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
   const [cashReceived, setCashReceived] = useState('');
@@ -102,13 +102,13 @@ export default function Sales() {
   }, []);
 
   useEffect(() => {
-    if (isWaiter) {
+    if (isEmployee) {
       return;
     }
-    listWaiters({ per_page: 100, is_active: 1, sort_by: 'name' })
-      .then((response) => setWaiters(response.data))
+    listEmployees({ per_page: 100, is_active: 1, sort_by: 'name' })
+      .then((response) => setEmployees(response.data))
       .catch(() => {});
-  }, [isWaiter]);
+  }, [isEmployee]);
 
   const loadCategories = useCallback(async () => {
     const requestId = ++categoryRequestId.current;
@@ -279,7 +279,7 @@ export default function Sales() {
           items: cart.map(({ item, quantity }) => ({ item_id: item.id, quantity })),
           discount_type: discountType,
           discount_value: discountType === 'none' ? '0' : discountValue,
-          ...(waiterId ? { waiter_id: Number(waiterId) } : {}),
+          ...(employeeId ? { employee_id: Number(employeeId) } : {}),
         });
         setSale(checkoutSale);
       }
@@ -307,7 +307,7 @@ export default function Sales() {
       setCart([]);
       setDiscountType('none');
       setDiscountValue('0');
-      setWaiterId('');
+      setEmployeeId('');
       setPaymentEntry(false);
       setConfirmPayment(false);
       saleKey.current = newIdempotencyKey();
@@ -396,16 +396,16 @@ export default function Sales() {
             </div>
           )}
 
-          {!sale && !paymentEntry && waiters.length > 0 && (
+          {!sale && !paymentEntry && employees.length > 0 && (
             <FormField
               as="select"
-              label="Waiter"
-              name="waiter"
-              value={waiterId}
-              onChange={(event) => { saleKey.current = newIdempotencyKey(); setWaiterId(event.target.value); }}
+              label="Employee"
+              name="employee"
+              value={employeeId}
+              onChange={(event) => { saleKey.current = newIdempotencyKey(); setEmployeeId(event.target.value); }}
             >
-              <option value="">No waiter</option>
-              {waiters.map((waiter) => <option key={waiter.id} value={waiter.id}>{waiter.name}</option>)}
+              <option value="">No employee</option>
+              {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
             </FormField>
           )}
 
