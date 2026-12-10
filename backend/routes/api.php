@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\ShopTableController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TableQrController;
+use App\Http\Controllers\Api\V1\WaiterController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:global')->group(function () {
@@ -75,16 +76,16 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::match(['put', 'patch'], 'items/{item}', [ItemController::class, 'update'])->middleware('throttle:uploads')->name('items.update');
         Route::apiResource('items', ItemController::class)->except(['store', 'update'])->parameters(['items' => 'item']);
 
-        Route::prefix('sales')->middleware(['admin', 'package.feature:sales'])->group(function () {
+        Route::prefix('sales')->middleware(['staff', 'package.feature:sales'])->group(function () {
             Route::get('/', [SalesController::class, 'index']);
             Route::post('/', [SalesController::class, 'store']);
             Route::get('{sale}', [SalesController::class, 'show']);
             Route::post('{sale}/items', [SaleItemsController::class, 'store']);
             Route::post('{sale}/payments', [PaymentsController::class, 'store']);
-            Route::post('{sale}/refunds', [RefundsController::class, 'store']);
+            Route::post('{sale}/refunds', [RefundsController::class, 'store'])->middleware('admin');
         });
 
-        Route::middleware(['admin', 'package.feature:invoices'])->group(function () {
+        Route::middleware(['staff', 'package.feature:invoices'])->group(function () {
             Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue']);
             Route::get('invoices', [InvoicesController::class, 'index']);
             Route::get('invoices/{invoice}', [InvoicesController::class, 'show']);
@@ -92,6 +93,10 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
 
         Route::middleware(['admin', 'package.feature:suppliers'])->group(function () {
             Route::apiResource('suppliers', SupplierController::class);
+        });
+
+        Route::middleware(['admin', 'package.feature:waiters'])->group(function () {
+            Route::apiResource('waiters', WaiterController::class);
         });
 
         Route::prefix('warehouse')->middleware(['admin', 'package.feature:warehouse'])->group(function () {

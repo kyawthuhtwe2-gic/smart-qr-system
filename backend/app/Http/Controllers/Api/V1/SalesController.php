@@ -10,6 +10,7 @@ use App\Services\SalesService;
 use App\Support\ApiResponse;
 use App\Support\CurrentShop;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SalesController extends Controller
 {
@@ -18,7 +19,7 @@ class SalesController extends Controller
     public function index(IndexSalesRequest $request): JsonResponse
     {
         return ApiResponse::paginated(
-            $this->sales->paginate(CurrentShop::require(), $request->validated()),
+            $this->sales->paginate(CurrentShop::require(), $request->validated(), $request->user()),
             SaleResource::class,
             'Sales retrieved successfully',
         );
@@ -26,7 +27,7 @@ class SalesController extends Controller
 
     public function store(StoreSaleRequest $request): JsonResponse
     {
-        $result = $this->sales->create(CurrentShop::require(), $request->validated());
+        $result = $this->sales->create(CurrentShop::require(), $request->validated(), $request->user());
 
         return ApiResponse::success(
             new SaleResource($result['sale']),
@@ -35,10 +36,10 @@ class SalesController extends Controller
         );
     }
 
-    public function show(int $sale): JsonResponse
+    public function show(Request $request, int $sale): JsonResponse
     {
         return ApiResponse::success(
-            new SaleResource($this->sales->find(CurrentShop::require(), $sale)),
+            new SaleResource($this->sales->find(CurrentShop::require(), $sale, $request->user())),
             'Sale retrieved successfully',
         );
     }

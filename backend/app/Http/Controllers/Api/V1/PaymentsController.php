@@ -21,7 +21,7 @@ class PaymentsController extends Controller
     public function store(StorePaymentRequest $request, int $sale): JsonResponse
     {
         $shop = CurrentShop::require();
-        $sale = $this->sales->find($shop, $sale);
+        $sale = $this->sales->find($shop, $sale, $request->user());
         $result = $this->payments->create($shop, $sale, $request->validated());
 
         return ApiResponse::success(

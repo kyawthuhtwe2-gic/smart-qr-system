@@ -19,8 +19,12 @@ class PackageFeatures
         'reports' => Shop::PACKAGE_DOUBLE_GOLD,
         'suppliers' => Shop::PACKAGE_DOUBLE_GOLD,
         'warehouse' => Shop::PACKAGE_DOUBLE_GOLD,
+        'waiters' => Shop::PACKAGE_DOUBLE_GOLD,
         'sync' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
+
+    /** Features a signed-in waiter may use. Everything else needs an admin. */
+    public const WAITER_FEATURES = ['sales', 'invoices'];
 
     /**
      * Feature keys included in a package.

@@ -18,6 +18,7 @@ class ReportSaleResource extends JsonResource
             'payment_status' => $this->payment_status,
             'completed_at' => $this->completed_at,
             'customer_name' => $this->customer_name_snapshot,
+            'waiter_name' => $this->waiter_name_snapshot,
             'subtotal' => $this->subtotal,
             'discount_amount' => $this->discount_amount,
             'tax_amount' => $this->tax_amount,

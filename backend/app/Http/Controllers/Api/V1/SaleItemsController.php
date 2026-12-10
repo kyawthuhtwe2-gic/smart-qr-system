@@ -17,7 +17,7 @@ class SaleItemsController extends Controller
     public function store(AddSaleItemRequest $request, int $sale): JsonResponse
     {
         $shop = CurrentShop::require();
-        $existingSale = $this->sales->find($shop, $sale);
+        $existingSale = $this->sales->find($shop, $sale, $request->user());
         $result = $this->sales->addItem($shop, $existingSale, $request->validated());
 
         return ApiResponse::success(

@@ -25,6 +25,7 @@ class StoreSaleRequest extends IdempotentRequest
             'discount_value' => ['sometimes', 'regex:/^\d{1,8}(?:\.\d{1,4})?$/'],
             'customer_name' => ['nullable', 'string', 'max:255'],
             'customer_phone' => ['nullable', 'string', 'max:50'],
+            'waiter_id' => ['nullable', 'integer', Rule::exists('waiters', 'id')->whereNull('deleted_at')->where('is_active', true)],
             'customer_email' => ['nullable', 'email', 'max:255'],
         ];
     }

@@ -6,6 +6,8 @@ import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { createSale, issueInvoice, recordCashPayment } from '../../../api/sales';
 import { listItems } from '../../../api/items';
+import { listWaiters } from '../../../api/waiters';
+import { useAuth } from '../../../context/AuthContext';
 import Alert from '../../../components/common/Alert';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
@@ -62,6 +64,10 @@ export default function Sales() {
   const [invoiceId, setInvoiceId] = useState(null);
   const [unavailableCount, setUnavailableCount] = useState(0);
   const [productPage, setProductPage] = useState(1);
+  const { user } = useAuth();
+  const isWaiter = user?.role === 'waiter';
+  const [waiters, setWaiters] = useState([]);
+  const [waiterId, setWaiterId] = useState('');
   const [discountType, setDiscountType] = useState('none');
   const [discountValue, setDiscountValue] = useState('0');
   const [cashReceived, setCashReceived] = useState('');
@@ -94,6 +100,15 @@ export default function Sales() {
     mediaQuery.addEventListener('change', onChange);
     return () => mediaQuery.removeEventListener('change', onChange);
   }, []);
+
+  useEffect(() => {
+    if (isWaiter) {
+      return;
+    }
+    listWaiters({ per_page: 100, is_active: 1, sort_by: 'name' })
+      .then((response) => setWaiters(response.data))
+      .catch(() => {});
+  }, [isWaiter]);
 
   const loadCategories = useCallback(async () => {
     const requestId = ++categoryRequestId.current;
@@ -264,6 +279,7 @@ export default function Sales() {
           items: cart.map(({ item, quantity }) => ({ item_id: item.id, quantity })),
           discount_type: discountType,
           discount_value: discountType === 'none' ? '0' : discountValue,
+          ...(waiterId ? { waiter_id: Number(waiterId) } : {}),
         });
         setSale(checkoutSale);
       }
@@ -291,6 +307,7 @@ export default function Sales() {
       setCart([]);
       setDiscountType('none');
       setDiscountValue('0');
+      setWaiterId('');
       setPaymentEntry(false);
       setConfirmPayment(false);
       saleKey.current = newIdempotencyKey();
@@ -377,6 +394,19 @@ export default function Sales() {
               <span>Items total</span>
               <strong>{formatPrice(cartItemsTotal.toFixed(2), currency)}</strong>
             </div>
+          )}
+
+          {!sale && !paymentEntry && waiters.length > 0 && (
+            <FormField
+              as="select"
+              label="Waiter"
+              name="waiter"
+              value={waiterId}
+              onChange={(event) => { saleKey.current = newIdempotencyKey(); setWaiterId(event.target.value); }}
+            >
+              <option value="">No waiter</option>
+              {waiters.map((waiter) => <option key={waiter.id} value={waiter.id}>{waiter.name}</option>)}
+            </FormField>
           )}
 
           {!sale && !paymentEntry && (

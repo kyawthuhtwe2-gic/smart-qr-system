@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Users, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -25,6 +25,11 @@ const NAV = [
   { to: '/admin/tables', label: 'QR Codes', icon: QrCode },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
+
+// Double gold only: sits right below QR Codes in the sidebar.
+const WAITER_NAV = { to: '/admin/waiters', label: 'Waiters', icon: Users };
+
+const WAITER_PATHS = ['/admin/sales', '/admin/sales_history'];
 
 const DOUBLE_GOLD_NAV = [
   { to: '/admin/sales', label: 'Sales', icon: Store },
@@ -52,9 +57,17 @@ export default function AdminLayout() {
   const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
-  const featureLinks = isDoubleGold ? [...NAV, ...DOUBLE_GOLD_NAV] : NAV;
+  const isWaiter = user?.role === 'waiter';
+  // A waiter account only gets the point of sale and its history.
+  const quickLinks = isWaiter ? DOUBLE_GOLD_NAV.filter(({ to }) => WAITER_PATHS.includes(to)) : DOUBLE_GOLD_NAV;
+  const sidebarLinks = isWaiter
+    ? []
+    : isDoubleGold
+    ? NAV.flatMap((link) => (link.to === '/admin/tables' ? [link, WAITER_NAV] : [link]))
+    : NAV;
+  const featureLinks = isWaiter ? quickLinks : isDoubleGold ? [...sidebarLinks, ...DOUBLE_GOLD_NAV] : NAV;
   const currentFeature =
-    DOUBLE_GOLD_NAV.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
+    quickLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
@@ -204,7 +217,7 @@ export default function AdminLayout() {
         </div>
 
         <nav className="sidebar-nav">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {sidebarLinks.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === '/admin/warehouse' && location.pathname.startsWith('/admin/suppliers')) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
               <Icon size={19} aria-hidden="true" />
               <span className="app-nav-label">{label}</span>
@@ -333,7 +346,7 @@ export default function AdminLayout() {
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && (
             <nav className="double-gold-inline-nav" aria-label="Quick">
-              {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
+              {quickLinks.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
                   <Icon size={18} aria-hidden="true" />
                   <span className="double-gold-top-link-label">{label}</span>
@@ -357,7 +370,7 @@ export default function AdminLayout() {
               </button>
               {featureMenuOpen && (
                 <nav className="double-gold-menu-list" role="menu" aria-label="Quick">
-                  {DOUBLE_GOLD_NAV.map(({ to, label, icon: Icon }) => (
+                  {quickLinks.map(({ to, label, icon: Icon }) => (
                     <NavLink
                       key={to}
                       to={to}
@@ -376,7 +389,7 @@ export default function AdminLayout() {
         </header>
 
         <main className={`app-content${isDoubleGold ? ' app-content-double-gold' : ''}`}>
-          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded }} />
+          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, role: user?.role }} />
         </main>
       </div>
 

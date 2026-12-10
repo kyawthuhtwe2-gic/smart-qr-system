@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Invoice;
 use App\Models\Sale;
 use App\Models\Shop;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -90,10 +91,11 @@ class InvoiceService
     /**
      * @param  array<string, mixed>  $filters
      */
-    public function paginate(Shop $shop, array $filters): LengthAwarePaginator
+    public function paginate(Shop $shop, array $filters, ?User $viewer = null): LengthAwarePaginator
     {
         $query = Invoice::query()
-            ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id));
+            ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id)
+                ->when($viewer?->isWaiter(), fn ($sales) => $sales->where('waiter_id', $viewer->waiter?->id)));
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
@@ -116,10 +118,11 @@ class InvoiceService
         return $query->paginate($filters['per_page'] ?? 15);
     }
 
-    public function find(Shop $shop, int $invoiceId): Invoice
+    public function find(Shop $shop, int $invoiceId, ?User $viewer = null): Invoice
     {
         return Invoice::query()
-            ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id))
+            ->whereHas('sale', fn ($query) => $query->where('shop_id', $shop->id)
+                ->when($viewer?->isWaiter(), fn ($sales) => $sales->where('waiter_id', $viewer->waiter?->id)))
             ->with(['sale.saleItems', 'sale.payments'])
             ->findOrFail($invoiceId);
     }

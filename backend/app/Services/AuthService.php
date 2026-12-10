@@ -22,7 +22,7 @@ class AuthService
         $hash = $user?->password ?? Hash::make(Str::random(16));
         $valid = Hash::check($password, $hash);
 
-        if (! $user || ! $valid || ! $user->isAdmin()) {
+        if (! $user || ! $valid || ! $user->isStaff()) {
             return null;
         }
 

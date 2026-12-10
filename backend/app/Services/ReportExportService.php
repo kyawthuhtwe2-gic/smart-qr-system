@@ -208,6 +208,7 @@ class ReportExportService
                     'payment_status' => ['Payment status', 'text'],
                     'completed_at' => ['Completed at', 'text'],
                     'customer_name' => ['Customer', 'text'],
+                    'waiter_name' => ['Waiter', 'text'],
                     'subtotal' => ['Subtotal ('.$shop->currency.')', 'number'],
                     'discount_amount' => ['Discount ('.$shop->currency.')', 'number'],
                     'tax_amount' => ['Tax ('.$shop->currency.')', 'number'],
