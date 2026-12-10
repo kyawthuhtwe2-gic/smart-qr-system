@@ -196,7 +196,7 @@ export default function Employees({ embedded = false }) {
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Employee"><span className="fw-semibold">{employee.name}</span></td>
                     <td data-label="Type" className="text-capitalize">{employee.type}</td>
-                    <td data-label="Login email">{employee.email || '—'}</td>
+                    <td data-label="Email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
                     <td data-label="Status">
                       <StatusBadge on={employee.is_active} onClick={() => toggleActive(employee)} />

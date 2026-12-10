@@ -18,7 +18,7 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
-  // The login email of an existing employee; a password is only required when one is first set.
+  // The Email of an existing employee; a password is only required when one is first set.
   const [hasLogin, setHasLogin] = useState(false);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
         <option value="staff">Staff</option>
         <option value="assistance">Assistance</option>
       </FormField>
-      <FormField label="Login email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />
+      <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />
       <FormField
         label={editing && hasLogin ? 'New password' : 'Password'}
         name="password"
