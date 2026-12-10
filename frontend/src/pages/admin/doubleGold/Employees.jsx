@@ -25,7 +25,7 @@ const SORTS = [
 ];
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_EMPLOYEES_PAGE_SIZE, 10) || 10;
 
-export default function Employees() {
+export default function Employees({ embedded = false }) {
   const toast = useToast();
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
@@ -104,19 +104,24 @@ export default function Employees() {
   };
 
   const filtered = Boolean(debouncedSearch.trim() || isActive !== '' || type !== '');
+  const addEmployeeButton = (
+    <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+      <Plus size={17} aria-hidden="true" />
+      Add employee
+    </button>
+  );
 
   return (
     <div className="dg-page">
-      <PageHeader
-        title="Employees"
-        subtitle="Assistance users can access Gold features, sales, warehouse and expenses. Staff can access sales and their own sales history."
-        actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
-            <Plus size={17} aria-hidden="true" />
-            Add employee
-          </button>
-        }
-      />
+      {embedded ? (
+        <div className="d-flex justify-content-end mb-3">{addEmployeeButton}</div>
+      ) : (
+        <PageHeader
+          title="Employees"
+          subtitle="Assistance users can access Gold features, sales, warehouse and expenses. Staff can access sales and their own sales history."
+          actions={addEmployeeButton}
+        />
+      )}
 
       <FilterBar
         filters={[

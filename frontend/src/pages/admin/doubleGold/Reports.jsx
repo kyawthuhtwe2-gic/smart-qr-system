@@ -226,7 +226,7 @@ function paramsForDownload(filters, report, format) {
   return { ...filters, report, format, per_page: 100 };
 }
 
-export default function Reports() {
+export default function Reports({ embedded = false }) {
   const rolePath = useRolePath();
   // Report, date range and custom dates live in the URL so a refresh keeps them.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -390,22 +390,28 @@ export default function Reports() {
       placeholder: SEARCH_HINTS[report],
     });
   }
+  const exportActions = !NO_EXPORT.includes(report) && (
+    <>
+      <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
+        <FileSpreadsheet size={17} aria-hidden="true" /> {exporting === 'xlsx' ? 'Preparing…' : 'Excel'}
+      </button>
+      <button type="button" className="btn btn-primary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('pdf')}>
+        <FileText size={17} aria-hidden="true" /> {exporting === 'pdf' ? 'Preparing…' : 'PDF'}
+      </button>
+    </>
+  );
+
   return (
     <div className="dg-page reports-page">
-      <PageHeader
-        title="Reports"
-        subtitle="Profit, sales, cash, stock and costs for any date range. Export any report to Excel or PDF."
-        actions={!NO_EXPORT.includes(report) && (
-          <>
-            <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
-              <FileSpreadsheet size={17} aria-hidden="true" /> {exporting === 'xlsx' ? 'Preparing…' : 'Excel'}
-            </button>
-            <button type="button" className="btn btn-primary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('pdf')}>
-              <FileText size={17} aria-hidden="true" /> {exporting === 'pdf' ? 'Preparing…' : 'PDF'}
-            </button>
-          </>
-        )}
-      />
+      {embedded ? (
+        exportActions && <div className="d-flex flex-wrap justify-content-end gap-2 mb-3">{exportActions}</div>
+      ) : (
+        <PageHeader
+          title="Reports"
+          subtitle="Profit, sales, cash, stock and costs for any date range. Export any report to Excel or PDF."
+          actions={exportActions}
+        />
+      )}
 
       <section className="reports-filters" aria-label="Report filters">
         <FilterBar
