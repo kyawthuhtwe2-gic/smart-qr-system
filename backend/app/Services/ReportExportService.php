@@ -301,7 +301,6 @@ class ReportExportService
                 'columns' => $this->columns([
                     'expense_date' => ['Date', 'text'],
                     'type' => ['Type', 'text'],
-                    'title' => ['Title', 'text'],
                     'category' => ['Category', 'text'],
                     'amount' => ['Amount ('.$shop->currency.')', 'number'],
                 ]),

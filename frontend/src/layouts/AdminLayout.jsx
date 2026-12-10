@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Warehouse, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -30,6 +30,7 @@ const DOUBLE_GOLD_NAV = [
   { to: '/admin/sales', label: 'Sales', icon: Store },
   { to: '/admin/sales_history', label: 'Sales history', icon: History },
   { to: '/admin/warehouse', label: 'Warehouse', icon: Warehouse },
+  { to: '/admin/expenses', label: 'Expenses', icon: Wallet },
   { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
 ];
 
@@ -204,7 +205,7 @@ export default function AdminLayout() {
 
         <nav className="sidebar-nav">
           {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === '/admin/warehouse' && (location.pathname.startsWith('/admin/suppliers') || location.pathname.startsWith('/admin/expenses'))) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === '/admin/warehouse' && location.pathname.startsWith('/admin/suppliers')) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
               <Icon size={19} aria-hidden="true" />
               <span className="app-nav-label">{label}</span>
             </NavLink>

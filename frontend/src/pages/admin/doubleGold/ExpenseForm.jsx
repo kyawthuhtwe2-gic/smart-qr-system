@@ -15,7 +15,6 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
   const toast = useToast();
   const [form, setForm] = useState({
     type: expense?.type || 'debit',
-    title: expense?.title || '',
     category: expense?.category || '',
     amount: expense?.amount || '',
     expense_date: expense?.expense_date || today(),
@@ -41,7 +40,7 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
     setError('');
     setErrors({});
     try {
-      const payload = { ...form, category: form.category.trim() || null, notes: form.notes || null };
+      const payload = { ...form, notes: form.notes || null };
       await (editing ? updateExpense(expense.id, payload) : createExpense(payload));
       toast.success(editing ? 'Entry updated.' : 'Entry recorded.');
       onSaved();
@@ -66,13 +65,6 @@ export default function ExpenseForm({ expense = null, onClose, onSaved }) {
           </optgroup>
         ))}
       </FormField>
-      <div className="mb-3 small">
-        Type:{' '}
-        <span className={`badge ${form.type === 'credit' ? 'text-bg-success' : 'text-bg-danger'}`}>
-          {form.type === 'credit' ? 'Credit (money in)' : 'Debit (money out)'}
-        </span>
-      </div>
-      <FormField label="Title" name="title" value={form.title} onChange={handleChange} errors={errors} placeholder="Rent, electricity, delivery…" required />
       <div className="row g-3">
         <div className="col-md-6">
           <FormField label="Amount" name="amount" type="number" min="0" step="0.01" value={form.amount} onChange={handleChange} errors={errors} required />

@@ -36,19 +36,18 @@ class ExpenseApiTest extends TestCase
     {
         $id = $this->postJson('/api/v1/warehouse/expenses', [
             'type' => 'debit',
-            'title' => 'Rent',
-            'category' => 'Premises',
+            'category' => 'Rent',
             'amount' => '250.5',
             'expense_date' => now()->toDateString(),
         ])->assertCreated()->assertJsonPath('data.amount', '250.50')->json('data.id');
 
-        $this->postJson('/api/v1/warehouse/expenses', ['type' => 'debit', 'title' => 'Bad', 'amount' => '0', 'expense_date' => now()->toDateString()])
+        $this->postJson('/api/v1/warehouse/expenses', ['type' => 'debit', 'category' => 'Bad', 'amount' => '0', 'expense_date' => now()->toDateString()])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('amount');
 
         $this->putJson("/api/v1/warehouse/expenses/{$id}", [
             'type' => 'credit',
-            'title' => 'Rent May',
+            'category' => 'Loan',
             'amount' => '300',
             'expense_date' => now()->toDateString(),
         ])->assertOk()->assertJsonPath('data.type', 'credit');

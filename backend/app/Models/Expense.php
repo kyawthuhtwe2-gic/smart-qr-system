@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['type', 'title', 'category', 'amount', 'expense_date', 'notes', 'created_by'])]
+#[Fillable(['type', 'category', 'amount', 'expense_date', 'notes', 'created_by'])]
 class Expense extends Model
 {
     /** @use HasFactory<ExpenseFactory> */

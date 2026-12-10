@@ -16,7 +16,6 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import ExpenseForm from './ExpenseForm';
-import WarehouseTabs from './WarehouseTabs';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'expense_date:desc';
@@ -116,8 +115,8 @@ export default function Expenses() {
   return (
     <div className="dg-page">
       <PageHeader
-        title="Warehouse"
-        subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
+        title="Expenses"
+        subtitle="Record debits and credits. They feed the profit report."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
@@ -125,11 +124,10 @@ export default function Expenses() {
           </button>
         }
       />
-      <WarehouseTabs />
 
       <FilterBar
         filters={[
-          { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search title or category' },
+          { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search category' },
           {
             key: 'type',
             label: 'Type',
@@ -173,8 +171,6 @@ export default function Expenses() {
                 <tr>
                   <th className="col-no">No</th>
                   <th>Date</th>
-                  <th>Type</th>
-                  <th>Title</th>
                   <th>Category</th>
                   <th className="text-end">Amount</th>
                   <th className="col-actions text-end">Actions</th>
@@ -185,16 +181,14 @@ export default function Expenses() {
                   <tr key={expense.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Date">{expense.expense_date}</td>
-                    <td data-label="Type"><span className={`badge ${expense.type === 'credit' ? 'text-bg-success' : 'text-bg-danger'}`}>{expense.type === 'credit' ? 'Credit' : 'Debit'}</span></td>
-                    <td data-label="Title"><span className="fw-semibold">{expense.title}</span></td>
-                    <td data-label="Category">{expense.category || '—'}</td>
+                    <td data-label="Category"><span className="fw-semibold">{expense.category || '—'}</span></td>
                     <td data-label="Amount" className="text-end">{expense.type === 'credit' ? '+' : '−'}{formatPrice(expense.amount, currency)}</td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
-                        <IconButton icon={Pencil} label={`Edit ${expense.title}`} onClick={() => setDialog(expense)} variant="outline-primary" />
+                        <IconButton icon={Pencil} label={`Edit ${expense.category}`} onClick={() => setDialog(expense)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
-                          label={`Delete ${expense.title}`}
+                          label={`Delete ${expense.category}`}
                           variant="outline-danger"
                           onClick={() => {
                             setDeleteError('');
@@ -217,7 +211,7 @@ export default function Expenses() {
 
       {toDelete && (
         <ConfirmModal title="Delete entry" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
-          Delete <strong>{toDelete.title}</strong> ({formatPrice(toDelete.amount, currency)})?
+          Delete <strong>{toDelete.category}</strong> ({formatPrice(toDelete.amount, currency)})?
         </ConfirmModal>
       )}
     </div>

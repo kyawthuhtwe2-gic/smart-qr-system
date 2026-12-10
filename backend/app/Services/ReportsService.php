@@ -805,19 +805,18 @@ class ReportsService
             ->selectRaw("COALESCE(SUM(CASE WHEN type = 'credit' THEN amount ELSE 0 END), 0) as total_credit")
             ->first();
 
-        $query = (clone $base)->select('id', 'expense_date', 'type', 'title', 'category', 'amount');
+        $query = (clone $base)->select('id', 'expense_date', 'type', 'category', 'amount');
 
         $search = filled($filters['search'] ?? null) ? trim((string) $filters['search']) : null;
         if ($search !== null) {
             $term = '%'.addcslashes($search, '%_').'%';
-            $query->where(fn ($q) => $q->whereLike('title', $term)->orWhereLike('category', $term));
+            $query->whereLike('category', $term);
         }
 
         $rows = $query->get()->map(fn (object $row): object => (object) [
             'id' => $row->id,
             'expense_date' => $row->expense_date,
             'type' => $row->type,
-            'title' => $row->title,
             'category' => $row->category,
             'amount' => $row->amount,
         ]);
@@ -833,7 +832,6 @@ class ReportsService
                     'id' => null,
                     'expense_date' => $day['period'],
                     'type' => 'credit',
-                    'title' => 'Sales revenue',
                     'category' => 'Sales (auto)',
                     'amount' => $day['net_revenue'],
                 ];

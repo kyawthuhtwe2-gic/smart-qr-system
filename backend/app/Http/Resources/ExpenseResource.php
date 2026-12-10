@@ -17,7 +17,6 @@ class ExpenseResource extends JsonResource
         return [
             'id' => $this->id,
             'type' => $this->type,
-            'title' => $this->title,
             'category' => $this->category,
             'amount' => $this->amount,
             'expense_date' => $this->expense_date?->format('Y-m-d'),

@@ -36,7 +36,7 @@ const SEARCH_HINTS = {
   invoices: 'Search invoice no. or customer',
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
-  expenses: 'Search title or category',
+  expenses: 'Search category',
 };
 const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
 
@@ -159,7 +159,6 @@ const COLUMNS = {
   expenses: [
     ['expense_date', 'Date'],
     ['type', 'Type'],
-    ['title', 'Title'],
     ['category', 'Category'],
     ['amount', 'Amount'],
   ],

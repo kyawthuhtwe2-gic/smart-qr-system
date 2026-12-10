@@ -17,7 +17,6 @@ class ExpenseFactory extends Factory
     {
         return [
             'type' => Expense::TYPE_DEBIT,
-            'title' => fake()->words(2, true),
             'category' => 'Utilities',
             'amount' => '10.00',
             'expense_date' => now()->toDateString(),

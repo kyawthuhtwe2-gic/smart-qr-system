@@ -25,7 +25,7 @@ class ExpenseService
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
-            $query->where(fn ($q) => $q->whereLike('title', $term)->orWhereLike('category', $term));
+            $query->whereLike('category', $term);
         }
 
         $query->orderBy($filters['sort_by'] ?? 'expense_date', $filters['sort_dir'] ?? 'desc')->orderByDesc('id');

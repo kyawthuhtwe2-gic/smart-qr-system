@@ -1,11 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { Boxes, ReceiptText, Truck, Wallet } from 'lucide-react';
+import { Boxes, ReceiptText, Truck } from 'lucide-react';
 
 const TABS = [
   { to: '/admin/warehouse', label: 'Stock', icon: Boxes, end: true },
   { to: '/admin/warehouse/purchases', label: 'Purchase', icon: ReceiptText },
   { to: '/admin/suppliers', label: 'Supplier', icon: Truck },
-  { to: '/admin/expenses', label: 'Expenses', icon: Wallet },
 ];
 
 /** Tab bar shared by the warehouse pages, styled like the Settings tabs. */
