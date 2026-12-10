@@ -38,7 +38,11 @@ class EmployeeLoginTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'aye@example.com', 'role' => User::ROLE_STAFF]);
 
         $this->app['auth']->forgetGuards();
-        $this->postJson('/api/v1/auth/login', ['email' => 'aye@example.com', 'password' => 'secret-pass-1'])
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'aye@example.com',
+            'password' => 'secret-pass-1',
+            'account_type' => 'employee',
+        ])
             ->assertOk()
             ->assertJsonPath('data.user.role', 'staff');
     }

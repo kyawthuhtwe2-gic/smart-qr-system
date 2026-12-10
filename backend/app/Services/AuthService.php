@@ -16,7 +16,7 @@ class AuthService
      *
      * @return array{user: User, token: string}|null
      */
-    public function login(string $email, string $password, string $device = 'admin-spa'): ?array
+    public function login(string $email, string $password, string $accountType = 'admin', string $device = 'admin-spa'): ?array
     {
         $user = User::where('email', $email)->first();
 
@@ -24,7 +24,13 @@ class AuthService
         $hash = $user?->password ?? Hash::make(Str::random(16));
         $valid = Hash::check($password, $hash);
 
-        if (! $user || ! $valid || ! $user->canLogin()) {
+        if (
+            ! $user
+            || ! $valid
+            || ! $user->canLogin()
+            || ($accountType === 'admin' && ! $user->isAdmin())
+            || ($accountType === 'employee' && ! $user->isEmployee())
+        ) {
             return null;
         }
 
@@ -41,12 +47,19 @@ class AuthService
 
     public function sendResetLink(string $email): void
     {
-        // Result ignored on purpose: the response must not reveal whether the email exists.
-        Password::sendResetLink(['email' => $email]);
+        // Keep the response neutral while limiting password recovery to admins.
+        if (User::query()->where('email', $email)->where('role', User::ROLE_ADMIN)->exists()) {
+            Password::sendResetLink(['email' => $email]);
+        }
     }
 
     public function resetPassword(array $credentials): bool
     {
+        $user = User::query()->where('email', $credentials['email'])->first();
+        if (! $user?->isAdmin()) {
+            return false;
+        }
+
         $status = Password::reset(
             $credentials,
             function (User $user, string $password) {

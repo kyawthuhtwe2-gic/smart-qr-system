@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Employee;
 use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -44,6 +45,32 @@ class AuthTest extends TestCase
     {
         $this->postJson('/api/v1/auth/login', ['email' => 'nobody@example.com', 'password' => 'x'])
             ->assertStatus(401);
+    }
+
+    public function test_login_mode_only_accepts_its_account_type(): void
+    {
+        Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        $admin = $this->admin();
+        $employee = Employee::factory()->assistance()->create()->user;
+        $employee->forceFill(['password' => 'secret-pass-1'])->save();
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => $admin->email,
+            'password' => 'secret-pass-1',
+            'account_type' => 'employee',
+        ])->assertUnauthorized();
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => $employee->email,
+            'password' => 'secret-pass-1',
+            'account_type' => 'admin',
+        ])->assertUnauthorized();
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => $employee->email,
+            'password' => 'secret-pass-1',
+            'account_type' => 'employee',
+        ])->assertOk()->assertJsonPath('data.user.role', 'assistance');
     }
 
     public function test_login_validation_error(): void
@@ -98,14 +125,35 @@ class AuthTest extends TestCase
     {
         Notification::fake();
         $user = $this->admin();
+        $employee = Employee::factory()->assistance()->create()->user;
 
         $known = $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email]);
+        $employeeResponse = $this->postJson('/api/v1/auth/forgot-password', ['email' => $employee->email]);
         $unknown = $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@example.com']);
 
         $known->assertOk();
+        $employeeResponse->assertOk();
         $unknown->assertOk();
         $this->assertSame($known->json('message'), $unknown->json('message'));
+        $this->assertSame($known->json('message'), $employeeResponse->json('message'));
         Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertNotSentTo($employee, ResetPassword::class);
+    }
+
+    public function test_employee_password_cannot_be_reset(): void
+    {
+        $employee = Employee::factory()->assistance()->create()->user;
+        $employee->forceFill(['password' => 'employee-pass-1'])->save();
+        $token = Password::createToken($employee);
+
+        $this->postJson('/api/v1/auth/reset-password', [
+            'token' => $token,
+            'email' => $employee->email,
+            'password' => 'new-employee-pass-2',
+            'password_confirmation' => 'new-employee-pass-2',
+        ])->assertStatus(422);
+
+        $this->assertTrue(Hash::check('employee-pass-1', $employee->fresh()->password));
     }
 
     public function test_reset_password_with_valid_token_revokes_tokens(): void

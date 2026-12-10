@@ -18,7 +18,11 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $result = $this->auth->login($request->validated('email'), $request->validated('password'));
+        $result = $this->auth->login(
+            $request->validated('email'),
+            $request->validated('password'),
+            $request->validated('account_type') ?? 'admin',
+        );
 
         if (! $result) {
             return ApiResponse::error('Invalid credentials', 401);
