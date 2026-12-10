@@ -62,7 +62,8 @@ export default function App() {
       <Route path="/menu/:token" element={<PublicMenu />} />
 
       <Route element={<AuthLayout />}>
-        <Route path="/admin/login" element={<Login />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin/login" element={<Navigate to="/login" replace />} />
         <Route path="/admin/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
       </Route>

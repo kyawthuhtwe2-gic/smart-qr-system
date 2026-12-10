@@ -63,7 +63,7 @@ Convention: Page → Component → Service (`src/api`) → Backend API.
 | Path | Page |
 |---|---|
 | `/menu/:token` | Customer menu |
-| `/admin/login` | Login |
+| `/login` | Login |
 | `/admin` | Dashboard |
 | `/admin/categories` | Categories |
 | `/admin/items` | Items |

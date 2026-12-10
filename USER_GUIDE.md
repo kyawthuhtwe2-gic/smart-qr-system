@@ -30,7 +30,7 @@ Changes you make appear to customers right away.
 
 ## Log in
 
-1. Open the admin address given to you, for example `http://localhost:5173/admin/login`.
+1. Open the admin address given to you, for example `http://localhost:5173/login`.
 2. Enter your email and password.
 3. Forgot your password? Click **Forgot password**, enter your email and follow the link sent to you.
 

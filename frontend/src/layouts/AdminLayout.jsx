@@ -176,7 +176,7 @@ export default function AdminLayout() {
       setLoggingOut(false);
       setConfirmLogout(false);
     }
-    navigate('/admin/login', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   const cancelLogout = useCallback(() => setConfirmLogout(false), []);

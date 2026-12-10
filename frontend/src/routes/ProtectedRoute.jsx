@@ -10,7 +10,7 @@ export default function ProtectedRoute() {
     return <Spinner fullPage />;
   }
   if (!user) {
-    return <Navigate to="/admin/login" replace state={{ from: location }} />;
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
   return <Outlet />;
 }

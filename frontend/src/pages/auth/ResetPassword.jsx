@@ -25,7 +25,7 @@ export default function ResetPassword() {
     setErrors({});
     try {
       await resetPassword({ ...form, token });
-      navigate('/admin/login', { replace: true });
+      navigate('/login', { replace: true });
     } catch (err) {
       const parsed = parseApiError(err);
       setError(parsed.message);
@@ -49,7 +49,7 @@ export default function ResetPassword() {
         {submitting ? 'Resetting...' : 'Reset password'}
       </button>
       <div className="text-center mt-3">
-        <Link to="/admin/login" className="d-inline-flex align-items-center gap-1">
+        <Link to="/login" className="d-inline-flex align-items-center gap-1">
           <ArrowLeft size={16} aria-hidden="true" />
           Back to login
         </Link>

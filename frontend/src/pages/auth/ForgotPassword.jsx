@@ -43,7 +43,7 @@ export default function ForgotPassword() {
         {submitting ? 'Sending...' : 'Send reset link'}
       </button>
       <div className="text-center mt-3">
-        <Link to="/admin/login" className="d-inline-flex align-items-center gap-1">
+        <Link to="/login" className="d-inline-flex align-items-center gap-1">
           <ArrowLeft size={16} aria-hidden="true" />
           Back to login
         </Link>
