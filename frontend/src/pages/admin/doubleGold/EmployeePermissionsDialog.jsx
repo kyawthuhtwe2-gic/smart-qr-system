@@ -36,6 +36,21 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
     });
   };
 
+  // Both: grants view and edit together, or clears both.
+  const toggleBoth = (key, editKey) => {
+    setPermissions((prev) => {
+      const held = new Set(prev);
+      if (held.has(key) && held.has(editKey)) {
+        held.delete(key);
+        held.delete(editKey);
+      } else {
+        held.add(key);
+        held.add(editKey);
+      }
+      return [...held];
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -62,6 +77,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
               <th scope="col">Feature</th>
               <th scope="col" className="text-center">View only</th>
               <th scope="col" className="text-center">Edit access</th>
+              <th scope="col" className="text-center">Both</th>
             </tr>
           </thead>
           <tbody>
@@ -74,6 +90,13 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
                 <td className="text-center">
                   {editKey ? (
                     <input type="checkbox" className="form-check-input" aria-label={`${label} edit access`} checked={permissions.includes(editKey)} onChange={() => toggle(key, editKey, true)} />
+                  ) : (
+                    <span className="text-secondary" aria-label="Not applicable">—</span>
+                  )}
+                </td>
+                <td className="text-center">
+                  {editKey ? (
+                    <input type="checkbox" className="form-check-input" aria-label={`${label} view and edit`} checked={permissions.includes(key) && permissions.includes(editKey)} onChange={() => toggleBoth(key, editKey)} />
                   ) : (
                     <span className="text-secondary" aria-label="Not applicable">—</span>
                   )}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Plus, ReceiptText } from 'lucide-react';
 import { createRefund, getSale, issueInvoice, recordPayment } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
@@ -29,6 +29,8 @@ export default function SaleDetails() {
   const currency = useCurrency();
   const { user } = useAuth();
   const toast = useToast();
+  // Without edit access the page is view only.
+  const canEdit = useOutletContext()?.can(['sales_history_edit']);
   const [sale, setSale] = useState(null);
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -198,7 +200,7 @@ export default function SaleDetails() {
           <>
             {invoice ? (
               <button type="button" className="btn btn-primary btn-ic" onClick={() => setInvoiceOpen(true)}><ReceiptText size={16} aria-hidden="true" /> Invoice</button>
-            ) : (
+            ) : canEdit && (
               <button type="button" className="btn btn-primary btn-ic" disabled={invoiceBusy} onClick={createInvoice}><ReceiptText size={16} aria-hidden="true" /> {invoiceBusy ? 'Issuing...' : 'Issue invoice'}</button>
             )}
           </>
@@ -259,7 +261,7 @@ export default function SaleDetails() {
           <h2>Payments</h2>
           <div className="d-flex gap-2">
             {canAddPayment && (
-              <button type="button" className="btn btn-sm btn-primary btn-ic" onClick={openPayment}><Plus size={15} aria-hidden="true" /> Add payment</button>
+              <button type="button" className="btn btn-sm btn-primary btn-ic" disabled={!canEdit} onClick={openPayment}><Plus size={15} aria-hidden="true" /> Add payment</button>
             )}
             {user?.role === 'admin' && sale.payments.length > 0 && (
               <button type="button" className="btn btn-sm btn-outline-danger" onClick={openRefund}>Record refund</button>

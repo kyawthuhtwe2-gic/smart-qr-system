@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays, ChartNoAxesCombined, Download, FileSpreadsheet, FileText, FilterX } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -227,6 +227,8 @@ function paramsForDownload(filters, report, format) {
 }
 
 export default function Reports({ embedded = false }) {
+  // Exporting needs edit access.
+  const canExport = useOutletContext()?.can(['reports_edit']);
   const rolePath = useRolePath();
   // Report, date range and custom dates live in the URL so a refresh keeps them.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -390,7 +392,7 @@ export default function Reports({ embedded = false }) {
       placeholder: SEARCH_HINTS[report],
     });
   }
-  const exportActions = !NO_EXPORT.includes(report) && (
+  const exportActions = canExport && !NO_EXPORT.includes(report) && (
     <>
       <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
         <FileSpreadsheet size={17} aria-hidden="true" /> {exporting === 'xlsx' ? 'Preparing…' : 'Excel'}

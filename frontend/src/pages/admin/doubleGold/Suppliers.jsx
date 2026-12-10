@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
 import { deleteSupplier, listSuppliers, updateSupplier } from '../../../api/warehouse';
@@ -28,6 +29,8 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SUPPLIERS_PAGE_SIZE, 10) 
 
 export default function Suppliers() {
   const toast = useToast();
+  // Without edit access the page is view only.
+  const canEdit = useOutletContext()?.can(['suppliers_edit']);
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
   const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
@@ -109,10 +112,12 @@ export default function Suppliers() {
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
+          canEdit && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
             Add supplier
           </button>
+          )
         }
       />
 
@@ -151,7 +156,7 @@ export default function Suppliers() {
             icon={Truck}
             title={filtered ? 'No matching suppliers' : 'No suppliers yet'}
             action={
-              !filtered && (
+              !filtered && canEdit && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
                   <Plus size={16} aria-hidden="true" />
                   Add supplier
@@ -184,10 +189,12 @@ export default function Suppliers() {
                     <td data-label="Phone">{supplier.phone || '—'}</td>
                     <td data-label="Purchases" className="text-md-center">{supplier.purchases_count}</td>
                     <td data-label="Status">
-                      <StatusBadge on={supplier.is_active} onClick={() => toggleActive(supplier)} />
+                      <StatusBadge on={supplier.is_active} onClick={canEdit ? () => toggleActive(supplier) : undefined} />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
+                        {canEdit && (
+                          <>
                         <IconButton icon={Pencil} label={`Edit ${supplier.name}`} onClick={() => setDialog(supplier.id)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
@@ -198,6 +205,8 @@ export default function Suppliers() {
                             setToDelete(supplier);
                           }}
                         />
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

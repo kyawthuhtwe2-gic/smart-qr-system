@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { createSale, issueInvoice, recordCashPayment } from '../../../api/sales';
@@ -48,6 +48,8 @@ const isSellable = (item) => item.is_available && item.stock_quantity > 0;
 
 export default function Sales() {
   const toast = useToast();
+  // Without edit access the page is view only.
+  const canEdit = useOutletContext()?.can(['sales_edit']);
   const currency = useCurrency();
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [categories, setCategories] = useState([]);
@@ -483,7 +485,7 @@ export default function Sales() {
           ) : !sale && (
             <div className="dg-cart-summary">
               {checkoutError && <Alert>{checkoutError}</Alert>}
-              <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
+              <button type="button" className="btn btn-primary w-100" disabled={busy || !canEdit} title={canEdit ? undefined : 'View only access'} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
                 Continue to payment
               </button>
             </div>

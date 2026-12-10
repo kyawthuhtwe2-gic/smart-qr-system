@@ -18,7 +18,7 @@ class EmployeeFactory extends Factory
     {
         return [
             'name' => fake()->unique()->name(),
-            'permissions' => ['sales', 'sales_history'],
+            'permissions' => ['sales', 'sales_edit', 'sales_history', 'sales_history_edit'],
             'phone' => fake()->phoneNumber(),
             'notes' => null,
             'is_active' => true,

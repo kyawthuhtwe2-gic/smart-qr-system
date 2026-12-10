@@ -79,4 +79,28 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/v1/dashboard')->assertForbidden();
         $this->putJson('/api/v1/settings/shop', ['name' => 'Changed'])->assertForbidden();
     }
+
+    public function test_view_only_sales_warehouse_expenses_and_reports_cannot_write(): void
+    {
+        $this->actAsEmployee(['sales', 'sales_history', 'warehouse', 'expenses', 'employees', 'reports']);
+
+        $this->postJson('/api/v1/sales', [])->assertForbidden();
+        $this->postJson('/api/v1/warehouse/purchases', [])->assertForbidden();
+        $this->postJson('/api/v1/warehouse/expenses', [])->assertForbidden();
+        $this->postJson('/api/v1/employees', [])->assertForbidden();
+        $this->postJson('/api/v1/suppliers', [])->assertForbidden();
+        $this->getJson('/api/v1/reports/export')->assertForbidden();
+        $this->getJson('/api/v1/warehouse/stock')->assertOk();
+        $this->getJson('/api/v1/warehouse/expenses')->assertOk();
+    }
+
+    public function test_edit_permissions_open_write_routes(): void
+    {
+        $this->actAsEmployee(['expenses_edit', 'employees_edit', 'warehouse_edit']);
+
+        $this->postJson('/api/v1/warehouse/expenses', [])->assertUnprocessable();
+        $this->postJson('/api/v1/employees', [])->assertUnprocessable();
+        $this->postJson('/api/v1/suppliers', [])->assertUnprocessable();
+        $this->postJson('/api/v1/sales', [])->assertForbidden();
+    }
 }

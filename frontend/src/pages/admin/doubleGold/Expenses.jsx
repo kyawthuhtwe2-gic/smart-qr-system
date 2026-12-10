@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Pencil, Plus, Scale, Tags, Trash2, Wallet } from 'lucide-react';
 import expenseCategories from '../../../data/expenseCategories.json';
@@ -29,6 +30,8 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) 
 
 export default function Expenses() {
   const toast = useToast();
+  // Without edit access the page is view only.
+  const canEdit = useOutletContext()?.can(['expenses_edit']);
   const currency = useCurrency();
   // null = closed, 'new' = add dialog, otherwise the expense being edited.
   const [dialog, setDialog] = useState(null);
@@ -118,10 +121,12 @@ export default function Expenses() {
         title="Expenses"
         subtitle="Record debits and credits. They feed the profit report."
         actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
-            <Plus size={17} aria-hidden="true" />
-            Add expense
-          </button>
+          canEdit && (
+            <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+              <Plus size={17} aria-hidden="true" />
+              Add expense
+            </button>
+          )
         }
       />
 
@@ -185,6 +190,8 @@ export default function Expenses() {
                     <td data-label="Amount" className="text-end">{expense.type === 'credit' ? '+' : '−'}{formatPrice(expense.amount, currency)}</td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
+                        {canEdit && (
+                          <>
                         <IconButton icon={Pencil} label={`Edit ${expense.category}`} onClick={() => setDialog(expense)} variant="outline-primary" />
                         <IconButton
                           icon={Trash2}
@@ -195,6 +202,8 @@ export default function Expenses() {
                             setToDelete(expense);
                           }}
                         />
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

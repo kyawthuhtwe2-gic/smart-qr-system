@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
@@ -27,6 +28,8 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) 
 
 export default function Warehouse() {
   const toast = useToast();
+  // Without edit access the page is view only.
+  const canEdit = useOutletContext()?.can(['warehouse_edit']);
   const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
@@ -190,7 +193,9 @@ export default function Warehouse() {
                       </span>
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
-                      <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
+                      {canEdit && (
+                        <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
+                      )}
                     </td>
                   </tr>
                 ))}

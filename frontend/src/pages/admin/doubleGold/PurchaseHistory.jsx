@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
 import { listPurchases, listSuppliers } from '../../../api/warehouse';
@@ -88,6 +89,8 @@ function PurchaseDetails({ purchase, currency, onClose }) {
 }
 
 export default function PurchaseHistory() {
+  // Without edit access the page is view only.
+  const canEdit = useOutletContext()?.can(['warehouse_edit']);
   const currency = useCurrency();
   const [filters, setFilters] = useState({ search: '', supplier_id: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
@@ -139,10 +142,12 @@ export default function PurchaseHistory() {
         title="Warehouse"
         subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
         actions={
+          canEdit && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setFormOpen(true)}>
             <Plus size={17} aria-hidden="true" />
             Add purchase
           </button>
+          )
         }
       />
       <WarehouseTabs />

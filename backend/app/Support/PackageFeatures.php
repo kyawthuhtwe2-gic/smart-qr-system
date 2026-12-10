@@ -16,6 +16,7 @@ class PackageFeatures
         'business_card' => Shop::PACKAGE_GOLD,
         'sales' => Shop::PACKAGE_DOUBLE_GOLD,
         'invoices' => Shop::PACKAGE_DOUBLE_GOLD,
+        'invoice_issue' => Shop::PACKAGE_DOUBLE_GOLD,
         'reports' => Shop::PACKAGE_DOUBLE_GOLD,
         'suppliers' => Shop::PACKAGE_DOUBLE_GOLD,
         'warehouse' => Shop::PACKAGE_DOUBLE_GOLD,
@@ -26,18 +27,24 @@ class PackageFeatures
 
     /**
      * Permissions an admin can give an employee, and the features each one unlocks.
-     * Categories, items, QR codes and settings come as a view permission plus an `_edit` permission
-     * that also allows changing them (edit includes view).
+     * Every permission except the dashboard comes as a view permission plus an `_edit` permission
+     * that also allows changing things (edit includes view). For Reports, edit means exporting.
      *
      * @var array<string, list<string>>
      */
     public const PERMISSIONS = [
         'sales' => ['sales'],
+        'sales_edit' => ['sales', 'sales_edit', 'invoice_issue'],
         'sales_history' => ['invoices'],
+        'sales_history_edit' => ['invoices', 'invoice_issue'],
         'warehouse' => ['warehouse', 'suppliers'],
+        'warehouse_edit' => ['warehouse', 'suppliers', 'warehouse_edit', 'suppliers_edit'],
         'expenses' => ['expenses'],
+        'expenses_edit' => ['expenses', 'expenses_edit'],
         'employees' => ['employees'],
+        'employees_edit' => ['employees', 'employees_edit'],
         'reports' => ['reports'],
+        'reports_edit' => ['reports', 'reports_edit'],
         'dashboard' => ['dashboard'],
         'categories' => ['categories'],
         'categories_edit' => ['categories', 'categories_edit'],
