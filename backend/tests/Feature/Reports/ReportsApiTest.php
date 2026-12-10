@@ -35,7 +35,6 @@ class ReportsApiTest extends TestCase
 
         $this->getJson('/api/v1/reports/dashboard')->assertForbidden()
             ->assertJsonPath('success', false);
-        $this->getJson('/api/v1/reports/invoices')->assertForbidden();
         $this->getJson('/api/v1/reports/refunds')->assertForbidden();
         $this->getJson('/api/v1/categories')->assertOk();
     }
@@ -82,13 +81,6 @@ class ReportsApiTest extends TestCase
             ->assertJsonPath('data.0.gross_item_sales', '20.00')
             ->assertJsonPath('data.0.quantity_sold', 2);
 
-        $this->getJson('/api/v1/reports/invoices?period=today&payment_status=paid')->assertOk()
-            ->assertJsonPath('meta.total', 2)
-            ->assertJsonPath('summary.total_invoices', '2');
-
-        $this->getJson('/api/v1/reports/weekly?period=today')->assertOk()
-            ->assertJsonPath('data.best_selling_products.0.product_name', 'Historical Noodles')
-            ->assertJsonPath('data.data.0.completed_sales', 2);
         $this->getJson('/api/v1/reports/monthly?period=this_month')->assertOk()
             ->assertJsonPath('data.comparison.current_completed_sales', 2)
             ->assertJsonPath('data.refund_summary.refund_amount', '3.00')

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Http\Resources\Reports\ReportExpenseResource;
-use App\Http\Resources\Reports\ReportInvoiceResource;
 use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportPurchaseResource;
 use App\Http\Resources\Reports\ReportRefundResource;
@@ -150,10 +149,9 @@ class ReportExportService
     {
         $report = $filters['report'];
 
-        if (in_array($report, ['daily', 'weekly', 'monthly'], true)) {
+        if (in_array($report, ['daily', 'monthly'], true)) {
             $grain = match ($report) {
                 'daily' => 'day',
-                'weekly' => 'day',
                 default => 'month',
             };
             $periods = $this->reports->periods($shop, $filters, $grain);
@@ -259,25 +257,6 @@ class ReportExportService
                 ];
 
             return ['columns' => $this->columns($columns), 'rows' => $rows];
-        }
-
-        if ($report === 'invoices') {
-            $result = $this->allPages(
-                fn (array $pageFilters): LengthAwarePaginator => $this->reports->invoices($shop, $pageFilters)['paginator'],
-                $filters,
-                fn ($record): array => (new ReportInvoiceResource($record))->resolve(request()),
-            );
-
-            return [
-                'columns' => $this->columns([
-                    'invoice_number' => ['Invoice number', 'text'],
-                    'issued_at' => ['Issue date', 'text'],
-                    'customer_name' => ['Customer', 'text'],
-                    'payment_status' => ['Payment status', 'text'],
-                    'grand_total' => ['Total ('.$shop->currency.')', 'number'],
-                ]),
-                'rows' => $result,
-            ];
         }
 
         if ($report === 'stock') {
@@ -416,7 +395,7 @@ class ReportExportService
             ];
         }
 
-        if (in_array($report, ['daily', 'weekly', 'monthly'], true)) {
+        if (in_array($report, ['daily', 'monthly'], true)) {
             return [
                 $countTotal('Completed sales', 'completed_sales'),
                 $moneyTotal('Gross sales', 'gross_sales'),
@@ -437,13 +416,6 @@ class ReportExportService
                 ['label' => 'Records', 'value' => (string) count($rows), 'type' => 'number'],
                 $countTotal('Quantity sold', 'quantity_sold'),
                 $moneyTotal('Gross item sales', 'gross_item_sales'),
-            ];
-        }
-
-        if ($report === 'invoices') {
-            return [
-                ['label' => 'Invoices', 'value' => (string) count($rows), 'type' => 'number'],
-                $moneyTotal('Invoice total', 'grand_total'),
             ];
         }
 

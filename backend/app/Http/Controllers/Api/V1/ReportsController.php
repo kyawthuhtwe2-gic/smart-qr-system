@@ -7,7 +7,6 @@ use App\Http\Requests\Reports\ExportReportRequest;
 use App\Http\Requests\Reports\ReportFiltersRequest;
 use App\Http\Resources\Reports\ReportCategoryResource;
 use App\Http\Resources\Reports\ReportExpenseResource;
-use App\Http\Resources\Reports\ReportInvoiceResource;
 use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportPurchaseResource;
 use App\Http\Resources\Reports\ReportRefundResource;
@@ -52,14 +51,6 @@ class ReportsController extends Controller
         return ApiResponse::success(
             $this->reports->periods(CurrentShop::require(), $request->validated(), 'day'),
             'Daily report retrieved successfully',
-        );
-    }
-
-    public function weekly(ReportFiltersRequest $request): JsonResponse
-    {
-        return ApiResponse::success(
-            $this->reports->weekly(CurrentShop::require(), $request->validated()),
-            'Weekly report retrieved successfully',
         );
     }
 
@@ -150,20 +141,6 @@ class ReportsController extends Controller
             'summary' => $result['summary'],
             'filters' => $result['filters'],
         ]);
-    }
-
-    public function invoices(ReportFiltersRequest $request): JsonResponse
-    {
-        $result = $this->reports->invoices(CurrentShop::require(), $request->validated());
-
-        return $this->paginatedWithSummary(
-            $request,
-            $result['paginator'],
-            ReportInvoiceResource::class,
-            array_map(fn (int $value): string => (string) $value, $result['summary']),
-            $result['filters'],
-            'Invoice report retrieved successfully',
-        );
     }
 
     public function export(ExportReportRequest $request): Response

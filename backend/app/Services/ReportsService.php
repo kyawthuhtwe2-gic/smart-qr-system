@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Invoice;
 use App\Models\Refund;
 use App\Models\Sale;
 use App\Models\Shop;
@@ -300,46 +299,6 @@ class ReportsService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array<string, mixed>
-     */
-    public function invoices(Shop $shop, array $filters): array
-    {
-        $range = $this->resolveRange($filters);
-        $query = Invoice::query()
-            ->whereHas('sale', fn (EloquentBuilder $query) => $query->where('shop_id', $shop->id))
-            ->with(['sale:id,grand_total'])
-            ->whereBetween('issued_at', [$range['start']->toDateString(), $range['end']->toDateString()])
-            ->orderByDesc('issued_at')
-            ->orderByDesc('id');
-
-        if (filled($filters['payment_status'] ?? null)) {
-            $query->where('payment_status', $filters['payment_status']);
-        }
-
-        if (filled($filters['search'] ?? null)) {
-            $search = trim((string) $filters['search']);
-            $query->where(function (EloquentBuilder $query) use ($search): void {
-                $query->whereLike('invoice_number', '%'.addcslashes($search, '%_\\').'%')
-                    ->orWhereLike('customer_name_snapshot', '%'.addcslashes($search, '%_\\').'%');
-            });
-        }
-
-        $summary = $this->invoiceTotals($shop, $range);
-
-        return [
-            'paginator' => $query->paginate($filters['per_page'] ?? 15),
-            'summary' => [
-                'total_invoices' => (int) $summary->total_invoices,
-                'paid_invoices' => (int) $summary->paid_invoices,
-                'unpaid_invoices' => (int) $summary->unpaid_invoices,
-                'partially_paid_invoices' => (int) $summary->partially_paid_invoices,
-            ],
-            'filters' => $this->rangeMetadata($range),
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
      * @return array{data: array<int, array<string, mixed>>, filters: array<string, mixed>}
      */
     public function periods(Shop $shop, array $filters, string $grain): array
@@ -397,21 +356,6 @@ class ReportsService
         return [
             'data' => array_values($rows),
             'filters' => $this->rangeMetadata($range),
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     * @return array<string, mixed>
-     */
-    public function weekly(Shop $shop, array $filters): array
-    {
-        $periods = $this->periods($shop, $filters, 'day');
-        $topProducts = $this->products($shop, $this->rangeFilters($periods['filters'], 'quantity', 5));
-
-        return [
-            ...$periods,
-            'best_selling_products' => $this->productRows($topProducts['paginator']->getCollection()),
         ];
     }
 

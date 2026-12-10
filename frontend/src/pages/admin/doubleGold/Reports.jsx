@@ -12,28 +12,26 @@ import { LoadingBlock } from '../../../components/common/Spinner';
 import { buildReportParams } from '../../../utils/reportFilters';
 import '../../../styles/reports.css';
 
+// Ordered by how often a shop owner needs them: money first, then sales, then stock and costs.
 const REPORT_OPTIONS = [
   ['dashboard', 'Overview'],
-  ['sales', 'Sales transactions'],
+  ['profit', 'Profit'],
+  ['sales', 'Sales list'],
   ['daily', 'Daily sales'],
-  ['weekly', 'Weekly sales'],
   ['monthly', 'Monthly sales'],
-  ['products', 'Product performance'],
-  ['categories', 'Category performance'],
-  ['cash', 'Cash summary'],
-  ['invoices', 'Invoice status'],
-  ['refunds', 'Refund history'],
+  ['products', 'Best-selling products'],
+  ['categories', 'Sales by category'],
+  ['cash', 'Cash in hand'],
+  ['refunds', 'Refunds'],
   ['stock', 'Stock levels'],
   ['purchases', 'Supplier purchases'],
   ['expenses', 'Debit & credit'],
-  ['profit', 'Profit'],
 ];
 
 const NO_EXPORT = ['dashboard'];
 const SEARCH_HINTS = {
   sales: 'Search sale no. or customer',
   refunds: 'Search refund, sale or reason',
-  invoices: 'Search invoice no. or customer',
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
   expenses: 'Search category',
@@ -43,7 +41,6 @@ const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purc
 const DEFAULT_PERIODS = {
   dashboard: 'today',
   daily: 'today',
-  weekly: 'last_7_days',
   monthly: 'this_month',
 };
 
@@ -83,17 +80,6 @@ const COLUMNS = {
     ['refund_amount', 'Refunds'],
   ],
   daily: [
-    ['period', 'Date'],
-    ['completed_sales', 'Completed sales'],
-    ['gross_sales', 'Gross sales'],
-    ['total_discounts', 'Discounts'],
-    ['tax_collected', 'Tax collected'],
-    ['refunds', 'Refunds'],
-    ['net_revenue', 'Net revenue'],
-    ['cash_applied', 'Cash applied'],
-    ['net_cash_retained', 'Net cash retained'],
-  ],
-  weekly: [
     ['period', 'Date'],
     ['completed_sales', 'Completed sales'],
     ['gross_sales', 'Gross sales'],
@@ -170,13 +156,6 @@ const COLUMNS = {
     ['expenses', 'Debits'],
     ['profit', 'Profit'],
   ],
-  invoices: [
-    ['invoice_number', 'Invoice #'],
-    ['issued_at', 'Issue date'],
-    ['customer_name', 'Customer'],
-    ['payment_status', 'Payment status'],
-    ['grand_total', 'Grand total'],
-  ],
 };
 
 const DASHBOARD_CARDS = [
@@ -189,8 +168,6 @@ const DASHBOARD_CARDS = [
   ['cash_applied', 'Cash applied', 'money'],
   ['net_cash_retained', 'Net cash retained', 'money'],
   ['total_invoices', 'Invoices', 'count'],
-  ['paid_invoices', 'Paid invoices', 'count'],
-  ['unpaid_invoices', 'Unpaid invoices', 'count'],
   ['partially_paid_invoices', 'Part-paid invoices', 'count'],
 ];
 
@@ -375,7 +352,7 @@ export default function Reports() {
     },
   ];
 
-  if (['sales', 'refunds', 'invoices', 'stock', 'purchases', 'expenses'].includes(report)) {
+  if (['sales', 'refunds', 'stock', 'purchases', 'expenses'].includes(report)) {
     reportFilters.push({
       key: 'search',
       label: 'Search',
@@ -388,7 +365,7 @@ export default function Reports() {
     <div className="dg-page reports-page">
       <PageHeader
         title="Reports"
-        subtitle="View sales, periods, products, categories, cash, invoices, refunds, expenses and profit in one place."
+        subtitle="Profit, sales, cash, stock and costs for any date range. Export any report to Excel or PDF."
         actions={!NO_EXPORT.includes(report) && (
           <>
             <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
@@ -600,7 +577,7 @@ export default function Reports() {
             </section>
           )}
 
-          {['weekly', 'monthly'].includes(report) && payload?.best_selling_products?.length > 0 && (
+          {report === 'monthly' && payload?.best_selling_products?.length > 0 && (
             <section className="card reports-extra">
               <h2>Best-selling products</h2>
               <div className="table-responsive">

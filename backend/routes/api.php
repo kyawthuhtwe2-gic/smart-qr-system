@@ -109,12 +109,10 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('dashboard', [ReportsController::class, 'dashboard'])->middleware('throttle:heavy');
             Route::get('sales', [ReportsController::class, 'sales']);
             Route::get('daily', [ReportsController::class, 'daily']);
-            Route::get('weekly', [ReportsController::class, 'weekly']);
             Route::get('monthly', [ReportsController::class, 'monthly']);
             Route::get('products', [ReportsController::class, 'products']);
             Route::get('categories', [ReportsController::class, 'categories']);
             Route::get('cash', [ReportsController::class, 'cash']);
-            Route::get('invoices', [ReportsController::class, 'invoices']);
             Route::get('refunds', [ReportsController::class, 'refunds']);
             Route::get('stock', [ReportsController::class, 'stock'])->middleware('package.feature:warehouse');
             Route::get('purchases', [ReportsController::class, 'purchases'])->middleware('package.feature:warehouse');

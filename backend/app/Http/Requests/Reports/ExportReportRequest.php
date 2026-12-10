@@ -15,12 +15,10 @@ class ExportReportRequest extends ReportFiltersRequest
             'report' => ['required', Rule::in([
                 'sales',
                 'daily',
-                'weekly',
                 'monthly',
                 'products',
                 'categories',
                 'cash',
-                'invoices',
                 'refunds',
                 'stock',
                 'purchases',
