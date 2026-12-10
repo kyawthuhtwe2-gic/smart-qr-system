@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Employee;
 
+use App\Models\Employee;
 use App\Models\Item;
 use App\Models\Sale;
 use App\Models\Shop;
 use App\Models\User;
-use App\Models\Employee;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -35,7 +35,7 @@ class EmployeeLoginTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.email', 'aye@example.com');
 
-        $this->assertDatabaseHas('users', ['email' => 'aye@example.com', 'role' => User::ROLE_EMPLOYEE]);
+        $this->assertDatabaseHas('users', ['email' => 'aye@example.com', 'role' => User::ROLE_STAFF]);
 
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/v1/auth/login', ['email' => 'aye@example.com', 'password' => 'secret-pass-1'])
