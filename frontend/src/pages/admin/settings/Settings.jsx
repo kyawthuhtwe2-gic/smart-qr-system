@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
-import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { ChartNoAxesCombined, Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store, Users } from 'lucide-react';
+import { NavLink, useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
@@ -11,6 +11,7 @@ import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
 import { notifyBrandingUpdated } from '../../../hooks/useBranding';
+import useRolePath from '../../../hooks/useRolePath';
 // Heavy tabs load on first visit only.
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
@@ -20,6 +21,8 @@ const TABS = [
   { id: 'general', label: 'Profile', icon: Store },
   { id: 'card', label: 'Business card', icon: IdCard },
   { id: 'customize', label: 'Customize', icon: Paintbrush },
+  { id: 'employees', label: 'Employees', icon: Users, to: '/employees', adminOnly: true },
+  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, to: '/reports', adminOnly: true },
   { id: 'package', label: 'Package', icon: Package, adminOnly: true },
 ];
 
@@ -41,13 +44,14 @@ function Section({ icon: Icon, title, children }) {
 export default function Settings() {
   const toast = useToast();
   const { role } = useOutletContext();
+  const rolePath = useRolePath();
   const tabs = TABS.filter((t) => !t.adminOnly || role === 'admin');
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   // The tab lives in the URL (?tab=package), so a refresh or shared link keeps it.
   const requestedTab = searchParams.get('tab');
-  const tab = tabs.some((t) => t.id === requestedTab) ? requestedTab : 'general';
+  const tab = tabs.some((t) => !t.to && t.id === requestedTab) ? requestedTab : 'general';
   const [visited, setVisited] = useState({ general: true, [tab]: true }); // keep visited tabs mounted: no refetch or rebuild on switch
   const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
@@ -122,29 +126,34 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title="Settings" subtitle="Shown to customers at the top of the page." />
-      <ul className="nav settings-tabs mb-4" role="tablist">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <li key={id} className="nav-item" role="presentation">
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls={`panel-${id}`}
-              className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
-              onClick={() => {
-                setSearchParams(id === 'general' ? {} : { tab: id }, { replace: true });
-                setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
-              }}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {label}
-            </button>
+      <ul className="nav settings-tabs settings-page-tabs mb-4">
+        {tabs.map(({ id, label, icon: Icon, to }) => (
+          <li key={id} className="nav-item">
+            {to ? (
+              <NavLink to={rolePath(to)} className={({ isActive }) => `nav-link btn-ic d-flex ${isActive ? 'active' : ''}`}>
+                <Icon size={16} aria-hidden="true" />
+                {label}
+              </NavLink>
+            ) : (
+              <button
+                type="button"
+                id={`tab-${id}`}
+                aria-pressed={tab === id}
+                className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
+                onClick={() => {
+                  setSearchParams(id === 'general' ? {} : { tab: id }, { replace: true });
+                  setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
+                }}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {label}
+              </button>
+            )}
           </li>
         ))}
       </ul>
 
-      <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
+      <div id="panel-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body settings-form">
           {error && <Alert>{error}</Alert>}
@@ -201,13 +210,13 @@ export default function Settings() {
       </div>
 
       {visited.card && (
-        <div id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden={tab !== 'card'}>
+        <div id="panel-card" hidden={tab !== 'card'}>
           <Suspense fallback={<LoadingBlock />}>{saved && <BusinessCard shop={saved} />}</Suspense>
         </div>
       )}
 
       {visited.customize && (
-        <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
+        <div id="panel-customize" hidden={tab !== 'customize'}>
           <Suspense fallback={<LoadingBlock />}>
             <Customize embedded />
           </Suspense>
@@ -215,7 +224,7 @@ export default function Settings() {
       )}
 
       {visited.package && (
-        <div id="panel-package" role="tabpanel" aria-labelledby="tab-package" hidden={tab !== 'package'}>
+        <div id="panel-package" hidden={tab !== 'package'}>
           <Suspense fallback={<LoadingBlock />}>
             <PackageTab />
           </Suspense>

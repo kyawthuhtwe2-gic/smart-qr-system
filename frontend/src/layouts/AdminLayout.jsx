@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Users, Wallet, Warehouse, X } from 'lucide-react';
+import { ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -34,11 +34,6 @@ const OPERATION_LINKS = [
   { to: '/expenses', label: 'Expenses', icon: Wallet, roles: ['assistance'] },
 ];
 
-const DOUBLE_GOLD_NAV = [
-  { to: '/employees', label: 'Employees', icon: Users, adminOnly: true },
-  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
-];
-
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -62,16 +57,15 @@ export default function AdminLayout() {
   const isStaff = role === 'staff';
   const isAdmin = role === 'admin';
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
-  const adminLinks = withPrefix(DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin));
   const operationLinks = withPrefix(OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role)));
-  const inlineLinks = [...operationLinks, ...adminLinks];
-  const quickLinks = isAdmin ? [...operationLinks, ...adminLinks] : operationLinks;
+  const inlineLinks = operationLinks;
+  const quickLinks = operationLinks;
   const sidebarLinks = isStaff ? [] : withPrefix(NAV);
   const featureLinks = isDoubleGold
-    ? [...sidebarLinks, ...operationLinks, ...adminLinks]
+    ? [...sidebarLinks, ...operationLinks]
     : sidebarLinks;
   const currentFeature =
-    [...operationLinks, ...adminLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
+    operationLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
   const matchingFeatures =featureSearch.trim()
     ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))

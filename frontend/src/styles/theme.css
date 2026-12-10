@@ -2576,6 +2576,25 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   }
 }
 
+@media (max-width: 575.98px) {
+  .settings-page-tabs {
+    overflow-x: auto;
+  }
+
+  .settings-page-tabs .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .settings-page-tabs .nav-link {
+    width: auto;
+    flex-direction: row;
+    min-height: 42px;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
 /* Settings page: roomy on desktop, compact on phones. */
 .settings-form {
   padding: 1.5rem;
@@ -2592,7 +2611,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   }
 
   /* Nested Customize/Preview switch sits right under the main tabs; keep it tight. */
-  .settings-tabs + [role='tabpanel'] .cz-tabs {
+  .settings-page-tabs ~ #panel-customize .cz-tabs {
     margin-top: 0;
   }
 
