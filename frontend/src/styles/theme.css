@@ -2595,7 +2595,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
     white-space: nowrap;
   }
 
-  .settings-page-tabs .settings-tab-label {
+  .settings-page-tabs .nav-link:not(.active) .settings-tab-label {
     display: none;
   }
 }
