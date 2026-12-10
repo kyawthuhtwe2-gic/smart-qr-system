@@ -29,7 +29,7 @@ export default function Employees() {
   const toast = useToast();
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
-  const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
+  const [filters, setFilters] = useState({ search: '', type: '', is_active: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
@@ -38,7 +38,7 @@ export default function Employees() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const debouncedSearch = useDebounce(filters.search);
-  const { is_active: isActive, sort } = filters;
+  const { is_active: isActive, type, sort } = filters;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +51,9 @@ export default function Employees() {
       }
       if (isActive !== '') {
         params.is_active = isActive;
+      }
+      if (type) {
+        params.type = type;
       }
       setResult(await listEmployees(params));
     } catch (err) {
@@ -100,13 +103,13 @@ export default function Employees() {
     }
   };
 
-  const filtered = Boolean(debouncedSearch.trim() || isActive !== '');
+  const filtered = Boolean(debouncedSearch.trim() || isActive !== '' || type !== '');
 
   return (
     <div className="dg-page">
       <PageHeader
         title="Employees"
-        subtitle="Employees sign in with their own account to use Sales and Sales history. They only see their own sales."
+        subtitle="Managers get all Gold features plus Sales, Sales history, Warehouse and Expenses. Staff get Sales and Sales history and only see their own sales."
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
@@ -118,6 +121,16 @@ export default function Employees() {
       <FilterBar
         filters={[
           { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search name or phone' },
+          {
+            key: 'type',
+            label: 'Type',
+            type: 'select',
+            options: [
+              { value: '', label: 'All types' },
+              { value: 'manager', label: 'Manager' },
+              { value: 'staff', label: 'Staff' },
+            ],
+          },
           {
             key: 'is_active',
             label: 'Status',
@@ -165,6 +178,7 @@ export default function Employees() {
                 <tr>
                   <th className="col-no">No</th>
                   <th>Employee</th>
+                  <th>Type</th>
                   <th>Login email</th>
                   <th>Phone</th>
                   <th className="col-count text-center">Sales</th>
@@ -177,6 +191,7 @@ export default function Employees() {
                   <tr key={employee.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Employee"><span className="fw-semibold">{employee.name}</span></td>
+                    <td data-label="Type" className="text-capitalize">{employee.type}</td>
                     <td data-label="Login email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
                     <td data-label="Sales" className="text-md-center">{employee.sales_count}</td>

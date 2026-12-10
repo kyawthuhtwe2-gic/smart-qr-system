@@ -31,7 +31,7 @@ class EmployeeLoginTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $this->postJson('/api/v1/employees', ['name' => 'Aye', 'email' => 'aye@example.com', 'password' => 'secret-pass-1'])
+        $this->postJson('/api/v1/employees', ['name' => 'Aye', 'type' => 'staff', 'email' => 'aye@example.com', 'password' => 'secret-pass-1'])
             ->assertCreated()
             ->assertJsonPath('data.email', 'aye@example.com');
 
@@ -40,14 +40,14 @@ class EmployeeLoginTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/v1/auth/login', ['email' => 'aye@example.com', 'password' => 'secret-pass-1'])
             ->assertOk()
-            ->assertJsonPath('data.user.role', 'employee');
+            ->assertJsonPath('data.user.role', 'staff');
     }
 
     public function test_employee_requires_email_and_password_on_create(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $this->postJson('/api/v1/employees', ['name' => 'No Login'])
+        $this->postJson('/api/v1/employees', ['name' => 'No Login', 'type' => 'staff'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['email', 'password']);
     }
@@ -89,7 +89,7 @@ class EmployeeLoginTest extends TestCase
         $saleId = $this->postJson('/api/v1/sales', [
             'idempotency_key' => 'moe-sale-1',
             'items' => [['item_id' => $item->id, 'quantity' => 1]],
-            // A employee cannot sell on someone else's behalf.
+            // An employee cannot sell on someone else's behalf.
             'employee_id' => $kyaw->id,
         ])->assertSuccessful()->assertJsonPath('data.employee_name', 'Moe')->json('data.id');
 

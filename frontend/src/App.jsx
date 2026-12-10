@@ -20,9 +20,10 @@ import Reports from './pages/admin/doubleGold/Reports';
 import Suppliers from './pages/admin/doubleGold/Suppliers';
 import PurchaseHistory from './pages/admin/doubleGold/PurchaseHistory';
 import Expenses from './pages/admin/doubleGold/Expenses';
-import Employees from './pages/admin/doubleGold/Employees';
 import Warehouse from './pages/admin/doubleGold/Warehouse';
 import { LoadingBlock } from './components/common/Spinner';
+
+const MANAGER = ['manager'];
 
 function AdminLanding() {
   const { packageKey, packageLoaded, role } = useOutletContext();
@@ -31,7 +32,7 @@ function AdminLanding() {
     return <LoadingBlock page />;
   }
 
-  return <Navigate to={packageKey === 'double_gold' || role === 'employee' ? '/admin/sales' : '/admin/dashboard'} replace />;
+  return <Navigate to={packageKey === 'double_gold' || role === 'manager' || role === 'staff' ? '/admin/sales' : '/admin/dashboard'} replace />;
 }
 
 export default function App() {
@@ -48,22 +49,22 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminLanding />} />
-          <Route path="/admin/dashboard" element={<AdminOnlyRoute><Dashboard /></AdminOnlyRoute>} />
-          <Route path="/admin/categories" element={<AdminOnlyRoute><CategoryList /></AdminOnlyRoute>} />
-          <Route path="/admin/items" element={<AdminOnlyRoute><ItemList /></AdminOnlyRoute>} />
-          <Route path="/admin/tables" element={<AdminOnlyRoute><TableList /></AdminOnlyRoute>} />
+          <Route path="/admin/dashboard" element={<AdminOnlyRoute roles={MANAGER}><Dashboard /></AdminOnlyRoute>} />
+          <Route path="/admin/categories" element={<AdminOnlyRoute roles={MANAGER}><CategoryList /></AdminOnlyRoute>} />
+          <Route path="/admin/items" element={<AdminOnlyRoute roles={MANAGER}><ItemList /></AdminOnlyRoute>} />
+          <Route path="/admin/tables" element={<AdminOnlyRoute roles={MANAGER}><TableList /></AdminOnlyRoute>} />
           <Route path="/admin/customize" element={<Navigate to="/admin/settings" replace />} />
-          <Route path="/admin/settings" element={<AdminOnlyRoute><Settings /></AdminOnlyRoute>} />
+          <Route path="/admin/settings" element={<AdminOnlyRoute roles={MANAGER}><Settings /></AdminOnlyRoute>} />
           <Route path="/admin/sales" element={<DoubleGoldRoute><Sales /></DoubleGoldRoute>} />
           <Route path="/admin/sales_history" element={<DoubleGoldRoute><SalesHistory /></DoubleGoldRoute>} />
           <Route path="/admin/sales_history/:saleId" element={<DoubleGoldRoute><SaleDetails /></DoubleGoldRoute>} />
           <Route path="/admin/invoices" element={<Navigate to="/admin/sales_history" replace />} />
           <Route path="/admin/invoices/:invoiceId" element={<Navigate to="/admin/sales_history" replace />} />
-          <Route path="/admin/employees" element={<AdminOnlyRoute><DoubleGoldRoute><Employees /></DoubleGoldRoute></AdminOnlyRoute>} />
-        <Route path="/admin/suppliers" element={<AdminOnlyRoute><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
-          <Route path="/admin/expenses" element={<AdminOnlyRoute><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
-          <Route path="/admin/warehouse" element={<AdminOnlyRoute><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
-          <Route path="/admin/warehouse/purchases" element={<AdminOnlyRoute><DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
+          <Route path="/admin/employees" element={<Navigate to="/admin/settings?tab=employees" replace />} />
+          <Route path="/admin/suppliers" element={<AdminOnlyRoute roles={MANAGER}><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
+          <Route path="/admin/expenses" element={<AdminOnlyRoute roles={MANAGER}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
+          <Route path="/admin/warehouse" element={<AdminOnlyRoute roles={MANAGER}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
+          <Route path="/admin/warehouse/purchases" element={<AdminOnlyRoute roles={MANAGER}><DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/reports" element={<AdminOnlyRoute><DoubleGoldRoute><Reports /></DoubleGoldRoute></AdminOnlyRoute>} />
           <Route path="/admin/reports/*" element={<Navigate to="/admin/reports" replace />} />
         </Route>

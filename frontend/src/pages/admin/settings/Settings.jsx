@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Coins, IdCard, Package, Users, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store } from 'lucide-react';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
 import { useToast } from '../../../context/ToastContext';
@@ -15,15 +15,16 @@ import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
 const PackageTab = lazy(() => import('./PackageTab'));
+const Employees = lazy(() => import('../doubleGold/Employees'));
 
 const TABS = [
   { id: 'general', label: 'Profile', icon: Store },
   { id: 'card', label: 'Business card', icon: IdCard },
   { id: 'customize', label: 'Customize', icon: Paintbrush },
-  { id: 'package', label: 'Package', icon: Package },
+  { id: 'employees', label: 'Employees', icon: Users, doubleGold: true, adminOnly: true },
+  { id: 'package', label: 'Package', icon: Package, adminOnly: true },
 ];
 
-const TAB_IDS = TABS.map((t) => t.id);
 
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: '', is_active: true };
 
@@ -41,12 +42,15 @@ function Section({ icon: Icon, title, children }) {
 
 export default function Settings() {
   const toast = useToast();
+  const { packageKey, role } = useOutletContext();
+  // Employees is a Double Gold tab, right of Customize.
+  const tabs = TABS.filter((t) => (!t.doubleGold || packageKey === 'double_gold') && (!t.adminOnly || role === 'admin'));
   const [form, setForm] = useState(EMPTY);
   const [logoUrl, setLogoUrl] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   // The tab lives in the URL (?tab=package), so a refresh or shared link keeps it.
   const requestedTab = searchParams.get('tab');
-  const tab = TAB_IDS.includes(requestedTab) ? requestedTab : 'general';
+  const tab = tabs.some((t) => t.id === requestedTab) ? requestedTab : 'general';
   const [visited, setVisited] = useState({ general: true, [tab]: true }); // keep visited tabs mounted: no refetch or rebuild on switch
   const [saved, setSaved] = useState(null); // last saved shop; feeds the business card
   const [file, setFile] = useState(null);
@@ -122,7 +126,7 @@ export default function Settings() {
     <div>
       <PageHeader title="Settings" subtitle="Shown to customers at the top of the page." />
       <ul className="nav settings-tabs mb-4" role="tablist">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {tabs.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item" role="presentation">
             <button
               type="button"
@@ -209,6 +213,14 @@ export default function Settings() {
         <div id="panel-customize" role="tabpanel" aria-labelledby="tab-customize" hidden={tab !== 'customize'}>
           <Suspense fallback={<LoadingBlock />}>
             <Customize embedded />
+          </Suspense>
+        </div>
+      )}
+
+      {visited.employees && tabs.some((t) => t.id === 'employees') && (
+        <div id="panel-employees" role="tabpanel" aria-labelledby="tab-employees" hidden={tab !== 'employees'}>
+          <Suspense fallback={<LoadingBlock />}>
+            <Employees />
           </Suspense>
         </div>
       )}

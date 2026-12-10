@@ -11,7 +11,7 @@ import SyncDialog from './SyncDialog';
 
 const PACKAGES = [
   { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.' },
-  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse and employees.' },
+  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees (managers and staff).' },
 ];
 
 const FEATURES = [
@@ -22,6 +22,7 @@ const FEATURES = [
   { key: 'sales', label: 'Sales (point of sale)' },
   { key: 'invoices', label: 'Invoices' },
   { key: 'warehouse', label: 'Warehouse and stock' },
+  { key: 'expenses', label: 'Expenses' },
   { key: 'suppliers', label: 'Suppliers' },
   { key: 'employees', label: 'Employees' },
   { key: 'reports', label: 'Reports' },

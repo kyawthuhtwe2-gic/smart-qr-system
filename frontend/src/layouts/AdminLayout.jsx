@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Users, Wallet, Warehouse, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -26,17 +26,15 @@ const NAV = [
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
-// Double gold only: sits right below QR Codes in the sidebar.
-const EMPLOYEE_NAV = { to: '/admin/employees', label: 'Employees', icon: Users };
-
-const EMPLOYEE_PATHS = ['/admin/sales', '/admin/sales_history'];
+// Staff only get the point of sale and its history.
+const STAFF_PATHS = ['/admin/sales', '/admin/sales_history'];
 
 const DOUBLE_GOLD_NAV = [
   { to: '/admin/sales', label: 'Sales', icon: Store },
   { to: '/admin/sales_history', label: 'Sales history', icon: History },
   { to: '/admin/warehouse', label: 'Warehouse', icon: Warehouse },
   { to: '/admin/expenses', label: 'Expenses', icon: Wallet },
-  { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined },
+  { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
 ];
 
 export default function AdminLayout() {
@@ -57,15 +55,14 @@ export default function AdminLayout() {
   const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
-  const isEmployee = user?.role === 'employee';
-  // A employee account only gets the point of sale and its history.
-  const quickLinks = isEmployee ? DOUBLE_GOLD_NAV.filter(({ to }) => EMPLOYEE_PATHS.includes(to)) : DOUBLE_GOLD_NAV;
-  const sidebarLinks = isEmployee
-    ? []
-    : isDoubleGold
-    ? NAV.flatMap((link) => (link.to === '/admin/tables' ? [link, EMPLOYEE_NAV] : [link]))
-    : NAV;
-  const featureLinks = isEmployee ? quickLinks : isDoubleGold ? [...sidebarLinks, ...DOUBLE_GOLD_NAV] : NAV;
+  const role = user?.role;
+  const isStaff = role === 'staff';
+  // Double gold: staff get Sales + history, managers everything except Reports, admins all.
+  const quickLinks = isStaff
+    ? DOUBLE_GOLD_NAV.filter(({ to }) => STAFF_PATHS.includes(to))
+    : DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || role === 'admin');
+  const sidebarLinks = isStaff ? [] : NAV;
+  const featureLinks = isStaff ? quickLinks : isDoubleGold ? [...sidebarLinks, ...quickLinks] : NAV;
   const currentFeature =
     quickLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };

@@ -7,7 +7,7 @@ import FormDialog from '../../../components/common/FormDialog';
 import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 
-const EMPTY = { name: '', phone: '', email: '', password: '', notes: '', is_active: true };
+const EMPTY = { name: '', type: 'staff', phone: '', email: '', password: '', notes: '', is_active: true };
 
 /** Add (no `id`) or edit employee dialog. */
 export default function EmployeeForm({ id = null, onClose, onSaved }) {
@@ -29,7 +29,7 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
     getEmployee(id)
       .then((w) => {
         if (active) {
-          setForm({ name: w.name, phone: w.phone || '', email: w.email || '', password: '', notes: w.notes || '', is_active: w.is_active });
+          setForm({ name: w.name, type: w.type || 'staff', phone: w.phone || '', email: w.email || '', password: '', notes: w.notes || '', is_active: w.is_active });
           setHasLogin(Boolean(w.email));
         }
       })
@@ -71,6 +71,10 @@ export default function EmployeeForm({ id = null, onClose, onSaved }) {
     <FormDialog title={editing ? 'Edit employee' : 'Add employee'} loading={loading} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <FormField label="Name" name="name" value={form.name} onChange={handleChange} errors={errors} required />
+      <FormField as="select" label="Type" name="type" value={form.type} onChange={handleChange} errors={errors} help="Manager: all Gold features, Sales, Sales history, Warehouse and Expenses. Staff: Sales and Sales history only.">
+        <option value="staff">Staff</option>
+        <option value="manager">Manager</option>
+      </FormField>
       <FormField label="Login email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} required={!editing} autoComplete="off" />
       <FormField
         label={editing && hasLogin ? 'New password' : 'Password'}
