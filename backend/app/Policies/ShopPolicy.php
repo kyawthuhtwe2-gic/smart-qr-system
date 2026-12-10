@@ -9,11 +9,11 @@ class ShopPolicy
 {
     public function view(User $user, ?Shop $shop = null): bool
     {
-        return $user->isAdmin() || $user->isStaff();
+        return $user->canLogin();
     }
 
     public function update(User $user, ?Shop $shop = null): bool
     {
-        return $user->isAdmin();
+        return $user->canManageShop();
     }
 }

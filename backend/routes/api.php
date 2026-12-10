@@ -76,7 +76,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::match(['put', 'patch'], 'items/{item}', [ItemController::class, 'update'])->middleware('throttle:uploads')->name('items.update');
         Route::apiResource('items', ItemController::class)->except(['store', 'update'])->parameters(['items' => 'item']);
 
-        Route::prefix('sales')->middleware(['staff', 'package.feature:sales'])->group(function () {
+        Route::prefix('sales')->middleware(['package.feature:sales'])->group(function () {
             Route::get('/', [SalesController::class, 'index']);
             Route::post('/', [SalesController::class, 'store']);
             Route::get('{sale}', [SalesController::class, 'show']);
@@ -85,13 +85,13 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::post('{sale}/refunds', [RefundsController::class, 'store'])->middleware('admin');
         });
 
-        Route::middleware(['staff', 'package.feature:invoices'])->group(function () {
+        Route::middleware(['package.feature:invoices'])->group(function () {
             Route::post('sales/{sale}/invoice', [InvoicesController::class, 'issue']);
             Route::get('invoices', [InvoicesController::class, 'index']);
             Route::get('invoices/{invoice}', [InvoicesController::class, 'show']);
         });
 
-        Route::middleware(['admin', 'package.feature:suppliers'])->group(function () {
+        Route::middleware(['package.feature:suppliers'])->group(function () {
             Route::apiResource('suppliers', SupplierController::class);
         });
 
@@ -99,15 +99,18 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::apiResource('employees', EmployeeController::class);
         });
 
-        Route::prefix('warehouse')->middleware(['admin', 'package.feature:warehouse'])->group(function () {
+        Route::prefix('warehouse')->middleware(['package.feature:expenses'])->group(function () {
+            Route::get('expenses/categories', [ExpenseController::class, 'categories']);
+            Route::apiResource('expenses', ExpenseController::class)->except('show');
+        });
+
+        Route::prefix('warehouse')->middleware(['package.feature:warehouse'])->group(function () {
             Route::get('stock', [StockController::class, 'index']);
             Route::post('stock/{item}/adjust', [StockController::class, 'adjust']);
             Route::get('stock/{item}/movements', [StockController::class, 'movements']);
             Route::get('purchases', [PurchaseController::class, 'index']);
             Route::post('purchases', [PurchaseController::class, 'store']);
             Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
-            Route::get('expenses/categories', [ExpenseController::class, 'categories']);
-            Route::apiResource('expenses', ExpenseController::class)->except('show');
         });
 
         Route::prefix('reports')->middleware(['admin', 'package.feature:reports'])->group(function () {

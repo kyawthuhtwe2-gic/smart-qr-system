@@ -19,12 +19,32 @@ class PackageFeatures
         'reports' => Shop::PACKAGE_DOUBLE_GOLD,
         'suppliers' => Shop::PACKAGE_DOUBLE_GOLD,
         'warehouse' => Shop::PACKAGE_DOUBLE_GOLD,
+        'expenses' => Shop::PACKAGE_DOUBLE_GOLD,
         'employees' => Shop::PACKAGE_DOUBLE_GOLD,
         'sync' => Shop::PACKAGE_DOUBLE_GOLD,
     ];
 
-    /** Features a signed-in employee may use. Everything else needs an admin. */
-    public const EMPLOYEE_FEATURES = ['sales', 'invoices'];
+    /**
+     * Features an employee role may use on top of what its package gives the shop.
+     * Admins may use everything. Managers also get every Gold feature (see roleAllows).
+     */
+    private const ROLE_FEATURES = [
+        'manager' => ['sales', 'invoices', 'warehouse', 'suppliers', 'expenses'],
+        'staff' => ['sales', 'invoices'],
+    ];
+
+    public static function roleAllows(string $role, string $feature): bool
+    {
+        if ($role === 'admin') {
+            return true;
+        }
+
+        if ($role === 'manager' && (self::FEATURE_PACKAGES[$feature] ?? null) === Shop::PACKAGE_GOLD) {
+            return true;
+        }
+
+        return in_array($feature, self::ROLE_FEATURES[$role] ?? [], true);
+    }
 
     /**
      * Feature keys included in a package.

@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsurePackageFeature;
-use App\Http\Middleware\EnsureStaff;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -26,7 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureAdmin::class,
-            'staff' => EnsureStaff::class,
             'package.feature' => EnsurePackageFeature::class,
         ]);
 

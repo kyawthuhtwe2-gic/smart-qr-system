@@ -207,7 +207,7 @@ class SalesService
     {
         $query = $shop->sales()->with(['saleItems', 'payments', 'invoice']);
 
-        if ($viewer?->isEmployee()) {
+        if ($viewer?->isStaff()) {
             $query->where('employee_id', $viewer->employee?->id);
         }
 
@@ -241,7 +241,7 @@ class SalesService
     public function find(Shop $shop, int $saleId, ?User $viewer = null): Sale
     {
         return $shop->sales()
-            ->when($viewer?->isEmployee(), fn ($query) => $query->where('employee_id', $viewer->employee?->id))
+            ->when($viewer?->isStaff(), fn ($query) => $query->where('employee_id', $viewer->employee?->id))
             ->with(['saleItems', 'payments', 'invoice'])
             ->withSum(['payments as cash_applied' => fn ($query) => $query->where('payment_method', 'cash')], 'amount_applied')
             ->withSum(['payments as cash_tendered' => fn ($query) => $query->where('payment_method', 'cash')], 'tendered_amount')

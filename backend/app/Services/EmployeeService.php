@@ -22,6 +22,10 @@ class EmployeeService
             $query->where(fn ($q) => $q->whereLike('name', $term)->orWhereLike('phone', $term));
         }
 
+        if (filled($filters['type'] ?? null)) {
+            $query->where('type', $filters['type']);
+        }
+
         if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null) {
             $query->where('is_active', $filters['is_active']);
         }
@@ -39,7 +43,7 @@ class EmployeeService
     public function create(array $data): Employee
     {
         return DB::transaction(function () use ($data): Employee {
-            $attributes = Arr::only($data, ['name', 'phone', 'notes', 'is_active']);
+            $attributes = Arr::only($data, ['name', 'type', 'phone', 'notes', 'is_active']);
             $attributes['is_active'] ??= true;
             $employee = Employee::query()->create($attributes);
 
@@ -57,7 +61,7 @@ class EmployeeService
     public function update(Employee $employee, array $data): Employee
     {
         return DB::transaction(function () use ($employee, $data): Employee {
-            $employee->update(Arr::only($data, ['name', 'phone', 'notes', 'is_active']));
+            $employee->update(Arr::only($data, ['name', 'type', 'phone', 'notes', 'is_active']));
             $user = $employee->user;
 
             if ($user === null) {
@@ -66,6 +70,8 @@ class EmployeeService
                 }
             } else {
                 $user->name = $employee->name;
+                $roleChanged = $user->role !== $employee->type;
+                $user->role = $employee->type;
                 if (filled($data['email'] ?? null)) {
                     $user->email = $data['email'];
                 }
@@ -74,8 +80,8 @@ class EmployeeService
                 }
                 $user->save();
 
-                // A deactivated employee, or one whose password changed, is signed out everywhere.
-                if (! $employee->is_active || filled($data['password'] ?? null)) {
+                // A deactivated employee, or one whose role or password changed, is signed out everywhere.
+                if (! $employee->is_active || $roleChanged || filled($data['password'] ?? null)) {
                     $user->tokens()->delete();
                 }
             }
@@ -113,7 +119,7 @@ class EmployeeService
             'name' => $employee->name,
             'email' => $data['email'],
             'password' => $data['password'],
-            'role' => User::ROLE_EMPLOYEE,
+            'role' => $employee->type,
         ])->save();
 
         $employee->user_id = $user->id;

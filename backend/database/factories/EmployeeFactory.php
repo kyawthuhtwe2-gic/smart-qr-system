@@ -18,17 +18,24 @@ class EmployeeFactory extends Factory
     {
         return [
             'name' => fake()->unique()->name(),
+            'type' => User::ROLE_STAFF,
             'phone' => fake()->phoneNumber(),
             'notes' => null,
             'is_active' => true,
         ];
     }
 
-    /** A employee that can sign in. */
-    public function withLogin(): static
+    /** An employee that can sign in. Their login takes the employee's type as its role. */
+    public function withLogin(string $type = User::ROLE_STAFF): static
     {
         return $this->state(fn (): array => [
-            'user_id' => User::factory()->state(['role' => User::ROLE_EMPLOYEE]),
+            'type' => $type,
+            'user_id' => User::factory()->state(['role' => $type]),
         ]);
+    }
+
+    public function manager(): static
+    {
+        return $this->withLogin(User::ROLE_MANAGER);
     }
 }

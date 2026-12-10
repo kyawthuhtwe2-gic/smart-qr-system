@@ -9,26 +9,26 @@ class SupplierPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('suppliers');
     }
 
     public function view(User $user, Supplier $supplier): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('suppliers');
     }
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('suppliers');
     }
 
     public function update(User $user, Supplier $supplier): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('suppliers');
     }
 
     public function delete(User $user, Supplier $supplier): bool
     {
-        return $user->isAdmin();
+        return $user->canUse('suppliers');
     }
 }

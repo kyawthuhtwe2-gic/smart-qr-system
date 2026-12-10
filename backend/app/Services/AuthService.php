@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Shop;
 use App\Models\User;
+use App\Support\CurrentShop;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -22,7 +24,12 @@ class AuthService
         $hash = $user?->password ?? Hash::make(Str::random(16));
         $valid = Hash::check($password, $hash);
 
-        if (! $user || ! $valid || ! $user->isStaff()) {
+        if (! $user || ! $valid || ! $user->canLogin()) {
+            return null;
+        }
+
+        // Manager and staff accounts are a Double Gold feature.
+        if (! $user->isAdmin() && CurrentShop::packageKey() !== Shop::PACKAGE_DOUBLE_GOLD) {
             return null;
         }
 
