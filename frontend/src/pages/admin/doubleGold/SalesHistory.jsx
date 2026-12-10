@@ -16,6 +16,7 @@ import { formatPrice } from '../../../utils/format';
 import InvoiceDialog from './InvoiceDialog';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import '../../../styles/history.css';
+import useRolePath from '../../../hooks/useRolePath';
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SALES_HISTORY_PAGE_SIZE, 10) || 6;
 
@@ -29,6 +30,7 @@ const SORTS = [
 const DEFAULT_SORT = 'id:desc';
 
 export default function SalesHistory() {
+  const rolePath = useRolePath();
   const currency = useCurrency();
   const [result, setResult] = useState({ data: [], meta: null });
   const [search, setSearch] = useState('');
@@ -106,7 +108,7 @@ export default function SalesHistory() {
               <tbody>
                 {result.data.map((sale) => (
                   <tr key={sale.id}>
-                    <td data-label="Sale"><Link className="fw-semibold" to={`/admin/sales_history/${sale.id}`}>#{sale.id}</Link></td>
+                    <td data-label="Sale"><Link className="fw-semibold" to={rolePath(`/sales_history/${sale.id}`)}>#{sale.id}</Link></td>
                     <td data-label="Date">{formatDateTime(sale.completed_at || sale.created_at)}</td>
                     <td data-label="Customer">{sale.customer_name || 'Walk-in'}</td>
                     <td data-label="Employee">{sale.employee_name || '—'}</td>
@@ -116,7 +118,7 @@ export default function SalesHistory() {
                     </td>
                     <td data-label="Total" className="text-end">{formatPrice(sale.grand_total, currency)}</td>
                     <td data-label="" className="text-end">
-                      <IconButton icon={Eye} label={`View sale ${sale.id}`} to={`/admin/sales_history/${sale.id}`} variant="outline-primary" />
+                      <IconButton icon={Eye} label={`View sale ${sale.id}`} to={rolePath(`/sales_history/${sale.id}`)} variant="outline-primary" />
                     </td>
                   </tr>
                 ))}

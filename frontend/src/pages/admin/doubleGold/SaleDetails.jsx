@@ -16,6 +16,7 @@ import { newIdempotencyKey } from './cash';
 import InvoiceDialog from './InvoiceDialog';
 import { formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import '../../../styles/history.css';
+import useRolePath from '../../../hooks/useRolePath';
 
 const toCents = (value) => {
   const match = /^\s*(\d{1,10})(?:\.(\d{1,2}))?\s*$/.exec(String(value ?? ''));
@@ -24,6 +25,7 @@ const toCents = (value) => {
 
 export default function SaleDetails() {
   const { saleId } = useParams();
+  const rolePath = useRolePath();
   const currency = useCurrency();
   const { user } = useAuth();
   const toast = useToast();
@@ -181,14 +183,14 @@ export default function SaleDetails() {
   if (loading) return <LoadingBlock page />;
 
   if (error && !sale) {
-    return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSale}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to="/admin/sales_history"><ArrowLeft size={16} /> Sales history</Link></>;
+    return <><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSale}>Retry</button>}>{error}</Alert><Link className="btn btn-outline-secondary" to={rolePath('/sales_history')}><ArrowLeft size={16} /> Sales history</Link></>;
   }
 
   if (!sale) return null;
 
   return (
     <div className="dg-page">
-      <Link className="dg-back-link" to="/admin/sales_history"><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
+      <Link className="dg-back-link" to={rolePath('/sales_history')}><ArrowLeft size={16} aria-hidden="true" /> Sales history</Link>
       <PageHeader
         title={`Sale #${sale.id}`}
         subtitle={`Completed ${formatDateTime(sale.completed_at || sale.created_at)}`}

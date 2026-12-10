@@ -18,6 +18,7 @@ import Pagination from '../../../components/common/Pagination';
 import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 import ItemForm from './ItemForm';
+import useRolePath from '../../../hooks/useRolePath';
 
 const SORTS = [
   { value: 'sort_order:asc', label: 'Item order' },
@@ -32,6 +33,7 @@ const DEFAULT_SORT = 'sort_order:asc';
 const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_ITEMS_PAGE_SIZE, 10) || 6;
 
 export default function ItemList() {
+  const rolePath = useRolePath();
   const toast = useToast();
   const currency = useCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -135,7 +137,7 @@ export default function ItemList() {
   return (
     <div>
       {categoryIds.length > 0 && (
-        <Link to="/admin/categories" className="back-link">
+        <Link to={rolePath('/categories')} className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
           All categories
         </Link>

@@ -7,6 +7,7 @@ import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
 import ConfirmModal from '../components/common/ConfirmModal';
+import { rolePrefixFor } from '../utils/rolePaths';
 
 const COLLAPSE_STORAGE_KEY = 'admin:sidebar-collapsed';
 
@@ -19,23 +20,23 @@ const readCollapsed = () => {
 };
 
 const NAV = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/items', label: 'Items', icon: Package },
-  { to: '/admin/tables', label: 'QR Codes', icon: QrCode },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/categories', label: 'Categories', icon: Tags },
+  { to: '/items', label: 'Items', icon: Package },
+  { to: '/tables', label: 'QR Codes', icon: QrCode },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const OPERATION_LINKS = [
-  { to: '/admin/sales', label: 'Sales', icon: Store, roles: ['assistance', 'staff'] },
-  { to: '/admin/sales_history', label: 'Sales history', icon: History, roles: ['assistance', 'staff'] },
-  { to: '/admin/warehouse', label: 'Warehouse', icon: Warehouse, roles: ['assistance'] },
-  { to: '/admin/expenses', label: 'Expenses', icon: Wallet, roles: ['assistance'] },
+  { to: '/sales', label: 'Sales', icon: Store, roles: ['assistance', 'staff'] },
+  { to: '/sales_history', label: 'Sales history', icon: History, roles: ['assistance', 'staff'] },
+  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, roles: ['assistance'] },
+  { to: '/expenses', label: 'Expenses', icon: Wallet, roles: ['assistance'] },
 ];
 
 const DOUBLE_GOLD_NAV = [
-  { to: '/admin/employees', label: 'Employees', icon: Users, adminOnly: true },
-  { to: '/admin/reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
+  { to: '/employees', label: 'Employees', icon: Users, adminOnly: true },
+  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, adminOnly: true },
 ];
 
 export default function AdminLayout() {
@@ -59,15 +60,17 @@ export default function AdminLayout() {
   const operationsMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
   const role = user?.role;
+  const prefix = rolePrefixFor(role);
   const isStaff = role === 'staff';
   const isAdmin = role === 'admin';
-  const adminLinks = DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin);
-  const operationLinks = OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role));
+  const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
+  const adminLinks = withPrefix(DOUBLE_GOLD_NAV.filter(({ adminOnly }) => !adminOnly || isAdmin));
+  const operationLinks = withPrefix(OPERATION_LINKS.filter(({ roles }) => isAdmin || roles.includes(role)));
   const quickLinks = isAdmin ? [...operationLinks, ...adminLinks] : operationLinks;
-  const sidebarLinks = isStaff ? [] : NAV;
+  const sidebarLinks = isStaff ? [] : withPrefix(NAV);
   const featureLinks = isDoubleGold
     ? [...sidebarLinks, ...operationLinks, ...adminLinks]
-    : NAV;
+    : sidebarLinks;
   const currentFeature =
     [...operationLinks, ...adminLinks].find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
@@ -245,7 +248,7 @@ export default function AdminLayout() {
 
         <nav className="sidebar-nav">
           {sidebarLinks.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === '/admin/warehouse' && location.pathname.startsWith('/admin/suppliers')) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === `${prefix}/warehouse` && location.pathname.startsWith(`${prefix}/suppliers`)) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
               <Icon size={19} aria-hidden="true" />
               <span className="app-nav-label">{label}</span>
             </NavLink>
@@ -376,10 +379,6 @@ export default function AdminLayout() {
               {isAdmin
                 ? adminLinks.map(({ to, label, icon: Icon }, index) => (
                     <Fragment key={to}>
-                      <NavLink to={to} className="double-gold-top-link" aria-label={label} title={label}>
-                        <Icon size={18} aria-hidden="true" />
-                        <span className="double-gold-top-link-label">{label}</span>
-                      </NavLink>
                       {index === 0 && (
                         <div className="double-gold-operations-dropdown" ref={operationsMenuRef}>
                           <button
@@ -411,6 +410,10 @@ export default function AdminLayout() {
                           )}
                         </div>
                       )}
+                      <NavLink to={to} className="double-gold-top-link" aria-label={label} title={label}>
+                        <Icon size={18} aria-hidden="true" />
+                        <span className="double-gold-top-link-label">{label}</span>
+                      </NavLink>
                     </Fragment>
                   ))
                 : operationLinks.map(({ to, label, icon: Icon }) => (

@@ -15,6 +15,7 @@ import Pagination from '../../../components/common/Pagination';
 import FilterBar from '../../../components/common/FilterBar';
 import StatusBadge from '../../../components/common/StatusBadge';
 import CategoryForm from './CategoryForm';
+import useRolePath from '../../../hooks/useRolePath';
 
 const DEFAULT_SORT = 'sort_order:asc';
 
@@ -50,6 +51,7 @@ const FILTERS = [
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
 
 export default function CategoryList() {
+  const rolePath = useRolePath();
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   // null = closed, 'new' = add dialog, otherwise the id being edited. `?new=1` (dashboard shortcut) opens add.
@@ -193,7 +195,7 @@ export default function CategoryList() {
                   <tr key={category.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <Link to={`/admin/items?category_id=${category.id}`} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
+                      <Link to={rolePath(`/items?category_id=${category.id}`)} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
                         {category.name}
                       </Link>
                     </td>

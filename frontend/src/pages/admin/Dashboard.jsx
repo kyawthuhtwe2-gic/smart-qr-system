@@ -15,30 +15,32 @@ import Pagination from '../../components/common/Pagination';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
+import useRolePath from '../../hooks/useRolePath';
 
 const formatUpdated = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const QUICK_ACTIONS = [
-  { to: '/admin/items?new=1', label: 'Add item', icon: Plus, tone: 'primary' },
-  { to: '/admin/categories?new=1', label: 'Add category', icon: Tags, tone: 'info' },
-  { to: '/admin/tables?new=1', label: 'Add QR code', icon: QrCode, tone: 'success' },
+  { to: '/items?new=1', label: 'Add item', icon: Plus, tone: 'primary' },
+  { to: '/categories?new=1', label: 'Add category', icon: Tags, tone: 'info' },
+  { to: '/tables?new=1', label: 'Add QR code', icon: QrCode, tone: 'success' },
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
 const tableRow = (t) => ({ name: t.table_number, on: t.is_active });
 
 const STATS = {
-  categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/admin/categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
-  items: { title: 'Items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Package, to: '/admin/items', fetch: listItems, row: itemRow },
-  unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/admin/items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
-  featured: { title: 'Recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/admin/items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
-  tables: { title: 'QR Codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/admin/tables', fetch: listTables, row: tableRow },
-  inactiveQrCodes: { title: 'Inactive QR codes', nameLabel: 'QR Code', nameWidth: '22%', icon: QrCode, to: '/admin/tables', fetch: (p) => listTables({ ...p, is_active: 0 }), row: tableRow },
+  categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
+  items: { title: 'Items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Package, to: '/items', fetch: listItems, row: itemRow },
+  unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
+  featured: { title: 'Recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
+  tables: { title: 'QR Codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/tables', fetch: listTables, row: tableRow },
+  inactiveQrCodes: { title: 'Inactive QR codes', nameLabel: 'QR Code', nameWidth: '22%', icon: QrCode, to: '/tables', fetch: (p) => listTables({ ...p, is_active: 0 }), row: tableRow },
 };
 
 /** "Quick actions" button that opens a popup list of shortcuts. Closes on outside click, Escape or choosing one. */
 function QuickActionsMenu() {
+  const rolePath = useRolePath();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -65,7 +67,7 @@ function QuickActionsMenu() {
       {open && (
         <div className="dash-menu-list" role="menu">
           {QUICK_ACTIONS.map(({ to, label, icon: Icon, tone }) => (
-            <Link key={to} to={to} role="menuitem" className="dash-action" onClick={() => setOpen(false)}>
+            <Link key={to} to={rolePath(to)} role="menuitem" className="dash-action" onClick={() => setOpen(false)}>
               <span className={`dash-action-icon tone-${tone}`}>
                 <Icon size={18} aria-hidden="true" />
               </span>
@@ -83,6 +85,7 @@ const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) |
 
 export default function Dashboard() {
   const { packageKey } = useOutletContext();
+  const rolePath = useRolePath();
   const isDoubleGold = packageKey === 'double_gold';
   const [page, setPage] = useState(1);
   const [openStat, setOpenStat] = useState(null);
@@ -166,22 +169,22 @@ export default function Dashboard() {
             </div>
             <div className="dash-stats">
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.categories)} label="Categories" value={stats.total_categories} icon={Tags} />
+                <StatCard onClick={() => setOpenStat({ ...STATS.categories, to: rolePath(STATS.categories.to) })} label="Categories" value={stats.total_categories} icon={Tags} />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.items)} label="Items" value={stats.total_items} icon={Package} />
+                <StatCard onClick={() => setOpenStat({ ...STATS.items, to: rolePath(STATS.items.to) })} label="Items" value={stats.total_items} icon={Package} />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.unavailable)} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
+                <StatCard onClick={() => setOpenStat({ ...STATS.unavailable, to: rolePath(STATS.unavailable.to) })} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.featured)} label="Recommended" value={stats.featured_items} icon={Star} tone="warning" />
+                <StatCard onClick={() => setOpenStat({ ...STATS.featured, to: rolePath(STATS.featured.to) })} label="Recommended" value={stats.featured_items} icon={Star} tone="warning" />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.tables)} label="QR Codes" value={stats.total_tables} icon={QrCode} />
+                <StatCard onClick={() => setOpenStat({ ...STATS.tables, to: rolePath(STATS.tables.to) })} label="QR Codes" value={stats.total_tables} icon={QrCode} />
               </div>
               <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat(STATS.inactiveQrCodes)} label="Inactive QR codes" value={stats.inactive_qr_codes} icon={QrCode} tone="danger" />
+                <StatCard onClick={() => setOpenStat({ ...STATS.inactiveQrCodes, to: rolePath(STATS.inactiveQrCodes.to) })} label="Inactive QR codes" value={stats.inactive_qr_codes} icon={QrCode} tone="danger" />
               </div>
             </div>
           </div>
@@ -197,7 +200,7 @@ export default function Dashboard() {
                 <ListChecks size={18} aria-hidden="true" />
               </span>
               <h2 className="dash-card-title">Recent item updates</h2>
-              <Link to="/admin/items" className="dash-view-all">
+              <Link to={rolePath('/items')} className="dash-view-all">
                 View all
                 <ChevronRight size={16} aria-hidden="true" />
               </Link>
@@ -205,7 +208,7 @@ export default function Dashboard() {
             {!recentResult && recentLoading ? (
               <LoadingBlock />
             ) : recent.length === 0 ? (
-              <EmptyState icon={Package} title="No items yet" action={<Link to="/admin/items?new=1" className="btn btn-primary btn-ic"><Plus size={16} aria-hidden="true" />Add item</Link>}>
+              <EmptyState icon={Package} title="No items yet" action={<Link to={rolePath('/items?new=1')} className="btn btn-primary btn-ic"><Plus size={16} aria-hidden="true" />Add item</Link>}>
                 Items you add will show up here.
               </EmptyState>
             ) : (
