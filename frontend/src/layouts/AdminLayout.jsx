@@ -199,7 +199,7 @@ export default function AdminLayout() {
           </button>
           <div className="brand-text">
             <div className="brand-name">{branding.name}</div>
-            <div className="brand-sub">Manager</div>
+            <div className="brand-sub">{role || 'User'}</div>
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
           <IconButton
