@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
 
-function MenuHeader({ shop, tableNumber }) {
+function MenuHeader({ shop }) {
   return (
     <header className="pm-header">
       <div className="pm-theme">
@@ -17,7 +17,6 @@ function MenuHeader({ shop, tableNumber }) {
       )}
       <h1 className="pm-title">{shop.name}</h1>
       {shop.description && <p className="pm-subtitle">{shop.description}</p>}
-      <span className="pm-table-badge">{tableNumber}</span>
       {(shop.address || shop.phone) && (
         <div className="pm-contact">
           {shop.address && (

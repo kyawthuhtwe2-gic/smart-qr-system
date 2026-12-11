@@ -57,7 +57,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
 
   return (
     <div className={`pm-page ${className}`} style={style}>
-      <MenuHeader shop={shop} tableNumber={table.table_number} />
+      <MenuHeader shop={shop} />
 
       <div className="pm-sticky">
         <MenuSearch value={search} onChange={setSearch} />

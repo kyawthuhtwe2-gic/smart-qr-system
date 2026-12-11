@@ -58,8 +58,7 @@ export default function ProfilePreview({ name, description, address, phone, curr
             <Eye size={18} />
           </span>
           <div className="min-w-0">
-            <h2 className="cz-head-title">Customer preview</h2>
-            <p className="cz-head-hint">Updates as you type.</p>
+            <h2 className="cz-head-title">Preview</h2>
           </div>
         </div>
         <div className="cz-seg" role="group" aria-label="Preview size">
