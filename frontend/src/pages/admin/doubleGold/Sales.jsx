@@ -680,15 +680,15 @@ export default function Sales() {
       {confirmPayment && (
         <ConfirmModal
           title="Confirm cash payment"
-          confirmLabel="Confirm"
+          confirmLabel="Confirm payment"
           busy={busy}
           error={checkoutError}
           onConfirm={submitPayment}
           onCancel={() => setConfirmPayment(false)}
         >
           {sale
-            ? `Record ${formatPrice(cashReceived, currency)} cash for sale #${sale.id}? The server will calculate change.`
-            : `Create this sale ${formatPrice(cashReceived, currency)} cash? The server will calculate the sale total and change.`}
+            ? `Record ${formatPrice(cashReceived, currency)} in cash for sale #${sale.id}? Any change due will be calculated automatically.`
+            : `Create this sale and record ${formatPrice(cashReceived, currency)} in cash? The total and any change due will be calculated automatically.`}
         </ConfirmModal>
       )}
       {invoiceId && <InvoiceDialog invoiceId={invoiceId} autoPrint onClose={() => setInvoiceId(null)} />}
