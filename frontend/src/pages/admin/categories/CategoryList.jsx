@@ -164,7 +164,7 @@ export default function CategoryList() {
         }}
       />
 
-      {error && <Alert>{error}</Alert>}
+      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
       <div className="card">
         {loading ? (
