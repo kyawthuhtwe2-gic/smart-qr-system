@@ -18,7 +18,6 @@ export const PERMISSION_OPTIONS = [
   { key: 'shop_settings', label: 'Shop setting', description: 'View shop profile and settings; editing is separate', updateKey: 'shop_settings_update', legacyEditKey: 'shop_settings_edit' },
   { key: 'business_card', label: 'Business card', description: 'View the public business card; editing is separate', updateKey: 'business_card_update', legacyEditKey: 'business_card_edit' },
   { key: 'customize', label: 'Customize', description: 'View menu appearance settings; editing is separate', updateKey: 'customize_update', legacyEditKey: 'customize_edit' },
-  { key: 'package', label: 'Package', description: 'View package options; buying an upgrade is separate', insertKey: 'package_buy', insertLabel: 'Buy package' },
 ];
 
 const ACTIONS = ['insert', 'update', 'delete'];
