@@ -14,6 +14,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
+import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
@@ -46,6 +47,7 @@ const isSellable = (item) => item.is_available && item.stock_quantity > 0;
 
 export default function Sales() {
   const toast = useToast();
+  const { user } = useAuth();
   const canInsert = useOutletContext()?.can(['sales_insert']);
   const currency = useCurrency();
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
@@ -375,6 +377,7 @@ export default function Sales() {
         <div className="dg-complete" role="status">
           <h3>Payment complete</h3>
           <p>Sale #{completed.sale.id} · {completed.payment.payment_method}</p>
+          <p>Sold by: {completed.sale.employee_name || user?.name || '—'}</p>
           <div className="dg-total-row"><span>Grand total</span><strong>{formatPrice(completed.sale.grand_total, currency)}</strong></div>
           <div className="dg-total-row"><span>Cash received</span><strong>{formatPrice(completed.payment.tendered_amount, currency)}</strong></div>
           <div className="dg-total-row dg-change"><span>Change</span><strong>{formatPrice(completed.payment.change_amount, currency)}</strong></div>
