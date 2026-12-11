@@ -11,7 +11,7 @@ import '../../../styles/invoice.css';
 
 /**
  * Invoice shown in a dialog. Print prints only the invoice, not the page behind it.
- * `autoPrint` opens the print dialog as soon as the invoice has loaded.
+ * `autoPrint` opens the print dialog when loaded and closes after printing.
  */
 export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false }) {
   const [invoice, setInvoice] = useState(null);
@@ -39,9 +39,14 @@ export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false })
     if (!autoPrint || !loaded) {
       return undefined;
     }
-    const timer = setTimeout(() => window.print(), 300); // let the invoice paint first
-    return () => clearTimeout(timer);
-  }, [autoPrint, loaded]);
+    const closeAfterPrint = () => onClose();
+    window.addEventListener('afterprint', closeAfterPrint);
+    const timer = setTimeout(() => window.print(), 300);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('afterprint', closeAfterPrint);
+    };
+  }, [autoPrint, loaded, onClose]);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
