@@ -282,15 +282,39 @@
   margin-top: 1rem;
 }
 
-/* Employee and alerts take a full row; tax rate and discount type share one row. */
+/* Alerts take a full row; discount controls use the available width. */
 .dg-discount-entry {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dg-discount-entry .dg-span-all {
   grid-column: 1 / -1;
+}
+
+.dg-tax-rate-control {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 400;
+}
+
+.dg-tax-rate-control span {
+  white-space: nowrap;
+}
+
+.dg-tax-rate-control .form-control {
+  width: 6rem;
+  min-width: 0;
+  padding-right: 0.4rem;
+  padding-left: 0.4rem;
+}
+
+.dg-tax-total-row strong {
+  flex-shrink: 0;
 }
 
 .dg-total-row {

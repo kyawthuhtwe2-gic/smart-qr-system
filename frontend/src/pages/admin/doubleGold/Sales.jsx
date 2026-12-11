@@ -408,18 +408,6 @@ export default function Sales() {
             <div className="dg-discount-entry">
               {taxRateError && <div className="dg-span-all"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert></div>}
               <FormField
-                label="Tax rate (%)"
-                name="tax-rate"
-                type="number"
-                min="0"
-                max="100"
-                step="0.0001"
-                value={taxRate}
-                onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
-                disabled={taxRateLoading || Boolean(taxRateError)}
-                required
-              />
-              <FormField
                 as="select"
                 label="Discount"
                 name="discount-type"
@@ -446,12 +434,36 @@ export default function Sales() {
             </div>
           )}
 
-          {(sale || preview) && (
+          {(sale || preview || cartItems.length > 0) && (
             <div className="dg-server-totals" aria-label="Sale totals">
-              <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale ? sale.subtotal : preview.subtotal, currency)}</strong></div>
-              <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale ? sale.discount_amount : preview.discount, currency)}</strong></div>
-              <div className="dg-total-row"><span>Tax ({sale ? sale.tax_rate : taxRate || 0}%)</span><strong>{formatPrice(sale ? sale.tax_amount : preview.tax, currency)}</strong></div>
-              <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(amountDue, currency)}</strong></div>
+              {(sale || preview) && (
+                <>
+                  <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale ? sale.subtotal : preview.subtotal, currency)}</strong></div>
+                  <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale ? sale.discount_amount : preview.discount, currency)}</strong></div>
+                </>
+              )}
+              <div className="dg-total-row dg-tax-total-row">
+                {sale ? <span>Tax ({sale.tax_rate}%)</span> : (
+                  <label className="dg-tax-rate-control" htmlFor="tax-rate">
+                    <span>Tax rate (%)</span>
+                    <input
+                      id="tax-rate"
+                      name="tax-rate"
+                      type="number"
+                      className="form-control"
+                      min="0"
+                      max="100"
+                      step="0.0001"
+                      value={taxRate}
+                      onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
+                      disabled={taxRateLoading || Boolean(taxRateError)}
+                      required
+                    />
+                  </label>
+                )}
+                {(sale || preview) && <strong>{formatPrice(sale ? sale.tax_amount : preview.tax, currency)}</strong>}
+              </div>
+              {(sale || preview) && <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(amountDue, currency)}</strong></div>}
             </div>
           )}
           {!sale && !preview && <p className="form-text text-danger">Check the tax rate and discount to see the total.</p>}
