@@ -42,6 +42,22 @@ class PackageActivationApiTest extends TestCase
         $this->postJson('/api/v1/settings/sync/availability')->assertOk();
     }
 
+    public function test_package_endpoint_returns_configured_pricing(): void
+    {
+        config([
+            'shop.pricing.gold' => ['amount' => null, 'currency' => 'usd', 'period' => 'month'],
+            'shop.pricing.double_gold' => ['amount' => '49.5', 'currency' => 'thb', 'period' => 'year'],
+        ]);
+
+        $this->getJson('/api/v1/settings/package')
+            ->assertOk()
+            ->assertJsonPath('data.pricing.gold.amount', null)
+            ->assertJsonPath('data.pricing.gold.currency', 'USD')
+            ->assertJsonPath('data.pricing.double_gold.amount', 49.5)
+            ->assertJsonPath('data.pricing.double_gold.currency', 'THB')
+            ->assertJsonPath('data.pricing.double_gold.period', 'year');
+    }
+
     public function test_changing_env_product_key_downgrades_to_gold(): void
     {
         $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'DG-TEST-KEY'])->assertOk();

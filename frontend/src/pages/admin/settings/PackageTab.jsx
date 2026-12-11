@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, Lock } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
@@ -11,11 +11,24 @@ import { LoadingBlock } from '../../../components/common/Spinner';
 import SyncDialog from './SyncDialog';
 import '../../../styles/package.css';
 
-// `billing` is a plain label: the API has no price data, so these describe how each plan is obtained.
 const PACKAGES = [
-  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.', price: 'Base plan', billing: 'Included with your shop' },
-  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.', price: 'Premium plan', billing: 'Activated with a product key' },
+  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.', note: 'Included with your shop' },
+  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.', note: 'Activated with a product key' },
 ];
+
+/** Price from the API (`pricing` in the package response). No amount configured means "Contact us". */
+function priceLabel(pricing) {
+  if (!pricing || pricing.amount === null || pricing.amount === undefined) {
+    return { main: 'Contact us', sub: '' };
+  }
+  let main;
+  try {
+    main = new Intl.NumberFormat(undefined, { style: 'currency', currency: pricing.currency, maximumFractionDigits: 2 }).format(pricing.amount);
+  } catch {
+    main = `${pricing.amount} ${pricing.currency}`; // unknown currency code: still show the amount
+  }
+  return { main, sub: pricing.period ? `per ${pricing.period}` : '' };
+}
 
 // Rows keep one fixed order on every card, grouped so the two plans line up side by side.
 const FEATURE_GROUPS = [
@@ -58,18 +71,19 @@ export default function PackageTab() {
   const [activationError, setActivationError] = useState('');
   const [activationErrors, setActivationErrors] = useState({});
 
-  useEffect(() => {
-    let active = true;
-    getPackage()
-      .then((data) => active && setInfo(data))
-      .catch((err) => active && setError(parseApiError(err).message));
-    return () => {
-      active = false;
-    };
+  const load = useCallback(() => {
+    setError('');
+    return getPackage()
+      .then(setInfo)
+      .catch((err) => setError(parseApiError(err).message));
   }, []);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
   if (error) {
-    return <Alert>{error}</Alert>;
+    return <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>;
   }
   if (!info) {
     return <LoadingBlock />;
@@ -101,9 +115,10 @@ export default function PackageTab() {
   return (
     <div className="pkg-wrap">
       <div className="pkg-grid">
-        {PACKAGES.map(({ key, label, blurb, price, billing }) => {
+        {PACKAGES.map(({ key, label, blurb, note }) => {
           const mine = info.package === key;
           const included = new Set(info.packages[key] || []);
+          const price = priceLabel(info.pricing?.[key]);
           const includedCount = FEATURE_GROUPS.reduce((n, g) => n + g.features.filter((f) => included.has(f.key)).length, 0);
           return (
             <section key={key} className={`card pkg-card${mine ? ' pkg-card-mine' : ''}`} aria-label={`${label} package`}>
@@ -115,8 +130,11 @@ export default function PackageTab() {
                 <p className="small text-secondary mb-3">{blurb}</p>
 
                 <div className="pkg-price">
-                  <span className="pkg-price-main">{price}</span>
-                  <span className="pkg-price-sub">{billing}</span>
+                  <span className="pkg-price-main">
+                    {price.main}
+                    {price.sub && <span className="pkg-price-period"> {price.sub}</span>}
+                  </span>
+                  <span className="pkg-price-sub">{note}</span>
                 </div>
 
                 <p className="pkg-count">

@@ -90,7 +90,7 @@ class PackageSyncController extends Controller
     }
 
     /**
-     * @return array{package: string, features: list<string>, packages: array<string, list<string>>}
+     * @return array{package: string, features: list<string>, packages: array<string, list<string>>, pricing: array<string, array{amount: float|null, currency: string, period: string}>}
      */
     private function packageData(string $package): array
     {
@@ -101,6 +101,27 @@ class PackageSyncController extends Controller
                 Shop::PACKAGE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
                 Shop::PACKAGE_DOUBLE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_DOUBLE_GOLD),
             ],
+            'pricing' => [
+                Shop::PACKAGE_GOLD => $this->pricing(Shop::PACKAGE_GOLD),
+                Shop::PACKAGE_DOUBLE_GOLD => $this->pricing(Shop::PACKAGE_DOUBLE_GOLD),
+            ],
+        ];
+    }
+
+    /**
+     * Configured price for a package. `amount` is null when no price is set.
+     *
+     * @return array{amount: float|null, currency: string, period: string}
+     */
+    private function pricing(string $package): array
+    {
+        $config = (array) config("shop.pricing.{$package}", []);
+        $amount = $config['amount'] ?? null;
+
+        return [
+            'amount' => is_numeric($amount) ? (float) $amount : null,
+            'currency' => strtoupper((string) ($config['currency'] ?? 'USD')),
+            'period' => (string) ($config['period'] ?? ''),
         ];
     }
 }

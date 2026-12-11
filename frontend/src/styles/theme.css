@@ -998,92 +998,6 @@ button.app-badge:hover {
   color: var(--app-primary);
 }
 
-.double-gold-feature-search {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  flex: 1 1 24rem;
-  max-width: 34rem;
-  min-width: 10rem;
-  margin-left: 0.5rem;
-  min-height: 36px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface);
-  transition:
-    border-color var(--app-ease),
-    box-shadow var(--app-ease);
-}
-
-.double-gold-feature-search:focus-within {
-  border-color: var(--app-primary);
-  box-shadow: 0 0 0 0.2rem rgb(var(--app-primary-rgb) / 22%);
-}
-
-.double-gold-search-leading {
-  display: grid;
-  flex: 0 0 36px;
-  place-items: center;
-  color: var(--app-muted);
-  background: var(--app-surface-2);
-  border-right: 1px solid var(--app-border);
-  border-radius: calc(var(--app-radius-sm) - 1px) 0 0 calc(var(--app-radius-sm) - 1px);
-}
-
-.double-gold-feature-search .form-control {
-  min-width: 0;
-  min-height: 34px;
-  padding: 0 0.75rem;
-  border: 0;
-  border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.double-gold-feature-search .form-control:focus {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.double-gold-feature-results {
-  position: absolute;
-  z-index: 1040;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  left: 0;
-  display: grid;
-  max-height: min(60vh, 24rem);
-  padding: 0.35rem;
-  overflow-y: auto;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 14%);
-}
-
-.double-gold-feature-result {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.6rem 0.7rem;
-  border-radius: var(--app-radius-sm);
-  color: var(--app-text);
-  text-decoration: none;
-}
-
-.double-gold-feature-result:hover,
-.double-gold-feature-result.active {
-  background: var(--app-surface-2);
-  color: var(--app-primary);
-}
-
-.double-gold-feature-empty {
-  padding: 0.75rem;
-  color: var(--app-muted);
-  font-size: 0.9rem;
-}
-
 .user-chip {
   display: flex;
   align-items: center;
@@ -1144,56 +1058,13 @@ body.nav-open {
     padding: 0.5rem 0.75rem;
   }
 
-  .app-topbar-double-gold .double-gold-feature-search {
-    flex: 1 1 0;
-    max-width: none;
-    min-width: 0;
-    margin-left: 0;
-  }
-
   .app-topbar-double-gold .double-gold-menu {
     margin-left: 0;
-  }
-
-  /* Mobile: search collapses to an icon; tap to reveal the input. */
-  .app-topbar-double-gold .double-gold-feature-search:not(.open) {
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-    min-height: 34px;
-    margin-left: auto;
-  }
-
-  .app-topbar-double-gold .double-gold-feature-search:not(.open) .double-gold-search-leading {
-    flex: 0 0 100%;
-    width: 100%;
   }
 
   .app-topbar-double-gold .double-gold-menu-trigger {
     height: 34px;
   }
-
-  .app-topbar-double-gold .double-gold-feature-search:not(.open) .form-control {
-    display: none;
-  }
-
-  .app-topbar-double-gold .double-gold-feature-search:not(.open) .double-gold-search-leading {
-    border-right: 0;
-    border-radius: calc(var(--app-radius-sm) - 1px);
-    background: transparent;
-  }
-
-  .app-topbar-double-gold .double-gold-feature-search.open ~ .double-gold-menu {
-    display: none;
-  }
-}
-
-.double-gold-search-leading {
-  padding: 0;
-  border-top: 0;
-  border-bottom: 0;
-  border-left: 0;
-  cursor: pointer;
 }
 
 /* Loading spinner: centered horizontally and vertically in its container. */
@@ -1688,19 +1559,6 @@ body.nav-open {
   .app-topbar-double-gold .topbar-main {
     flex: 0 1 auto;
     min-width: 0;
-  }
-
-  .app-topbar-double-gold .double-gold-feature-search {
-    flex: 1 1 0;
-  }
-
-  .app-topbar-double-gold .double-gold-feature-search .form-control {
-    min-height: 44px;
-    font-size: 0.95rem;
-  }
-
-  .app-topbar-double-gold .double-gold-feature-search {
-    min-height: 44px;
   }
 
   .app-topbar-double-gold .double-gold-top-link {
@@ -2489,7 +2347,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   }
 
   body.sidebar-collapsed .brand-mark:hover {
-    box-shadow: 0 0 0 3px var(--app-primary-soft, rgb(79 70 229 / 25%));
+    box-shadow: 0 0 0 3px rgb(var(--app-primary-rgb) / 25%);
   }
 }
 
