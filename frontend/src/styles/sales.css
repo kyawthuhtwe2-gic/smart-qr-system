@@ -327,6 +327,17 @@
   margin: 0.65rem 0 0;
 }
 
+.dg-cash-entry input[name="cash-received"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.dg-cash-entry input[name="cash-received"]::-webkit-inner-spin-button,
+.dg-cash-entry input[name="cash-received"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
 .dg-complete h3 {
   color: var(--app-success-text);
   font-size: 1.05rem;

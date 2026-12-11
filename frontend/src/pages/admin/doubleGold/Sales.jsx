@@ -35,6 +35,11 @@ const SORTS = [
 const DEFAULT_SORT = 'name:asc';
 const VIEW_STORAGE_KEY = 'sales:view';
 
+const formatTaxRate = (rate) => {
+  const numericRate = Number(rate);
+  return Number.isFinite(numericRate) ? numericRate.toFixed(2) : rate;
+};
+
 const readStoredView = () => {
   try {
     return localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid';
@@ -67,6 +72,7 @@ export default function Sales() {
   const [productPage, setProductPage] = useState(1);
   const [defaultTaxRate, setDefaultTaxRate] = useState('');
   const [taxRate, setTaxRate] = useState('');
+  const [taxRateFocused, setTaxRateFocused] = useState(false);
   const [taxRateLoading, setTaxRateLoading] = useState(true);
   const [taxRateError, setTaxRateError] = useState('');
   const [discountType, setDiscountType] = useState('none');
@@ -461,7 +467,9 @@ export default function Sales() {
                     min="0"
                     max="100"
                     step="0.0001"
-                    value={taxRate}
+                    value={taxRateFocused ? taxRate : formatTaxRate(taxRate)}
+                    onFocus={() => setTaxRateFocused(true)}
+                    onBlur={() => setTaxRateFocused(false)}
                     onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
                     disabled={taxRateLoading || Boolean(taxRateError)}
                     required
