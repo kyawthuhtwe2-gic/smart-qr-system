@@ -114,7 +114,7 @@ export default function SalesHistory() {
                     <td data-label="Employee">{sale.employee_name || '—'}</td>
                     <td data-label="Payment"><span className={`badge ${statusClass(sale.payment_status)}`}>{paymentStatusLabel(sale.payment_status)}</span></td>
                     <td data-label="Invoice">
-                      {sale.invoice ? <button type="button" className="btn btn-link p-0" onClick={() => setInvoiceId(sale.invoice.id)}>{sale.invoice.invoice_number}</button> : <span className="text-secondary">—</span>}
+                      {sale.invoice ? <button type="button" className="btn btn-link p-0" onClick={() => setInvoiceId(sale.invoice.id)} title="Print invoice">Print {sale.invoice.invoice_number}</button> : <span className="text-secondary">—</span>}
                     </td>
                     <td data-label="Total" className="text-end">{formatPrice(sale.grand_total, currency)}</td>
                     <td data-label="" className="text-end">
@@ -128,7 +128,7 @@ export default function SalesHistory() {
         )}
       </div>
       <Pagination meta={result.meta} onPage={setPage} />
-      {invoiceId && <InvoiceDialog invoiceId={invoiceId} onClose={() => setInvoiceId(null)} />}
+      {invoiceId && <InvoiceDialog invoiceId={invoiceId} autoPrint onClose={() => setInvoiceId(null)} />}
     </div>
   );
 }
