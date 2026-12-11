@@ -47,9 +47,10 @@ class PackageSyncController extends Controller
             ]);
         }
 
-        if ($shop->package_key !== Shop::PACKAGE_DOUBLE_GOLD) {
-            $shop->forceFill(['package_key' => Shop::PACKAGE_DOUBLE_GOLD])->save();
-        }
+        $shop->forceFill([
+            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
+            'activated_key_hash' => Shop::hashProductKey($expectedKey),
+        ])->save();
 
         return ApiResponse::success(
             $this->packageData((string) $shop->package_key),

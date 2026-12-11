@@ -42,6 +42,20 @@ class PackageActivationApiTest extends TestCase
         $this->postJson('/api/v1/settings/sync/availability')->assertOk();
     }
 
+    public function test_changing_env_product_key_downgrades_to_gold(): void
+    {
+        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'DG-TEST-KEY'])->assertOk();
+        $this->assertSame(Shop::PACKAGE_DOUBLE_GOLD, Shop::current()->package_key);
+
+        config(['shop.product_key' => 'DG-NEW-KEY']);
+
+        $this->assertSame(Shop::PACKAGE_GOLD, Shop::current()->package_key);
+        $this->getJson('/api/v1/settings/package')->assertJsonPath('data.package', Shop::PACKAGE_GOLD);
+
+        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'DG-NEW-KEY'])->assertOk();
+        $this->assertSame(Shop::PACKAGE_DOUBLE_GOLD, Shop::current()->package_key);
+    }
+
     public function test_activation_fails_when_server_product_key_is_not_configured(): void
     {
         config(['shop.product_key' => '']);
