@@ -25,7 +25,6 @@ const NAV = [
   { to: '/categories', label: 'Categories', icon: Tags, permissions: ['categories'] },
   { to: '/items', label: 'Items', icon: Package, permissions: ['items'] },
   { to: '/tables', label: 'QR Codes', icon: QrCode, permissions: ['qr_codes'] },
-  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true },
   { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'package'] },
 ];
 
@@ -34,6 +33,7 @@ const OPERATION_LINKS = [
   { to: '/sales_history', label: 'Sales history', icon: History, permissions: ['sales_history'] },
   { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'] },
   { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'] },
+  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
 ];
 
 export default function AdminLayout() {
@@ -57,7 +57,7 @@ export default function AdminLayout() {
   const operationLinks = withPrefix(OPERATION_LINKS.filter(({ permissions }) => hasAnyPermission(user, permissions)));
   const inlineLinks = operationLinks;
   const quickLinks = operationLinks;
-  const sidebarLinks = withPrefix(NAV.filter(({ permissions, doubleGoldOnly }) => hasAnyPermission(user, permissions) && (!doubleGoldOnly || isDoubleGold)));
+  const sidebarLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
   const currentFeature =
     operationLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
