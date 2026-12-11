@@ -22,7 +22,10 @@ use App\Http\Controllers\Api\V1\ShopTableController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TableQrController;
+use App\Support\ApiResponse;
 use Illuminate\Support\Facades\Route;
+
+Route::get('health', fn () => ApiResponse::success(['status' => 'ok'], 'Service is healthy'));
 
 Route::prefix('v1')->middleware('throttle:global')->group(function () {
     // Auth (public)
