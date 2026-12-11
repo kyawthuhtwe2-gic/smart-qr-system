@@ -23,8 +23,8 @@ const TABS = [
   { id: 'general', label: 'Profile', icon: Store, permissions: ['shop_settings'] },
   { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'] },
   { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'] },
-  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'] },
-  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
+  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], doubleGoldOnly: true },
+  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true },
   { id: 'package', label: 'Package', icon: Package, permissions: ['package'] },
 ];
 
@@ -45,8 +45,9 @@ function Section({ icon: Icon, title, children }) {
 
 export default function Settings() {
   const toast = useToast();
-  const { can } = useOutletContext();
-  const tabs = TABS.filter((t) => can(t.permissions));
+  const { can, packageKey } = useOutletContext();
+  const isDoubleGold = packageKey === 'double_gold';
+  const tabs = TABS.filter((t) => can(t.permissions) && (!t.doubleGoldOnly || isDoubleGold));
   // View-only employees may look at Profile, Business card and Customize but not change them.
   const viewOnly = !can(['shop_settings_update']);
   const cardReadOnly = !can(['business_card_update']);
