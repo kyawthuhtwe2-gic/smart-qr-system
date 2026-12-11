@@ -1,5 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store, Users } from 'lucide-react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, RotateCcw, Save, Store, Users } from 'lucide-react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
@@ -10,6 +10,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
+import ProfilePreview from '../../../components/settings/ProfilePreview';
 import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 // Heavy tabs load on first visit only.
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
@@ -62,6 +63,7 @@ export default function Settings() {
   const [removeLogo, setRemoveLogo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
@@ -92,9 +94,23 @@ export default function Settings() {
     };
   }, []);
 
+  const dirty = useMemo(
+    () => Boolean(file) || removeLogo || (saved ? Object.keys(EMPTY).some((key) => form[key] !== (key === 'is_active' ? saved[key] : saved[key] || '')) : false),
+    [form, saved, file, removeLogo],
+  );
+
+  const handleReset = () => {
+    apply(saved);
+    setFile(null);
+    setRemoveLogo(false);
+    setErrors({});
+    setError('');
+  };
+
   // Stable handler + functional update so memoized fields skip re-rendering while typing.
   const handleChange = useCallback((e) => {
     const { name, type, checked, value } = e.target;
+    setJustSaved(false);
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   }, []);
 
@@ -113,6 +129,7 @@ export default function Settings() {
       notifyBrandingUpdated(shop);
       setFile(null);
       setRemoveLogo(false);
+      setJustSaved(true);
       toast.success('Settings saved. Customers now see the update.');
     } catch (err) {
       const parsed = parseApiError(err);
@@ -164,8 +181,8 @@ export default function Settings() {
       {viewOnly && tab === 'general' && <Alert type="warning">View only. Ask the shop administrator to change these settings.</Alert>}
 
       {tabs.some((t) => t.id === 'general') && (
-      <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} style={{ maxWidth: 720 }}>
-      <fieldset disabled={viewOnly} className="settings-readonly">
+      <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} className="profile-layout">
+      <fieldset disabled={viewOnly} className="settings-readonly" style={{ minWidth: 0 }}>
       <div className="card">
         <form onSubmit={handleSubmit} noValidate className="card-body settings-form">
           {error && <Alert>{error}</Alert>}
@@ -213,13 +230,35 @@ export default function Settings() {
             <CheckField label="Shop active" name="is_active" checked={form.is_active} onChange={handleChange} help="When off, every customer QR code shows as invalid." />
           </Section>
 
-          <button type="submit" className="btn btn-primary btn-ic settings-save" disabled={submitting}>
-            {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
-            {submitting ? 'Saving...' : 'Save'}
-          </button>
+          {!viewOnly && (
+            <div className="profile-savebar">
+              <button type="submit" className="btn btn-primary btn-ic settings-save" disabled={submitting || !dirty}>
+                {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
+                {submitting ? 'Saving...' : 'Save changes'}
+              </button>
+              {dirty && (
+                <button type="button" className="btn btn-outline-secondary btn-ic" disabled={submitting} onClick={handleReset}>
+                  <RotateCcw size={17} aria-hidden="true" />
+                  Reset
+                </button>
+              )}
+              <span className={`profile-savebar-status${dirty ? ' unsaved' : justSaved ? ' saved' : ''}`} role="status">
+                {dirty ? 'Unsaved changes' : justSaved ? 'All changes saved' : ''}
+              </span>
+            </div>
+          )}
         </form>
       </div>
       </fieldset>
+      <ProfilePreview
+        name={form.name}
+        description={form.description}
+        address={form.address}
+        phone={form.phone}
+        logoUrl={logoUrl}
+        file={file}
+        removeLogo={removeLogo}
+      />
       </div>
       )}
 
