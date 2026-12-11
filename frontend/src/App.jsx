@@ -20,6 +20,7 @@ import Suppliers from './pages/admin/doubleGold/Suppliers';
 import PurchaseHistory from './pages/admin/doubleGold/PurchaseHistory';
 import Expenses from './pages/admin/doubleGold/Expenses';
 import Warehouse from './pages/admin/doubleGold/Warehouse';
+import Reports from './pages/admin/doubleGold/Reports';
 import { LoadingBlock } from './components/common/Spinner';
 import { appendRolePath, ROLE_PREFIXES, rolePrefixFor } from './utils/rolePaths';
 
@@ -27,7 +28,7 @@ const DASHBOARD = ['dashboard'];
 const CATEGORIES = ['categories'];
 const ITEMS = ['items'];
 const QR_CODES = ['qr_codes'];
-const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'reports', 'package'];
+const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'package'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
 const WAREHOUSE = ['warehouse'];
@@ -49,7 +50,7 @@ const LANDING = [
   ['business_card', '/settings'],
   ['customize', '/settings'],
   ['employees', '/settings?tab=employees'],
-  ['reports', '/settings?tab=reports'],
+  ['reports', '/reports'],
   ['package', '/settings?tab=package'],
 ];
 
@@ -130,8 +131,8 @@ export default function App() {
               <Route path="expenses" element={<AdminOnlyRoute permissions={EXPENSES}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="warehouse" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="warehouse/purchases" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="reports" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="reports" /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="reports/*" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="reports" /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="reports" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><Reports /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="reports/*" element={<Navigate to={appendRolePath(prefix, '/reports')} replace />} />
               <Route path="*" element={<Navigate to={prefix} replace />} />
             </Route>
           ))}

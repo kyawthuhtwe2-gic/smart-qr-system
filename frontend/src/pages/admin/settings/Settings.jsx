@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { ChartNoAxesCombined, Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store, Users } from 'lucide-react';
+import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, Save, Store, Users } from 'lucide-react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
@@ -16,7 +16,6 @@ const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
 const PackageTab = lazy(() => import('./PackageTab'));
 const Employees = lazy(() => import('../doubleGold/Employees'));
-const Reports = lazy(() => import('../doubleGold/Reports'));
 
 // `permissions`: the employee permissions that show the tab (admins see all).
 const TABS = [
@@ -24,7 +23,6 @@ const TABS = [
   { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'], subtitle: 'Design the business card customers see and share.' },
   { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'], subtitle: 'Colors, theme and look of the customer page.' },
   { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], doubleGoldOnly: true, subtitle: 'Manage employees and what each one can access.' },
-  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true, subtitle: 'Sales, expenses and stock reports for your shop.' },
   { id: 'package', label: 'Package', icon: Package, permissions: ['package'], subtitle: 'Your current package and available plans.' },
 ];
 
@@ -250,14 +248,6 @@ export default function Settings() {
         <div id="panel-employees" role="tabpanel" aria-labelledby="tab-employees" hidden={tab !== 'employees'}>
           <Suspense fallback={<LoadingBlock />}>
             <Employees embedded />
-          </Suspense>
-        </div>
-      )}
-
-      {visited.reports && (
-        <div id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden={tab !== 'reports'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <Reports embedded />
           </Suspense>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -25,7 +25,8 @@ const NAV = [
   { to: '/categories', label: 'Categories', icon: Tags, permissions: ['categories'] },
   { to: '/items', label: 'Items', icon: Package, permissions: ['items'] },
   { to: '/tables', label: 'QR Codes', icon: QrCode, permissions: ['qr_codes'] },
-  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'reports', 'package'] },
+  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true },
+  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'package'] },
 ];
 
 const OPERATION_LINKS = [
@@ -56,7 +57,7 @@ export default function AdminLayout() {
   const operationLinks = withPrefix(OPERATION_LINKS.filter(({ permissions }) => hasAnyPermission(user, permissions)));
   const inlineLinks = operationLinks;
   const quickLinks = operationLinks;
-  const sidebarLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
+  const sidebarLinks = withPrefix(NAV.filter(({ permissions, doubleGoldOnly }) => hasAnyPermission(user, permissions) && (!doubleGoldOnly || isDoubleGold)));
   const currentFeature =
     operationLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
