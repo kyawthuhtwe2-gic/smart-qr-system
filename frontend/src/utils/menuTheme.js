@@ -64,3 +64,15 @@ export function menuThemeProps(theme) {
     },
   };
 }
+
+const THEME_EVENT = 'menu-theme-updated';
+
+/** Tell other open previews (Settings > Profile) that the menu theme was saved. */
+export const notifyMenuThemeUpdated = (theme) => window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
+
+/** Subscribe to saved-theme changes. Returns the unsubscribe function. */
+export const onMenuThemeUpdated = (handler) => {
+  const listener = (event) => handler(event.detail);
+  window.addEventListener(THEME_EVENT, listener);
+  return () => window.removeEventListener(THEME_EVENT, listener);
+};

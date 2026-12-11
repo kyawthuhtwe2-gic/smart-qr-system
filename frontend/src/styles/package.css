@@ -1,0 +1,106 @@
+/* Settings > Package: balanced, centered plan comparison. */
+.pkg-wrap {
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.pkg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .pkg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.pkg-card {
+  height: 100%;
+}
+
+.pkg-card .card-body {
+  height: 100%;
+  padding: 1.5rem;
+}
+
+.pkg-card-mine {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 1px var(--app-primary);
+}
+
+.pkg-price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface-2);
+}
+
+.pkg-price-main {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pkg-price-sub {
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.pkg-count {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--app-muted);
+}
+
+.pkg-count strong {
+  color: var(--app-text);
+}
+
+.pkg-group + .pkg-group {
+  margin-top: 1rem;
+}
+
+.pkg-group-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.pkg-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 34px;
+  padding: 0.2rem 0;
+}
+
+.pkg-feature-off {
+  color: var(--app-muted);
+}
+
+/* Pushes the action to the bottom so both cards end on the same line. */
+.pkg-action {
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.pkg-action .btn {
+  min-height: 44px;
+}
+
+@media (max-width: 575.98px) {
+  .pkg-card .card-body {
+    padding: 1rem;
+  }
+}

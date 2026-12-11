@@ -11,7 +11,7 @@ import FormField from '../../../components/forms/FormField';
 import MenuView from '../../../components/menu/MenuView';
 import { SAMPLE_CATEGORIES } from '../../../utils/sampleMenu';
 import ScaledFrame, { VIEWPORTS } from '../../../components/common/ScaledFrame';
-import { CARD_STYLES, DEFAULT_THEME, DESIGNS, FONTS } from '../../../utils/menuTheme';
+import { CARD_STYLES, DEFAULT_THEME, DESIGNS, FONTS, notifyMenuThemeUpdated } from '../../../utils/menuTheme';
 import '../../../styles/customize.css';
 
 const VIEWPORT_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
@@ -99,6 +99,7 @@ export default function Customize({ embedded = false, readOnly = false }) {
     try {
       const result = await updateMenuTheme(theme);
       setSaved(result);
+      notifyMenuThemeUpdated(result);
       setTheme(result);
       toast.success('Menu design saved. Customers now see it.');
     } catch (err) {

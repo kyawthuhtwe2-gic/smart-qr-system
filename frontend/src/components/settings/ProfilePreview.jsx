@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useState } from 'react';
 import { Eye, Monitor, Smartphone, Tablet } from 'lucide-react';
 import { getMenuTheme } from '../../api/menuTheme';
-import { DEFAULT_THEME } from '../../utils/menuTheme';
+import { DEFAULT_THEME, onMenuThemeUpdated } from '../../utils/menuTheme';
 import { SAMPLE_CATEGORIES } from '../../utils/sampleMenu';
 import MenuView from '../menu/MenuView';
 import ScaledFrame, { VIEWPORTS } from '../common/ScaledFrame';
@@ -23,8 +23,11 @@ export default function ProfilePreview({ name, description, address, phone, curr
     getMenuTheme()
       .then((loaded) => active && setTheme(loaded))
       .catch(() => {});
+    // Customize saves a new theme: refresh the preview without a page reload.
+    const unsubscribe = onMenuThemeUpdated((next) => active && next && setTheme(next));
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 

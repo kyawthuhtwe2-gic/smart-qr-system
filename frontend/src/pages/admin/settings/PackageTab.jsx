@@ -9,28 +9,43 @@ import FormField from '../../../components/forms/FormField';
 import { notifyPackageUpdated } from '../../../hooks/useBranding';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import SyncDialog from './SyncDialog';
+import '../../../styles/package.css';
 
+// `billing` is a plain label: the API has no price data, so these describe how each plan is obtained.
 const PACKAGES = [
-  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.' },
-  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.' },
+  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.', price: 'Base plan', billing: 'Included with your shop' },
+  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.', price: 'Premium plan', billing: 'Activated with a product key' },
 ];
 
-const FEATURES = [
-  { key: 'dashboard', label: 'Dashboard' },
-  { key: 'categories', label: 'Categories' },
-  { key: 'items', label: 'Items' },
-  { key: 'qr_codes', label: 'QR codes' },
-  { key: 'sales', label: 'Sales (point of sale)' },
-  { key: 'invoices', label: 'Invoices' },
-  { key: 'warehouse', label: 'Warehouse and stock' },
-  { key: 'expenses', label: 'Expenses' },
-  { key: 'suppliers', label: 'Suppliers' },
-  { key: 'employees', label: 'Employees' },
-  { key: 'reports', label: 'Reports' },
-  { key: 'shop_settings', label: 'Shop settings' },
-  { key: 'menu_customization', label: 'Menu customization' },
-  { key: 'business_card', label: 'Business card' },
+// Rows keep one fixed order on every card, grouped so the two plans line up side by side.
+const FEATURE_GROUPS = [
+  {
+    title: 'Menu and QR',
+    features: [
+      { key: 'dashboard', label: 'Dashboard' },
+      { key: 'categories', label: 'Categories' },
+      { key: 'items', label: 'Items' },
+      { key: 'qr_codes', label: 'QR codes' },
+      { key: 'menu_customization', label: 'Menu customization' },
+      { key: 'business_card', label: 'Business card' },
+      { key: 'shop_settings', label: 'Shop settings' },
+    ],
+  },
+  {
+    title: 'Sales and operations',
+    features: [
+      { key: 'sales', label: 'Sales (point of sale)' },
+      { key: 'invoices', label: 'Invoices' },
+      { key: 'warehouse', label: 'Warehouse and stock' },
+      { key: 'suppliers', label: 'Suppliers' },
+      { key: 'expenses', label: 'Expenses' },
+      { key: 'employees', label: 'Employees' },
+      { key: 'reports', label: 'Reports' },
+    ],
+  },
 ];
+
+const TOTAL_FEATURES = FEATURE_GROUPS.reduce((sum, g) => sum + g.features.length, 0);
 
 export default function PackageTab() {
   const { can } = useOutletContext();
@@ -81,42 +96,74 @@ export default function PackageTab() {
     }
   };
 
+  const canUpgrade = info.package === 'gold' && can(['package_buy']);
+
   return (
-    <div style={{ maxWidth: 900 }}>
-      <div className="row g-3">
-        {PACKAGES.map(({ key, label, blurb }) => {
+    <div className="pkg-wrap">
+      <div className="pkg-grid">
+        {PACKAGES.map(({ key, label, blurb, price, billing }) => {
           const mine = info.package === key;
           const included = new Set(info.packages[key] || []);
+          const includedCount = FEATURE_GROUPS.reduce((n, g) => n + g.features.filter((f) => included.has(f.key)).length, 0);
           return (
-            <div className="col-12 col-md-6" key={key}>
-              <section className={`card h-100${mine ? ' border-primary' : ''}`} style={mine ? { boxShadow: '0 0 0 1px var(--bs-primary)' } : undefined} aria-label={`${label} package`}>
-                <div className="card-body d-flex flex-column">
-                  <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
-                    <h2 className="h5 mb-0">{label}</h2>
-                    {mine && <span className="badge text-bg-primary">My package</span>}
+            <section key={key} className={`card pkg-card${mine ? ' pkg-card-mine' : ''}`} aria-label={`${label} package`}>
+              <div className="card-body d-flex flex-column">
+                <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
+                  <h2 className="h5 mb-0">{label}</h2>
+                  {mine && <span className="badge text-bg-primary">My package</span>}
+                </div>
+                <p className="small text-secondary mb-3">{blurb}</p>
+
+                <div className="pkg-price">
+                  <span className="pkg-price-main">{price}</span>
+                  <span className="pkg-price-sub">{billing}</span>
+                </div>
+
+                <p className="pkg-count">
+                  <strong>{includedCount}</strong> of {TOTAL_FEATURES} features included
+                </p>
+
+                {FEATURE_GROUPS.map((group) => (
+                  <div key={group.title} className="pkg-group">
+                    <h3 className="pkg-group-title">{group.title}</h3>
+                    <ul className="list-unstyled mb-0">
+                      {group.features.map(({ key: featureKey, label: featureLabel }) => {
+                        const on = included.has(featureKey);
+                        return (
+                          <li key={featureKey} className={`pkg-feature${on ? '' : ' pkg-feature-off'}`}>
+                            {on ? <CircleCheck size={17} className="text-success flex-shrink-0" aria-hidden="true" /> : <Lock size={17} className="flex-shrink-0" aria-hidden="true" />}
+                            <span>{featureLabel}</span>
+                            <span className="visually-hidden">{on ? ' included' : ' not included'}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
-                  <p className="small text-secondary">{blurb}</p>
+                ))}
 
-                  <ul className="list-unstyled mb-3">
-                    {FEATURES.map(({ key: featureKey, label: featureLabel }) => {
-                      const on = included.has(featureKey);
-                      return (
-                        <li key={featureKey} className={`d-flex align-items-center gap-2 py-1${on ? '' : ' text-secondary'}`}>
-                          {on ? <CircleCheck size={17} className="text-success flex-shrink-0" aria-hidden="true" /> : <Lock size={17} className="flex-shrink-0" aria-hidden="true" />}
-                          <span>{featureLabel}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  {key === 'double_gold' && info.package === 'gold' && can(['package_buy']) && (
-                    <button type="button" className="btn btn-primary mt-auto align-self-start" onClick={() => setActivationOpen(true)}>
-                      Upgrade to Double Gold
+                <div className="pkg-action">
+                  {mine ? (
+                    <button type="button" className="btn btn-outline-primary w-100" disabled>
+                      Current package
+                    </button>
+                  ) : key === 'double_gold' ? (
+                    canUpgrade ? (
+                      <button type="button" className="btn btn-primary w-100" onClick={() => setActivationOpen(true)}>
+                        Upgrade to Double Gold
+                      </button>
+                    ) : (
+                      <button type="button" className="btn btn-outline-secondary w-100" disabled>
+                        Ask your administrator to upgrade
+                      </button>
+                    )
+                  ) : (
+                    <button type="button" className="btn btn-outline-secondary w-100" disabled>
+                      Included in your package
                     </button>
                   )}
                 </div>
-              </section>
-            </div>
+              </div>
+            </section>
           );
         })}
       </div>
