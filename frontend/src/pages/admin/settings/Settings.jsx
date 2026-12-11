@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { Coins, IdCard, Package, Paintbrush, LoaderCircle, MapPin, Phone, RotateCcw, Save, Store, Users } from 'lucide-react';
+import { Coins, IdCard, Package, Paintbrush, Eye, LoaderCircle, MapPin, Phone, RotateCcw, Save, SlidersHorizontal, Store, Users } from 'lucide-react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../api/settings';
@@ -10,6 +10,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import CheckField from '../../../components/forms/CheckField';
 import FormField from '../../../components/forms/FormField';
 import ImageField from '../../../components/forms/ImageField';
+import '../../../styles/customize.css';
 import ProfilePreview from '../../../components/settings/ProfilePreview';
 import { notifyBrandingUpdated } from '../../../hooks/useBranding';
 // Heavy tabs load on first visit only.
@@ -64,6 +65,7 @@ export default function Settings() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  const [profileView, setProfileView] = useState('design'); // phone/tablet: switch between form and preview
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
@@ -181,10 +183,23 @@ export default function Settings() {
       {viewOnly && tab === 'general' && <Alert type="warning">View only. Ask the shop administrator to change these settings.</Alert>}
 
       {tabs.some((t) => t.id === 'general') && (
-      <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'} className="profile-layout">
-      <fieldset disabled={viewOnly} className="settings-readonly" style={{ minWidth: 0 }}>
-      <div className="card">
-        <form onSubmit={handleSubmit} noValidate className="card-body settings-form">
+      <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" hidden={tab !== 'general'}>
+      <div className="cz-tabs" role="tablist" aria-label="Profile sections">
+        <button type="button" role="tab" aria-selected={profileView === 'design'} className={profileView === 'design' ? 'active' : ''} onClick={() => setProfileView('design')}>
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          Profile
+        </button>
+        <button type="button" role="tab" aria-selected={profileView === 'preview'} className={profileView === 'preview' ? 'active' : ''} onClick={() => setProfileView('preview')}>
+          <Eye size={16} aria-hidden="true" />
+          Preview
+          {dirty && <span className="cz-dot" aria-label="Unsaved changes" />}
+        </button>
+      </div>
+
+      <div className={`cz-layout cz-show-${profileView}`}>
+      <form onSubmit={handleSubmit} noValidate className="card cz-panel">
+        <fieldset disabled={viewOnly} className="settings-readonly" style={{ minWidth: 0 }}>
+        <div className="card-body settings-form">
           {error && <Alert>{error}</Alert>}
 
           <Section icon={Store} title="Profile">
@@ -231,25 +246,25 @@ export default function Settings() {
           </Section>
 
           {!viewOnly && (
-            <div className="profile-savebar">
-              <button type="submit" className="btn btn-primary btn-ic settings-save" disabled={submitting || !dirty}>
-                {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
-                {submitting ? 'Saving...' : 'Save changes'}
-              </button>
-              {dirty && (
-                <button type="button" className="btn btn-outline-secondary btn-ic" disabled={submitting} onClick={handleReset}>
+            <>
+              <div className="cz-actions">
+                <button type="submit" className="btn btn-primary btn-ic" disabled={submitting || !dirty}>
+                  {submitting ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
+                  {submitting ? 'Saving...' : 'Save'}
+                </button>
+                <button type="button" className="btn btn-outline-secondary btn-ic" disabled={submitting || !dirty} onClick={handleReset}>
                   <RotateCcw size={17} aria-hidden="true" />
                   Reset
                 </button>
+              </div>
+              {(dirty || justSaved) && (
+                <p className="cz-unsaved" role="status">{dirty ? 'Unsaved changes' : 'All changes saved'}</p>
               )}
-              <span className={`profile-savebar-status${dirty ? ' unsaved' : justSaved ? ' saved' : ''}`} role="status">
-                {dirty ? 'Unsaved changes' : justSaved ? 'All changes saved' : ''}
-              </span>
-            </div>
+            </>
           )}
-        </form>
-      </div>
-      </fieldset>
+        </div>
+        </fieldset>
+      </form>
       <ProfilePreview
         name={form.name}
         description={form.description}
@@ -260,6 +275,7 @@ export default function Settings() {
         file={file}
         removeLogo={removeLogo}
       />
+      </div>
       </div>
       )}
 

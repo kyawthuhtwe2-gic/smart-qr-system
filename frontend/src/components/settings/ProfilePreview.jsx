@@ -6,7 +6,6 @@ import { SAMPLE_CATEGORIES } from '../../utils/sampleMenu';
 import MenuView from '../menu/MenuView';
 import ScaledFrame, { VIEWPORTS } from '../common/ScaledFrame';
 import '../../styles/customize.css';
-import '../../styles/profile.css';
 
 const VIEWPORT_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
 
