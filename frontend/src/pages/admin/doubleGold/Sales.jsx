@@ -691,7 +691,7 @@ export default function Sales() {
             : `Create this sale ${formatPrice(cashReceived, currency)} cash? The server will calculate the sale total and change.`}
         </ConfirmModal>
       )}
-      {invoiceId && <InvoiceDialog invoiceId={invoiceId} onClose={() => setInvoiceId(null)} />}
+      {invoiceId && <InvoiceDialog invoiceId={invoiceId} autoPrint onClose={() => setInvoiceId(null)} />}
     </div>
   );
 }
