@@ -52,6 +52,11 @@ class PackageActivationApiTest extends TestCase
         $this->assertSame(Shop::PACKAGE_GOLD, Shop::current()->package_key);
         $this->getJson('/api/v1/settings/package')->assertJsonPath('data.package', Shop::PACKAGE_GOLD);
 
+        config(['shop.product_key' => 'DG-TEST-KEY']);
+
+        $this->assertSame(Shop::PACKAGE_DOUBLE_GOLD, Shop::current()->package_key);
+
+        config(['shop.product_key' => 'DG-NEW-KEY']);
         $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'DG-NEW-KEY'])->assertOk();
         $this->assertSame(Shop::PACKAGE_DOUBLE_GOLD, Shop::current()->package_key);
     }

@@ -64,25 +64,27 @@ class Shop extends Model
     }
 
     /**
-     * Double Gold stays active only while the server PRODUCT_KEY still matches
-     * the key it was activated with; otherwise the shop falls back to Gold.
+     * Package follows the key: Double Gold while the key stored at activation
+     * equals the server PRODUCT_KEY, Gold while they differ.
      */
     public function syncPackageWithProductKey(): void
     {
-        if ($this->package_key !== self::PACKAGE_DOUBLE_GOLD) {
-            return;
-        }
-
         $currentHash = static::hashProductKey((string) config('shop.product_key'));
 
         if ($this->activated_key_hash === null) {
-            $this->forceFill(['activated_key_hash' => $currentHash])->saveQuietly();
+            if ($this->package_key === self::PACKAGE_DOUBLE_GOLD) {
+                $this->forceFill(['activated_key_hash' => $currentHash])->saveQuietly();
+            }
 
             return;
         }
 
-        if (! hash_equals($this->activated_key_hash, $currentHash)) {
-            $this->forceFill(['package_key' => self::PACKAGE_GOLD, 'activated_key_hash' => null])->saveQuietly();
+        $package = hash_equals($this->activated_key_hash, $currentHash)
+            ? self::PACKAGE_DOUBLE_GOLD
+            : self::PACKAGE_GOLD;
+
+        if ($this->package_key !== $package) {
+            $this->forceFill(['package_key' => $package])->saveQuietly();
         }
     }
 }
