@@ -36,6 +36,10 @@ const DEFAULT_SORT = 'name:asc';
 const VIEW_STORAGE_KEY = 'sales:view';
 
 const formatTaxRate = (rate) => {
+  if (rate === '') {
+    return '';
+  }
+
   const numericRate = Number(rate);
   return Number.isFinite(numericRate) ? numericRate.toFixed(2) : rate;
 };

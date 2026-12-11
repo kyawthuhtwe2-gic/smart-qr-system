@@ -41,7 +41,7 @@ class SalesSchemaAndModelTest extends TestCase
         $sale = Sale::factory()->create([
             'shop_id' => $shop->id,
             'subtotal' => '123456789.99',
-            'tax_rate' => '7.2500',
+            'tax_rate' => 7,
             'grand_total' => '132407407.26',
         ]);
         $category = Category::factory()->create();
@@ -67,7 +67,7 @@ class SalesSchemaAndModelTest extends TestCase
         ]);
 
         $this->assertSame('123456789.99', $sale->fresh()->subtotal);
-        $this->assertSame('7.2500', $sale->fresh()->tax_rate);
+        $this->assertSame(7, $sale->fresh()->tax_rate);
         $this->assertTrue($shop->sales()->whereKey($sale->id)->exists());
         $this->assertTrue($sale->saleItems()->whereKey($saleItem->id)->exists());
         $this->assertSame('Snapshot Product', $saleItem->fresh()->product_name_snapshot);

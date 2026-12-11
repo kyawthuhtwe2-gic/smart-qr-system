@@ -29,7 +29,7 @@ class SalesApiTest extends TestCase
         config(['services.image_driver' => 'local']);
         Storage::fake('public');
         Storage::fake('local');
-        config(['shop.tax_rate' => '7.5']);
+        config(['shop.tax_rate' => '8']);
         $this->shop = Shop::factory()->create([
             'name' => 'Original Shop',
             'address' => '10 Original Street',
@@ -57,7 +57,7 @@ class SalesApiTest extends TestCase
 
     public function test_double_gold_can_access_sales_and_invoice_modules(): void
     {
-        $this->getJson('/api/v1/sales/config')->assertOk()->assertJsonPath('data.tax_rate', '7.5000');
+        $this->getJson('/api/v1/sales/config')->assertOk()->assertJsonPath('data.tax_rate', '8');
         $this->getJson('/api/v1/sales')->assertOk();
         $this->getJson('/api/v1/invoices')->assertOk();
 
@@ -86,18 +86,18 @@ class SalesApiTest extends TestCase
         $response = $this->postJson('/api/v1/sales', $payload)->assertCreated()
             ->assertJsonPath('data.subtotal', '20.00')
             ->assertJsonPath('data.discount_amount', '2.00')
-            ->assertJsonPath('data.tax_amount', '1.35')
-            ->assertJsonPath('data.grand_total', '19.35')
+            ->assertJsonPath('data.tax_amount', '1.44')
+            ->assertJsonPath('data.grand_total', '19.44')
             ->assertJsonPath('data.items.0.product_name', 'Original Product')
             ->assertJsonPath('data.items.0.unit_price', '10.00');
-        $this->postJson('/api/v1/sales', array_merge($payload, ['tax_rate' => '7.5000']))->assertOk();
+        $this->postJson('/api/v1/sales', array_merge($payload, ['tax_rate' => '8']))->assertOk();
 
         $sale = Sale::findOrFail($response->json('data.id'));
         $item->update(['name' => 'New Product Name', 'price' => '99.00']);
 
         $this->assertSame('Original Product', $sale->saleItems()->firstOrFail()->product_name_snapshot);
         $this->assertSame('10.00', $sale->saleItems()->firstOrFail()->unit_price_snapshot);
-        $this->assertSame('19.35', $sale->fresh()->grand_total);
+        $this->assertSame('19.44', $sale->fresh()->grand_total);
     }
 
     public function test_sales_can_use_a_custom_tax_rate_and_include_it_in_idempotency(): void
@@ -106,15 +106,35 @@ class SalesApiTest extends TestCase
         $payload = [
             'idempotency_key' => 'sale-custom-tax-1',
             'items' => [['item_id' => $item->id, 'quantity' => 1]],
-            'tax_rate' => '10.00',
+            'tax_rate' => '10',
         ];
 
         $this->postJson('/api/v1/sales', $payload)->assertCreated()
-            ->assertJsonPath('data.tax_rate', '10.0000')
+            ->assertJsonPath('data.tax_rate', 10)
             ->assertJsonPath('data.tax_amount', '1.00')
             ->assertJsonPath('data.grand_total', '11.00');
         $this->postJson('/api/v1/sales', $payload)->assertOk();
-        $this->postJson('/api/v1/sales', array_merge($payload, ['tax_rate' => '5.00']))->assertStatus(409);
+        $this->postJson('/api/v1/sales', array_merge($payload, ['tax_rate' => '5']))->assertStatus(409);
+    }
+
+    public function test_sales_reject_fractional_tax_rates(): void
+    {
+        $item = Item::factory()->create();
+
+        $this->postJson('/api/v1/sales', [
+            'idempotency_key' => 'sale-fractional-tax-rate',
+            'items' => [['item_id' => $item->id, 'quantity' => 1]],
+            'tax_rate' => '5.5',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('tax_rate');
+    }
+
+    public function test_sales_config_rejects_fractional_default_tax_rate(): void
+    {
+        config(['shop.tax_rate' => '5.5']);
+
+        $this->getJson('/api/v1/sales/config')->assertUnprocessable()
+            ->assertJsonValidationErrors('tax_rate');
     }
 
     public function test_sales_are_idempotent_and_reject_key_reuse_for_a_different_request(): void

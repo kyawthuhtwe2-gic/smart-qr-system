@@ -26,7 +26,7 @@ class SaleFactory extends Factory
             'discount_type' => 'none',
             'discount_value' => '0.0000',
             'discount_amount' => '0.00',
-            'tax_rate' => '0.0000',
+            'tax_rate' => 0,
             'tax_amount' => '0.00',
             'grand_total' => '10.00',
             'customer_name_snapshot' => null,

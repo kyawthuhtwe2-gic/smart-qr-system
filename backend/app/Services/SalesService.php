@@ -404,10 +404,24 @@ class SalesService
     }
 
     /**
-     * Default sales tax percentage from SHOP_TAX_RATE, as a 4-decimal string.
+     * Default whole-number sales tax percentage from SHOP_TAX_RATE.
      */
     public function defaultTaxRate(): string
     {
-        return number_format((float) config('shop.tax_rate', 0), 4, '.', '');
+        $configuredRate = config('shop.tax_rate', 0);
+        if (! (is_int($configuredRate) || (is_string($configuredRate) && preg_match('/^\d+$/D', $configuredRate)))) {
+            throw ValidationException::withMessages([
+                'tax_rate' => ['The default tax rate must be a whole number between 0 and 100.'],
+            ]);
+        }
+
+        $taxRate = (int) $configuredRate;
+        if ($taxRate > 100) {
+            throw ValidationException::withMessages([
+                'tax_rate' => ['The default tax rate must be a whole number between 0 and 100.'],
+            ]);
+        }
+
+        return (string) $taxRate;
     }
 }
