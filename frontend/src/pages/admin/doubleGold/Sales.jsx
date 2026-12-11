@@ -21,7 +21,7 @@ import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
 import { formatPrice } from '../../../utils/format';
 import InvoiceDialog from './InvoiceDialog';
-import { isCashSufficient, newIdempotencyKey } from './cash';
+import { changeDue, isCashSufficient, newIdempotencyKey, previewTotals } from './cash';
 import '../../../styles/sales.css';
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SALES_PAGE_SIZE, 10) || 12;
@@ -77,7 +77,6 @@ export default function Sales() {
   const [discountValue, setDiscountValue] = useState('0');
   const [cashReceived, setCashReceived] = useState('');
   const [sale, setSale] = useState(null);
-  const [paymentEntry, setPaymentEntry] = useState(false);
   const [confirmPayment, setConfirmPayment] = useState(false);
   const [completed, setCompleted] = useState(null);
   const [invoiceError, setInvoiceError] = useState('');
@@ -258,6 +257,12 @@ export default function Sales() {
     }));
   }, [cart, sale]);
   const cartItemsTotal = cart.reduce((total, { item, quantity }) => total + Math.round(Number(item.price) * 100) * quantity, 0) / 100;
+  const preview = useMemo(
+    () => previewTotals(cartItemsTotal.toFixed(2), { taxRate, discountType, discountValue: discountType === 'none' ? '0' : discountValue }),
+    [cartItemsTotal, taxRate, discountType, discountValue],
+  );
+  const amountDue = sale ? sale.grand_total : preview?.grandTotal;
+  const change = amountDue ? changeDue(cashReceived, amountDue) : null;
   const cartQuantity = cartItems.reduce((quantity, item) => quantity + Number(item.quantity || 0), 0);
   const searchPending = search.trim() !== debouncedSearch.trim();
 
@@ -336,7 +341,6 @@ export default function Sales() {
       setDiscountType('none');
       setDiscountValue('0');
       setEmployeeId('');
-      setPaymentEntry(false);
       setConfirmPayment(false);
       saleKey.current = newIdempotencyKey();
       paymentKey.current = newIdempotencyKey();
@@ -371,7 +375,7 @@ export default function Sales() {
           <h2><ShoppingCart size={19} aria-hidden="true" /> Cart</h2>
           <p>{cartItems.length} product{cartItems.length === 1 ? '' : 's'}</p>
         </div>
-        {!sale && !paymentEntry && cart.length > 0 && (
+        {!sale && cart.length > 0 && (
           <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { saleKey.current = newIdempotencyKey(); setCart([]); }}>Clear</button>
         )}
       </div>
@@ -405,7 +409,7 @@ export default function Sales() {
                   <span>{formatPrice(line.unitPrice, currency)} each</span>
                   {line.lineTotal !== null && <span className="dg-cart-line-total">{formatPrice(line.lineTotal, currency)}</span>}
                 </div>
-                {!sale && !paymentEntry ? (
+                {!sale ? (
                   <div className="dg-quantity-controls">
                     <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.name}`} onClick={() => updateQuantity(line.id, line.quantity - 1)}><Minus size={14} /></button>
                     <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
@@ -424,7 +428,7 @@ export default function Sales() {
             </div>
           )}
 
-          {!sale && !paymentEntry && (
+          {!sale && (
             <div className="dg-discount-entry">
               {taxRateError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert>}
               <FormField
@@ -476,57 +480,45 @@ export default function Sales() {
             </div>
           )}
 
-          {sale && (
-            <div className="dg-server-totals" aria-label="Server-calculated sale totals">
-              <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
-              <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
-              <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
-              <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+          {(sale || preview) && (
+            <div className="dg-server-totals" aria-label="Sale totals">
+              <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale ? sale.subtotal : preview.subtotal, currency)}</strong></div>
+              <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale ? sale.discount_amount : preview.discount, currency)}</strong></div>
+              <div className="dg-total-row"><span>Tax ({sale ? sale.tax_rate : taxRate || 0}%)</span><strong>{formatPrice(sale ? sale.tax_amount : preview.tax, currency)}</strong></div>
+              <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(amountDue, currency)}</strong></div>
             </div>
           )}
+          {!sale && !preview && <p className="form-text text-danger">Check the tax rate and discount to see the total.</p>}
 
-          {paymentEntry ? (
-            <div className="dg-cash-entry">
-              {!sale && <p className="dg-cash-note">The sale total will be calculated by the server when you confirm payment.</p>}
-              <FormField
-                label="Cash received"
-                name="cash-received"
-                type="number"
-                min="0"
-                step="0.01"
-                value={cashReceived}
-                onChange={(event) => { paymentKey.current = newIdempotencyKey(); setCashReceived(event.target.value); }}
-                disabled={busy}
-                required
-              />
-              {sale && !isCashSufficient(cashReceived, sale.grand_total) && (
-                <div className="form-text text-danger">Enter at least {formatPrice(sale.grand_total, currency)}. Change is calculated by the server.</div>
-              )}
-              {checkoutError && <Alert>{checkoutError}</Alert>}
-              <div className="dg-payment-actions">
-                {!sale && (
-                  <button type="button" className="btn btn-outline-secondary" onClick={() => setPaymentEntry(false)} disabled={busy}>
-                    Back
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={busy || !isCashSufficient(cashReceived, sale?.grand_total || '0.01')}
-                  onClick={() => { setCheckoutError(''); setConfirmPayment(true); }}
-                >
-                  Payment
-                </button>
-              </div>
-            </div>
-          ) : !sale && (
+          <div className="dg-cash-entry">
+            <FormField
+              label="Cash received"
+              name="cash-received"
+              type="number"
+              min="0"
+              step="0.01"
+              value={cashReceived}
+              onChange={(event) => { paymentKey.current = newIdempotencyKey(); setCashReceived(event.target.value); }}
+              disabled={busy}
+              required
+            />
+            {amountDue && cashReceived !== '' && !isCashSufficient(cashReceived, amountDue) && (
+              <div className="form-text text-danger">Enter at least {formatPrice(amountDue, currency)}.</div>
+            )}
+            {change !== null && <div className="dg-total-row dg-change"><span>Change</span><strong>{formatPrice(change, currency)}</strong></div>}
+            {checkoutError && <Alert>{checkoutError}</Alert>}
             <div className="dg-cart-summary">
-              {checkoutError && <Alert>{checkoutError}</Alert>}
-              <button type="button" className="btn btn-primary w-100" disabled={busy || !canInsert || taxRateLoading || Boolean(taxRateError)} title={!canInsert ? 'Insert access is required' : undefined} onClick={() => { setCheckoutError(''); setCashReceived(''); setPaymentEntry(true); }}>
-                Continue to payment
+              <button
+                type="button"
+                className="btn btn-primary w-100"
+                disabled={busy || !canInsert || taxRateLoading || Boolean(taxRateError) || !amountDue || !isCashSufficient(cashReceived, amountDue)}
+                title={!canInsert ? 'Insert access is required' : undefined}
+                onClick={() => { setCheckoutError(''); setConfirmPayment(true); }}
+              >
+                Pay{amountDue ? ` ${formatPrice(amountDue, currency)}` : ''}
               </button>
             </div>
-          )}
+          </div>
         </>
       )}
     </aside>
