@@ -389,48 +389,7 @@ export default function Sales() {
         <EmptyState icon={ShoppingCart} title="Cart is empty">Choose available products to begin.</EmptyState>
       ) : (
         <>
-          {!sale && (
-            <div className="dg-discount-entry">
-              {taxRateError && <div className="dg-span-all"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert></div>}
-              <FormField
-                label="Tax rate (%)"
-                name="tax-rate"
-                type="number"
-                min="0"
-                max="100"
-                step="0.0001"
-                value={taxRate}
-                onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
-                disabled={taxRateLoading || Boolean(taxRateError)}
-                required
-              />
-              <FormField
-                as="select"
-                label="Discount"
-                name="discount-type"
-                value={discountType}
-                onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountType(event.target.value); }}
-              >
-                <option value="none">No discount</option>
-                <option value="fixed">Fixed amount</option>
-                <option value="percent">Percentage</option>
-              </FormField>
-              {discountType !== 'none' && (
-                <div className="dg-span-all">
-                  <FormField
-                    label={discountType === 'percent' ? 'Discount percentage' : 'Discount amount'}
-                    name="discount-value"
-                    type="number"
-                    min="0"
-                    step={discountType === 'percent' ? '0.0001' : '0.01'}
-                    value={discountValue}
-                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
+          <h3 className="dg-cart-section-subtitle">Sale Items</h3>
           <div className="dg-cart-items">
             {cartItems.map((line) => (
               <div className="dg-cart-line" key={line.id}>
@@ -453,16 +412,58 @@ export default function Sales() {
 
           {(sale || preview || cartItems.length > 0) && (
             <div className="dg-server-totals" aria-label="Sale totals">
+              <h3 className="dg-cart-section-subtitle">Sale Summary</h3>
               {(sale || preview) && (
+                <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale ? sale.subtotal : preview.subtotal, currency)}</strong></div>
+              )}
+              {!sale && (
+                <div className="dg-summary-controls">
+                  <FormField
+                    as="select"
+                    label="Discount"
+                    name="discount-type"
+                    value={discountType}
+                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountType(event.target.value); }}
+                  >
+                    <option value="none">No discount</option>
+                    <option value="fixed">Fixed amount</option>
+                    <option value="percent">Percentage</option>
+                  </FormField>
+                  {discountType !== 'none' && (
+                    <FormField
+                      label={discountType === 'percent' ? 'Discount (%)' : 'Discount Amount'}
+                      name="discount-value"
+                      type="number"
+                      min="0"
+                      step={discountType === 'percent' ? '0.0001' : '0.01'}
+                      value={discountValue}
+                      onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
+                    />
+                  )}
+                </div>
+              )}
+              {(sale || preview) && (
+                <div className="dg-total-row"><span>Discount Amount</span><strong>{formatPrice(sale ? sale.discount_amount : preview.discount, currency)}</strong></div>
+              )}
+              {!sale && (
                 <>
-                  <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale ? sale.subtotal : preview.subtotal, currency)}</strong></div>
-                  <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale ? sale.discount_amount : preview.discount, currency)}</strong></div>
+                  {taxRateError && <div className="dg-summary-alert"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert></div>}
+                  <FormField
+                    label="Tax Rate (%)"
+                    name="tax-rate"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.0001"
+                    value={taxRate}
+                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
+                    disabled={taxRateLoading || Boolean(taxRateError)}
+                    required
+                  />
                 </>
               )}
-              <div className="dg-total-row">
-                <span>Tax ({sale ? sale.tax_rate : taxRate || 0}%)</span>
-                {(sale || preview) && <strong>{formatPrice(sale ? sale.tax_amount : preview.tax, currency)}</strong>}
-              </div>
+              {sale && <div className="dg-total-row"><span>Tax Rate ({sale.tax_rate}%)</span></div>}
+              {(sale || preview) && <div className="dg-total-row"><span>Tax Amount</span><strong>{formatPrice(sale ? sale.tax_amount : preview.tax, currency)}</strong></div>}
               {(sale || preview) && <div className="dg-total-row grand"><span>Grand total</span><strong>{formatPrice(amountDue, currency)}</strong></div>}
             </div>
           )}

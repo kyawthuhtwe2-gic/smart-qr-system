@@ -277,20 +277,28 @@
 
 .dg-server-totals,
 .dg-cart-summary,
-.dg-cash-entry,
-.dg-discount-entry {
+.dg-cash-entry {
   margin-top: 1rem;
 }
 
-/* Alerts and discount amounts take a full row; tax and discount share one row. */
-.dg-discount-entry {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 0.5rem;
+.dg-cart-section-subtitle {
+  margin: 0 0 0.4rem;
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
-.dg-discount-entry .dg-span-all {
-  grid-column: 1 / -1;
+.dg-summary-alert {
+  margin-bottom: 0.5rem;
+}
+
+.dg-summary-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dg-summary-controls > .mb-3 {
+  margin-bottom: 0.5rem !important;
 }
 
 .dg-total-row {
