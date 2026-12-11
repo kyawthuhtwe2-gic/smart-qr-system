@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { createSale, getSalesConfig, issueInvoice, recordCashPayment } from '../../../api/sales';
 import { listItems } from '../../../api/items';
-import { listEmployees } from '../../../api/employees';
-import { useAuth } from '../../../context/AuthContext';
 import Alert from '../../../components/common/Alert';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import EmptyState from '../../../components/common/EmptyState';
@@ -65,10 +63,6 @@ export default function Sales() {
   const [invoiceId, setInvoiceId] = useState(null);
   const [unavailableCount, setUnavailableCount] = useState(0);
   const [productPage, setProductPage] = useState(1);
-  const { user } = useAuth();
-  const isEmployee = user?.role !== 'admin'; // employees sell as themselves
-  const [employees, setEmployees] = useState([]);
-  const [employeeId, setEmployeeId] = useState('');
   const [defaultTaxRate, setDefaultTaxRate] = useState('');
   const [taxRate, setTaxRate] = useState('');
   const [taxRateLoading, setTaxRateLoading] = useState(true);
@@ -125,15 +119,6 @@ export default function Sales() {
     mediaQuery.addEventListener('change', onChange);
     return () => mediaQuery.removeEventListener('change', onChange);
   }, []);
-
-  useEffect(() => {
-    if (isEmployee) {
-      return;
-    }
-    listEmployees({ per_page: 100, is_active: 1, sort_by: 'name' })
-      .then((response) => setEmployees(response.data))
-      .catch(() => {});
-  }, [isEmployee]);
 
   const loadCategories = useCallback(async () => {
     const requestId = ++categoryRequestId.current;
@@ -311,7 +296,6 @@ export default function Sales() {
           tax_rate: taxRate,
           discount_type: discountType,
           discount_value: discountType === 'none' ? '0' : discountValue,
-          ...(employeeId ? { employee_id: Number(employeeId) } : {}),
         });
         setSale(checkoutSale);
       }
@@ -340,7 +324,6 @@ export default function Sales() {
       setTaxRate(defaultTaxRate);
       setDiscountType('none');
       setDiscountValue('0');
-      setEmployeeId('');
       setConfirmPayment(false);
       saleKey.current = newIdempotencyKey();
       paymentKey.current = newIdempotencyKey();
@@ -422,28 +405,7 @@ export default function Sales() {
           </div>
 
           {!sale && (
-            <div className="dg-total-row dg-cart-items-total">
-              <span>Items total</span>
-              <strong>{formatPrice(cartItemsTotal.toFixed(2), currency)}</strong>
-            </div>
-          )}
-
-          {!sale && (
             <div className="dg-discount-entry">
-              {employees.length > 0 && (
-                <div className="dg-span-all">
-                  <FormField
-                    as="select"
-                    label="Employee"
-                    name="employee"
-                    value={employeeId}
-                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setEmployeeId(event.target.value); }}
-                  >
-                    <option value="">No employee</option>
-                    {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
-                  </FormField>
-                </div>
-              )}
               {taxRateError && <div className="dg-span-all"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert></div>}
               <FormField
                 label="Tax rate (%)"
