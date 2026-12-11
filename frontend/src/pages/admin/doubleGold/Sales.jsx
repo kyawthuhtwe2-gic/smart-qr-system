@@ -41,7 +41,7 @@ const formatTaxRate = (rate) => {
   }
 
   const numericRate = Number(rate);
-  return Number.isFinite(numericRate) ? numericRate.toFixed(2) : rate;
+  return Number.isFinite(numericRate) ? numericRate : rate;
 };
 
 const readStoredView = () => {
