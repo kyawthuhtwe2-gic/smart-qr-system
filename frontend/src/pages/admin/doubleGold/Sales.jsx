@@ -463,14 +463,16 @@ export default function Sales() {
                   <FormField
                     label="Tax Rate (%)"
                     name="tax-rate"
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.0001"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     value={taxRateFocused ? taxRate : formatTaxRate(taxRate)}
                     onFocus={() => setTaxRateFocused(true)}
                     onBlur={() => setTaxRateFocused(false)}
-                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setTaxRate(event.target.value); }}
+                    onChange={(event) => {
+                      saleKey.current = newIdempotencyKey();
+                      setTaxRate(event.target.value.replace(/\D/g, ''));
+                    }}
                     disabled={taxRateLoading || Boolean(taxRateError)}
                     required
                   />
@@ -487,9 +489,8 @@ export default function Sales() {
             <FormField
               label="Cash received"
               name="cash-received"
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={cashReceived}
               onChange={(event) => { paymentKey.current = newIdempotencyKey(); setCashReceived(event.target.value); }}
               disabled={busy}
