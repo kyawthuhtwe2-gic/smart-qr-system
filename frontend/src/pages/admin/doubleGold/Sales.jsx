@@ -364,7 +364,10 @@ export default function Sales() {
           <p>{cartItems.length} product{cartItems.length === 1 ? '' : 's'}</p>
         </div>
         {!sale && cart.length > 0 && (
-          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { saleKey.current = newIdempotencyKey(); setCart([]); }}>Clear</button>
+          <button type="button" className="btn btn-sm btn-outline-secondary btn-ic" aria-label="Clear cart" title="Clear cart" onClick={() => { saleKey.current = newIdempotencyKey(); setCart([]); }}>
+            <Trash2 size={14} aria-hidden="true" />
+            <span>Clear</span>
+          </button>
         )}
       </div>
 
