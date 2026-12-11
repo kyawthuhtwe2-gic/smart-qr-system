@@ -8,6 +8,13 @@ const TABS = [
   { to: '/suppliers', label: 'Supplier', icon: Truck },
 ];
 
+/** Page header subtitle for each warehouse tab. */
+export const WAREHOUSE_SUBTITLES = {
+  stock: 'Quantity on hand for every item. Purchases add stock and sales take it away.',
+  purchase: 'Purchases received from suppliers. Each purchase adds stock to the warehouse.',
+  supplier: 'Suppliers you buy stock from.',
+};
+
 /** Tab bar shared by the warehouse pages, styled like the Settings tabs. */
 export default function WarehouseTabs() {
   const rolePath = useRolePath();

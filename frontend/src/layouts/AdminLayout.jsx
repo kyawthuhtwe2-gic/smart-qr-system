@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Search, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
+import { ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -44,13 +44,10 @@ export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [featureSearch, setFeatureSearch] = useState('');
   const [featureMenuOpen, setFeatureMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [accountPopup, setAccountPopup] = useState(null);
   const accountButtonRef = useRef(null);
   const accountPopupRef = useRef(null);
-  const searchInputRef = useRef(null);
   const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
   const role = user?.role;
@@ -60,29 +57,15 @@ export default function AdminLayout() {
   const inlineLinks = operationLinks;
   const quickLinks = operationLinks;
   const sidebarLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
-  const featureLinks = isDoubleGold
-    ? [...sidebarLinks, ...operationLinks]
-    : sidebarLinks;
   const currentFeature =
     operationLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
     { label: 'Quick', icon: MoreHorizontal };
-  const matchingFeatures =featureSearch.trim()
-    ? featureLinks.filter(({ label }) => label.toLowerCase().includes(featureSearch.trim().toLowerCase()))
-    : [];
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
     setOpen(false);
-    setFeatureSearch('');
-    setSearchOpen(false);
     setFeatureMenuOpen(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (searchOpen) {
-      searchInputRef.current?.focus();
-    }
-  }, [searchOpen]);
 
   useEffect(() => {
     if (!featureMenuOpen) {
@@ -290,56 +273,8 @@ export default function AdminLayout() {
               className="d-lg-none"
               onClick={() => setOpen(true)}
             />
-            {(!isDoubleGold || !searchOpen) && (
-              <span className={`topbar-brand${isDoubleGold ? ' d-lg-none' : ''}`}>{branding.name}</span>
-            )}
+            <span className={`topbar-brand${isDoubleGold ? ' d-lg-none' : ''}`}>{branding.name}</span>
           </div>
-          {isDoubleGold && (
-            <div className={`double-gold-feature-search${searchOpen ? ' open' : ''}`}>
-              <button
-                type="button"
-                className="double-gold-search-leading"
-                aria-label="Search"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search size={18} aria-hidden="true" />
-              </button>
-              <input
-                ref={searchInputRef}
-                onBlur={() => !featureSearch.trim() && setSearchOpen(false)}
-                type="search"
-                className="form-control"
-                aria-label="Search"
-                aria-controls="double-gold-feature-results"
-                aria-expanded={Boolean(featureSearch.trim())}
-                placeholder="Search..."
-                value={featureSearch}
-                onChange={(event) => setFeatureSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    setFeatureSearch('');
-                  }
-                }}
-              />
-              {featureSearch.trim() && (
-                <nav id="double-gold-feature-results" className="double-gold-feature-results" aria-label="Page search results">
-                  {matchingFeatures.length > 0
-                    ? matchingFeatures.map(({ to, label, icon: Icon }) => (
-                        <NavLink
-                          key={to}
-                          to={to}
-                          className="double-gold-feature-result"
-                          onClick={() => setFeatureSearch('')}
-                        >
-                          <Icon size={17} aria-hidden="true" />
-                          {label}
-                        </NavLink>
-                      ))
-                    : <div className="double-gold-feature-empty" role="status">No features found</div>}
-                </nav>
-              )}
-            </div>
-          )}
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
           {isDoubleGold && inlineLinks.length > 0 && (
             <nav className="double-gold-inline-nav" aria-label="Quick">

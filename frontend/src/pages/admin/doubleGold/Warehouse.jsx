@@ -15,7 +15,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import WarehouseTabs from './WarehouseTabs';
+import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 
 const DEFAULT_SORT = 'name:asc';
 const SORTS = [
@@ -127,7 +127,7 @@ export default function Warehouse() {
     <div className="dg-page">
       <PageHeader
         title="Warehouse"
-        subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
+        subtitle={WAREHOUSE_SUBTITLES.stock}
       />
       <WarehouseTabs />
 

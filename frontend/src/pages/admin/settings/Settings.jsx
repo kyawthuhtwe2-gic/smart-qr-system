@@ -20,12 +20,12 @@ const Reports = lazy(() => import('../doubleGold/Reports'));
 
 // `permissions`: the employee permissions that show the tab (admins see all).
 const TABS = [
-  { id: 'general', label: 'Profile', icon: Store, permissions: ['shop_settings'] },
-  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'] },
-  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'] },
-  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], doubleGoldOnly: true },
-  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true },
-  { id: 'package', label: 'Package', icon: Package, permissions: ['package'] },
+  { id: 'general', label: 'Profile', icon: Store, permissions: ['shop_settings'], subtitle: 'Shop name, logo, contact details and currency shown to customers.' },
+  { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'], subtitle: 'Design the business card customers see and share.' },
+  { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'], subtitle: 'Colors, theme and look of the customer page.' },
+  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], doubleGoldOnly: true, subtitle: 'Manage employees and what each one can access.' },
+  { id: 'reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true, subtitle: 'Sales, expenses and stock reports for your shop.' },
+  { id: 'package', label: 'Package', icon: Package, permissions: ['package'], subtitle: 'Your current package and available plans.' },
 ];
 
 
@@ -131,7 +131,7 @@ export default function Settings() {
 
   return (
     <div>
-      <PageHeader title="Settings" subtitle="Shown to customers at the top of the page." />
+      <PageHeader title="Settings" subtitle={tabs.find((t) => t.id === tab)?.subtitle} />
       <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
         {tabs.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item">

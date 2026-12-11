@@ -14,7 +14,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import PurchaseForm from './PurchaseForm';
-import WarehouseTabs from './WarehouseTabs';
+import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'purchased_at:desc';
@@ -139,7 +139,7 @@ export default function PurchaseHistory() {
     <div className="dg-page">
       <PageHeader
         title="Warehouse"
-        subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
+        subtitle={WAREHOUSE_SUBTITLES.purchase}
         actions={
           canInsert && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setFormOpen(true)}>

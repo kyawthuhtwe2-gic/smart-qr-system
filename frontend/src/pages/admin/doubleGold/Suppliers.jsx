@@ -15,7 +15,7 @@ import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import SupplierForm from './SupplierForm';
-import WarehouseTabs from './WarehouseTabs';
+import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -112,7 +112,7 @@ export default function Suppliers() {
     <div className="dg-page">
       <PageHeader
         title="Warehouse"
-        subtitle="Quantity on hand for every item. Purchases add stock and sales take it away."
+        subtitle={WAREHOUSE_SUBTITLES.supplier}
         actions={
           canInsert && (
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
