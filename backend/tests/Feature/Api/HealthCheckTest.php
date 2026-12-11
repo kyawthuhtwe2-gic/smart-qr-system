@@ -12,6 +12,7 @@ class HealthCheckTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('message', 'Service is healthy')
-            ->assertJsonPath('data.status', 'ok');
+            ->assertJsonPath('data.status', 'ok')
+            ->assertJsonPath('data.database', 'connected');
     }
 }

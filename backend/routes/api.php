@@ -23,9 +23,25 @@ use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TableQrController;
 use App\Support\ApiResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('health', fn () => ApiResponse::success(['status' => 'ok'], 'Service is healthy'));
+Route::get('health', function () {
+    try {
+        DB::connection()->select('SELECT 1');
+
+        return ApiResponse::success([
+            'status' => 'ok',
+            'database' => 'connected',
+        ], 'Service is healthy');
+    } catch (\Throwable $exception) {
+        report($exception);
+
+        return ApiResponse::error('Database unavailable', 503, [
+            'database' => 'disconnected',
+        ]);
+    }
+});
 
 Route::prefix('v1')->middleware('throttle:global')->group(function () {
     // Auth (public)
