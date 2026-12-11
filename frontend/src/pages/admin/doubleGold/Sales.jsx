@@ -688,8 +688,8 @@ export default function Sales() {
           onCancel={() => setConfirmPayment(false)}
         >
           {sale
-            ? `Record ${formatPrice(cashReceived, currency)} in cash for sale #${sale.id}? Any change due will be calculated automatically.`
-            : `Create this sale and record ${formatPrice(cashReceived, currency)} in cash? The total and any change due will be calculated automatically.`}
+            ? `Record ${formatPrice(cashReceived, currency)} in cash for sale #${sale.id}?`
+            : `Create this sale and record ${formatPrice(cashReceived, currency)} in cash?`}
         </ConfirmModal>
       )}
       {invoiceId && <InvoiceDialog invoiceId={invoiceId} autoPrint onClose={() => setInvoiceId(null)} />}
