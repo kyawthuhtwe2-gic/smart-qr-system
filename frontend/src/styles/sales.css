@@ -282,10 +282,10 @@
   margin-top: 1rem;
 }
 
-/* Tax rate, employee and discount type share one row. */
+/* Employee and alerts take a full row; tax rate and discount type share one row. */
 .dg-discount-entry {
   display: grid;
-  grid-template-columns: repeat(var(--dg-cols, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 0.5rem;
 }
 

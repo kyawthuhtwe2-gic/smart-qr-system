@@ -429,7 +429,21 @@ export default function Sales() {
           )}
 
           {!sale && (
-            <div className="dg-discount-entry" style={{ '--dg-cols': employees.length > 0 ? 3 : 2 }}>
+            <div className="dg-discount-entry">
+              {employees.length > 0 && (
+                <div className="dg-span-all">
+                  <FormField
+                    as="select"
+                    label="Employee"
+                    name="employee"
+                    value={employeeId}
+                    onChange={(event) => { saleKey.current = newIdempotencyKey(); setEmployeeId(event.target.value); }}
+                  >
+                    <option value="">No employee</option>
+                    {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
+                  </FormField>
+                </div>
+              )}
               {taxRateError && <div className="dg-span-all"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert></div>}
               <FormField
                 label="Tax rate (%)"
@@ -443,18 +457,6 @@ export default function Sales() {
                 disabled={taxRateLoading || Boolean(taxRateError)}
                 required
               />
-              {employees.length > 0 && (
-                <FormField
-                  as="select"
-                  label="Employee"
-                  name="employee"
-                  value={employeeId}
-                  onChange={(event) => { saleKey.current = newIdempotencyKey(); setEmployeeId(event.target.value); }}
-                >
-                  <option value="">No employee</option>
-                  {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
-                </FormField>
-              )}
               <FormField
                 as="select"
                 label="Discount"
