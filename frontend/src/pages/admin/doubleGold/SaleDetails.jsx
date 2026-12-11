@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useOutletContext } from 'react-router-dom';
-import { ArrowLeft, Plus, Printer, ReceiptText } from 'lucide-react';
+import { ArrowLeft, Plus, ReceiptText } from 'lucide-react';
 import { createRefund, getSale, issueInvoice, recordPayment } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -198,7 +198,7 @@ export default function SaleDetails() {
         actions={
           <>
             {invoice ? (
-              <button type="button" className="btn btn-primary btn-ic" onClick={() => setInvoiceOpen(true)}><Printer size={16} aria-hidden="true" /> Print invoice</button>
+              <button type="button" className="btn btn-primary btn-ic" onClick={() => setInvoiceOpen(true)}><ReceiptText size={16} aria-hidden="true" /> Invoice</button>
             ) : canInsert && (
               <button type="button" className="btn btn-primary btn-ic" disabled={invoiceBusy} onClick={createInvoice}><ReceiptText size={16} aria-hidden="true" /> {invoiceBusy ? 'Issuing...' : 'Issue invoice'}</button>
             )}
@@ -311,7 +311,7 @@ export default function SaleDetails() {
           <FormField as="textarea" label="Reason" name="reason" value={refundReason} errors={refundFieldErrors} onChange={(event) => { setRefundReason(event.target.value); setRefundFieldErrors((current) => ({ ...current, reason: undefined })); setRefundKey(newIdempotencyKey()); }} rows="3" required />
         </ConfirmModal>
       )}
-      {invoiceOpen && invoice && <InvoiceDialog invoiceId={invoice.id} autoPrint onClose={() => setInvoiceOpen(false)} />}
+      {invoiceOpen && invoice && <InvoiceDialog invoiceId={invoice.id} onClose={() => setInvoiceOpen(false)} />}
     </div>
   );
 }
