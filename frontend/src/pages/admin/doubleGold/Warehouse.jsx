@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom';
+import LogoImage from '../../../components/common/LogoImage';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
@@ -182,7 +183,7 @@ export default function Warehouse() {
                   <tr key={item.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="">
-                      {item.image_url ? <img src={item.image_url} alt="" className="thumb" /> : <span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>}
+                      <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                     </td>
                     <td data-label="Item"><span className="fw-semibold">{item.name}</span></td>
                     <td data-label="Category">{item.category?.name}</td>

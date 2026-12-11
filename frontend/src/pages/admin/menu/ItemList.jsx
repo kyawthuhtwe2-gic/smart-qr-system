@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import LogoImage from '../../../components/common/LogoImage';
 import { Link, useSearchParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, ArrowUpDown, CircleCheck, Image as ImageIcon, Pencil, Plus, Star, Tags, Trash2, Package } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
@@ -215,13 +216,7 @@ export default function ItemList() {
                   <tr key={item.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="">
-                      {item.image_url ? (
-                        <img src={item.image_url} alt="" className="thumb" />
-                      ) : (
-                        <span className="thumb" aria-hidden="true">
-                          <ImageIcon size={20} />
-                        </span>
-                      )}
+                      <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                     </td>
                     <td data-label="Name">
                       <span className="fw-semibold">{item.name}</span>

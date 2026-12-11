@@ -139,6 +139,12 @@ body {
   animation: app-spin 0.9s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 2.5s; /* keep the busy signal, just slower */
+  }
+}
+
 @keyframes app-spin {
   to {
     transform: rotate(360deg);
@@ -865,6 +871,10 @@ button.app-badge:hover {
 .app-nav-link:hover {
   background: var(--app-surface-2);
   color: var(--app-text);
+}
+
+.app-nav-link:focus-visible {
+  outline-offset: -2px; /* the nav scrolls, so an outer outline would be clipped */
 }
 
 .app-nav-link.active {

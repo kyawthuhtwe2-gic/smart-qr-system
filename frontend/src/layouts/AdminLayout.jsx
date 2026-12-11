@@ -220,6 +220,7 @@ export default function AdminLayout() {
               ref={accountButtonRef}
               className="user-avatar user-avatar-btn"
               aria-label="Account details"
+              title={collapsed ? 'Account details' : undefined}
               aria-haspopup="dialog"
               aria-expanded={Boolean(accountPopup)}
               tabIndex={collapsed ? 0 : -1}

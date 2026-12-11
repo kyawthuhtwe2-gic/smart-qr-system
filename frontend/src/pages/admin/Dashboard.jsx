@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import LogoImage from '../../components/common/LogoImage';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/dashboard';
@@ -230,13 +231,15 @@ export default function Dashboard() {
                         <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                         <td data-label="Item">
                           <div className="dash-item">
-                            {item.image_url ? (
-                              <img src={item.image_url} alt="" className="dash-thumb" />
-                            ) : (
-                              <span className="dash-thumb dash-thumb-empty" aria-hidden="true">
-                                <ImageIcon size={16} />
-                              </span>
-                            )}
+                            <LogoImage
+                              src={item.image_url}
+                              className="dash-thumb"
+                              fallback={
+                                <span className="dash-thumb dash-thumb-empty" aria-hidden="true">
+                                  <ImageIcon size={16} />
+                                </span>
+                              }
+                            />
                             <span className="dash-item-name" title={item.name}>
                               {item.name}
                               {item.is_featured && (

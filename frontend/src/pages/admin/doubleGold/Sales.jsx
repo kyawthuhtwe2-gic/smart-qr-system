@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LogoImage from '../../../components/common/LogoImage';
 import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useOutletContext } from 'react-router-dom';
@@ -638,11 +639,7 @@ export default function Sales() {
                       <tr key={item.id} className={isSellable(item) ? '' : 'dg-row-unavailable'}>
                         <td data-label="No">{(productPage - 1) * PAGE_SIZE + index + 1}</td>
                         <td data-label="">
-                          {item.image_url ? (
-                            <img src={item.image_url} alt="" className="thumb" />
-                          ) : (
-                            <span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>
-                          )}
+                          <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                         </td>
                         <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
                         <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
@@ -668,11 +665,7 @@ export default function Sales() {
               {products.map((item) => (
                 <article className={`dg-product-card card${isSellable(item) ? '' : ' unavailable'}`} key={item.id}>
                   <div className="dg-product-media">
-                    {item.image_url ? (
-                      <img className="dg-product-image" src={item.image_url} alt="" />
-                    ) : (
-                      <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
-                    )}
+                    <LogoImage src={item.image_url} className="dg-product-image" fallback={<div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>} />
                     {isSellable(item) && (
                       <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale || completed)}>
                         <Plus size={18} aria-hidden="true" />
