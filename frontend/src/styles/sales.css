@@ -282,6 +282,17 @@
   margin-top: 1rem;
 }
 
+/* Tax rate, employee and discount type share one row. */
+.dg-discount-entry {
+  display: grid;
+  grid-template-columns: repeat(var(--dg-cols, 3), minmax(0, 1fr));
+  column-gap: 0.5rem;
+}
+
+.dg-discount-entry .dg-span-all {
+  grid-column: 1 / -1;
+}
+
 .dg-total-row {
   padding: 0.25rem 0;
 }

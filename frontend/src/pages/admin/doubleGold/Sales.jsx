@@ -429,8 +429,8 @@ export default function Sales() {
           )}
 
           {!sale && (
-            <div className="dg-discount-entry">
-              {taxRateError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert>}
+            <div className="dg-discount-entry" style={{ '--dg-cols': employees.length > 0 ? 3 : 2 }}>
+              {taxRateError && <div className="dg-span-all"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadSalesConfig}>Retry</button>}>{taxRateError}</Alert></div>}
               <FormField
                 label="Tax rate (%)"
                 name="tax-rate"
@@ -467,6 +467,7 @@ export default function Sales() {
                 <option value="percent">Percentage</option>
               </FormField>
               {discountType !== 'none' && (
+                <div className="dg-span-all">
                 <FormField
                   label={discountType === 'percent' ? 'Discount percentage' : 'Discount amount'}
                   name="discount-value"
@@ -476,6 +477,7 @@ export default function Sales() {
                   value={discountValue}
                   onChange={(event) => { saleKey.current = newIdempotencyKey(); setDiscountValue(event.target.value); }}
                 />
+                </div>
               )}
             </div>
           )}
