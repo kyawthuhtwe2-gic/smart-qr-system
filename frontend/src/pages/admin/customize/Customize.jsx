@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Check, Eye, LoaderCircle, Paintbrush, Palette, Monitor, RotateCcw, Save, SlidersHorizontal, Smartphone, Tablet } from 'lucide-react';
 import { parseApiError } from '../../../api/client';
 import { getMenuTheme, updateMenuTheme } from '../../../api/menuTheme';
@@ -9,27 +9,10 @@ import PageHeader from '../../../components/common/PageHeader';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import FormField from '../../../components/forms/FormField';
 import MenuView from '../../../components/menu/MenuView';
+import { SAMPLE_CATEGORIES } from '../../../utils/sampleMenu';
+import ScaledFrame, { VIEWPORTS } from '../../../components/common/ScaledFrame';
 import { CARD_STYLES, DEFAULT_THEME, DESIGNS, FONTS } from '../../../utils/menuTheme';
 import '../../../styles/customize.css';
-
-const SAMPLE_CATEGORIES = [
-  {
-    id: 1,
-    name: 'Popular',
-    items: [
-      { id: 1, name: 'Signature item', description: 'A short description shows here so you can judge spacing.', price: '12.50', image_url: null, is_featured: true },
-      { id: 2, name: 'Customer favourite', description: 'Another example item with a longer description to check wrapping on small screens.', price: '8.00', image_url: null, is_featured: false },
-    ],
-  },
-  {
-    id: 2,
-    name: 'More',
-    items: [
-      { id: 3, name: 'Everyday item', description: 'Simple and tidy.', price: '4.75', image_url: null, is_featured: false },
-      { id: 4, name: 'Special', description: 'Limited time.', price: '15.00', image_url: null, is_featured: false },
-    ],
-  },
-];
 
 const VIEWPORT_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
 
@@ -56,14 +39,6 @@ function SectionHead({ icon: Icon, title, hint, standard = false }) {
   );
 }
 
-const VIEWPORTS = [
-  // Mobile = iPhone 14/15 logical size (19.5:9). Tablet = iPad portrait (4:3). Desktop = 16:10 laptop.
-  // maxScale caps on-screen size so each device fits the screen (mobile ~254x549, tablet ~461x614).
-  { value: 'mobile', label: 'Mobile', width: 390, height: 844, maxScale: 0.65 },
-  { value: 'tablet', label: 'Tablet', width: 768, height: 1024, maxScale: 0.6 },
-  { value: 'desktop', label: 'Desktop', width: 1100, height: 700, maxScale: 1 },
-];
-
 function ColorField({ label, name, value, onChange, errors }) {
   return (
     <div className="mb-3">
@@ -75,34 +50,6 @@ function ColorField({ label, name, value, onChange, errors }) {
         <input type="text" id={name} className={`form-control${errors[name] ? ' is-invalid' : ''}`} value={value} maxLength={7} onChange={(e) => onChange(name, e.target.value)} />
       </div>
       {errors[name]?.[0] && <div className="invalid-feedback d-block">{errors[name][0]}</div>}
-    </div>
-  );
-}
-
-/** Fixed-size device frame (real screen ratio), scaled down to fit its container (never up). Content scrolls inside. */
-function ScaledFrame({ width, height, maxScale = 1, device, children }) {
-  const wrapRef = useRef(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const available = wrapRef.current ? wrapRef.current.clientWidth : width;
-      const next = Math.min(maxScale, available / width);
-      setScale((prev) => (Math.abs(prev - next) < 0.005 ? prev : next));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(wrapRef.current);
-    return () => observer.disconnect();
-  }, [width, maxScale]);
-
-  return (
-    <div ref={wrapRef} className="cz-scale-wrap">
-      <div className="cz-scale-box" style={{ width: width * scale, height: height * scale }}>
-        <div className={`cz-frame cz-frame--${device}`} style={{ width, height, transform: `scale(${scale})` }}>
-          {children}
-        </div>
-      </div>
     </div>
   );
 }

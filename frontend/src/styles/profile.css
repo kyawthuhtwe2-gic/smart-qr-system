@@ -53,28 +53,6 @@
   color: var(--app-success-text, var(--app-muted));
 }
 
-.pf-frame {
-  margin: 0 auto;
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
-  box-shadow: var(--app-shadow-lg);
-}
-
-.pf-frame--mobile {
-  max-width: 390px;
-}
-
-/* The preview is not interactive: no theme toggle clicks. */
-.pf-frame .pm-page {
-  min-height: 0;
-  max-width: none;
-}
-
-.pf-frame .pm-theme {
-  pointer-events: none;
-}
-
 @media (max-width: 575.98px) {
   .profile-savebar {
     margin: 0 -1rem -1rem;

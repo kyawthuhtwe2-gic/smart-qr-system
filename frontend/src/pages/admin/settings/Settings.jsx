@@ -255,6 +255,7 @@ export default function Settings() {
         description={form.description}
         address={form.address}
         phone={form.phone}
+        currency={form.currency}
         logoUrl={logoUrl}
         file={file}
         removeLogo={removeLogo}
