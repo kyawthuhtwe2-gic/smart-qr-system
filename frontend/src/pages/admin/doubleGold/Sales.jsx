@@ -252,7 +252,7 @@ export default function Sales() {
   const searchPending = search.trim() !== debouncedSearch.trim();
 
   const addToCart = (item) => {
-    if (!isSellable(item) || sale) {
+    if (!isSellable(item) || sale || completed) {
       return;
     }
     const inCart = cart.find((line) => line.item.id === item.id)?.quantity || 0;
@@ -269,6 +269,11 @@ export default function Sales() {
 
       return [...current, { item, quantity: 1 }];
     });
+  };
+
+  const startNewSale = () => {
+    setCompleted(null);
+    setCartOpen(false);
   };
 
   const updateQuantity = (itemId, quantity) => {
@@ -377,7 +382,7 @@ export default function Sales() {
             {completed.invoice && (
               <button type="button" className="btn btn-outline-primary btn-ic" onClick={() => setInvoiceId(completed.invoice.id)} title={completed.invoice.invoice_number}><Printer size={16} aria-hidden="true" /> Print invoice</button>
             )}
-            <button type="button" className="btn btn-primary" onClick={() => setCompleted(null)}>New sale</button>
+            <button type="button" className="btn btn-primary" onClick={startNewSale}>New sale</button>
           </div>
         </div>
       ) : cartItems.length === 0 ? (
@@ -627,7 +632,7 @@ export default function Sales() {
                         </td>
                         <td data-label="" className="text-end cell-actions">
                           {isSellable(item) ? (
-                            <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
+                            <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale || completed)}>
                               <Plus size={18} aria-hidden="true" />
                             </button>
                           ) : <span className="badge text-bg-secondary">{item.is_available ? 'Out of stock' : 'Unavailable'}</span>}
@@ -649,7 +654,7 @@ export default function Sales() {
                       <div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>
                     )}
                     {isSellable(item) && (
-                      <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale)}>
+                      <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale || completed)}>
                         <Plus size={18} aria-hidden="true" />
                       </button>
                     )}

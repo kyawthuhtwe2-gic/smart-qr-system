@@ -6,6 +6,19 @@
   background: #fff;
 }
 
+.dg-invoice-print-only {
+  display: none;
+}
+
+.dg-invoice-print-error {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 2000;
+  width: min(32rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+}
+
 .dg-print-actions {
   display: flex;
   align-items: center;
@@ -226,5 +239,13 @@
     border: 0 !important;
     box-shadow: none !important;
     background: #fff !important;
+  }
+
+  body.dg-invoice-print-open > #root {
+    display: none !important;
+  }
+
+  .dg-invoice-print-only {
+    display: block !important;
   }
 }

@@ -10,8 +10,7 @@ import { formatDate, formatDateTime, paymentStatusLabel, statusClass } from './p
 import '../../../styles/invoice.css';
 
 /**
- * Invoice shown in a dialog. Print prints only the invoice, not the page behind it.
- * `autoPrint` opens the print dialog when loaded and closes after printing.
+ * Invoice preview dialog, or a print-only document when `autoPrint` is enabled.
  */
 export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false }) {
   const [invoice, setInvoice] = useState(null);
@@ -49,6 +48,11 @@ export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false })
   }, [autoPrint, loaded, onClose]);
 
   useEffect(() => {
+    if (autoPrint) {
+      document.body.classList.add('dg-invoice-print-open');
+      return () => document.body.classList.remove('dg-invoice-print-open');
+    }
+
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     document.body.classList.add('modal-open');
@@ -56,10 +60,88 @@ export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false })
       document.removeEventListener('keydown', onKey);
       document.body.classList.remove('modal-open');
     };
-  }, [onClose]);
+  }, [autoPrint, onClose]);
 
   const sale = invoice?.sale;
   const currency = invoice?.currency || '';
+  const invoiceDocument = !loading && !error && sale && (
+    <article className="dg-invoice-document" aria-label="Invoice">
+      <header className="dg-invoice-header">
+        <div>
+          <h2>{invoice.shop_name || 'Shop'}</h2>
+          {invoice.shop_address && <p>{invoice.shop_address}</p>}
+          {invoice.shop_phone && <p>{invoice.shop_phone}</p>}
+        </div>
+        <div className="dg-invoice-title">
+          <span>INVOICE</span>
+          <strong>{invoice.invoice_number}</strong>
+          <span>{formatDate(invoice.issued_at)}</span>
+        </div>
+      </header>
+
+      <section className="dg-invoice-parties">
+        <div>
+          <span className="dg-invoice-label">Bill to</span>
+          <strong>{invoice.customer_name || 'Walk-in customer'}</strong>
+          {invoice.customer_phone && <span>{invoice.customer_phone}</span>}
+          {invoice.customer_email && <span>{invoice.customer_email}</span>}
+        </div>
+        <div>
+          <span className="dg-invoice-label">Payment status</span>
+          <span className={`badge ${statusClass(invoice.payment_status)}`}>{paymentStatusLabel(invoice.payment_status)}</span>
+          <span>Sale #{sale.id}</span>
+          <span>{formatDateTime(sale.completed_at || sale.created_at)}</span>
+        </div>
+      </section>
+
+      <div className="table-responsive">
+        <table className="table align-middle dg-invoice-table">
+          <thead><tr><th>Product</th><th className="text-end">Qty</th><th className="text-end">Unit price</th><th className="text-end">Amount</th></tr></thead>
+          <tbody>
+            {sale.items.map((item) => (
+              <tr key={item.id}>
+                <td>{item.product_name}<small className="d-block text-secondary">{item.category_name || ''}</small></td>
+                <td className="text-end">{item.quantity}</td>
+                <td className="text-end">{formatPrice(item.unit_price, currency)}</td>
+                <td className="text-end">{formatPrice(item.line_total, currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="dg-invoice-bottom">
+        <div className="dg-invoice-payments">
+          <span className="dg-invoice-label">Payments</span>
+          {sale.payments?.length ? sale.payments.map((payment) => (
+            <div className="dg-invoice-payment" key={payment.id}>
+              <span>{payment.payment_method} · {formatDate(payment.paid_at)}</span>
+              <strong>{formatPrice(payment.amount_applied, currency)}</strong>
+            </div>
+          )) : <span>No payment recorded</span>}
+        </div>
+        <div className="dg-invoice-totals">
+          <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
+          <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
+          <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
+          <div className="dg-total-row grand"><span>Total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
+        </div>
+      </div>
+      <footer className="dg-invoice-footer">Thank you for your business.</footer>
+    </article>
+  );
+
+  if (autoPrint) {
+    return createPortal(
+      <>
+        {loading && <span className="visually-hidden" role="status">Preparing invoice for printing.</span>}
+        {error && <div className="dg-invoice-print-error"><Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadInvoice}>Retry</button>}>{error}</Alert></div>}
+        {!loading && !error && !sale && <div className="dg-invoice-print-error"><Alert>Invoice sale details are unavailable.</Alert></div>}
+        {invoiceDocument && <div className="dg-invoice-print-only">{invoiceDocument}</div>}
+      </>,
+      document.body,
+    );
+  }
 
   return createPortal(
     <div className="dg-invoice-dialog">
@@ -77,72 +159,7 @@ export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false })
               {loading && <LoadingBlock />}
               {!loading && error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadInvoice}>Retry</button>}>{error}</Alert>}
               {!loading && !error && !sale && <Alert>Invoice sale details are unavailable.</Alert>}
-              {!loading && !error && sale && (
-                <article className="dg-invoice-document" aria-label="Invoice">
-                  <header className="dg-invoice-header">
-                    <div>
-                      <h2>{invoice.shop_name || 'Shop'}</h2>
-                      {invoice.shop_address && <p>{invoice.shop_address}</p>}
-                      {invoice.shop_phone && <p>{invoice.shop_phone}</p>}
-                    </div>
-                    <div className="dg-invoice-title">
-                      <span>INVOICE</span>
-                      <strong>{invoice.invoice_number}</strong>
-                      <span>{formatDate(invoice.issued_at)}</span>
-                    </div>
-                  </header>
-
-                  <section className="dg-invoice-parties">
-                    <div>
-                      <span className="dg-invoice-label">Bill to</span>
-                      <strong>{invoice.customer_name || 'Walk-in customer'}</strong>
-                      {invoice.customer_phone && <span>{invoice.customer_phone}</span>}
-                      {invoice.customer_email && <span>{invoice.customer_email}</span>}
-                    </div>
-                    <div>
-                      <span className="dg-invoice-label">Payment status</span>
-                      <span className={`badge ${statusClass(invoice.payment_status)}`}>{paymentStatusLabel(invoice.payment_status)}</span>
-                      <span>Sale #{sale.id}</span>
-                      <span>{formatDateTime(sale.completed_at || sale.created_at)}</span>
-                    </div>
-                  </section>
-
-                  <div className="table-responsive">
-                    <table className="table align-middle dg-invoice-table">
-                      <thead><tr><th>Product</th><th className="text-end">Qty</th><th className="text-end">Unit price</th><th className="text-end">Amount</th></tr></thead>
-                      <tbody>
-                        {sale.items.map((item) => (
-                          <tr key={item.id}>
-                            <td>{item.product_name}<small className="d-block text-secondary">{item.category_name || ''}</small></td>
-                            <td className="text-end">{item.quantity}</td>
-                            <td className="text-end">{formatPrice(item.unit_price, currency)}</td>
-                            <td className="text-end">{formatPrice(item.line_total, currency)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="dg-invoice-bottom">
-                    <div className="dg-invoice-payments">
-                      <span className="dg-invoice-label">Payments</span>
-                      {sale.payments?.length ? sale.payments.map((payment) => (
-                        <div className="dg-invoice-payment" key={payment.id}>
-                          <span>{payment.payment_method} · {formatDate(payment.paid_at)}</span>
-                          <strong>{formatPrice(payment.amount_applied, currency)}</strong>
-                        </div>
-                      )) : <span>No payment recorded</span>}
-                    </div>
-                    <div className="dg-invoice-totals">
-                      <div className="dg-total-row"><span>Subtotal</span><strong>{formatPrice(sale.subtotal, currency)}</strong></div>
-                      <div className="dg-total-row"><span>Discount</span><strong>{formatPrice(sale.discount_amount, currency)}</strong></div>
-                      <div className="dg-total-row"><span>Tax ({sale.tax_rate}%)</span><strong>{formatPrice(sale.tax_amount, currency)}</strong></div>
-                      <div className="dg-total-row grand"><span>Total</span><strong>{formatPrice(sale.grand_total, currency)}</strong></div>
-                    </div>
-                  </div>
-                  <footer className="dg-invoice-footer">Thank you for your business.</footer>
-                </article>
-              )}
+              {invoiceDocument}
             </div>
             <div className="modal-footer">
               <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Close</button>
