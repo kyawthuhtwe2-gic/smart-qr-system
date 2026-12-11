@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
@@ -392,7 +392,7 @@ export default function Sales() {
           )}
           <div className="dg-payment-actions mt-3">
             {completed.invoice && (
-              <button type="button" className="btn btn-outline-primary" onClick={() => setInvoiceId(completed.invoice.id)} title={completed.invoice.invoice_number}>View invoice</button>
+              <button type="button" className="btn btn-outline-primary btn-ic" onClick={() => setInvoiceId(completed.invoice.id)} title={completed.invoice.invoice_number}><Printer size={16} aria-hidden="true" /> Print invoice</button>
             )}
             <button type="button" className="btn btn-primary" onClick={() => setCompleted(null)}>New sale</button>
           </div>
@@ -715,7 +715,7 @@ export default function Sales() {
             : `Create this sale ${formatPrice(cashReceived, currency)} cash? The server will calculate the sale total and change.`}
         </ConfirmModal>
       )}
-      {invoiceId && <InvoiceDialog invoiceId={invoiceId} onClose={() => setInvoiceId(null)} />}
+      {invoiceId && <InvoiceDialog invoiceId={invoiceId} autoPrint onClose={() => setInvoiceId(null)} />}
     </div>
   );
 }

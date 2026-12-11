@@ -9,8 +9,11 @@ import { formatPrice } from '../../../utils/format';
 import { formatDate, formatDateTime, paymentStatusLabel, statusClass } from './presentation';
 import '../../../styles/invoice.css';
 
-/** Invoice shown in a dialog. Print prints only the invoice, not the page behind it. */
-export default function InvoiceDialog({ invoiceId, onClose }) {
+/**
+ * Invoice shown in a dialog. Print prints only the invoice, not the page behind it.
+ * `autoPrint` opens the print dialog as soon as the invoice has loaded.
+ */
+export default function InvoiceDialog({ invoiceId, onClose, autoPrint = false }) {
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -30,6 +33,15 @@ export default function InvoiceDialog({ invoiceId, onClose }) {
   useEffect(() => {
     loadInvoice();
   }, [loadInvoice]);
+
+  const loaded = Boolean(invoice?.sale);
+  useEffect(() => {
+    if (!autoPrint || !loaded) {
+      return undefined;
+    }
+    const timer = setTimeout(() => window.print(), 300); // let the invoice paint first
+    return () => clearTimeout(timer);
+  }, [autoPrint, loaded]);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
