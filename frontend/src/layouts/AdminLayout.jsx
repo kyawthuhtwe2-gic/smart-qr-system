@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
+import LogoImage from '../components/common/LogoImage';
 import ConfirmModal from '../components/common/ConfirmModal';
 import { rolePrefixFor } from '../utils/rolePaths';
 import { hasAnyPermission } from '../utils/permissions';
@@ -179,7 +180,7 @@ export default function AdminLayout() {
             tabIndex={collapsed ? 0 : -1}
             onClick={() => collapsed && setCollapsed(false)}
           >
-            {branding.logoUrl ? <img src={branding.logoUrl} alt="" /> : initial}
+            <LogoImage src={branding.logoUrl} fallback={initial} />
           </button>
           <div className="brand-text">
             <div className="brand-name">{branding.name}</div>

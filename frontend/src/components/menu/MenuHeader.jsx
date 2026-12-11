@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
+import LogoImage from '../common/LogoImage';
 
 function MenuHeader({ shop }) {
   return (
@@ -8,13 +9,16 @@ function MenuHeader({ shop }) {
       <div className="pm-theme">
         <ThemeToggle />
       </div>
-      {shop.logo_url ? (
-        <img src={shop.logo_url} alt={`${shop.name} logo`} className="pm-logo" />
-      ) : (
-        <div className="pm-logo pm-logo-fallback" aria-hidden="true">
-          {shop.name.charAt(0).toUpperCase()}
-        </div>
-      )}
+      <LogoImage
+        src={shop.logo_url}
+        alt={`${shop.name} logo`}
+        className="pm-logo"
+        fallback={
+          <div className="pm-logo pm-logo-fallback" aria-hidden="true">
+            {shop.name.charAt(0).toUpperCase()}
+          </div>
+        }
+      />
       <h1 className="pm-title">{shop.name}</h1>
       {shop.description && <p className="pm-subtitle">{shop.description}</p>}
       {(shop.address || shop.phone) && (
