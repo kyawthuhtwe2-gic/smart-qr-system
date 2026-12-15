@@ -102,6 +102,7 @@ class SchemaAndModelTest extends TestCase
 
     public function test_table_number_and_setting_key_are_unique(): void
     {
+        Shop::factory()->create();
         ShopTable::factory()->create(['table_number' => 'A1']);
         Setting::create(['key' => 'theme', 'value' => 'light']);
 

@@ -52,6 +52,52 @@ class ShopAdminManagementTest extends TestCase
         $this->assertSame(2, Shop::count());
     }
 
+    public function test_shop_admins_only_see_their_own_menu_and_qr_data(): void
+    {
+        $this->create('a@example.com');
+        $this->create('b@example.com');
+
+        $tokenA = $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'secret-pass-1'])
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'a@example.com')
+            ->json('data.token');
+        $categoryA = $this->withToken($tokenA)->postJson('/api/v1/categories', ['name' => 'Food'])
+            ->assertCreated()
+            ->json('data.id');
+        $this->withToken($tokenA)->postJson('/api/v1/items', ['category_id' => $categoryA, 'name' => 'A Dish', 'price' => '5.00'])
+            ->assertCreated();
+        $tableA = basename(parse_url(
+            $this->withToken($tokenA)->postJson('/api/v1/tables', ['table_number' => 'T1'])->assertCreated()->json('data.menu_url'),
+            PHP_URL_PATH,
+        ));
+
+        $tokenB = $this->postJson('/api/v1/auth/login', ['email' => 'b@example.com', 'password' => 'secret-pass-1'])
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'b@example.com')
+            ->json('data.token');
+        $this->withToken($tokenB)->getJson('/api/v1/categories')->assertOk()->assertJsonCount(0, 'data');
+        $this->withToken($tokenB)->postJson('/api/v1/items', ['category_id' => $categoryA, 'name' => 'Foreign Dish', 'price' => '5.00'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category_id'], 'errors');
+        $categoryB = $this->withToken($tokenB)->postJson('/api/v1/categories', ['name' => 'Food'])
+            ->assertCreated()
+            ->json('data.id');
+        $this->withToken($tokenB)->postJson('/api/v1/items', ['category_id' => $categoryB, 'name' => 'B Dish', 'price' => '6.00'])
+            ->assertCreated();
+        $tableB = basename(parse_url(
+            $this->withToken($tokenB)->postJson('/api/v1/tables', ['table_number' => 'T1'])->assertCreated()->json('data.menu_url'),
+            PHP_URL_PATH,
+        ));
+
+        $this->assertNotSame($tableA, $tableB);
+        $this->getJson('/api/v1/public/menu/'.$tableA)
+            ->assertOk()
+            ->assertJsonPath('data.categories.0.items.0.name', 'A Dish');
+        $this->getJson('/api/v1/public/menu/'.$tableB)
+            ->assertOk()
+            ->assertJsonPath('data.categories.0.items.0.name', 'B Dish');
+    }
+
     public function test_single_shop_guard_still_applies_elsewhere(): void
     {
         Shop::factory()->create();
