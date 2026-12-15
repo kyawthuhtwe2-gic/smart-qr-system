@@ -21,42 +21,42 @@ const DEFAULT_SORT = 'newest';
 const FILTERS = [
   { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' },
   {
-    key: 'status',
-    label: 'Account',
-    icon: CircleCheck,
-    type: 'select',
-    options: [
-      { value: '', label: 'All accounts' },
-      { value: '1', label: 'Active' },
-      { value: '0', label: 'Inactive' },
-    ],
-  },
-  {
     key: 'package',
-    label: 'Package',
+    label: 'Package plan',
     icon: Gem,
     type: 'select',
     options: [
-      { value: '', label: 'All packages' },
+      { value: '', label: 'Any plan' },
       { value: 'gold', label: 'Gold' },
       { value: 'double_gold', label: 'Double Gold' },
     ],
   },
   {
     key: 'pstatus',
-    label: 'Package status',
+    label: 'Subscription',
     icon: PackageCheck,
     type: 'select',
     options: [
-      { value: '', label: 'Any package status' },
+      { value: '', label: 'Any subscription' },
       { value: 'active', label: 'Active' },
       { value: 'suspended', label: 'Suspended' },
       { value: 'expired', label: 'Expired' },
     ],
   },
   {
+    key: 'status',
+    label: 'Account status',
+    icon: CircleCheck,
+    type: 'select',
+    options: [
+      { value: '', label: 'Any account status' },
+      { value: '1', label: 'Active' },
+      { value: '0', label: 'Inactive' },
+    ],
+  },
+  {
     key: 'sort',
-    label: 'Sort',
+    label: 'Sort by',
     icon: ArrowUpDown,
     type: 'select',
     empty: DEFAULT_SORT,
@@ -66,6 +66,7 @@ const FILTERS = [
       { value: 'email:asc', label: 'Email A–Z' },
       { value: 'email:desc', label: 'Email Z–A' },
       { value: 'expires:asc', label: 'Expiring soonest' },
+      { value: 'expires:desc', label: 'Expiring latest' },
     ],
   },
 ];
@@ -93,6 +94,7 @@ const SORTERS = {
   'email:asc': (a, b) => a.email.localeCompare(b.email),
   'email:desc': (b, a) => a.email.localeCompare(b.email),
   'expires:asc': (a, b) => expiry(a) - expiry(b),
+  'expires:desc': (a, b) => expiry(b) - expiry(a),
 };
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_MAIN_ADMIN_SHOPS_PAGE_SIZE, 10) || 10;
