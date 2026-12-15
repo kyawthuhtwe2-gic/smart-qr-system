@@ -70,7 +70,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::patch('shops/{shop}/package/status', [ShopPackageController::class, 'status']);
             Route::post('shop-admins/{shopAdmin}/reset-password', [ShopAdminController::class, 'resetPassword']);
             Route::patch('shop-admins/{shopAdmin}/status', [ShopAdminController::class, 'updateStatus']);
-            Route::apiResource('shop-admins', ShopAdminController::class)->parameters(['shop-admins' => 'shopAdmin'])->except(['show']);
+            Route::apiResource('shop-admins', ShopAdminController::class)->parameters(['shop-admins' => 'shopAdmin'])->except(['show', 'update']);
         });
     });
 

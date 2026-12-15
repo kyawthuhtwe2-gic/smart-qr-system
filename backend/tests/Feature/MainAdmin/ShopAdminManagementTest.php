@@ -99,14 +99,12 @@ class ShopAdminManagementTest extends TestCase
         $this->assertNotNull(User::find($main->id));
     }
 
-    public function test_update_email(): void
+    public function test_email_updates_are_not_available(): void
     {
         $a = $this->create('a@example.com');
-        $this->create('b@example.com');
 
-        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'new@example.com'])->assertOk()->assertJsonPath('data.email', 'new@example.com');
-        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'b@example.com'])->assertStatus(422);
-        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'new@example.com'])->assertOk();
+        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'new@example.com'])->assertNotFound();
+        $this->assertSame('a@example.com', User::find($a['id'])->email);
     }
 
     public function test_reset_password_revokes_tokens_and_new_password_works(): void
