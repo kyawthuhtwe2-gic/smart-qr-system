@@ -7,11 +7,12 @@
   font-family: var(--pm-font, inherit);
   margin: 0 auto;
   padding-bottom: 2rem;
+  --pm-gutter: 1rem;
 }
 
 .pm-header {
   position: relative;
-  padding: 3.25rem 1rem 1.25rem;
+  padding: 3.25rem var(--pm-gutter) 1.25rem;
   text-align: center;
   background: linear-gradient(180deg, rgb(var(--app-primary-rgb) / 14%), transparent);
 }
@@ -77,7 +78,7 @@
   top: 0;
   z-index: 10;
   background: var(--app-bg);
-  padding: 0.6rem 1rem 0;
+  padding: 0.6rem var(--pm-gutter) 0;
   border-bottom: 1px solid var(--app-border);
 }
 
@@ -89,8 +90,8 @@
 .pm-nav {
   overflow-x: auto;
   scrollbar-width: none;
-  margin: 0 -1rem;
-  padding: 0.65rem 1rem;
+  margin: 0 calc(var(--pm-gutter) * -1);
+  padding: 0.65rem var(--pm-gutter);
 }
 
 .pm-nav::-webkit-scrollbar {
@@ -132,7 +133,7 @@
 }
 
 .pm-main {
-  padding: 0 1rem;
+  padding: 0 var(--pm-gutter);
 }
 
 .pm-section {
@@ -442,7 +443,7 @@
 }
 
 .pm-design-showcase .pm-header {
-  padding: 3.5rem 1rem 2rem;
+  padding: 3.5rem var(--pm-gutter) 2rem;
   background: linear-gradient(160deg, rgb(var(--app-primary-rgb) / 24%), transparent 70%);
 }
 
@@ -529,5 +530,129 @@
 @media (min-width: 1024px) {
   .pm-design-showcase .pm-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Desktop: wider side margins, larger type, roomier layout ---------- */
+@media (min-width: 900px) {
+  .pm-page:not(.pm-preview) {
+    --pm-gutter: 2.5rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-header {
+    padding-top: 3.75rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-logo {
+    width: 104px;
+    height: 104px;
+  }
+
+  .pm-page:not(.pm-preview) .pm-title {
+    font-size: 2.1rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-subtitle {
+    font-size: 1.05rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-contact {
+    font-size: 0.95rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-search {
+    max-width: 640px;
+  }
+
+  .pm-page:not(.pm-preview) .pm-search .form-control {
+    font-size: 1.05rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-chip {
+    font-size: 1rem;
+    padding: 0.5rem 1.25rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-section {
+    padding-top: 2rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-section-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-grid {
+    gap: 1.25rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-card-title {
+    font-size: 1.1rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-price {
+    font-size: 1.05rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-card-text {
+    font-size: 0.95rem;
+  }
+
+  .pm-page:not(.pm-preview) .pm-footer {
+    font-size: 0.95rem;
+  }
+
+  /* List: bigger thumbnails and text */
+  .pm-design-list:not(.pm-preview) .pm-card-img {
+    flex-basis: 84px;
+    width: 84px;
+    height: 84px;
+    border-radius: 12px;
+  }
+
+  .pm-design-list:not(.pm-preview) .pm-card-title {
+    font-size: 1.1rem;
+  }
+
+  .pm-design-list:not(.pm-preview) .pm-card-text {
+    font-size: 0.9rem;
+  }
+
+  /* Showcase: bigger headline, 3 columns kept readable */
+  .pm-design-showcase:not(.pm-preview) .pm-title {
+    font-size: 3.1rem;
+  }
+
+  .pm-design-showcase:not(.pm-preview) .pm-section-title {
+    font-size: 2rem;
+  }
+
+  .pm-design-showcase:not(.pm-preview) .pm-card-title {
+    font-size: 1.3rem;
+  }
+
+  .pm-design-showcase:not(.pm-preview) .pm-card-body {
+    padding: 1.15rem 1.3rem 1.4rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .pm-page:not(.pm-preview) {
+    --pm-gutter: 3.5rem;
+  }
+
+  .pm-design-showcase:not(.pm-preview) .pm-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .pm-design-grid:not(.pm-preview) {
+    max-width: 1320px;
+  }
+
+  .pm-design-showcase:not(.pm-preview) {
+    max-width: 1400px;
   }
 }
