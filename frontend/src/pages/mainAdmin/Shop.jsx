@@ -14,7 +14,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
-import { HistoryDialog, LABELS, PackageDialog, StatusPill, fmt } from './PackageDialogs';
+import { LABELS, PackageDialog, PackageHistoryPage, StatusPill, fmt } from './PackageDialogs';
 
 const DEFAULT_SORT = 'newest';
 const FILTERS = [
@@ -172,6 +172,10 @@ export default function Shop() {
   const filtered = Boolean(debounced.trim() || status !== '' || pkg !== '' || pstatus !== '');
   const suspending = toToggle && toToggle.shop.package_status !== 'suspended';
 
+  if (dialog?.kind === 'history') {
+    return <PackageHistoryPage shop={dialog.shop} onBack={closeDialog} />;
+  }
+
   return (
     <div>
       <PageHeader
@@ -286,8 +290,6 @@ export default function Shop() {
 
       {dialog?.kind === 'account' && <AccountDialog mode={dialog.mode} row={dialog.row} onClose={closeDialog} onSaved={handleSaved} />}
       {dialog?.kind === 'package' && <PackageDialog mode={dialog.mode} shop={dialog.shop} onClose={closeDialog} onSaved={handleSaved} />}
-      {dialog?.kind === 'history' && <HistoryDialog shop={dialog.shop} onClose={closeDialog} />}
-
       {toDelete && (
         <ConfirmModal title="Delete shop admin" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
           Delete <strong>{toDelete.email}</strong> and their shop?

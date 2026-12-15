@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import Alert from '../../components/common/Alert';
 import FormDialog from '../../components/common/FormDialog';
 import FormField from '../../components/forms/FormField';
+import PageHeader from '../../components/common/PageHeader';
+import { LoadingBlock } from '../../components/common/Spinner';
 
 export const LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
 
@@ -83,37 +86,61 @@ export function PackageDialog({ mode, shop, onClose, onSaved }) {
   );
 }
 
-export function HistoryDialog({ shop, onClose }) {
+export function PackageHistoryPage({ shop, onBack }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetchPackageHistory(shop.id).then(setRows).catch((e) => setError(parseApiError(e).message));
-  }, [shop.id]);
+    let active = true;
+    fetchPackageHistory(shop.id)
+      .then((result) => active && setRows(result))
+      .catch((e) => active && setError(parseApiError(e).message));
+    return () => {
+      active = false;
+    };
+  }, [shop.id, attempt]);
 
   return (
-    <FormDialog title={`Package history: ${shop.name}`} size="xl" loading={!rows && !error} onSubmit={(e) => { e.preventDefault(); onClose(); }} onClose={onClose} submitLabel="Close" showSubmitIcon={false}>
-      {error && <Alert>{error}</Alert>}
-      {rows && (
-        <div className="table-responsive">
-          <table className="table app-table align-middle mb-0">
-            <thead><tr><th>When</th><th>Action</th><th>Package</th><th>Status</th><th>Expires</th><th>By</th></tr></thead>
-            <tbody>
-              {rows.length === 0 && <tr><td colSpan="6" className="text-secondary text-center py-3">No changes recorded.</td></tr>}
-              {rows.map((h) => (
-                <tr key={h.id}>
-                  <td>{fmt(h.created_at)}</td>
-                  <td className="text-capitalize">{h.action.replace('_', ' ')}</td>
-                  <td>{LABELS[h.from_package] || '-'} &rarr; {LABELS[h.to_package] || '-'}</td>
-                  <td>{h.from_status} &rarr; {h.to_status}</td>
-                  <td>{fmt(h.from_expires_at)} &rarr; {fmt(h.to_expires_at)}</td>
-                  <td>{h.performed_by || '-'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div>
+      <PageHeader
+        title={`Package history: ${shop.name}`}
+        subtitle="Review package, status, and expiration changes."
+        actions={
+          <button type="button" className="btn btn-outline-secondary btn-ic" onClick={onBack}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to shops
+          </button>
+        }
+      />
+      {error && (
+        <Alert action={<button type="button" className="btn btn-sm btn-outline-danger btn-ic" onClick={() => { setError(''); setRows(null); setAttempt((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" />Retry</button>}>
+          {error}
+        </Alert>
       )}
-    </FormDialog>
+      <div className="card">
+        {!rows && !error ? (
+          <LoadingBlock />
+        ) : rows && (
+          <div className="table-responsive">
+            <table className="table app-table align-middle mb-0">
+              <thead><tr><th>When</th><th>Action</th><th>Package</th><th>Status</th><th>Expires</th></tr></thead>
+              <tbody>
+                {rows.length === 0 && <tr><td colSpan="5" className="text-secondary text-center py-3">No changes recorded.</td></tr>}
+                {rows.map((h) => (
+                  <tr key={h.id}>
+                    <td>{fmt(h.created_at)}</td>
+                    <td className="text-capitalize">{h.action.replace('_', ' ')}</td>
+                    <td>{LABELS[h.from_package] || '-'} &rarr; {LABELS[h.to_package] || '-'}</td>
+                    <td>{h.from_status} &rarr; {h.to_status}</td>
+                    <td>{fmt(h.from_expires_at)} &rarr; {fmt(h.to_expires_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
