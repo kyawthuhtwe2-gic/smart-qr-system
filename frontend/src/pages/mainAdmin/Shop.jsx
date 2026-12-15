@@ -256,8 +256,8 @@ export default function Shop() {
                     <th>Shop</th>
                     <th>Package</th>
                     <th>Expires</th>
-                    <th>Package status</th>
-                    <th className="col-status">Account</th>
+                    <th>Package access</th>
+                    <th className="col-status">Login access</th>
                     <th className="col-actions text-end">Actions</th>
                   </tr>
                 </thead>
@@ -284,13 +284,13 @@ export default function Shop() {
                         <td data-label="Shop">{shop?.name || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
-                        <td data-label="Package status">{shop ? (
+                        <td data-label="Package access">{shop ? (
                           <span className="d-inline-flex align-items-center gap-2">
                             <ToggleSwitch on={shop.package_status !== 'suspended'} label={`Package of ${shop.name}`} title={shop.package_status === 'suspended' ? 'Click to activate package' : 'Click to suspend package'} disabled={pending.has(`package:${shop.id}`)} onClick={() => togglePackage(shop)} />
                             {shop.package_status !== 'suspended' && shop.is_expired && <StatusPill shop={shop} />}
                           </span>
                         ) : '-'}</td>
-                        <td data-label="Account">
+                        <td data-label="Login access">
                           <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={pending.has(`account:${row.id}`)} onClick={() => toggleActive(row)} />
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
