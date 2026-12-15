@@ -13,7 +13,7 @@ import { LoadingBlock } from '../../../../components/common/Spinner';
 import PageHeader from '../../../../components/common/PageHeader';
 import Pagination from '../../../../components/common/Pagination';
 import FilterBar from '../../../../components/common/FilterBar';
-import StatusBadge from '../../../../components/common/StatusBadge';
+import ToggleSwitch from '../../../../components/common/ToggleSwitch';
 import CategoryForm from './CategoryForm';
 import useRolePath from '../../../../hooks/useRolePath';
 
@@ -67,6 +67,7 @@ export default function CategoryList() {
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [pendingIds, setPendingIds] = useState(() => new Set());
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -108,13 +109,28 @@ export default function CategoryList() {
     load();
   };
 
+  /** Flip the switch immediately, call the API in the background, roll back if it fails. */
   const toggleActive = async (category) => {
+    if (pendingIds.has(category.id)) {
+      return;
+    }
+    const snapshot = result;
+    const nextActive = !category.is_active;
+    setPendingIds((current) => new Set(current).add(category.id));
+    setResult((current) => ({ ...current, data: current.data.map((c) => (c.id === category.id ? { ...c, is_active: nextActive } : c)) }));
     try {
-      await updateCategory(category.id, { is_active: !category.is_active });
-      toast.success(`${category.name} is now ${category.is_active ? 'inactive' : 'active'}.`);
-      await load();
+      await updateCategory(category.id, { is_active: nextActive });
+      toast.success(`${category.name} is now ${nextActive ? 'active' : 'inactive'}.`);
+      load();
     } catch (err) {
+      setResult(snapshot);
       toast.error(parseApiError(err).message);
+    } finally {
+      setPendingIds((current) => {
+        const next = new Set(current);
+        next.delete(category.id);
+        return next;
+      });
     }
   };
 
@@ -166,6 +182,11 @@ export default function CategoryList() {
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
+      <div className={`sync-status${pendingIds.size ? ' is-active' : ''}`} role="status" aria-live="polite">
+        <span className="sync-status-label">{pendingIds.size ? `Saving ${pendingIds.size > 1 ? `${pendingIds.size} changes` : 'change'}...` : ''}</span>
+        <div className="sync-bar" role="progressbar" aria-label="Saving changes" aria-hidden={!pendingIds.size} />
+      </div>
+
       <div className="card">
         {loading ? (
           <LoadingBlock />
@@ -209,7 +230,13 @@ export default function CategoryList() {
                       {category.items_count}
                     </td>
                     <td data-label="Status">
-                      <StatusBadge on={category.is_active} onClick={canUpdate ? () => toggleActive(category) : undefined} />
+                      <ToggleSwitch
+                        on={category.is_active}
+                        label={`Category ${category.name}`}
+                        title={category.is_active ? 'Click to deactivate category' : 'Click to activate category'}
+                        disabled={!canUpdate || pendingIds.has(category.id)}
+                        onClick={() => toggleActive(category)}
+                      />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">

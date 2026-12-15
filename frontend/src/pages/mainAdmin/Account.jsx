@@ -325,13 +325,13 @@ export default function Account() {
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
-                            <IconButton icon={Pencil} label={`Edit ${row.email}`} variant="outline-primary" onClick={() => setDialog({ kind: 'account', mode: 'edit', row })} />
                             {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })} />}
                             {shop && <IconButton icon={RefreshCw} label={`Renew package for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'renew', shop })} />}
                             {shop && <IconButton icon={PackageCheck} label={`Change package of ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'package', shop })} />}
                             <RowMenu
                               label={`More actions for ${row.email}`}
                               items={[
+                                { label: 'Edit', icon: Pencil, onClick: () => setDialog({ kind: 'account', mode: 'edit', row }) },
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 {

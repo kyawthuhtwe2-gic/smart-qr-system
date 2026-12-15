@@ -2608,6 +2608,9 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   cursor: pointer;
   transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.1s ease;
 }
+.toggle-switch.toggle-switch-wide {
+  --ts-w: 96px;
+}
 .toggle-switch.is-on {
   justify-content: flex-start;
   padding: 0 0 0 8px;

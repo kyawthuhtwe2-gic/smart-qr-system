@@ -17,7 +17,7 @@ import { LoadingBlock } from '../../../../components/common/Spinner';
 import PageHeader from '../../../../components/common/PageHeader';
 import Pagination from '../../../../components/common/Pagination';
 import FilterBar from '../../../../components/common/FilterBar';
-import StatusBadge from '../../../../components/common/StatusBadge';
+import ToggleSwitch from '../../../../components/common/ToggleSwitch';
 import ItemForm from './ItemForm';
 import useRolePath from '../../../../hooks/useRolePath';
 
@@ -50,6 +50,7 @@ export default function ItemList() {
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [pendingIds, setPendingIds] = useState(() => new Set());
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -107,13 +108,28 @@ export default function ItemList() {
     load();
   };
 
+  /** Flip the switch immediately, call the API in the background, roll back if it fails. */
   const toggleAvailability = async (item) => {
+    if (pendingIds.has(item.id)) {
+      return;
+    }
+    const snapshot = result;
+    const nextAvailable = !item.is_available;
+    setPendingIds((current) => new Set(current).add(item.id));
+    setResult((current) => ({ ...current, data: current.data.map((i) => (i.id === item.id ? { ...i, is_available: nextAvailable } : i)) }));
     try {
-      await setItemAvailability(item.id, !item.is_available);
-      toast.success(`${item.name} is now ${item.is_available ? 'unavailable' : 'available'}.`);
-      await load();
+      await setItemAvailability(item.id, nextAvailable);
+      toast.success(`${item.name} is now ${nextAvailable ? 'available' : 'unavailable'}.`);
+      load();
     } catch (err) {
+      setResult(snapshot);
       toast.error(parseApiError(err).message);
+    } finally {
+      setPendingIds((current) => {
+        const next = new Set(current);
+        next.delete(item.id);
+        return next;
+      });
     }
   };
 
@@ -177,6 +193,11 @@ export default function ItemList() {
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
+      <div className={`sync-status${pendingIds.size ? ' is-active' : ''}`} role="status" aria-live="polite">
+        <span className="sync-status-label">{pendingIds.size ? `Saving ${pendingIds.size > 1 ? `${pendingIds.size} changes` : 'change'}...` : ''}</span>
+        <div className="sync-bar" role="progressbar" aria-label="Saving changes" aria-hidden={!pendingIds.size} />
+      </div>
+
       <div className="card">
         {loading ? (
           <LoadingBlock />
@@ -232,7 +253,14 @@ export default function ItemList() {
                       {formatPrice(item.price, currency)}
                     </td>
                     <td data-label="Availability">
-                      <StatusBadge on={item.is_available} labels={['Available', 'Unavailable']} onClick={canUpdate ? () => toggleAvailability(item) : undefined} />
+                      <ToggleSwitch
+                        on={item.is_available}
+                        labels={['Available', 'Unavailable']}
+                        label={`Item ${item.name}`}
+                        title={item.is_available ? 'Click to mark unavailable' : 'Click to mark available'}
+                        disabled={!canUpdate || pendingIds.has(item.id)}
+                        onClick={() => toggleAvailability(item)}
+                      />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
