@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, Crown, Gem, LayoutDashboard, PackageCheck, Plus, RefreshCw, Store, Zap } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, Crown, Gem, LayoutDashboard, Plus, RefreshCw, Store, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -20,8 +20,7 @@ const CARDS = [
 ];
 
 const QUICK_ACTIONS = [
-  { to: '/main-admin/shops', label: 'Manage shop admins', icon: Plus, tone: 'primary' },
-  { to: '/main-admin/shops?tab=packages', label: 'Manage packages', icon: PackageCheck, tone: 'info' },
+  { to: '/main-admin/shops', label: 'Manage shops', icon: Plus, tone: 'primary' },
 ];
 
 /** "Quick actions" button that opens a popup list of shortcuts (same control as the shop dashboard). */

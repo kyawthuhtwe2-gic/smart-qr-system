@@ -34,7 +34,7 @@ export default function MainAdminApp() {
             <Route index element={<MainAdminDashboard />} />
             <Route path="shops" element={<Shop />} />
             <Route path="shop-admins" element={<Navigate to="/main-admin/shops" replace />} />
-            <Route path="packages" element={<Navigate to="/main-admin/shops?tab=packages" replace />} />
+            <Route path="packages" element={<Navigate to="/main-admin/shops" replace />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/main-admin" replace />} />

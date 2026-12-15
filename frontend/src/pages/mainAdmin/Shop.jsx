@@ -1,53 +1,315 @@
-import { useSearchParams } from 'react-router-dom';
-import { PackageCheck, Store } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
+import { parseApiError } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
+import useDebounce from '../../hooks/useDebounce';
+import Alert from '../../components/common/Alert';
+import ConfirmModal from '../../components/common/ConfirmModal';
+import EmptyState from '../../components/common/EmptyState';
+import FilterBar from '../../components/common/FilterBar';
+import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
-import ShopAdmins from './ShopAdmins';
-import Packages from './Packages';
+import StatusBadge from '../../components/common/StatusBadge';
+import { LoadingBlock } from '../../components/common/Spinner';
+import AccountDialog from './AccountDialog';
+import RowMenu from './RowMenu';
+import { HistoryDialog, LABELS, PackageDialog, StatusPill, fmt } from './PackageDialogs';
 
-const TABS = [
-  { id: 'admins', label: 'Shop Admins', icon: Store, subtitle: 'Create and manage Shop Admin accounts. Each account gets its own shop.', Panel: ShopAdmins },
-  { id: 'packages', label: 'Packages', icon: PackageCheck, subtitle: 'Assign packages, expiry and status for each shop.', Panel: Packages },
+const DEFAULT_SORT = 'newest';
+const FILTERS = [
+  { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' },
+  {
+    key: 'status',
+    label: 'Account',
+    icon: CircleCheck,
+    type: 'select',
+    options: [
+      { value: '', label: 'All accounts' },
+      { value: '1', label: 'Active' },
+      { value: '0', label: 'Inactive' },
+    ],
+  },
+  {
+    key: 'package',
+    label: 'Package',
+    icon: Gem,
+    type: 'select',
+    options: [
+      { value: '', label: 'All packages' },
+      { value: 'gold', label: 'Gold' },
+      { value: 'double_gold', label: 'Double Gold' },
+    ],
+  },
+  {
+    key: 'pstatus',
+    label: 'Package status',
+    icon: PackageCheck,
+    type: 'select',
+    options: [
+      { value: '', label: 'Any package status' },
+      { value: 'active', label: 'Active' },
+      { value: 'suspended', label: 'Suspended' },
+      { value: 'expired', label: 'Expired' },
+    ],
+  },
+  {
+    key: 'sort',
+    label: 'Sort',
+    icon: ArrowUpDown,
+    type: 'select',
+    empty: DEFAULT_SORT,
+    options: [
+      { value: 'newest', label: 'Newest first' },
+      { value: 'oldest', label: 'Oldest first' },
+      { value: 'email:asc', label: 'Email A–Z' },
+      { value: 'email:desc', label: 'Email Z–A' },
+      { value: 'expires:asc', label: 'Expiring soonest' },
+    ],
+  },
 ];
 
-/** Shop management: Shop Admins and Packages as tabs of one page (`?tab=packages`). */
+const FAR = Number.MAX_SAFE_INTEGER;
+const expiry = (r) => (r.shop?.package_expires_at ? Date.parse(r.shop.package_expires_at) : FAR);
+const packageState = (shop) => (shop?.package_status === 'suspended' ? 'suspended' : shop?.is_expired ? 'expired' : 'active');
+const SORTERS = {
+  newest: (a, b) => b.id - a.id,
+  oldest: (a, b) => a.id - b.id,
+  'email:asc': (a, b) => a.email.localeCompare(b.email),
+  'email:desc': (b, a) => a.email.localeCompare(b.email),
+  'expires:asc': (a, b) => expiry(a) - expiry(b),
+};
+
+/** Shop management: one table, one row per Shop Admin with their shop's package. */
 export default function Shop() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const active = TABS.find((t) => t.id === searchParams.get('tab')) || TABS[0];
+  const toast = useToast();
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [pkg, setPkg] = useState('');
+  const [pstatus, setPstatus] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
+  const debounced = useDebounce(search);
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
+  const [dialog, setDialog] = useState(null); // account: { kind: 'account', mode, row } | package: { kind: 'package', mode, shop } | history
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [toToggle, setToToggle] = useState(null);
+  const [toggling, setToggling] = useState(false);
+  const [toggleError, setToggleError] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      setRows(await listShopAdmins(debounced.trim()));
+      setError('');
+    } catch (err) {
+      setError(parseApiError(err).message);
+    }
+  }, [debounced]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const handleSaved = () => {
+    setDialog(null);
+    load();
+  };
+
+  const toggleActive = async (row) => {
+    try {
+      await setShopAdminActive(row.id, !row.is_active);
+      toast.success(`${row.email} is now ${row.is_active ? 'inactive' : 'active'}.`);
+      await load();
+    } catch (err) {
+      toast.error(parseApiError(err).message);
+    }
+  };
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteShopAdmin(toDelete.id);
+      toast.success(`${toDelete.email} deleted.`);
+      setToDelete(null);
+      await load();
+    } catch (err) {
+      setDeleteError(parseApiError(err).message);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const confirmToggle = async () => {
+    const { shop } = toToggle;
+    const suspend = shop.package_status !== 'suspended';
+    setToggling(true);
+    setToggleError('');
+    try {
+      await setPackageStatus(shop.id, suspend ? 'suspended' : 'active');
+      toast.success(`Package ${suspend ? 'suspended' : 'activated'} for ${shop.name}.`);
+      setToToggle(null);
+      await load();
+    } catch (err) {
+      setToggleError(parseApiError(err).message);
+    } finally {
+      setToggling(false);
+    }
+  };
+
+  const visible = useMemo(
+    () =>
+      (rows || [])
+        .filter((r) => status === '' || String(Number(r.is_active)) === status)
+        .filter((r) => pkg === '' || r.shop?.package_key === pkg)
+        .filter((r) => pstatus === '' || packageState(r.shop) === pstatus)
+        .sort(SORTERS[sort]),
+    [rows, status, pkg, pstatus, sort],
+  );
+  const filtered = Boolean(debounced.trim() || status !== '' || pkg !== '' || pstatus !== '');
+  const suspending = toToggle && toToggle.shop.package_status !== 'suspended';
 
   return (
     <div>
-      <PageHeader title="Shop" subtitle={active.subtitle} />
-      <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <li key={id} className="nav-item">
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${id}`}
-              aria-selected={active.id === id}
-              aria-controls={`panel-${id}`}
-              className={`nav-link btn-ic d-flex ${active.id === id ? 'active' : ''}`}
-              onClick={() =>
-                setSearchParams((current) => {
-                  const next = new URLSearchParams(current);
-                  if (id === TABS[0].id) {
-                    next.delete('tab');
-                  } else {
-                    next.set('tab', id);
-                  }
-                  return next;
-                }, { replace: true })
-              }
-            >
-              <Icon size={16} aria-hidden="true" />
-              <span className="settings-tab-label">{label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div id={`panel-${active.id}`} role="tabpanel" aria-labelledby={`tab-${active.id}`}>
-        <active.Panel />
+      <PageHeader
+        title="Shop"
+        subtitle="Shop Admin accounts and their packages. Each account gets its own shop."
+        actions={
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
+            <Plus size={17} aria-hidden="true" />
+            Add shop admin
+          </button>
+        }
+      />
+
+      <FilterBar
+        filters={FILTERS}
+        values={{ search, status, package: pkg, pstatus, sort }}
+        onChange={(key, v) => ({ search: setSearch, status: setStatus, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v)}
+      />
+
+      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
+
+      <div className="card">
+        {!rows && !error ? (
+          <LoadingBlock />
+        ) : rows && visible.length === 0 ? (
+          <EmptyState
+            icon={Store}
+            title={filtered ? 'No matching shops' : 'No shops yet'}
+            action={
+              !filtered && (
+                <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
+                  <Plus size={16} aria-hidden="true" />
+                  Add shop admin
+                </button>
+              )
+            }
+          >
+            {filtered ? 'Try a different search or filter.' : 'Create the first Shop Admin to give a shop access.'}
+          </EmptyState>
+        ) : (
+          rows && (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th className="col-no">No</th>
+                    <th>Email</th>
+                    <th>Shop</th>
+                    <th>Package</th>
+                    <th>Expires</th>
+                    <th>Package status</th>
+                    <th className="col-status">Account</th>
+                    <th className="col-actions text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((row, index) => {
+                    const shop = row.shop;
+                    const suspended = shop?.package_status === 'suspended';
+                    return (
+                      <tr key={row.id}>
+                        <td data-label="No">{index + 1}</td>
+                        <td data-label="Email" className="fw-semibold">{row.email}</td>
+                        <td data-label="Shop">{shop?.name || '-'}</td>
+                        <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
+                        <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
+                        <td data-label="Package status">{shop ? <StatusPill shop={shop} /> : '-'}</td>
+                        <td data-label="Account">
+                          <StatusBadge on={row.is_active} onClick={() => toggleActive(row)} />
+                        </td>
+                        <td data-label="" className="text-end text-nowrap cell-actions">
+                          <div className="d-inline-flex gap-2">
+                            <IconButton icon={Pencil} label={`Edit email of ${row.email}`} variant="outline-primary" onClick={() => setDialog({ kind: 'account', mode: 'email', row })} />
+                            {shop && <IconButton icon={PackageCheck} label={`Change package of ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'package', shop })} />}
+                            <RowMenu
+                              label={`More actions for ${row.email}`}
+                              items={[
+                                { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
+                                { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
+                                { label: 'Renew package', icon: RefreshCw, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'renew', shop }) },
+                                {
+                                  label: suspended ? 'Activate package' : 'Suspend package',
+                                  icon: suspended ? Play : Pause,
+                                  hidden: !shop,
+                                  onClick: () => {
+                                    setToggleError('');
+                                    setToToggle(row);
+                                  },
+                                },
+                                { label: 'Package history', icon: HistoryIcon, hidden: !shop, onClick: () => setDialog({ kind: 'history', shop }) },
+                                {
+                                  label: 'Delete',
+                                  icon: Trash2,
+                                  danger: true,
+                                  onClick: () => {
+                                    setDeleteError('');
+                                    setToDelete(row);
+                                  },
+                                },
+                              ]}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
       </div>
+
+      {dialog?.kind === 'account' && <AccountDialog mode={dialog.mode} row={dialog.row} onClose={closeDialog} onSaved={handleSaved} />}
+      {dialog?.kind === 'package' && <PackageDialog mode={dialog.mode} shop={dialog.shop} onClose={closeDialog} onSaved={handleSaved} />}
+      {dialog?.kind === 'history' && <HistoryDialog shop={dialog.shop} onClose={closeDialog} />}
+
+      {toDelete && (
+        <ConfirmModal title="Delete shop admin" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
+          Delete <strong>{toDelete.email}</strong> and their shop?
+          <div className="text-secondary small mt-2">This cannot be undone. A shop with sales records cannot be deleted; deactivate the account instead.</div>
+        </ConfirmModal>
+      )}
+
+      {toToggle && (
+        <ConfirmModal
+          title={suspending ? 'Suspend package' : 'Activate package'}
+          confirmLabel={suspending ? 'Suspend' : 'Activate'}
+          danger={suspending}
+          busy={toggling}
+          error={toggleError}
+          onConfirm={confirmToggle}
+          onCancel={() => setToToggle(null)}
+        >
+          {suspending ? 'Suspend' : 'Activate'} the package of <strong>{toToggle.shop.name}</strong>?
+          {suspending && <div className="text-secondary small mt-2">Double Gold features stop working until it is activated again. Gold features stay available.</div>}
+        </ConfirmModal>
+      )}
     </div>
   );
 }
