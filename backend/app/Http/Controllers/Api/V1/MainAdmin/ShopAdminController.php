@@ -39,16 +39,16 @@ class ShopAdminController extends Controller
 
         $user = DB::transaction(function () use ($request, $email) {
             $local = Str::before($email, '@');
-            $shopName = trim((string) $request->validated('name'));
+            $accountName = trim((string) $request->validated('name'));
 
             $shop = Shop::createForAccount([
-                'name' => $shopName !== '' ? $shopName : Str::limit($local, 100, '').' Shop',
+                'name' => Str::limit($local, 100, '').' Shop',
                 'currency' => 'USD',
                 'is_active' => true,
                 'package_key' => Shop::PACKAGE_GOLD,
             ]);
 
-            $user = new User(['name' => Str::limit($local, 100, ''), 'email' => $email, 'password' => $request->validated('password')]);
+            $user = new User(['name' => $accountName !== '' ? $accountName : Str::limit($local, 100, ''), 'email' => $email, 'password' => $request->validated('password')]);
             $user->role = User::ROLE_ADMIN;
             $user->shop_id = $shop->id;
             $user->is_active = true;

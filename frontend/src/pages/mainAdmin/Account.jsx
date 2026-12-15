@@ -100,7 +100,7 @@ const SORTERS = {
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_MAIN_ADMIN_SHOPS_PAGE_SIZE, 10) || 10;
 
 /** Shop management: one table, one row per Shop Admin with their shop's package. */
-export default function Shop() {
+export default function Account() {
   const toast = useToast();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -222,12 +222,12 @@ export default function Shop() {
   return (
     <div>
       <PageHeader
-        title="Shop"
+        title="Account"
         subtitle="Shop Admin accounts and their packages. Each account gets its own shop."
         actions={
-          <button type="button" className="btn btn-primary btn-ic" aria-label="Add shop" title="Add shop" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
+          <button type="button" className="btn btn-primary btn-ic" aria-label="Add account" title="Add account" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
             <Plus size={17} aria-hidden="true" />
-            <span className="d-none d-sm-inline">Add shop</span>
+            <span className="d-none d-sm-inline">Add account</span>
           </button>
         }
       />
@@ -259,7 +259,7 @@ export default function Shop() {
               !filtered && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
                   <Plus size={16} aria-hidden="true" />
-                  Add shop
+                  Add account
                 </button>
               )
             }

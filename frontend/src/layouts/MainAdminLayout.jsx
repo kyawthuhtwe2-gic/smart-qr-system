@@ -19,7 +19,7 @@ const readCollapsed = () => {
 
 const NAV = [
   { to: '/main-admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/main-admin/shops', label: 'Shop', icon: Store },
+  { to: '/main-admin/shops', label: 'Account', icon: Store },
 ];
 
 /** Same shell (sidebar, topbar, theme, logout) as the shop admin layout, with Main Admin navigation. */

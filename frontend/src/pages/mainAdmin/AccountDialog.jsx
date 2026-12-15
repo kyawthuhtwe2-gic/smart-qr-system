@@ -27,7 +27,7 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
     try {
       if (mode === 'create') {
         await createShopAdmin({ name: form.name.trim(), email: form.email, password: form.password });
-        toast.success('Shop admin created.');
+        toast.success('Account created.');
       } else {
         await resetShopAdminPassword(row.id, form.password);
         toast.success('Password reset. The admin was signed out everywhere.');
@@ -42,7 +42,7 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
     }
   };
 
-  const title = { create: 'Add shop', password: 'Reset password' }[mode];
+  const title = { create: 'Add account', password: 'Reset password' }[mode];
 
   return (
     <FormDialog title={title} submitLabel={mode === 'create' ? 'Create' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
