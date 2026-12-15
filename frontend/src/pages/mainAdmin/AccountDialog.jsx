@@ -53,11 +53,11 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
       {(mode === 'create' || mode === 'edit') && (
         <FormField label="Account name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={100} autoComplete="off" required />
       )}
-      {mode === 'create' && (
-        <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} maxLength={255} autoComplete="off" required />
-      )}
       {(mode === 'create' || mode === 'edit') && (
         <FormField label="Phone" name="phone" type="tel" value={form.phone} onChange={handleChange} errors={errors} maxLength={50} autoComplete="off" />
+      )}
+      {mode === 'create' && (
+        <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} maxLength={255} autoComplete="off" required />
       )}
       {mode !== 'edit' && <FormField
         label={mode === 'password' ? 'New password' : 'Password'}
