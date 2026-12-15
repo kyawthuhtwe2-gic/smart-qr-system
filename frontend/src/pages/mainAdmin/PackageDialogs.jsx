@@ -132,15 +132,13 @@ export function PackageHistoryPage({ shop, onBack }) {
 
   return (
     <div>
+      <button type="button" className="back-link" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to shops
+      </button>
       <PageHeader
         title="Package history"
         subtitle={`${shop.name} · ${LABELS[shop.package_key] || '-'}${shop.admin_email ? ` · ${shop.admin_email}` : ''}`}
-        actions={
-          <button type="button" className="btn btn-outline-secondary btn-ic" onClick={onBack}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            Back to shops
-          </button>
-        }
       />
       {error && (
         <Alert action={<button type="button" className="btn btn-sm btn-outline-danger btn-ic" onClick={() => { setError(''); setRows(null); setAttempt((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" />Retry</button>}>
@@ -172,7 +170,6 @@ export function PackageHistoryPage({ shop, onBack }) {
                     <th>Package</th>
                     <th>Status</th>
                     <th>Expires</th>
-                    <th>By</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -191,7 +188,6 @@ export function PackageHistoryPage({ shop, onBack }) {
                         <td data-label="Package"><Change from={LABELS[h.from_package] || '-'} to={LABELS[h.to_package] || '-'} /></td>
                         <td data-label="Status"><Change from={cap(h.from_status)} to={cap(h.to_status)} /></td>
                         <td data-label="Expires" className="text-nowrap"><Change from={fmtDay(h.from_expires_at)} to={fmtDay(h.to_expires_at)} /></td>
-                        <td data-label="By" className="text-secondary">{h.performed_by || '-'}</td>
                       </tr>
                     );
                   })}
