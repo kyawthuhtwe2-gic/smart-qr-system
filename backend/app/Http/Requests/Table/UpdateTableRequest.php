@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Table;
 
+use App\Support\CurrentShop;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,7 @@ class UpdateTableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'table_number' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('shop_tables', 'table_number')->ignore($this->route('table'))],
+            'table_number' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('shop_tables', 'table_number')->where('shop_id', CurrentShop::get()?->id)->ignore($this->route('table'))],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

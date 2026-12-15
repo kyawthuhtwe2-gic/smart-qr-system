@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Stock;
 
+use App\Support\CurrentShop;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +21,7 @@ class IndexStockRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'category_ids' => ['sometimes', 'array', 'min:1'],
-            'category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('categories', 'id')->whereNull('deleted_at')->where('shop_id', CurrentShop::get()?->id)],
             'stock_status' => ['nullable', 'in:in_stock,out_of_stock'],
             'sort_by' => ['nullable', 'in:name,stock_quantity,updated_at'],
             'sort_dir' => ['nullable', 'in:asc,desc'],

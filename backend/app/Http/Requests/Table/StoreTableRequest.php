@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Table;
 
+use App\Support\CurrentShop;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTableRequest extends FormRequest
 {
@@ -24,7 +26,7 @@ class StoreTableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'table_number' => ['required', 'string', 'max:50', 'unique:shop_tables,table_number'],
+            'table_number' => ['required', 'string', 'max:50', Rule::unique('shop_tables', 'table_number')->where('shop_id', CurrentShop::get()?->id)],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

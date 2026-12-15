@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Item;
 
+use App\Support\CurrentShop;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,9 +20,9 @@ class IndexItemRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:100'],
-            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')->where('shop_id', CurrentShop::get()?->id)],
             'category_ids' => ['sometimes', 'array', 'min:1'],
-            'category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('categories', 'id')->whereNull('deleted_at')->where('shop_id', CurrentShop::get()?->id)],
             'is_available' => ['nullable', 'in:0,1,true,false'],
             'is_featured' => ['nullable', 'in:0,1,true,false'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
