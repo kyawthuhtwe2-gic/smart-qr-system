@@ -388,6 +388,11 @@ body {
   font-weight: 600;
 }
 
+.section-title {
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
 .alert {
   border-radius: var(--app-radius-sm);
   display: flex;
