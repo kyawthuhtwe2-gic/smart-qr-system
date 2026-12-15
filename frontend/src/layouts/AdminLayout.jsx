@@ -209,7 +209,7 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          {branding.loaded && role !== 'main_admin' && (
+          {branding.loaded && role === 'admin' && (
             <div className="sidebar-expiry">
               <ExpiryCountdown expiresAt={branding.expiresAt} compact />
             </div>
