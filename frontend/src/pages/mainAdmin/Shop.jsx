@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, Power, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -10,6 +10,7 @@ import EmptyState from '../../components/common/EmptyState';
 import FilterBar from '../../components/common/FilterBar';
 import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
 import { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
@@ -18,6 +19,17 @@ import { HistoryDialog, LABELS, PackageDialog, StatusPill, fmt } from './Package
 const DEFAULT_SORT = 'newest';
 const FILTERS = [
   { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' },
+  {
+    key: 'status',
+    label: 'Account',
+    icon: CircleCheck,
+    type: 'select',
+    options: [
+      { value: '', label: 'All accounts' },
+      { value: '1', label: 'Active' },
+      { value: '0', label: 'Inactive' },
+    ],
+  },
   {
     key: 'package',
     label: 'Package',
@@ -72,6 +84,7 @@ const SORTERS = {
 export default function Shop() {
   const toast = useToast();
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
   const [pkg, setPkg] = useState('');
   const [pstatus, setPstatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
@@ -150,12 +163,13 @@ export default function Shop() {
   const visible = useMemo(
     () =>
       (rows || [])
+        .filter((r) => status === '' || String(Number(r.is_active)) === status)
         .filter((r) => pkg === '' || r.shop?.package_key === pkg)
         .filter((r) => pstatus === '' || packageState(r.shop) === pstatus)
         .sort(SORTERS[sort]),
-    [rows, pkg, pstatus, sort],
+    [rows, status, pkg, pstatus, sort],
   );
-  const filtered = Boolean(debounced.trim() || pkg !== '' || pstatus !== '');
+  const filtered = Boolean(debounced.trim() || status !== '' || pkg !== '' || pstatus !== '');
   const suspending = toToggle && toToggle.shop.package_status !== 'suspended';
 
   return (
@@ -173,8 +187,8 @@ export default function Shop() {
 
       <FilterBar
         filters={FILTERS}
-        values={{ search, package: pkg, pstatus, sort }}
-        onChange={(key, v) => ({ search: setSearch, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v)}
+        values={{ search, status, package: pkg, pstatus, sort }}
+        onChange={(key, v) => ({ search: setSearch, status: setStatus, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v)}
       />
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
@@ -209,6 +223,7 @@ export default function Shop() {
                     <th>Package</th>
                     <th>Expires</th>
                     <th>Package status</th>
+                    <th className="col-status">Account</th>
                     <th className="col-actions text-end">Actions</th>
                   </tr>
                 </thead>
@@ -224,6 +239,9 @@ export default function Shop() {
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Package status">{shop ? <StatusPill shop={shop} /> : '-'}</td>
+                        <td data-label="Account">
+                          <StatusBadge on={row.is_active} onClick={() => toggleActive(row)} />
+                        </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
                             <IconButton icon={Pencil} label={`Edit email of ${row.email}`} variant="outline-primary" onClick={() => setDialog({ kind: 'account', mode: 'email', row })} />
@@ -231,7 +249,6 @@ export default function Shop() {
                             <RowMenu
                               label={`More actions for ${row.email}`}
                               items={[
-                                { label: row.is_active ? 'Deactivate account' : 'Activate account', icon: Power, onClick: () => toggleActive(row) },
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 { label: 'Renew package', icon: RefreshCw, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'renew', shop }) },
