@@ -238,7 +238,20 @@ export default function Shop() {
                     return (
                       <tr key={row.id}>
                         <td data-label="No">{index + 1}</td>
-                        <td data-label="Email" className="fw-semibold">{row.email}</td>
+                        <td data-label="Email">
+                          {shop ? (
+                            <button
+                              type="button"
+                              className="btn btn-link p-0 border-0 text-start fw-semibold plain-link plain-link-underline"
+                              title={`View package history for ${row.email}`}
+                              onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })}
+                            >
+                              {row.email}
+                            </button>
+                          ) : (
+                            <span className="fw-semibold">{row.email}</span>
+                          )}
+                        </td>
                         <td data-label="Shop">{shop?.name || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
