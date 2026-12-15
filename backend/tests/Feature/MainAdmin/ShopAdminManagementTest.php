@@ -80,6 +80,10 @@ class ShopAdminManagementTest extends TestCase
 
         $this->asMainAdmin()->getJson(self::BASE)->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonMissingPath('data.0.password');
+        $this->asMainAdmin()->getJson(self::BASE)
+            ->assertJsonPath('data.0.shop.package_status', 'active')
+            ->assertJsonPath('data.0.shop.package_expires_at', null)
+            ->assertJsonPath('data.0.shop.is_expired', false);
         $this->asMainAdmin()->getJson(self::BASE.'?search=ALPH')->assertOk()->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.email', 'alpha@example.com');
         $this->asMainAdmin()->getJson(self::BASE.'?search=%25')->assertOk()->assertJsonCount(0, 'data');

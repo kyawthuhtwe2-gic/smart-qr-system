@@ -22,7 +22,7 @@ class ShopAdminController extends Controller
 
         $admins = User::query()
             ->where('role', User::ROLE_ADMIN)
-            ->with('shop:id,name,package_key,is_active')
+            ->with('shop')
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
                 $query->where(fn ($q) => $q->whereRaw('LOWER(email) LIKE ?', [$like])
@@ -141,6 +141,9 @@ class ShopAdminController extends Controller
                 'id' => $user->shop->id,
                 'name' => $user->shop->name,
                 'package_key' => $user->shop->package_key,
+                'package_status' => $user->shop->package_status ?? Shop::PACKAGE_STATUS_ACTIVE,
+                'package_expires_at' => $user->shop->package_expires_at?->toISOString(),
+                'is_expired' => $user->shop->isPackageExpired(),
                 'is_active' => (bool) $user->shop->is_active,
             ] : null,
         ];
