@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, History as HistoryIcon, PackageCheck, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import Alert from '../../components/common/Alert';
 import FormDialog from '../../components/common/FormDialog';
 import FormField from '../../components/forms/FormField';
+import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import { LoadingBlock } from '../../components/common/Spinner';
 
@@ -86,6 +87,34 @@ export function PackageDialog({ mode, shop, onClose, onSaved }) {
   );
 }
 
+const ACTIONS = {
+  upgraded: { label: 'Upgraded', icon: TrendingUp, badge: 'app-badge-success' },
+  downgraded: { label: 'Downgraded', icon: TrendingDown, badge: 'app-badge-warning' },
+  assigned: { label: 'Package assigned', icon: PackageCheck, badge: 'app-badge-primary' },
+  renewed: { label: 'Renewed', icon: RefreshCw, badge: 'app-badge-success' },
+  expiry_updated: { label: 'Expiry updated', icon: CalendarClock, badge: 'app-badge-primary' },
+  suspended: { label: 'Suspended', icon: CirclePause, badge: 'app-badge-danger' },
+  activated: { label: 'Activated', icon: CircleCheck, badge: 'app-badge-success' },
+};
+
+const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Never');
+const fmtWhen = (iso) => new Date(iso).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const cap = (v) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : '-');
+
+/** "From → To" for one field; shows a plain value when nothing changed. */
+function Change({ from, to }) {
+  if (from === to) {
+    return <span className="text-secondary">{to}</span>;
+  }
+  return (
+    <span className="d-inline-flex align-items-center flex-wrap gap-1">
+      <span className="text-secondary">{from}</span>
+      <ArrowRight size={14} className="text-secondary" aria-hidden="true" />
+      <strong>{to}</strong>
+    </span>
+  );
+}
+
 export function PackageHistoryPage({ shop, onBack }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
@@ -104,8 +133,8 @@ export function PackageHistoryPage({ shop, onBack }) {
   return (
     <div>
       <PageHeader
-        title={`Package history: ${shop.name}`}
-        subtitle="Review package, status, and expiration changes."
+        title="Package history"
+        subtitle={`${shop.name} · ${LABELS[shop.package_key] || '-'}${shop.admin_email ? ` · ${shop.admin_email}` : ''}`}
         actions={
           <button type="button" className="btn btn-outline-secondary btn-ic" onClick={onBack}>
             <ArrowLeft size={16} aria-hidden="true" />
@@ -118,27 +147,58 @@ export function PackageHistoryPage({ shop, onBack }) {
           {error}
         </Alert>
       )}
-      <div className="card">
+      <div className="card dash-card">
+        <div className="card-header dash-card-head">
+          <span className="dash-card-icon">
+            <HistoryIcon size={18} aria-hidden="true" />
+          </span>
+          <h2 className="dash-card-title">Changes</h2>
+          {rows && <span className="text-secondary small ms-auto">{rows.length} {rows.length === 1 ? 'change' : 'changes'}</span>}
+        </div>
         {!rows && !error ? (
           <LoadingBlock />
-        ) : rows && (
-          <div className="table-responsive">
-            <table className="table app-table align-middle mb-0">
-              <thead><tr><th>When</th><th>Action</th><th>Package</th><th>Status</th><th>Expires</th></tr></thead>
-              <tbody>
-                {rows.length === 0 && <tr><td colSpan="5" className="text-secondary text-center py-3">No changes recorded.</td></tr>}
-                {rows.map((h) => (
-                  <tr key={h.id}>
-                    <td>{fmt(h.created_at)}</td>
-                    <td className="text-capitalize">{h.action.replace('_', ' ')}</td>
-                    <td>{LABELS[h.from_package] || '-'} &rarr; {LABELS[h.to_package] || '-'}</td>
-                    <td>{h.from_status} &rarr; {h.to_status}</td>
-                    <td>{fmt(h.from_expires_at)} &rarr; {fmt(h.to_expires_at)}</td>
+        ) : rows && rows.length === 0 ? (
+          <EmptyState icon={HistoryIcon} title="No changes yet">
+            Package changes for this shop will be listed here.
+          </EmptyState>
+        ) : (
+          rows && (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>Action</th>
+                    <th>Package</th>
+                    <th>Status</th>
+                    <th>Expires</th>
+                    <th>By</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map((h) => {
+                    const meta = ACTIONS[h.action] || { label: cap(h.action.replace('_', ' ')), icon: HistoryIcon, badge: 'app-badge-muted' };
+                    const Icon = meta.icon;
+                    return (
+                      <tr key={h.id}>
+                        <td data-label="When" className="text-nowrap">{fmtWhen(h.created_at)}</td>
+                        <td data-label="Action">
+                          <span className={`app-badge ${meta.badge}`}>
+                            <Icon size={14} aria-hidden="true" />
+                            {meta.label}
+                          </span>
+                        </td>
+                        <td data-label="Package"><Change from={LABELS[h.from_package] || '-'} to={LABELS[h.to_package] || '-'} /></td>
+                        <td data-label="Status"><Change from={cap(h.from_status)} to={cap(h.to_status)} /></td>
+                        <td data-label="Expires" className="text-nowrap"><Change from={fmtDay(h.from_expires_at)} to={fmtDay(h.to_expires_at)} /></td>
+                        <td data-label="By" className="text-secondary">{h.performed_by || '-'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
         )}
       </div>
     </div>
