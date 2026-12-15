@@ -147,9 +147,9 @@ export default function CategoryList() {
         subtitle="Group your items. Inactive categories are hidden from customers."
         actions={
           canInsert && (
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+          <button type="button" className="btn btn-primary btn-ic" aria-label="Add category" title="Add category" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
-            Add category
+            <span className="d-none d-sm-inline">Add category</span>
           </button>
           )
         }

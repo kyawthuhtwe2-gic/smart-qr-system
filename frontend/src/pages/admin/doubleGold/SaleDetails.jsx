@@ -198,9 +198,9 @@ export default function SaleDetails() {
         actions={
           <>
             {invoice ? (
-              <button type="button" className="btn btn-primary btn-ic" onClick={() => setInvoiceOpen(true)}><ReceiptText size={16} aria-hidden="true" /> Invoice</button>
+              <button type="button" className="btn btn-primary btn-ic" aria-label="Invoice" title="Invoice" onClick={() => setInvoiceOpen(true)}><ReceiptText size={16} aria-hidden="true" /> <span className="d-none d-sm-inline">Invoice</span></button>
             ) : canInsert && (
-              <button type="button" className="btn btn-primary btn-ic" disabled={invoiceBusy} onClick={createInvoice}><ReceiptText size={16} aria-hidden="true" /> {invoiceBusy ? 'Issuing...' : 'Issue invoice'}</button>
+              <button type="button" className="btn btn-primary btn-ic" aria-label="Issue invoice" title="Issue invoice" disabled={invoiceBusy} onClick={createInvoice}><ReceiptText size={16} aria-hidden="true" /> <span className="d-none d-sm-inline">{invoiceBusy ? 'Issuing...' : 'Issue invoice'}</span></button>
             )}
           </>
         }

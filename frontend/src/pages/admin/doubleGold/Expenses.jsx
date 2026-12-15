@@ -124,9 +124,9 @@ export default function Expenses() {
         subtitle="Record debits and credits. They feed the profit report."
         actions={
           canInsert && (
-            <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+            <button type="button" className="btn btn-primary btn-ic" aria-label="Add expense" title="Add expense" onClick={() => setDialog('new')}>
               <Plus size={17} aria-hidden="true" />
-              Add expense
+              <span className="d-none d-sm-inline">Add expense</span>
             </button>
           )
         }

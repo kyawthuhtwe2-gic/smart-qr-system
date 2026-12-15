@@ -115,9 +115,9 @@ export default function Suppliers() {
         subtitle={WAREHOUSE_SUBTITLES.supplier}
         actions={
           canInsert && (
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+          <button type="button" className="btn btn-primary btn-ic" aria-label="Add supplier" title="Add supplier" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
-            Add supplier
+            <span className="d-none d-sm-inline">Add supplier</span>
           </button>
           )
         }

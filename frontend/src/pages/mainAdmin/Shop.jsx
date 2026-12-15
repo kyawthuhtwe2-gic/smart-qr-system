@@ -209,9 +209,9 @@ export default function Shop() {
         title="Shop"
         subtitle="Shop Admin accounts and their packages. Each account gets its own shop."
         actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
+          <button type="button" className="btn btn-primary btn-ic" aria-label="Add shop" title="Add shop" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
             <Plus size={17} aria-hidden="true" />
-            Add shop
+            <span className="d-none d-sm-inline">Add shop</span>
           </button>
         }
       />

@@ -1,5 +1,5 @@
-/** `nowrap` keeps the title and the actions on one row (actions shrink to icons via the caller). */
-export default function PageHeader({ title, subtitle, actions, className = '', nowrap = false }) {
+/** Title left, actions right, always one row. Callers show icon-only buttons on mobile (`d-none d-sm-inline` on the label). */
+export default function PageHeader({ title, subtitle, actions, className = '', nowrap = true }) {
   return (
     <div className={`d-flex ${nowrap ? 'flex-nowrap' : 'flex-wrap'} justify-content-between align-items-center gap-3 mb-4 ${className}`.trim()}>
       <div style={{ flex: nowrap ? '1 1 0' : '1 1 20rem', minWidth: 0 }}>

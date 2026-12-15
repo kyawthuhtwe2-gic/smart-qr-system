@@ -142,9 +142,9 @@ export default function PurchaseHistory() {
         subtitle={WAREHOUSE_SUBTITLES.purchase}
         actions={
           canInsert && (
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setFormOpen(true)}>
+          <button type="button" className="btn btn-primary btn-ic" aria-label="Add purchase" title="Add purchase" onClick={() => setFormOpen(true)}>
             <Plus size={17} aria-hidden="true" />
-            Add purchase
+            <span className="d-none d-sm-inline">Add purchase</span>
           </button>
           )
         }

@@ -187,9 +187,9 @@ export default function TableList() {
         subtitle="Each table, counter or shelf has its own QR code. Inactive QR codes reject scans."
         actions={
           canInsert && (
-            <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+            <button type="button" className="btn btn-primary btn-ic" aria-label="Add QR code" title="Add QR code" onClick={() => setDialog('new')}>
               <Plus size={17} aria-hidden="true" />
-              Add QR code
+              <span className="d-none d-sm-inline">Add QR code</span>
             </button>
           )
         }

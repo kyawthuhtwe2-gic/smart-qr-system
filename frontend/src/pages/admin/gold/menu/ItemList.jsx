@@ -152,9 +152,9 @@ export default function ItemList() {
         subtitle="Items, prices and availability. Changes appear to customers immediately."
         actions={
           canInsert && (
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog('new')}>
+          <button type="button" className="btn btn-primary btn-ic" aria-label="Add item" title="Add item" onClick={() => setDialog('new')}>
             <Plus size={17} aria-hidden="true" />
-            Add item
+            <span className="d-none d-sm-inline">Add item</span>
           </button>
           )
         }

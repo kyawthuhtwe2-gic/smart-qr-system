@@ -394,11 +394,11 @@ export default function Reports({ embedded = false }) {
   }
   const exportActions = canExport && !NO_EXPORT.includes(report) && (
     <>
-      <button type="button" className="btn btn-outline-secondary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
-        <FileSpreadsheet size={17} aria-hidden="true" /> {exporting === 'xlsx' ? 'Preparing…' : 'Excel'}
+      <button type="button" className="btn btn-outline-secondary btn-ic" aria-label="Export Excel" title="Export Excel" disabled={Boolean(exporting)} onClick={() => handleExport('xlsx')}>
+        <FileSpreadsheet size={17} aria-hidden="true" /> <span className="d-none d-sm-inline">{exporting === 'xlsx' ? 'Preparing…' : 'Excel'}</span>
       </button>
-      <button type="button" className="btn btn-primary btn-ic" disabled={Boolean(exporting)} onClick={() => handleExport('pdf')}>
-        <FileText size={17} aria-hidden="true" /> {exporting === 'pdf' ? 'Preparing…' : 'PDF'}
+      <button type="button" className="btn btn-primary btn-ic" aria-label="Export PDF" title="Export PDF" disabled={Boolean(exporting)} onClick={() => handleExport('pdf')}>
+        <FileText size={17} aria-hidden="true" /> <span className="d-none d-sm-inline">{exporting === 'pdf' ? 'Preparing…' : 'PDF'}</span>
       </button>
     </>
   );
