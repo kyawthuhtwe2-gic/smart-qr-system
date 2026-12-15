@@ -85,7 +85,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
     });
 
     // Admin (protected)
-    Route::middleware(['auth:sanctum', 'not.main.admin', 'throttle:api'])->group(function () {
+    Route::middleware(['auth:sanctum', 'not.main.admin', 'shop.package', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('dashboard', [DashboardController::class, 'index'])->middleware('throttle:heavy');

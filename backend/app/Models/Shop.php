@@ -94,6 +94,16 @@ class Shop extends Model
         return $this->package_status !== self::PACKAGE_STATUS_SUSPENDED && ! $this->isPackageExpired();
     }
 
+    /** 'suspended', 'expired' or null when the package is in force. */
+    public function packageBlockReason(): ?string
+    {
+        if ($this->package_status === self::PACKAGE_STATUS_SUSPENDED) {
+            return 'suspended';
+        }
+
+        return $this->isPackageExpired() ? 'expired' : null;
+    }
+
     /**
      * The package whose features are enforced. A suspended or expired Double Gold
      * shop falls back to Gold; Gold features are never revoked.

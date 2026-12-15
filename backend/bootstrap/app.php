@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureEditPermission;
 use App\Http\Middleware\EnsureMainAdmin;
 use App\Http\Middleware\EnsureNotMainAdmin;
 use App\Http\Middleware\EnsurePackageFeature;
+use App\Http\Middleware\EnsureShopPackageActive;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'main.admin' => EnsureMainAdmin::class,
             'not.main.admin' => EnsureNotMainAdmin::class,
             'package.feature' => EnsurePackageFeature::class,
+            'shop.package' => EnsureShopPackageActive::class,
             'can.edit' => EnsureEditPermission::class,
             'can.crud' => EnsureCrudPermission::class,
         ]);

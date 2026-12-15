@@ -7,6 +7,7 @@ use App\Http\Requests\Public\PublicItemsRequest;
 use App\Http\Resources\Public\PublicCategoryResource;
 use App\Http\Resources\Public\PublicItemResource;
 use App\Http\Resources\Public\PublicShopResource;
+use App\Models\Shop;
 use App\Services\MenuThemeService;
 use App\Services\PublicMenuService;
 use App\Support\ApiResponse;
@@ -25,6 +26,9 @@ class PublicMenuController extends Controller
         if (! $context) {
             return $this->invalid();
         }
+        if ($blocked = $this->blocked($context['shop'])) {
+            return $blocked;
+        }
 
         return $this->fresh(ApiResponse::success([
             'shop' => new PublicShopResource($context['shop']),
@@ -36,8 +40,13 @@ class PublicMenuController extends Controller
 
     public function categories(string $token): JsonResponse
     {
-        if (! $this->menu->context($token)) {
+        $context = $this->menu->context($token);
+
+        if (! $context) {
             return $this->invalid();
+        }
+        if ($blocked = $this->blocked($context['shop'])) {
+            return $blocked;
         }
 
         return $this->fresh(ApiResponse::success([
@@ -47,8 +56,13 @@ class PublicMenuController extends Controller
 
     public function items(PublicItemsRequest $request, string $token): JsonResponse
     {
-        if (! $this->menu->context($token)) {
+        $context = $this->menu->context($token);
+
+        if (! $context) {
             return $this->invalid();
+        }
+        if ($blocked = $this->blocked($context['shop'])) {
+            return $blocked;
         }
 
         return $this->fresh(ApiResponse::paginated(
@@ -56,6 +70,16 @@ class PublicMenuController extends Controller
             PublicItemResource::class,
             'Items retrieved successfully',
         ));
+    }
+
+    /** Valid QR, but the shop's package is suspended or expired. */
+    private function blocked(Shop $shop): ?JsonResponse
+    {
+        $reason = $shop->packageBlockReason();
+
+        return $reason
+            ? $this->fresh(ApiResponse::error('This shop is currently unavailable.', 403, ['package' => [$reason]]))
+            : null;
     }
 
     /**

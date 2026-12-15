@@ -4,6 +4,7 @@ import { QrCode, RefreshCw, TriangleAlert } from 'lucide-react';
 import usePublicMenu from '../../hooks/usePublicMenu';
 import Spinner from '../../components/common/Spinner';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import ShopUnavailable from '../../components/common/ShopUnavailable';
 import MenuView from '../../components/menu/MenuView';
 import '../../styles/publicMenu.css';
 
@@ -36,6 +37,9 @@ export default function PublicMenu() {
 
   if (status === 'loading') {
     return <Spinner fullPage />;
+  }
+  if (status === 'unavailable') {
+    return <ShopUnavailable reason={data.reason} audience="customer" />;
   }
   if (status === 'invalid') {
     return (

@@ -25,6 +25,10 @@ client.interceptors.response.use(
       localStorage.removeItem(TOKEN_KEY);
       window.dispatchEvent(new Event('auth:logout'));
     }
+    const reason = error.response?.status === 403 && error.response.data?.errors?.package?.[0];
+    if (reason && !error.config?.url?.includes('/public/')) {
+      window.dispatchEvent(new CustomEvent('package:blocked', { detail: { reason } }));
+    }
     return Promise.reject(error);
   },
 );

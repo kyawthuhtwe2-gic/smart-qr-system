@@ -6,7 +6,7 @@ const REFRESH_MS = 60000;
 /**
  * Loads the customer menu and keeps it fresh so price/availability changes
  * show up without a new QR code: refetch on tab focus and once a minute.
- * status: 'loading' | 'ready' | 'invalid' | 'error'
+ * status: 'loading' | 'ready' | 'invalid' | 'unavailable' | 'error'
  */
 export default function usePublicMenu(token) {
   const [state, setState] = useState({ status: 'loading', data: null });
@@ -17,7 +17,10 @@ export default function usePublicMenu(token) {
         const data = await fetchPublicMenu(token);
         setState({ status: 'ready', data });
       } catch (err) {
-        if (err.response?.status === 404) {
+        const reason = err.response?.status === 403 && err.response.data?.errors?.package?.[0];
+        if (reason) {
+          setState({ status: 'unavailable', data: { reason } });
+        } else if (err.response?.status === 404) {
           setState({ status: 'invalid', data: null });
         } else if (!silent) {
           setState({ status: 'error', data: null });

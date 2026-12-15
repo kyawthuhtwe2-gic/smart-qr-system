@@ -6,6 +6,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [blocked, setBlocked] = useState(null);
   const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_KEY)));
 
   useEffect(() => {
@@ -25,13 +26,19 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const onLogout = () => setUser(null);
+    const onBlocked = (e) => setBlocked(e.detail.reason);
     window.addEventListener('auth:logout', onLogout);
-    return () => window.removeEventListener('auth:logout', onLogout);
+    window.addEventListener('package:blocked', onBlocked);
+    return () => {
+      window.removeEventListener('auth:logout', onLogout);
+      window.removeEventListener('package:blocked', onBlocked);
+    };
   }, []);
 
   const login = useCallback(async (email, password) => {
     const data = await authApi.login(email, password);
     localStorage.setItem(TOKEN_KEY, data.token);
+    setBlocked(null);
     setUser(data.user);
   }, []);
 
@@ -40,11 +47,12 @@ export function AuthProvider({ children }) {
       await authApi.logout();
     } finally {
       localStorage.removeItem(TOKEN_KEY);
+      setBlocked(null);
       setUser(null);
     }
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
+  const value = useMemo(() => ({ user, loading, blocked, login, logout }), [user, loading, blocked, login, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
