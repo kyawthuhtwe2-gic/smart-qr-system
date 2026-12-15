@@ -29,6 +29,17 @@ const TABS = [
 ];
 
 
+/** Shop record to form values. Used to fill the form and to detect unsaved changes. */
+const toForm = (shop) => ({
+  name: shop.name ?? '',
+  description: shop.description || '',
+  address: shop.address || '',
+  phone: shop.phone || '',
+  currency: shop.currency ?? '',
+  tax_rate: String(shop.tax_rate ?? 0),
+  is_active: Boolean(shop.is_active),
+});
+
 const EMPTY = { name: '', description: '', address: '', phone: '', currency: '', tax_rate: '0', is_active: true };
 
 function Section({ icon: Icon, title, children }) {
@@ -73,15 +84,7 @@ export default function Settings() {
     if (!shop) {
       return;
     }
-    setForm({
-      name: shop.name,
-      description: shop.description || '',
-      address: shop.address || '',
-      phone: shop.phone || '',
-      currency: shop.currency,
-      tax_rate: String(shop.tax_rate ?? 0),
-      is_active: shop.is_active,
-    });
+    setForm(toForm(shop));
     setLogoUrl(shop.logo_url || '');
     setSaved(shop);
   };
@@ -98,7 +101,16 @@ export default function Settings() {
   }, []);
 
   const dirty = useMemo(
-    () => Boolean(file) || removeLogo || (saved ? Object.keys(EMPTY).some((key) => form[key] !== (key === 'is_active' ? saved[key] : saved[key] || '')) : false),
+    () => {
+      if (file || removeLogo) {
+        return true;
+      }
+      if (!saved) {
+        return false;
+      }
+      const base = toForm(saved);
+      return Object.keys(EMPTY).some((key) => form[key] !== base[key]);
+    },
     [form, saved, file, removeLogo],
   );
 
