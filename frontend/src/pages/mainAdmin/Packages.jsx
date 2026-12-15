@@ -17,7 +17,6 @@ import EmptyState from '../../components/common/EmptyState';
 import FilterBar from '../../components/common/FilterBar';
 import FormDialog from '../../components/common/FormDialog';
 import IconButton from '../../components/common/IconButton';
-import PageHeader from '../../components/common/PageHeader';
 import FormField from '../../components/forms/FormField';
 import { LoadingBlock } from '../../components/common/Spinner';
 
@@ -246,8 +245,6 @@ export default function Packages() {
 
   return (
     <div>
-      <PageHeader title="Packages" subtitle="Assign packages, expiry and status for each shop." />
-
       <FilterBar
         filters={FILTERS}
         values={{ search, package: pkg, status, sort }}

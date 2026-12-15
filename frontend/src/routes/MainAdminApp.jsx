@@ -4,8 +4,7 @@ import MainAdminRoute from './MainAdminRoute';
 import MainAdminLayout from '../layouts/MainAdminLayout';
 import ThemeToggle from '../components/common/ThemeToggle';
 import MainAdminLogin from '../pages/mainAdmin/MainAdminLogin';
-import ShopAdmins from '../pages/mainAdmin/ShopAdmins';
-import Packages from '../pages/mainAdmin/Packages';
+import Shop from '../pages/mainAdmin/Shop';
 import MainAdminDashboard from '../pages/mainAdmin/MainAdminDashboard';
 
 function LoginShell() {
@@ -33,8 +32,9 @@ export default function MainAdminApp() {
         <Route element={<MainAdminRoute />}>
           <Route element={<MainAdminLayout />}>
             <Route index element={<MainAdminDashboard />} />
-            <Route path="shop-admins" element={<ShopAdmins />} />
-            <Route path="packages" element={<Packages />} />
+            <Route path="shops" element={<Shop />} />
+            <Route path="shop-admins" element={<Navigate to="/main-admin/shops" replace />} />
+            <Route path="packages" element={<Navigate to="/main-admin/shops?tab=packages" replace />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/main-admin" replace />} />

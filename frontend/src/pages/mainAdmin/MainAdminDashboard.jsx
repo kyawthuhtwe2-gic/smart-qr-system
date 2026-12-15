@@ -20,8 +20,8 @@ const CARDS = [
 ];
 
 const QUICK_ACTIONS = [
-  { to: '/main-admin/shop-admins', label: 'Manage shop admins', icon: Plus, tone: 'primary' },
-  { to: '/main-admin/packages', label: 'Manage packages', icon: PackageCheck, tone: 'info' },
+  { to: '/main-admin/shops', label: 'Manage shop admins', icon: Plus, tone: 'primary' },
+  { to: '/main-admin/shops?tab=packages', label: 'Manage packages', icon: PackageCheck, tone: 'info' },
 ];
 
 /** "Quick actions" button that opens a popup list of shortcuts (same control as the shop dashboard). */

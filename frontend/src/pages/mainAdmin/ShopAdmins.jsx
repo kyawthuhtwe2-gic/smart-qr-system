@@ -17,7 +17,6 @@ import EmptyState from '../../components/common/EmptyState';
 import FilterBar from '../../components/common/FilterBar';
 import FormDialog from '../../components/common/FormDialog';
 import IconButton from '../../components/common/IconButton';
-import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
 import FormField from '../../components/forms/FormField';
 import { LoadingBlock } from '../../components/common/Spinner';
@@ -204,16 +203,12 @@ export default function ShopAdmins() {
 
   return (
     <div>
-      <PageHeader
-        title="Shop Admins"
-        subtitle="Create and manage Shop Admin accounts. Each account gets its own shop."
-        actions={
-          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ mode: 'create' })}>
-            <Plus size={17} aria-hidden="true" />
-            Add shop admin
-          </button>
-        }
-      />
+      <div className="d-flex justify-content-end mb-3">
+        <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ mode: 'create' })}>
+          <Plus size={17} aria-hidden="true" />
+          Add shop admin
+        </button>
+      </div>
 
       <FilterBar
         filters={FILTERS}
