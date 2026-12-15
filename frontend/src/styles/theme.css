@@ -2519,3 +2519,49 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 
 }
 
+
+/* Active/Inactive toggle switch */
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 88px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #9aa3af;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  justify-content: flex-end;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.toggle-switch.is-on {
+  background: #22c55e;
+  justify-content: flex-start;
+}
+.toggle-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+.toggle-switch.is-on .toggle-switch-knob {
+  transform: translateX(58px);
+}
+.toggle-switch:focus-visible {
+  outline: 2px solid var(--bs-primary, #0d6efd);
+  outline-offset: 2px;
+}
+.toggle-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

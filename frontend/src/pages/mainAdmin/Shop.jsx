@@ -11,7 +11,7 @@ import FilterBar from '../../components/common/FilterBar';
 import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
-import StatusBadge from '../../components/common/StatusBadge';
+import ToggleSwitch from '../../components/common/ToggleSwitch';
 import Spinner, { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
@@ -268,9 +268,14 @@ export default function Shop() {
                         <td data-label="Shop">{shop?.name || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
-                        <td data-label="Package status">{shop ? <StatusPill shop={shop} onClick={() => togglePackage(shop)} /> : '-'}</td>
+                        <td data-label="Package status">{shop ? (
+                          <span className="d-inline-flex align-items-center gap-2">
+                            <ToggleSwitch on={shop.package_status !== 'suspended'} label={`Package of ${shop.name}`} title={shop.package_status === 'suspended' ? 'Click to activate package' : 'Click to suspend package'} disabled={Boolean(busyLabel)} onClick={() => togglePackage(shop)} />
+                            {shop.package_status !== 'suspended' && shop.is_expired && <StatusPill shop={shop} />}
+                          </span>
+                        ) : '-'}</td>
                         <td data-label="Account">
-                          <StatusBadge on={row.is_active} onClick={() => toggleActive(row)} />
+                          <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={Boolean(busyLabel)} onClick={() => toggleActive(row)} />
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
