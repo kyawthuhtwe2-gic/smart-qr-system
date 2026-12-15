@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, CircleCheck, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { ArrowUpDown, CircleCheck, KeyRound, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { deleteEmployee, listEmployees, updateEmployee } from '../../../api/employees';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -16,6 +16,7 @@ import ToggleSwitch from '../../../components/common/ToggleSwitch';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import EmployeeForm from './EmployeeForm';
 import EmployeePermissionsDialog from './EmployeePermissionsDialog';
+import EmployeeResetPasswordDialog from './EmployeeResetPasswordDialog';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -36,6 +37,7 @@ export default function Employees({ embedded = false }) {
   // null = closed, 'new' = add dialog, otherwise the id being edited.
   const [dialog, setDialog] = useState(null);
   const [permissionsFor, setPermissionsFor] = useState(null);
+  const [passwordFor, setPasswordFor] = useState(null);
   const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });
@@ -145,14 +147,14 @@ export default function Employees({ embedded = false }) {
 
       <FilterBar
         filters={[
-          { key: 'search', label: 'Name', type: 'text', pinned: true, placeholder: 'Search name or phone' },
+          { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search name or phone' },
           {
             key: 'is_active',
-            label: 'Status',
+            label: 'Account status',
             icon: CircleCheck,
             type: 'select',
             options: [
-              { value: '', label: 'All statuses' },
+              { value: '', label: 'Any account status' },
               { value: '1', label: 'Active' },
               { value: '0', label: 'Inactive' },
             ],
@@ -197,10 +199,10 @@ export default function Employees({ embedded = false }) {
               <thead>
                 <tr>
                   <th className="col-no">No</th>
-                  <th>Employee</th>
+                  <th>Name</th>
                   <th>Email</th>
                   <th>Phone</th>
-                  <th className="col-status">Status</th>
+                  <th className="col-status">Account</th>
                   <th className="col-actions text-end">Actions</th>
                 </tr>
               </thead>
@@ -208,10 +210,10 @@ export default function Employees({ embedded = false }) {
                 {result.data.map((employee, index) => (
                   <tr key={employee.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td data-label="Employee"><span className="fw-semibold">{employee.name}</span></td>
+                    <td data-label="Name"><span className="fw-semibold">{employee.name}</span></td>
                     <td data-label="Email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
-                    <td data-label="Status">
+                    <td data-label="Account">
                       <ToggleSwitch
                         on={employee.is_active}
                         label={`Employee ${employee.name}`}
@@ -225,6 +227,7 @@ export default function Employees({ embedded = false }) {
                         {canUpdate && (
                           <>
                         <IconButton icon={ShieldCheck} label={`Permissions for ${employee.name}`} onClick={() => setPermissionsFor(employee)} variant="success" />
+                        {employee.email && <IconButton icon={KeyRound} label={`Reset password for ${employee.name}`} onClick={() => setPasswordFor(employee)} variant="outline-primary" />}
                         <IconButton icon={Pencil} label={`Edit ${employee.name}`} onClick={() => setDialog(employee.id)} variant="outline-primary" />
                           </>
                         )}
@@ -260,6 +263,16 @@ export default function Employees({ embedded = false }) {
         />
       )}
       {dialog && <EmployeeForm id={dialog === 'new' ? null : dialog} onClose={closeDialog} onSaved={handleSaved} />}
+      {passwordFor && (
+        <EmployeeResetPasswordDialog
+          employee={passwordFor}
+          onClose={() => setPasswordFor(null)}
+          onSaved={() => {
+            setPasswordFor(null);
+            load();
+          }}
+        />
+      )}
 
       {toDelete && (
         <ConfirmModal title="Delete employee" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
