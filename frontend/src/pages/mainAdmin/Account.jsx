@@ -288,21 +288,21 @@ export default function Account() {
                     return (
                       <tr key={row.id}>
                         <td data-label="No">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
-                        <td data-label="Name" className="fw-semibold">{row.name || '-'}</td>
-                        <td data-label="Email">
+                        <td data-label="Name">
                           {shop ? (
                             <button
                               type="button"
                               className="btn btn-link p-0 border-0 text-start fw-semibold plain-link plain-link-underline"
-                              title={`View package history for ${row.email}`}
+                              title={`View package history for ${row.name || row.email}`}
                               onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })}
                             >
-                              {row.email}
+                              {row.name || '-'}
                             </button>
                           ) : (
-                            <span className="fw-semibold">{row.email}</span>
+                            <span className="fw-semibold">{row.name || '-'}</span>
                           )}
                         </td>
+                        <td data-label="Email">{row.email}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Warning">
