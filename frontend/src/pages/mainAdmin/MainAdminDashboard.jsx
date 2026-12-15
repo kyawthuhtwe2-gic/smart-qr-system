@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, Crown, Gem, LayoutDashboard, CirclePause, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Crown, Gem, LayoutDashboard, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -11,18 +11,15 @@ import ChartCard from '../../components/charts/ChartCard';
 import LineChart from '../../components/charts/LineChart';
 import BarChart from '../../components/charts/BarChart';
 import DonutChart from '../../components/charts/DonutChart';
+import MainAdminStatDialog from './MainAdminStatDialog';
 
 const CARDS = [
   { key: 'total_shops', label: 'Total shops', icon: Store },
   { key: 'active_shops', label: 'Active shops', icon: CircleCheck, tone: 'success' },
+  { key: 'inactive_shops', label: 'Inactive shops', icon: CircleX, tone: 'danger' },
   { key: 'gold_shops', label: 'Gold shops', icon: Crown, tone: 'warning' },
   { key: 'double_gold_shops', label: 'Double Gold shops', icon: Gem },
-];
-
-const WARNING_CARDS = [
-  { key: 'expired', label: 'Expired packages', icon: CircleX, tone: 'danger' },
-  { key: 'expiring_soon', label: 'Expiring soon', icon: Clock, tone: 'warning' },
-  { key: 'suspended', label: 'Suspended packages', icon: CirclePause, tone: 'danger' },
+  { key: 'package_alerts', label: 'Package alerts', icon: TriangleAlert, tone: 'danger' },
 ];
 
 const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
@@ -77,6 +74,8 @@ function QuickActionsMenu() {
 
 export default function MainAdminDashboard() {
   const [state, setState] = useState({ loading: true, error: '', data: null });
+  const [openStat, setOpenStat] = useState(null);
+  const closeStat = useCallback(() => setOpenStat(null), []);
 
   const load = useCallback(async () => {
     setState({ loading: true, error: '', data: null });
@@ -109,6 +108,11 @@ export default function MainAdminDashboard() {
   const added = monthly.map((m) => ({ label: m.label, value: m.new_shops }));
   const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 14, shops: [] };
   const warningTotal = warnings.expired + warnings.expiring_soon + warnings.suspended;
+  const cardValue = (key) => {
+    if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);
+    if (key === 'package_alerts') return warningTotal;
+    return data[key];
+  };
   const packages = [
     { name: 'Gold', value: data.gold_shops, cls: 'viz-s1' },
     { name: 'Double Gold', value: data.double_gold_shops, cls: 'viz-s2' },
@@ -138,15 +142,10 @@ export default function MainAdminDashboard() {
               </span>
               <h2 className="dash-card-title">Overview</h2>
             </div>
-            <div className="dash-stats dash-stats-7">
+            <div className="dash-stats">
               {CARDS.map(({ key, label, icon, tone }) => (
                 <div className="dash-stat" key={key}>
-                  <StatCard label={label} value={state.data[key]} icon={icon} tone={tone} />
-                </div>
-              ))}
-              {WARNING_CARDS.map(({ key, label, icon, tone }) => (
-                <div className="dash-stat" key={key}>
-                  <StatCard label={key === 'expiring_soon' ? `${label} (${warnings.expiring_days}d)` : label} value={warnings[key]} icon={icon} tone={warnings[key] > 0 ? tone : undefined} />
+                  <StatCard onClick={() => setOpenStat({ key, label, icon })} label={label} value={cardValue(key)} icon={icon} tone={tone} />
                 </div>
               ))}
             </div>
@@ -206,6 +205,7 @@ export default function MainAdminDashboard() {
           <DonutChart slices={packages} centerLabel="Shops" />
         </ChartCard>
       </div>
+      {openStat && <MainAdminStatDialog stat={openStat} expiringDays={warnings.expiring_days} onClose={closeStat} />}
     </div>
   );
 }
