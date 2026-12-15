@@ -2296,6 +2296,11 @@ body.sidebar-collapsed .user-avatar-btn:hover {
     cursor: pointer;
   }
 
+  body.sidebar-collapsed .brand-mark svg {
+    width: 26px;
+    height: 26px;
+  }
+
   body.sidebar-collapsed .sidebar-nav {
     align-items: center;
     padding: 0.5rem 0;

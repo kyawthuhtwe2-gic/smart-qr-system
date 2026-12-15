@@ -17,7 +17,7 @@ function LoginShell() {
       <div style={{ width: '100%', maxWidth: 420 }}>
         <div className="auth-brand">
           <span className="brand-mark" aria-hidden="true">
-            <MainAdminLogo size={30} />
+            <MainAdminLogo size={36} />
           </span>
           <h1 className="h4 mb-0 fw-bold">Smart QR System</h1>
         </div>

@@ -82,7 +82,7 @@ export default function MainAdminLayout() {
             tabIndex={collapsed ? 0 : -1}
             onClick={() => collapsed && setCollapsed(false)}
           >
-            <MainAdminLogo size={26} />
+            <MainAdminLogo size={54} />
           </button>
           <div className="brand-text">
             <div className="brand-name">Smart QR System</div>
