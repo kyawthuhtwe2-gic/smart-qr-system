@@ -16,14 +16,23 @@ export const LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
 export const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : 'Never');
 const toIso = (dateStr) => new Date(`${dateStr}T23:59:59`).toISOString();
 
-export function StatusPill({ shop }) {
-  if (shop.package_status === 'suspended') {
-    return <span className="app-badge app-badge-muted">Suspended</span>;
+/** Package status pill. Pass `onClick` to make it a suspend/activate toggle button. */
+export function StatusPill({ shop, onClick }) {
+  const suspended = shop.package_status === 'suspended';
+  const [className, text] = suspended
+    ? ['app-badge-muted', 'Suspended']
+    : shop.is_expired
+      ? ['app-badge-muted', 'Expired']
+      : ['app-badge-success', 'Active'];
+
+  if (onClick) {
+    return (
+      <button type="button" className={`app-badge ${className}`} onClick={onClick} title={suspended ? 'Click to activate package' : 'Click to suspend package'} aria-pressed={!suspended}>
+        {text}
+      </button>
+    );
   }
-  if (shop.is_expired) {
-    return <span className="app-badge app-badge-muted">Expired</span>;
-  }
-  return <span className="app-badge app-badge-success">Active</span>;
+  return <span className={`app-badge ${className}`}>{text}</span>;
 }
 
 /** Package, expiry date (set or renew) in one dialog. mode: 'package' | 'expiry' | 'renew'. */
