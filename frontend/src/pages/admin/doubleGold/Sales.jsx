@@ -578,7 +578,7 @@ export default function Sales() {
                   ...categories.map((category) => ({ value: String(category.id), label: category.name })),
                 ],
               },
-              { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, disabled: Boolean(sale), options: SORTS },
+              { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, disabled: Boolean(sale), options: SORTS },
             ]}
             values={{ search, categoryIds, sort }}
             onChange={(key, value) => {

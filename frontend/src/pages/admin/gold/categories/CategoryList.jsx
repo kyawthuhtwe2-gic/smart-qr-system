@@ -34,7 +34,7 @@ const FILTERS = [
   },
   {
     key: 'sort',
-    label: 'Sort',
+    label: 'Sort by',
     icon: ArrowUpDown,
     type: 'select',
     empty: DEFAULT_SORT,

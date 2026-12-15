@@ -166,7 +166,7 @@ export default function ItemList() {
           { key: 'category_ids', label: 'Category', icon: Tags, type: 'select', multiple: true, options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))] },
           { key: 'is_available', label: 'Availability', icon: CircleCheck, type: 'select', options: [{ value: '', label: 'Any availability' }, { value: '1', label: 'Available' }, { value: '0', label: 'Unavailable' }] },
           { key: 'is_featured', label: 'Recommended', icon: Star, type: 'select', options: [{ value: '', label: 'Recommended or not' }, { value: '1', label: 'Recommended' }, { value: '0', label: 'Not recommended' }] },
-          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+          { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
         values={filters}
         onChange={(key, v) => {

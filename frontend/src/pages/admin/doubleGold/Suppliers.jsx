@@ -139,7 +139,7 @@ export default function Suppliers() {
               { value: '0', label: 'Inactive' },
             ],
           },
-          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+          { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
         values={filters}
         onChange={(key, v) => {

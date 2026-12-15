@@ -74,7 +74,7 @@ export default function SalesHistory() {
         <FilterBar
           filters={[
             { key: 'search', label: 'Sales', type: 'text', pinned: true, placeholder: 'Search sale no., customer, employee or invoice no.' },
-            { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+            { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
           ]}
           values={{ search, sort }}
           onChange={(key, value) => {

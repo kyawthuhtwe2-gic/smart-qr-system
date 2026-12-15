@@ -147,7 +147,7 @@ export default function Warehouse() {
               { value: 'out_of_stock', label: 'Out of stock' },
             ],
           },
-          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+          { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
         values={filters}
         onChange={(key, v) => {

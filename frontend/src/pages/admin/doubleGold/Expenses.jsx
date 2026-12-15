@@ -153,7 +153,7 @@ export default function Expenses() {
             type: 'select',
             options: [{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: c, label: c }))],
           },
-          { key: 'sort', label: 'Sort', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+          { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
         ]}
         values={filters}
         onChange={(key, v) => {
