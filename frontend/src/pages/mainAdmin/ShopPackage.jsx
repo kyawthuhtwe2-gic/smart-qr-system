@@ -75,9 +75,9 @@ export function PackageDialog({ mode, shop, onClose, onSaved }) {
   return (
     <FormDialog title={title} submitLabel={mode === 'renew' ? 'Renew' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
-      <div className="mb-3">
-        <div className="text-secondary small">Shop</div>
-        <div className="fw-semibold">{shop.name}</div>
+      <div className="row g-2 mb-3 align-items-center">
+        <div className="col-4 text-secondary small">Shop</div>
+        <div className="col-8 fw-semibold text-break">{shop.name}</div>
       </div>
       {mode === 'package' ? (
         <FormField label="Package" name="package" as="select" value={packageKey} onChange={(e) => setPackageKey(e.target.value)} errors={errors} help="Downgrading to Gold removes access to Double Gold features immediately.">
