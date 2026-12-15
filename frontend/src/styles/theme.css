@@ -572,6 +572,11 @@ button.app-badge:hover {
     display: none;
   }
 
+  /* Row numbers are noise in the stacked-card layout. */
+  .responsive-table tbody td[data-label='No'] {
+    display: none;
+  }
+
   .employee-permissions-table tbody th[scope='row'] {
     display: block;
     width: 100%;
