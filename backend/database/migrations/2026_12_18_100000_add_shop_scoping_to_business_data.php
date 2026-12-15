@@ -53,6 +53,15 @@ return new class extends Migration
         DB::table('purchase_items')->whereNotNull('purchase_id')->update([
             'shop_id' => DB::raw('(SELECT shop_id FROM purchases WHERE purchases.id = purchase_items.purchase_id)'),
         ]);
+        DB::table('employees')->whereNotNull('user_id')->update([
+            'shop_id' => DB::raw('(SELECT shop_id FROM users WHERE users.id = employees.user_id)'),
+        ]);
+        DB::table('stock_movements')->whereNotNull('sale_id')->update([
+            'shop_id' => DB::raw('(SELECT shop_id FROM sales WHERE sales.id = stock_movements.sale_id)'),
+        ]);
+        DB::table('stock_movements')->whereNotNull('purchase_id')->update([
+            'shop_id' => DB::raw('(SELECT shop_id FROM purchases WHERE purchases.id = stock_movements.purchase_id)'),
+        ]);
 
         Schema::table('shop_tables', function (Blueprint $table): void {
             $table->unique(['shop_id', 'table_number']);

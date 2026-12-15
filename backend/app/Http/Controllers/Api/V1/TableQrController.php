@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ShopTableResource;
-use App\Support\CurrentShop;
 use App\Models\ShopTable;
 use App\Services\QrCodeService;
 use App\Services\TableService;
 use App\Support\ApiResponse;
+use App\Support\CurrentShop;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;

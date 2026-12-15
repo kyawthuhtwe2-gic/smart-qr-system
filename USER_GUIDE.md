@@ -212,4 +212,4 @@ Colors are saved per browser. Clearing browser data or using another device rese
 Use **Forgot password** on the login page.
 
 **Can I use more than one shop?**
-No. This system manages one shop.
+Yes. The Main Admin can create a separate account for each shop. Each account sees and manages only its own shop data, and each shop's QR codes open that shop's menu.

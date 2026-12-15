@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use LogicException;
 
 /**
- * The application supports exactly one shop record.
+ * Shop records are provisioned by Main Admin accounts; ordinary shop settings
+ * setup may create the initial shop only.
  */
 #[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'package_key', 'tax_rate'])]
 class Shop extends Model
