@@ -2658,57 +2658,93 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 
 /* Package expiry countdown (Settings header) */
 .expiry-box {
+  --ex: #16a34a;
+  --ex-bg: rgba(22, 163, 74, 0.1);
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface);
+  gap: 0.65rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.5rem;
+  border: 1.5px solid var(--ex);
+  border-radius: 999px;
+  background: var(--ex-bg);
   color: var(--app-text);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  text-align: right;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ex) 22%, transparent);
+}
+.expiry-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--ex);
 }
 .expiry-text {
   display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  flex-wrap: nowrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.75rem;
   white-space: nowrap;
-}
-.expiry-box {
-  white-space: nowrap;
-}
-.expiry-left::before {
-  content: '\00b7';
-  margin-right: 0.5rem;
 }
 .expiry-date {
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--ex);
 }
 .expiry-left {
-  color: var(--app-muted);
+  display: inline-flex;
+  gap: 0.3rem;
   font-variant-numeric: tabular-nums;
 }
-.expiry-box.is-soon {
-  border-color: #f59e0b;
-  color: #b45309;
+.expiry-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: var(--ex);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
-.expiry-box.is-soon .expiry-left {
-  color: #b45309;
+.expiry-chip b {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.expiry-box.is-soon {
+  --ex: #d97706;
+  --ex-bg: rgba(245, 158, 11, 0.12);
 }
 .expiry-box.is-expired {
-  border-color: #dc2626;
-  color: #dc2626;
+  --ex: #dc2626;
+  --ex-bg: rgba(220, 38, 38, 0.1);
 }
 @media (max-width: 575.98px) {
   .expiry-box {
-    padding: 0.3rem 0.5rem;
+    gap: 0.4rem;
+    padding: 0.3rem 0.55rem 0.3rem 0.35rem;
     font-size: 0.68rem;
   }
-  .expiry-box > svg {
-    display: none;
+  .expiry-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .expiry-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+  .expiry-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+  .expiry-chip {
+    padding: 0.1rem 0.3rem;
+    font-size: 0.6rem;
+  }
+  .expiry-chip b {
+    font-size: 0.72rem;
   }
 }
