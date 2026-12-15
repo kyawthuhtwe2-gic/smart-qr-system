@@ -4,8 +4,7 @@ import { listShopAdmins } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
 import { LoadingBlock } from '../../components/common/Spinner';
-import StatusBadge from '../../components/common/StatusBadge';
-import { LABELS, StatusPill } from './ShopPackage';
+import { LABELS } from './ShopPackage';
 
 const CARD_DETAILS = {
   total_shops: { title: 'Total shops', filter: () => true },
@@ -42,6 +41,7 @@ function uniqueShops(admins) {
 const formatDate = (value) => (value ? new Date(value).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : 'Never');
 
 export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
+  const isAlerts = stat.key === 'package_alerts';
   const titleId = useId();
   const [state, setState] = useState({ loading: true, error: '', shops: [] });
   const details = CARD_DETAILS[stat.key];
@@ -103,7 +103,7 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                         <th>Admin</th>
                         <th>Package</th>
                         <th>Expires</th>
-                        <th>Status</th>
+                        {isAlerts && <th>Warning</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -114,20 +114,15 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                           <td>{shop.admin_email || '-'}</td>
                           <td>{LABELS[shop.package_key] || '-'}</td>
                           <td>{formatDate(shop.package_expires_at)}</td>
-                          <td>
-                            {stat.key === 'package_alerts' ? (
+                          {isAlerts && (
+                            <td>
                               <div className="d-flex flex-wrap gap-1">
                                 {getWarnings(shop, expiringDays).map(({ label, tone }) => (
                                   <span key={label} className={`app-badge app-badge-${tone}`}>{label}</span>
                                 ))}
                               </div>
-                            ) : (
-                              <div className="d-flex flex-wrap gap-1">
-                                <StatusBadge on={shop.is_active} />
-                                <StatusPill shop={shop} />
-                              </div>
-                            )}
-                          </td>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -137,7 +132,7 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
             </div>
             <div className="modal-footer justify-content-between">
               <span className="text-secondary small">
-                {state.loading || state.error ? '' : stat.key === 'package_alerts' ? `${alertCount} alerts across ${shops.length} shops` : `${shops.length} shops`}
+                {state.loading || state.error ? '' : isAlerts ? `${alertCount} alerts across ${shops.length} shops` : `${shops.length} shops`}
               </span>
               <Link to="/main-admin/shops" className="btn btn-primary btn-ic" onClick={onClose}>
                 View all shops
