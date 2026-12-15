@@ -17,7 +17,14 @@ class StoreShopAdminRequest extends FormRequest
         return [
             'name' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9+()\-\s.]+$/'],
             'password' => ['required', 'string', Password::min(8), 'max:255'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['phone.regex' => 'Phone may only contain digits, spaces and + ( ) - . characters.'];
     }
 }

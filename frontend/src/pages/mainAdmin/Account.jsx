@@ -275,6 +275,7 @@ export default function Account() {
                     <th className="col-no">No</th>
                     <th>Name</th>
                     <th>Email</th>
+                    <th>Phone no</th>
                     <th>Package</th>
                     <th>Expires</th>
                     <th>Warning</th>
@@ -303,6 +304,7 @@ export default function Account() {
                           )}
                         </td>
                         <td data-label="Email">{row.email}</td>
+                        <td data-label="Phone no">{row.phone || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Warning">
@@ -331,7 +333,6 @@ export default function Account() {
                             <RowMenu
                               label={`More actions for ${row.email}`}
                               items={[
-                                { label: 'Edit', icon: Pencil, onClick: () => setDialog({ kind: 'account', mode: 'edit', row }) },
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 {
@@ -340,6 +341,7 @@ export default function Account() {
                                   hidden: !shop,
                                   onClick: () => togglePackage(shop),
                                 },
+                                { label: 'Edit', icon: Pencil, onClick: () => setDialog({ kind: 'account', mode: 'edit', row }) },
                                 {
                                   label: 'Delete',
                                   icon: Trash2,

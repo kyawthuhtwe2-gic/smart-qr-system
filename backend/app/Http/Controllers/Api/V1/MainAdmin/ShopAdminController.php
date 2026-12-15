@@ -51,6 +51,7 @@ class ShopAdminController extends Controller
 
             $user = new User(['name' => $accountName !== '' ? $accountName : Str::limit($local, 100, ''), 'email' => $email, 'password' => $request->validated('password')]);
             $user->role = User::ROLE_ADMIN;
+            $user->phone = trim((string) $request->validated('phone')) ?: null;
             $user->shop_id = $shop->id;
             $user->is_active = true;
             $user->email_verified_at = now();
@@ -66,7 +67,10 @@ class ShopAdminController extends Controller
     {
         $this->ensureShopAdmin($shopAdmin);
 
-        $shopAdmin->forceFill(['name' => trim($request->validated('name'))])->save();
+        $shopAdmin->forceFill([
+            'name' => trim($request->validated('name')),
+            'phone' => trim((string) $request->validated('phone')) ?: null,
+        ])->save();
 
         return ApiResponse::success($this->payload($shopAdmin->load('shop')), 'Account name updated');
     }
@@ -136,6 +140,7 @@ class ShopAdminController extends Controller
         return [
             'id' => $user->id,
             'name' => $user->name,
+            'phone' => $user->phone,
             'email' => $user->email,
             'is_active' => (bool) $user->is_active,
             'created_at' => $user->created_at?->toISOString(),

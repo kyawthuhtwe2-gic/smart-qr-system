@@ -15,6 +15,13 @@ class UpdateShopAdminNameRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9+()\-\s.]+$/'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['phone.regex' => 'Phone may only contain digits, spaces and + ( ) - . characters.'];
     }
 }
