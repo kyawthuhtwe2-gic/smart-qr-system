@@ -31,24 +31,23 @@ export default function ConfirmModal({ title, children, confirmLabel = 'Confirm'
       <div className="modal d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="confirm-title" onMouseDown={(e) => e.target === e.currentTarget && !busy && onCancel()}>
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
-            <div className="modal-body p-4">
-              <div className="d-flex gap-3">
-                <span className={`confirm-icon ${danger ? 'danger' : 'primary'}`}>
-                  <Icon size={22} aria-hidden="true" />
-                </span>
-                <div className="flex-grow-1">
-                  <h2 className="h5 mb-2" id="confirm-title">
-                    {title}
-                  </h2>
-                  {error && (
-                    <div className="alert alert-danger py-2" role="alert">
-                      <CircleAlert size={16} className="mt-1" aria-hidden="true" />
-                      <div>{error}</div>
-                    </div>
-                  )}
-                  <div>{children}</div>
+            <div className="modal-header align-items-center">
+              <span className={`confirm-icon ${danger ? 'danger' : 'primary'} me-3`}>
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <h2 className="modal-title h5" id="confirm-title">
+                {title}
+              </h2>
+              <button type="button" className="btn-close" aria-label="Close" onClick={onCancel} disabled={busy} />
+            </div>
+            <div className="modal-body">
+              {error && (
+                <div className="alert alert-danger py-2" role="alert">
+                  <CircleAlert size={16} className="mt-1" aria-hidden="true" />
+                  <div>{error}</div>
                 </div>
-              </div>
+              )}
+              <div>{children}</div>
             </div>
             <div className="modal-footer">
               <button ref={cancelRef} type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>
