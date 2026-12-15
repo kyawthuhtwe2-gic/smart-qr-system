@@ -12,7 +12,7 @@ import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
 import ToggleSwitch from '../../components/common/ToggleSwitch';
-import Spinner, { LoadingBlock } from '../../components/common/Spinner';
+import { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
 import { LABELS, PackageDialog, PackageHistoryPage, StatusPill, fmt } from './ShopPackage';
@@ -99,7 +99,7 @@ export default function Shop() {
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-  const [busyLabel, setBusyLabel] = useState('');
+  const [pending, setPending] = useState(() => new Set());
 
   const load = useCallback(async () => {
     try {
@@ -120,21 +120,44 @@ export default function Shop() {
     load();
   };
 
-  const toggleActive = async (row) => {
-    if (busyLabel) {
+  const markPending = (key, on) =>
+    setPending((current) => {
+      const next = new Set(current);
+      if (on) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+
+  /** Flip the switch immediately, call the API in the background, roll back if it fails. */
+  const optimistic = async (key, patchRow, request, successMessage) => {
+    if (pending.has(key)) {
       return;
     }
-    setBusyLabel('Updating account status');
+    const snapshot = rows;
+    markPending(key, true);
+    setRows((current) => current && current.map(patchRow));
     try {
-      await setShopAdminActive(row.id, !row.is_active);
-      toast.success(`${row.email} is now ${row.is_active ? 'inactive' : 'active'}.`);
-      await load();
+      await request();
+      toast.success(successMessage);
+      load();
     } catch (err) {
+      setRows(snapshot);
       toast.error(parseApiError(err).message);
     } finally {
-      setBusyLabel('');
+      markPending(key, false);
     }
   };
+
+  const toggleActive = (row) =>
+    optimistic(
+      `account:${row.id}`,
+      (r) => (r.id === row.id ? { ...r, is_active: !row.is_active } : r),
+      () => setShopAdminActive(row.id, !row.is_active),
+      `${row.email} is now ${row.is_active ? 'inactive' : 'active'}.`,
+    );
 
   const confirmDelete = async () => {
     setDeleting(true);
@@ -151,21 +174,14 @@ export default function Shop() {
     }
   };
 
-  const togglePackage = async (shop) => {
-    if (busyLabel) {
-      return;
-    }
+  const togglePackage = (shop) => {
     const suspend = shop.package_status !== 'suspended';
-    setBusyLabel(suspend ? 'Suspending package' : 'Activating package');
-    try {
-      await setPackageStatus(shop.id, suspend ? 'suspended' : 'active');
-      toast.success(`Package ${suspend ? 'suspended' : 'activated'} for ${shop.name}.`);
-      await load();
-    } catch (err) {
-      toast.error(parseApiError(err).message);
-    } finally {
-      setBusyLabel('');
-    }
+    return optimistic(
+      `package:${shop.id}`,
+      (r) => (r.shop?.id === shop.id ? { ...r, shop: { ...r.shop, package_status: suspend ? 'suspended' : 'active' } } : r),
+      () => setPackageStatus(shop.id, suspend ? 'suspended' : 'active'),
+      `Package ${suspend ? 'suspended' : 'activated'} for ${shop.name}.`,
+    );
   };
 
   const visible = useMemo(
@@ -270,12 +286,12 @@ export default function Shop() {
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Package status">{shop ? (
                           <span className="d-inline-flex align-items-center gap-2">
-                            <ToggleSwitch on={shop.package_status !== 'suspended'} label={`Package of ${shop.name}`} title={shop.package_status === 'suspended' ? 'Click to activate package' : 'Click to suspend package'} disabled={Boolean(busyLabel)} onClick={() => togglePackage(shop)} />
+                            <ToggleSwitch on={shop.package_status !== 'suspended'} label={`Package of ${shop.name}`} title={shop.package_status === 'suspended' ? 'Click to activate package' : 'Click to suspend package'} disabled={pending.has(`package:${shop.id}`)} onClick={() => togglePackage(shop)} />
                             {shop.package_status !== 'suspended' && shop.is_expired && <StatusPill shop={shop} />}
                           </span>
                         ) : '-'}</td>
                         <td data-label="Account">
-                          <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={Boolean(busyLabel)} onClick={() => toggleActive(row)} />
+                          <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={pending.has(`account:${row.id}`)} onClick={() => toggleActive(row)} />
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
@@ -320,21 +336,6 @@ export default function Shop() {
         </ConfirmModal>
       )}
 
-      {busyLabel && (
-        <>
-          <div className="modal d-block" tabIndex="-1" role="alertdialog" aria-modal="true" aria-busy="true" aria-label={busyLabel}>
-            <div className="modal-dialog modal-dialog-centered modal-sm">
-              <div className="modal-content">
-                <div className="modal-body p-4 d-flex align-items-center justify-content-center gap-3">
-                  <Spinner label={busyLabel} />
-                  <span>{busyLabel}...</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="modal-backdrop show" />
-        </>
-      )}
     </div>
   );
 }
