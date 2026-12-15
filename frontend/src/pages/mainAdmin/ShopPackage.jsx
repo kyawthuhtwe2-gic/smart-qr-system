@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, History as HistoryIcon, PackageCheck, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, History as HistoryIcon, PackageCheck, RefreshCw, Store, TrendingDown, TrendingUp } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -75,9 +75,12 @@ export function PackageDialog({ mode, shop, onClose, onSaved }) {
   return (
     <FormDialog title={title} submitLabel={mode === 'renew' ? 'Renew' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
-      <div className="row g-2 mb-3 align-items-center">
-        <div className="col-4 text-secondary small">Shop</div>
-        <div className="col-8 fw-semibold text-break">{shop.name}</div>
+      <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-3 bg-body-tertiary">
+        <span className="d-inline-flex align-items-center gap-2 text-secondary small">
+          <Store size={16} aria-hidden="true" />
+          Shop
+        </span>
+        <span className="fw-semibold text-break text-end">{shop.name}</span>
       </div>
       {mode === 'package' ? (
         <FormField label="Package" name="package" as="select" value={packageKey} onChange={(e) => setPackageKey(e.target.value)} errors={errors} help="Downgrading to Gold removes access to Double Gold features immediately.">
