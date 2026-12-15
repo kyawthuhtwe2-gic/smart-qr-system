@@ -2590,19 +2590,31 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 }
 
 /* Thin indeterminate progress bar. Always takes its height so showing it never shifts the layout. */
+.sync-status {
+  margin: 0 0 8px;
+}
+.sync-status-label {
+  display: block;
+  min-height: 1.1rem;
+  margin-bottom: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.1rem;
+  color: #16a34a;
+}
 .sync-bar {
   position: relative;
   height: 4px;
-  margin: 0 0 8px;
+  margin: 0;
   border-radius: 999px;
   overflow: hidden;
   background: transparent;
   transition: background-color 0.2s ease;
 }
-.sync-bar.is-active {
+.sync-status.is-active .sync-bar {
   background: rgba(34, 197, 94, 0.18);
 }
-.sync-bar.is-active::before {
+.sync-status.is-active .sync-bar::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
@@ -2616,7 +2628,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   100% { transform: translateX(290%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sync-bar.is-active::before {
+  .sync-status.is-active .sync-bar::before {
     width: 100%;
     animation: none;
   }

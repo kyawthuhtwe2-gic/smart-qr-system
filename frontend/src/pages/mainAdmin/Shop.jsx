@@ -227,7 +227,10 @@ export default function Shop() {
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
-      <div className={`sync-bar${pending.size ? ' is-active' : ''}`} role="progressbar" aria-label="Saving changes" aria-hidden={!pending.size} />
+      <div className={`sync-status${pending.size ? ' is-active' : ''}`} role="status" aria-live="polite">
+        <span className="sync-status-label">{pending.size ? `Saving ${pending.size > 1 ? `${pending.size} changes` : 'change'}...` : ''}</span>
+        <div className="sync-bar" role="progressbar" aria-label="Saving changes" aria-hidden={!pending.size} />
+      </div>
 
       <div className="card">
         {!rows && !error ? (
