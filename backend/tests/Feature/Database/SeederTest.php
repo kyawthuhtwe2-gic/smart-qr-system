@@ -15,58 +15,36 @@ class SeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_database_seeder_creates_expected_data(): void
+    public function test_database_seeder_creates_only_the_main_admin(): void
     {
+        config(['main_admin.email' => 'main@example.com', 'main_admin.password' => 'secret-pass-123']);
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(1, User::count());
+        $this->assertTrue(User::where('email', 'main@example.com')->firstOrFail()->isMainAdmin());
+        $this->assertSame(0, Shop::count());
+        $this->assertSame(0, Category::count());
+        $this->assertSame(0, Item::count());
+        $this->assertSame(0, ShopTable::count());
+    }
+
+    public function test_seeding_twice_creates_no_duplicates(): void
+    {
+        config(['main_admin.email' => 'main@example.com', 'main_admin.password' => 'secret-pass-123']);
+
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_without_credentials_nothing_is_seeded(): void
+    {
+        config(['main_admin.email' => null, 'main_admin.password' => null]);
+
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(0, User::count());
-        $this->assertSame(1, Shop::count());
-        $this->assertEqualsCanonicalizing(
-            ['Rice', 'Noodles', 'Chicken', 'Drinks', 'Desserts'],
-            Category::pluck('name')->all(),
-        );
-        $this->assertGreaterThan(0, Item::count());
-        $this->assertEqualsCanonicalizing(
-            ['Table 01', 'Table 02', 'Table 03', 'Table 04', 'Table 05'],
-            ShopTable::pluck('table_number')->all(),
-        );
-        $this->assertSame(5, ShopTable::distinct('qr_token')->count('qr_token'));
-    }
-
-    public function test_seeding_twice_creates_no_duplicates_and_keeps_tokens(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-        $counts = [Shop::count(), Category::count(), Item::count(), ShopTable::count()];
-        $tokens = ShopTable::orderBy('id')->pluck('qr_token')->all();
-
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertSame($counts, [Shop::count(), Category::count(), Item::count(), ShopTable::count()]);
-        $this->assertSame($tokens, ShopTable::orderBy('id')->pluck('qr_token')->all());
-    }
-
-    public function test_reseeding_refreshes_item_prices_but_keeps_other_edits(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-
-        Item::where('name', 'Pad Thai')->update(['price' => '99.00']);
-        Shop::first()->update(['name' => 'Renamed']);
-
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertSame('6000.00', Item::where('name', 'Pad Thai')->first()->price);
-        $this->assertSame('Renamed', Shop::first()->name);
-    }
-
-    public function test_soft_deleted_seed_category_is_not_recreated(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-
-        Category::where('name', 'Rice')->first()->items()->delete();
-        Category::where('name', 'Rice')->first()->delete();
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertSame(1, Category::withTrashed()->where('name', 'Rice')->count());
-        $this->assertNull(Category::where('name', 'Rice')->first());
     }
 }

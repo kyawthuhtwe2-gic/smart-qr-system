@@ -26,6 +26,8 @@ class ShopSettingsResource extends JsonResource
             'tax_rate' => (int) $this->tax_rate,
             'is_active' => $this->is_active,
             'package_key' => $this->package_key,
+            'package_status' => $this->package_status,
+            'package_expires_at' => $this->package_expires_at?->toIso8601String(),
             'updated_at' => $this->updated_at,
         ];
     }

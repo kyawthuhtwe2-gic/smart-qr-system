@@ -97,7 +97,7 @@ run.bat frontend     :: frontend only, http://localhost:5173
 
 `run.bat backend` checks the PHP version, installs Composer packages, generates `APP_KEY`, links storage, runs migrations and serves the API. `run.bat frontend` installs npm packages and starts Vite with hot reload.
 
-Seed data without Docker:
+Create the Main Admin account (set MAIN_ADMIN_EMAIL and MAIN_ADMIN_PASSWORD in `backend/.env` first; no sample data is seeded):
 
 ```bash
 cd backend

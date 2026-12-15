@@ -7,14 +7,14 @@ import { LoadingBlock } from '../../../../components/common/Spinner';
 import '../../../../styles/package.css';
 
 const PACKAGES = [
-  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.', note: 'Included with your shop' },
-  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.', note: 'Assigned by your provider' },
+  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.' },
+  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.' },
 ];
 
-/** Price from the API (`pricing` in the package response). No amount configured means "Contact us". */
+/** Price from the API (`pricing` in the package response). Null when no amount is configured, so no price block is shown. */
 function priceLabel(pricing) {
   if (!pricing || pricing.amount === null || pricing.amount === undefined) {
-    return { main: 'Contact us', sub: '' };
+    return null;
   }
   let main;
   try {
@@ -80,7 +80,7 @@ export default function PackageTab() {
   return (
     <div className="pkg-wrap">
       <div className="pkg-grid">
-        {PACKAGES.map(({ key, label, blurb, note }) => {
+        {PACKAGES.map(({ key, label, blurb }) => {
           const mine = info.package === key;
           const included = new Set(info.packages[key] || []);
           const price = priceLabel(info.pricing?.[key]);
@@ -94,13 +94,14 @@ export default function PackageTab() {
                 </div>
                 <p className="small text-secondary mb-3">{blurb}</p>
 
-                <div className="pkg-price">
-                  <span className="pkg-price-main">
-                    {price.main}
-                    {price.sub && <span className="pkg-price-period"> {price.sub}</span>}
-                  </span>
-                  <span className="pkg-price-sub">{note}</span>
-                </div>
+                {price && (
+                  <div className="pkg-price">
+                    <span className="pkg-price-main">
+                      {price.main}
+                      {price.sub && <span className="pkg-price-period"> {price.sub}</span>}
+                    </span>
+                  </div>
+                )}
 
                 <p className="pkg-count">
                   <strong>{includedCount}</strong> of {TOTAL_FEATURES} features included
@@ -123,22 +124,6 @@ export default function PackageTab() {
                     </ul>
                   </div>
                 ))}
-
-                <div className="pkg-action">
-                  {mine ? (
-                    <button type="button" className="btn btn-outline-primary w-100" disabled>
-                      Current package
-                    </button>
-                  ) : key === 'double_gold' ? (
-                    <button type="button" className="btn btn-outline-secondary w-100" disabled>
-                      Contact your provider to upgrade
-                    </button>
-                  ) : (
-                    <button type="button" className="btn btn-outline-secondary w-100" disabled>
-                      Included in your package
-                    </button>
-                  )}
-                </div>
               </div>
             </section>
           );

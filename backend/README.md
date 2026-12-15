@@ -8,7 +8,7 @@ Laravel 13 API (PHP 8.4+, Sanctum, PostgreSQL). See the [root README](../README.
 composer install
 php artisan key:generate
 php artisan migrate
-php artisan db:seed       # admin user, shop, sample data
+php artisan db:seed       # Main Admin account only
 php artisan storage:link
 php artisan serve --port=8000
 php artisan test

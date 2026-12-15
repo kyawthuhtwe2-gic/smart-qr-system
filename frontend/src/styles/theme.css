@@ -2655,3 +2655,49 @@ body.sidebar-collapsed .user-avatar-btn:hover {
     animation: none;
   }
 }
+
+/* Package expiry countdown (Settings header) */
+.expiry-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: right;
+}
+.expiry-text {
+  display: flex;
+  flex-direction: column;
+}
+.expiry-date {
+  font-weight: 600;
+}
+.expiry-left {
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+.expiry-box.is-soon {
+  border-color: #f59e0b;
+  color: #b45309;
+}
+.expiry-box.is-soon .expiry-left {
+  color: #b45309;
+}
+.expiry-box.is-expired {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+@media (max-width: 575.98px) {
+  .expiry-box {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.68rem;
+  }
+  .expiry-box > svg {
+    display: none;
+  }
+}

@@ -63,7 +63,7 @@ php artisan migrate --force
 if errorlevel 1 goto error
 
 echo.
-echo [5/5] Initializing database data...
+echo [5/5] Creating Main Admin account...
 php artisan db:seed --force
 if errorlevel 1 goto error
 
