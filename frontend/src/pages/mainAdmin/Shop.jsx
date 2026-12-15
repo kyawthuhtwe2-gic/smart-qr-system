@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, Power, RefreshCw, Store, Trash2 } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -10,7 +10,6 @@ import EmptyState from '../../components/common/EmptyState';
 import FilterBar from '../../components/common/FilterBar';
 import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
-import StatusBadge from '../../components/common/StatusBadge';
 import { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
@@ -223,7 +222,6 @@ export default function Shop() {
                     <th>Package</th>
                     <th>Expires</th>
                     <th>Package status</th>
-                    <th className="col-status">Account</th>
                     <th className="col-actions text-end">Actions</th>
                   </tr>
                 </thead>
@@ -239,9 +237,6 @@ export default function Shop() {
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Package status">{shop ? <StatusPill shop={shop} /> : '-'}</td>
-                        <td data-label="Account">
-                          <StatusBadge on={row.is_active} onClick={() => toggleActive(row)} />
-                        </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
                             <IconButton icon={Pencil} label={`Edit email of ${row.email}`} variant="outline-primary" onClick={() => setDialog({ kind: 'account', mode: 'email', row })} />
@@ -249,6 +244,7 @@ export default function Shop() {
                             <RowMenu
                               label={`More actions for ${row.email}`}
                               items={[
+                                { label: row.is_active ? 'Deactivate account' : 'Activate account', icon: Power, onClick: () => toggleActive(row) },
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 { label: 'Renew package', icon: RefreshCw, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'renew', shop }) },
