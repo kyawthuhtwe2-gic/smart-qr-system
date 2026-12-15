@@ -275,7 +275,7 @@ export default function Account() {
                     <th className="col-no">No</th>
                     <th>Name</th>
                     <th>Email</th>
-                    <th>Phone no</th>
+                    <th>Phone</th>
                     <th>Package</th>
                     <th>Expires</th>
                     <th>Warning</th>
@@ -304,7 +304,7 @@ export default function Account() {
                           )}
                         </td>
                         <td data-label="Email">{row.email}</td>
-                        <td data-label="Phone no">{row.phone || '-'}</td>
+                        <td data-label="Phone">{row.phone || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Warning">
