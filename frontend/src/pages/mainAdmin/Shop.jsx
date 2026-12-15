@@ -244,6 +244,7 @@ export default function Shop() {
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
+                            {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop })} />}
                             <IconButton icon={Pencil} label={`Edit email of ${row.email}`} variant="outline-primary" onClick={() => setDialog({ kind: 'account', mode: 'email', row })} />
                             {shop && <IconButton icon={PackageCheck} label={`Change package of ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'package', shop })} />}
                             <RowMenu
@@ -261,7 +262,6 @@ export default function Shop() {
                                     setToToggle(row);
                                   },
                                 },
-                                { label: 'Package history', icon: HistoryIcon, hidden: !shop, onClick: () => setDialog({ kind: 'history', shop }) },
                                 {
                                   label: 'Delete',
                                   icon: Trash2,
