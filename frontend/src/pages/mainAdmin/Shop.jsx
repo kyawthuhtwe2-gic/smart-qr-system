@@ -12,7 +12,7 @@ import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
 import StatusBadge from '../../components/common/StatusBadge';
-import { LoadingBlock } from '../../components/common/Spinner';
+import Spinner, { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
 import { LABELS, PackageDialog, PackageHistoryPage, StatusPill, fmt } from './ShopPackage';
@@ -102,6 +102,7 @@ export default function Shop() {
   const [toToggle, setToToggle] = useState(null);
   const [toggling, setToggling] = useState(false);
   const [toggleError, setToggleError] = useState('');
+  const [accountBusy, setAccountBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -123,12 +124,18 @@ export default function Shop() {
   };
 
   const toggleActive = async (row) => {
+    if (accountBusy) {
+      return;
+    }
+    setAccountBusy(true);
     try {
       await setShopAdminActive(row.id, !row.is_active);
       toast.success(`${row.email} is now ${row.is_active ? 'inactive' : 'active'}.`);
       await load();
     } catch (err) {
       toast.error(parseApiError(err).message);
+    } finally {
+      setAccountBusy(false);
     }
   };
 
@@ -322,6 +329,21 @@ export default function Shop() {
         </ConfirmModal>
       )}
 
+      {accountBusy && (
+        <>
+          <div className="modal d-block" tabIndex="-1" role="alertdialog" aria-modal="true" aria-busy="true" aria-label="Updating account status">
+            <div className="modal-dialog modal-dialog-centered modal-sm">
+              <div className="modal-content">
+                <div className="modal-body p-4 d-flex align-items-center justify-content-center gap-3">
+                  <Spinner label="Updating account status" />
+                  <span>Updating account status...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="modal-backdrop show" />
+        </>
+      )}
       {toToggle && (
         <ConfirmModal
           title={suspending ? 'Suspend package' : 'Activate package'}
