@@ -2672,7 +2672,18 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 }
 .expiry-text {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.expiry-box {
+  white-space: nowrap;
+}
+.expiry-left::before {
+  content: '\00b7';
+  margin-right: 0.5rem;
 }
 .expiry-date {
   font-weight: 600;
