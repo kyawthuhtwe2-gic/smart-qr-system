@@ -51,9 +51,9 @@ function QuickActionsMenu() {
 
   return (
     <div className="dash-menu" ref={ref}>
-      <button type="button" className="btn btn-primary btn-ic" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn btn-primary btn-ic" aria-label="Quick actions" title="Quick actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Zap size={16} aria-hidden="true" />
-        Quick actions
+        <span className="d-none d-sm-inline">Quick actions</span>
       </button>
       {open && (
         <div className="dash-menu-list" role="menu">
@@ -123,12 +123,13 @@ export default function MainAdminDashboard() {
       <PageHeader
         title="Dashboard"
         subtitle="Overview of all shops"
+        nowrap
         actions={
-          <div className="dashboard-actions d-flex flex-wrap gap-2">
+          <div className="dashboard-actions d-flex gap-2">
             <QuickActionsMenu />
-            <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
+            <button type="button" className="btn btn-outline-secondary btn-ic" aria-label="Refresh" title="Refresh" onClick={load}>
               <RefreshCw size={16} aria-hidden="true" />
-              Refresh
+              <span className="d-none d-sm-inline">Refresh</span>
             </button>
           </div>
         }

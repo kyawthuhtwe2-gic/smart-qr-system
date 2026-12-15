@@ -19,7 +19,7 @@ function LoginShell() {
           <span className="brand-mark" aria-hidden="true">
             <MainAdminLogo size={30} />
           </span>
-          <h1 className="h4 mb-0 fw-bold">Smart QR Main Admin</h1>
+          <h1 className="h4 mb-0 fw-bold">Smart QR System</h1>
         </div>
         <div className="card">
           <div className="card-body p-4">

@@ -140,7 +140,7 @@ export default function MainAdminLayout() {
         <header className="app-topbar d-lg-none">
           <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton icon={Menu} label="Open menu" aria-expanded={open} aria-controls="admin-sidebar" className="d-lg-none" onClick={() => setOpen(true)} />
-            <span className="topbar-brand">Main Admin</span>
+            <span className="topbar-brand">Smart QR System</span>
           </div>
         </header>
 
