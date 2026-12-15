@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Gem, History as HistoryIcon, KeyRound, PackageCheck, Pause, Play, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Gem, History as HistoryIcon, KeyRound, PackageCheck, Pause, Play, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -19,7 +19,7 @@ import { LABELS, PackageDialog, PackageHistoryPage, fmt } from './ShopPackage';
 
 const DEFAULT_SORT = 'newest';
 const FILTERS = [
-  { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' },
+  { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search name or email' },
   {
     key: 'package',
     label: 'Package plan',
@@ -63,6 +63,8 @@ const FILTERS = [
     options: [
       { value: 'newest', label: 'Newest first' },
       { value: 'oldest', label: 'Oldest first' },
+      { value: 'name:asc', label: 'Name A–Z' },
+      { value: 'name:desc', label: 'Name Z–A' },
       { value: 'email:asc', label: 'Email A–Z' },
       { value: 'email:desc', label: 'Email Z–A' },
       { value: 'expires:asc', label: 'Expiring soonest' },
@@ -91,6 +93,8 @@ const warningKind = (shop) => {
 const SORTERS = {
   newest: (a, b) => b.id - a.id,
   oldest: (a, b) => a.id - b.id,
+  'name:asc': (a, b) => (a.name || '').localeCompare(b.name || ''),
+  'name:desc': (b, a) => (a.name || '').localeCompare(b.name || ''),
   'email:asc': (a, b) => a.email.localeCompare(b.email),
   'email:desc': (b, a) => a.email.localeCompare(b.email),
   'expires:asc': (a, b) => expiry(a) - expiry(b),
@@ -253,8 +257,8 @@ export default function Account() {
           <LoadingBlock />
         ) : rows && visible.length === 0 ? (
           <EmptyState
-            icon={Store}
-            title={filtered ? 'No matching shops' : 'No shops yet'}
+            icon={Users}
+            title={filtered ? 'No matching accounts' : 'No accounts yet'}
             action={
               !filtered && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
@@ -273,8 +277,8 @@ export default function Account() {
                 <thead>
                   <tr>
                     <th className="col-no">No</th>
+                    <th>Name</th>
                     <th>Email</th>
-                    <th>Shop</th>
                     <th>Package</th>
                     <th>Expires</th>
                     <th>Warning</th>
@@ -288,6 +292,7 @@ export default function Account() {
                     return (
                       <tr key={row.id}>
                         <td data-label="No">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
+                        <td data-label="Name" className="fw-semibold">{row.name || '-'}</td>
                         <td data-label="Email">
                           {shop ? (
                             <button
@@ -302,7 +307,6 @@ export default function Account() {
                             <span className="fw-semibold">{row.email}</span>
                           )}
                         </td>
-                        <td data-label="Shop">{shop?.name || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Warning">

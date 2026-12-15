@@ -25,7 +25,7 @@ class ShopAdminController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
                 $query->where(fn ($q) => $q->whereRaw('LOWER(email) LIKE ?', [$like])
-                    ->orWhereHas('shop', fn ($s) => $s->whereRaw('LOWER(name) LIKE ?', [$like])));
+                    ->orWhereRaw('LOWER(name) LIKE ?', [$like]));
             })
             ->orderByDesc('id')
             ->get();
@@ -125,6 +125,7 @@ class ShopAdminController extends Controller
     {
         return [
             'id' => $user->id,
+            'name' => $user->name,
             'email' => $user->email,
             'is_active' => (bool) $user->is_active,
             'created_at' => $user->created_at?->toISOString(),
