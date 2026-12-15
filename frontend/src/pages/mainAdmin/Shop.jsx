@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, Power, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Pencil, Play, Plus, Power, RefreshCw, Store, Trash2 } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -18,17 +18,6 @@ import { HistoryDialog, LABELS, PackageDialog, StatusPill, fmt } from './Package
 const DEFAULT_SORT = 'newest';
 const FILTERS = [
   { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' },
-  {
-    key: 'status',
-    label: 'Account',
-    icon: CircleCheck,
-    type: 'select',
-    options: [
-      { value: '', label: 'All accounts' },
-      { value: '1', label: 'Active' },
-      { value: '0', label: 'Inactive' },
-    ],
-  },
   {
     key: 'package',
     label: 'Package',
@@ -83,7 +72,6 @@ const SORTERS = {
 export default function Shop() {
   const toast = useToast();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
   const [pkg, setPkg] = useState('');
   const [pstatus, setPstatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
@@ -162,13 +150,12 @@ export default function Shop() {
   const visible = useMemo(
     () =>
       (rows || [])
-        .filter((r) => status === '' || String(Number(r.is_active)) === status)
         .filter((r) => pkg === '' || r.shop?.package_key === pkg)
         .filter((r) => pstatus === '' || packageState(r.shop) === pstatus)
         .sort(SORTERS[sort]),
-    [rows, status, pkg, pstatus, sort],
+    [rows, pkg, pstatus, sort],
   );
-  const filtered = Boolean(debounced.trim() || status !== '' || pkg !== '' || pstatus !== '');
+  const filtered = Boolean(debounced.trim() || pkg !== '' || pstatus !== '');
   const suspending = toToggle && toToggle.shop.package_status !== 'suspended';
 
   return (
@@ -186,8 +173,8 @@ export default function Shop() {
 
       <FilterBar
         filters={FILTERS}
-        values={{ search, status, package: pkg, pstatus, sort }}
-        onChange={(key, v) => ({ search: setSearch, status: setStatus, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v)}
+        values={{ search, package: pkg, pstatus, sort }}
+        onChange={(key, v) => ({ search: setSearch, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v)}
       />
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
