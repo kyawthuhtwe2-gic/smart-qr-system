@@ -24,7 +24,7 @@ const CARDS = [
 
 const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
 const PACKAGE_LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
-const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '-');
 
 const QUICK_ACTIONS = [
   { to: '/main-admin/shops', label: 'Manage shops', icon: Plus, tone: 'primary' },

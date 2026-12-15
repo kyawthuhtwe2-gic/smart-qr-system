@@ -39,7 +39,7 @@ function uniqueShops(admins) {
   return Array.from(shops.values());
 }
 
-const formatDate = (value) => (value ? new Date(value).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Never');
+const formatDate = (value) => (value ? new Date(value).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : 'Never');
 
 export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
   const titleId = useId();
