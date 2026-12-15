@@ -28,8 +28,36 @@
 }
 
 .pkg-card-mine {
-  border-color: var(--app-primary);
-  box-shadow: 0 0 0 1px var(--app-primary);
+  --pkg-gold: #d4a017;
+  --pkg-gold-light: #f6e27a;
+  --pkg-gold-dark: #a67c00;
+  position: relative;
+  border: 2px solid var(--pkg-gold);
+  background:
+    linear-gradient(180deg, rgba(246, 226, 122, 0.16) 0%, rgba(246, 226, 122, 0) 38%),
+    var(--app-surface);
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.18), 0 8px 22px rgba(166, 124, 0, 0.18);
+}
+
+.pkg-card-mine::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  border-radius: var(--bs-card-border-radius, 0.5rem) var(--bs-card-border-radius, 0.5rem) 0 0;
+  background: linear-gradient(90deg, var(--pkg-gold-dark), var(--pkg-gold-light), var(--pkg-gold), var(--pkg-gold-light), var(--pkg-gold-dark));
+}
+
+.pkg-card-mine .badge {
+  color: #4a3500;
+  background: linear-gradient(135deg, #fff3a8 0%, #f2c230 45%, #c98f00 100%) !important;
+  border: 1px solid #b8860b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 1px 3px rgba(166, 124, 0, 0.35);
+}
+
+.pkg-card-mine .pkg-count strong {
+  color: var(--pkg-gold-dark);
 }
 
 .pkg-price {
