@@ -2522,46 +2522,69 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 
 /* Active/Inactive toggle switch */
 .toggle-switch {
+  --ts-w: 92px;
+  --ts-h: 32px;
+  --ts-pad: 3px;
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 88px;
-  height: 30px;
-  padding: 0 8px;
+  justify-content: flex-end;
+  width: var(--ts-w);
+  height: var(--ts-h);
+  padding: 0 12px 0 0;
   border: 0;
   border-radius: 999px;
-  background: #9aa3af;
+  background: linear-gradient(180deg, #a8b0bc 0%, #8d96a3 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.5);
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  justify-content: flex-end;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.1s ease;
 }
 .toggle-switch.is-on {
-  background: #22c55e;
   justify-content: flex-start;
+  padding: 0 0 0 12px;
+  background: linear-gradient(180deg, #34d86a 0%, #16a34a 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(34, 197, 94, 0.15);
 }
 .toggle-switch-knob {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 24px;
-  height: 24px;
+  top: var(--ts-pad);
+  left: var(--ts-pad);
+  width: calc(var(--ts-h) - var(--ts-pad) * 2);
+  height: calc(var(--ts-h) - var(--ts-pad) * 2);
   border-radius: 50%;
-  background: #f3f4f6;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eceff3 70%, #dde1e7 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 .toggle-switch.is-on .toggle-switch-knob {
-  transform: translateX(58px);
+  transform: translateX(calc(var(--ts-w) - var(--ts-h)));
+}
+.toggle-switch:not(:disabled):hover {
+  filter: brightness(1.05);
+}
+.toggle-switch:not(:disabled):active .toggle-switch-knob {
+  width: calc(var(--ts-h) - var(--ts-pad) * 2 + 4px);
+}
+.toggle-switch.is-on:not(:disabled):active .toggle-switch-knob {
+  transform: translateX(calc(var(--ts-w) - var(--ts-h) - 4px));
 }
 .toggle-switch:focus-visible {
   outline: 2px solid var(--bs-primary, #0d6efd);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .toggle-switch:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle-switch,
+  .toggle-switch-knob {
+    transition: none;
+  }
 }
