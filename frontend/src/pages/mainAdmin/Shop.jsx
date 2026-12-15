@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, PackageCheck, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, Pause, PackageCheck, Play, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -252,6 +252,7 @@ export default function Shop() {
                 <tbody>
                   {pageRows.map((row, index) => {
                     const shop = row.shop;
+                    const suspended = shop?.package_status === 'suspended';
                     return (
                       <tr key={row.id}>
                         <td data-label="No">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
@@ -272,19 +273,7 @@ export default function Shop() {
                         <td data-label="Shop">{shop?.name || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
-                        <td data-label="Package status">
-                          {shop ? (
-                            <StatusPill
-                              shop={shop}
-                              onClick={() => {
-                                setToggleError('');
-                                setToToggle(row);
-                              }}
-                            />
-                          ) : (
-                            '-'
-                          )}
-                        </td>
+                        <td data-label="Package status">{shop ? <StatusPill shop={shop} /> : '-'}</td>
                         <td data-label="Account">
                           <StatusBadge on={row.is_active} onClick={() => toggleActive(row)} />
                         </td>
@@ -298,6 +287,15 @@ export default function Shop() {
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 { label: 'Renew package', icon: RefreshCw, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'renew', shop }) },
+                                {
+                                  label: suspended ? 'Activate package' : 'Suspend package',
+                                  icon: suspended ? Play : Pause,
+                                  hidden: !shop,
+                                  onClick: () => {
+                                    setToggleError('');
+                                    setToToggle(row);
+                                  },
+                                },
                                 {
                                   label: 'Delete',
                                   icon: Trash2,
