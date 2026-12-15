@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Store, Trash2 } from 'lucide-react';
 import {
   createShopAdmin,
   deleteShopAdmin,
@@ -9,29 +9,52 @@ import {
   updateShopAdminEmail,
 } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
 import useDebounce from '../../hooks/useDebounce';
 import Alert from '../../components/common/Alert';
+import ConfirmModal from '../../components/common/ConfirmModal';
+import EmptyState from '../../components/common/EmptyState';
+import FilterBar from '../../components/common/FilterBar';
+import FormDialog from '../../components/common/FormDialog';
+import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
 import FormField from '../../components/forms/FormField';
 import { LoadingBlock } from '../../components/common/Spinner';
 
 const PACKAGE_LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
+const FILTERS = [{ key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' }];
 
-function CreateForm({ onCreated }) {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
-  const [error, setError] = useState('');
+/**
+ * One dialog for the three form actions.
+ * mode: 'create' | 'email' | 'password'. `row` is the account being edited.
+ */
+function AccountDialog({ mode, row, onClose, onSaved }) {
+  const toast = useToast();
+  const [form, setForm] = useState({ email: mode === 'email' ? row.email : '', password: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
 
-  const submit = async (e) => {
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     setError('');
     setErrors({});
     try {
-      await createShopAdmin(form);
-      setForm({ email: '', password: '' });
-      onCreated();
+      if (mode === 'create') {
+        await createShopAdmin({ email: form.email, password: form.password });
+        toast.success('Shop admin created.');
+      } else if (mode === 'email') {
+        await updateShopAdminEmail(row.id, form.email);
+        toast.success('Email updated.');
+      } else {
+        await resetShopAdminPassword(row.id, form.password);
+        toast.success('Password reset. The admin was signed out everywhere.');
+      }
+      onSaved();
     } catch (err) {
       const parsed = parseApiError(err);
       setError(parsed.message);
@@ -41,120 +64,178 @@ function CreateForm({ onCreated }) {
     }
   };
 
+  const title = { create: 'Add shop admin', email: 'Edit email', password: 'Reset password' }[mode];
+
   return (
-    <form onSubmit={submit} noValidate className="card mb-4">
-      <div className="card-body">
-        <h2 className="h6 fw-bold mb-3">Create Shop Admin</h2>
-        {error && <Alert>{error}</Alert>}
-        <div className="row">
-          <div className="col-md-5">
-            <FormField label="Email" name="email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} errors={errors} autoComplete="off" required />
-          </div>
-          <div className="col-md-5">
-            <FormField label="Password" name="password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} errors={errors} autoComplete="new-password" help="At least 8 characters." required />
-          </div>
-          <div className="col-md-2 d-flex align-items-end mb-3">
-            <button type="submit" className="btn btn-primary btn-ic w-100" disabled={submitting}>
-              <Plus size={17} aria-hidden="true" /> {submitting ? 'Creating...' : 'Create'}
-            </button>
-          </div>
-        </div>
-        <small className="text-secondary">A shop is created automatically with the Gold package.</small>
-      </div>
-    </form>
+    <FormDialog title={title} submitLabel={mode === 'create' ? 'Create' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+      {error && <Alert>{error}</Alert>}
+      {mode !== 'password' && (
+        <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} maxLength={255} autoComplete="off" required />
+      )}
+      {mode !== 'email' && (
+        <FormField
+          label={mode === 'password' ? 'New password' : 'Password'}
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          errors={errors}
+          autoComplete="new-password"
+          help={mode === 'password' ? `Sets a new password for ${row.email} and signs them out everywhere. At least 8 characters.` : 'At least 8 characters. A shop is created automatically with the Gold package.'}
+          required
+        />
+      )}
+    </FormDialog>
   );
 }
 
 export default function ShopAdmins() {
+  const toast = useToast();
   const [search, setSearch] = useState('');
-  const debounced = useDebounce(search, 300);
+  const debounced = useDebounce(search);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
+  const [dialog, setDialog] = useState(null); // { mode, row }
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
-  const load = useCallback(() => {
-    return listShopAdmins(debounced)
-      .then((data) => {
-        setRows(data);
-        setError('');
-      })
-      .catch((err) => setError(parseApiError(err).message));
+  const load = useCallback(async () => {
+    try {
+      setRows(await listShopAdmins(debounced.trim()));
+      setError('');
+    } catch (err) {
+      setError(parseApiError(err).message);
+    }
   }, [debounced]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const run = async (action) => {
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const handleSaved = () => {
+    setDialog(null);
+    load();
+  };
+
+  const toggleActive = async (row) => {
     try {
-      await action();
+      await setShopAdminActive(row.id, !row.is_active);
+      toast.success(`${row.email} is now ${row.is_active ? 'inactive' : 'active'}.`);
       await load();
     } catch (err) {
-      setError(parseApiError(err).message);
+      toast.error(parseApiError(err).message);
     }
   };
 
-  const editEmail = (row) => {
-    const email = window.prompt('New email', row.email);
-    if (email && email !== row.email) {
-      run(() => updateShopAdminEmail(row.id, email));
+  const confirmDelete = async () => {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteShopAdmin(toDelete.id);
+      toast.success(`${toDelete.email} deleted.`);
+      setToDelete(null);
+      await load();
+    } catch (err) {
+      setDeleteError(parseApiError(err).message);
+    } finally {
+      setDeleting(false);
     }
   };
 
-  const resetPassword = (row) => {
-    const password = window.prompt(`New password for ${row.email} (min 8 characters). All their sessions will be signed out.`);
-    if (password) {
-      run(() => resetShopAdminPassword(row.id, password));
-    }
-  };
-
-  const toggle = (row) => {
-    const verb = row.is_active ? 'Deactivate' : 'Activate';
-    if (window.confirm(`${verb} ${row.email}?${row.is_active ? ' They will be signed out and cannot log in.' : ''}`)) {
-      run(() => setShopAdminActive(row.id, !row.is_active));
-    }
-  };
-
-  const remove = (row) => {
-    if (window.confirm(`Permanently delete ${row.email} and their shop? This cannot be undone.`)) {
-      run(() => deleteShopAdmin(row.id));
-    }
-  };
+  const filtered = Boolean(debounced.trim());
 
   return (
     <div>
-      <PageHeader title="Shop Admins" subtitle="Create and manage Shop Admin accounts." />
-      <CreateForm onCreated={load} />
-      {error && <Alert>{error}</Alert>}
-      <div className="input-group mb-3" style={{ maxWidth: 360 }}>
-        <span className="input-group-text"><Search size={16} aria-hidden="true" /></span>
-        <input type="search" className="form-control" placeholder="Search email or shop" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search shop admins" />
+      <PageHeader
+        title="Shop Admins"
+        subtitle="Create and manage Shop Admin accounts. Each account gets its own shop."
+        actions={
+          <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ mode: 'create' })}>
+            <Plus size={17} aria-hidden="true" />
+            Add shop admin
+          </button>
+        }
+      />
+
+      <FilterBar filters={FILTERS} values={{ search }} onChange={(key, v) => setSearch(v)} />
+
+      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
+
+      <div className="card">
+        {!rows && !error ? (
+          <LoadingBlock />
+        ) : rows && rows.length === 0 ? (
+          <EmptyState
+            icon={Store}
+            title={filtered ? 'No matching shop admins' : 'No shop admins yet'}
+            action={
+              !filtered && (
+                <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ mode: 'create' })}>
+                  <Plus size={16} aria-hidden="true" />
+                  Add shop admin
+                </button>
+              )
+            }
+          >
+            {filtered ? 'Try a different search.' : 'Create the first Shop Admin to give a shop access.'}
+          </EmptyState>
+        ) : (
+          rows && (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th className="col-no">No</th>
+                    <th>Email</th>
+                    <th>Shop</th>
+                    <th>Package</th>
+                    <th className="col-status">Status</th>
+                    <th className="col-actions text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, index) => (
+                    <tr key={row.id}>
+                      <td data-label="No">{index + 1}</td>
+                      <td data-label="Email" className="fw-semibold">{row.email}</td>
+                      <td data-label="Shop">{row.shop?.name || '-'}</td>
+                      <td data-label="Package">{PACKAGE_LABELS[row.shop?.package_key] || '-'}</td>
+                      <td data-label="Status">
+                        <StatusBadge on={row.is_active} onClick={() => toggleActive(row)} />
+                      </td>
+                      <td data-label="" className="text-end text-nowrap cell-actions">
+                        <div className="d-inline-flex gap-2">
+                          <IconButton icon={Pencil} label={`Edit email of ${row.email}`} variant="outline-primary" onClick={() => setDialog({ mode: 'email', row })} />
+                          <IconButton icon={KeyRound} label={`Reset password of ${row.email}`} variant="outline-secondary" onClick={() => setDialog({ mode: 'password', row })} />
+                          <IconButton
+                            icon={Trash2}
+                            label={`Delete ${row.email}`}
+                            variant="outline-danger"
+                            onClick={() => {
+                              setDeleteError('');
+                              setToDelete(row);
+                            }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
       </div>
-      {!rows && !error && <LoadingBlock />}
-      {rows && (
-        <div className="card"><div className="table-responsive">
-          <table className="table align-middle mb-0">
-            <thead>
-              <tr><th>Email</th><th>Shop</th><th>Package</th><th>Status</th><th className="text-end">Actions</th></tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 && <tr><td colSpan="5" className="text-center text-secondary py-4">No shop admins found.</td></tr>}
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.email}</td>
-                  <td>{row.shop?.name || '-'}</td>
-                  <td>{PACKAGE_LABELS[row.shop?.package_key] || '-'}</td>
-                  <td><span className={`badge ${row.is_active ? 'text-bg-success' : 'text-bg-secondary'}`}>{row.is_active ? 'Active' : 'Inactive'}</span></td>
-                  <td className="text-end text-nowrap">
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" title="Edit email" aria-label={`Edit email of ${row.email}`} onClick={() => editEmail(row)}><Pencil size={15} /></button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" title="Reset password" aria-label={`Reset password of ${row.email}`} onClick={() => resetPassword(row)}><KeyRound size={15} /></button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" title={row.is_active ? 'Deactivate' : 'Activate'} aria-label={`${row.is_active ? 'Deactivate' : 'Activate'} ${row.email}`} onClick={() => toggle(row)}><Power size={15} /></button>
-                    <button type="button" className="btn btn-sm btn-outline-danger" title="Delete" aria-label={`Delete ${row.email}`} onClick={() => remove(row)}><Trash2 size={15} /></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div></div>
+
+      {dialog && <AccountDialog mode={dialog.mode} row={dialog.row} onClose={closeDialog} onSaved={handleSaved} />}
+
+      {toDelete && (
+        <ConfirmModal title="Delete shop admin" confirmLabel="Delete" danger busy={deleting} error={deleteError} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}>
+          Delete <strong>{toDelete.email}</strong> and their shop?
+          <div className="text-secondary small mt-2">This cannot be undone. A shop with sales records cannot be deleted; deactivate the account instead.</div>
+        </ConfirmModal>
       )}
     </div>
   );
