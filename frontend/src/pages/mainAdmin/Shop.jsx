@@ -199,7 +199,7 @@ export default function Shop() {
         actions={
           <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
             <Plus size={17} aria-hidden="true" />
-            Add shop admin
+            Add shop
           </button>
         }
       />
@@ -226,7 +226,7 @@ export default function Shop() {
               !filtered && (
                 <button type="button" className="btn btn-primary btn-ic" onClick={() => setDialog({ kind: 'account', mode: 'create' })}>
                   <Plus size={16} aria-hidden="true" />
-                  Add shop admin
+                  Add shop
                 </button>
               )
             }

@@ -42,7 +42,7 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
     }
   };
 
-  const title = { create: 'Add shop admin', password: 'Reset password' }[mode];
+  const title = { create: 'Add shop', password: 'Reset password' }[mode];
 
   return (
     <FormDialog title={title} submitLabel={mode === 'create' ? 'Create' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
