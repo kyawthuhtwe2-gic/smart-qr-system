@@ -197,7 +197,7 @@ export default function ItemList() {
           </EmptyState>
         ) : (
           <div className="table-responsive">
-            <table className="table app-table responsive-table align-middle mb-0">
+            <table className="table app-table responsive-table item-table align-middle mb-0">
               <thead>
                 <tr>
                   <th className="col-no">No</th>
@@ -219,7 +219,7 @@ export default function ItemList() {
                       <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                     </td>
                     <td data-label="Name">
-                      <span className="fw-semibold">{item.name}</span>
+                      <span className="item-name">{item.name}</span>
                       {item.is_featured && (
                         <span className="app-badge app-badge-warning ms-2">
                           <Star size={13} aria-hidden="true" />
@@ -227,8 +227,8 @@ export default function ItemList() {
                         </span>
                       )}
                     </td>
-                    <td data-label="Category">{item.category?.name}</td>
-                    <td data-label="Price" className="text-end">
+                    <td data-label="Category">{item.category?.name && <span className="app-badge app-badge-primary">{item.category.name}</span>}</td>
+                    <td data-label="Price" className="text-end item-price">
                       {formatPrice(item.price, currency)}
                     </td>
                     <td data-label="Availability">

@@ -48,7 +48,7 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
     <FormDialog title={title} submitLabel={mode === 'create' ? 'Create' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       {mode === 'create' && (
-        <FormField label="Shop name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={100} autoComplete="off" required />
+        <FormField label="Account name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={100} autoComplete="off" required />
       )}
       {mode === 'create' && (
         <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} maxLength={255} autoComplete="off" required />

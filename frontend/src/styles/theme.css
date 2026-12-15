@@ -526,6 +526,47 @@ button.app-badge:hover {
   color: var(--app-muted);
 }
 
+/* Menu item list: roomier rows, larger thumbnails, stronger name/price (desktop). */
+@media (min-width: 768px) {
+  .item-table thead th {
+    padding: 0.85rem 1rem;
+  }
+
+  .item-table tbody td {
+    padding: 0.9rem 1rem;
+    vertical-align: middle;
+  }
+
+  .item-table tbody tr {
+    transition: background-color var(--app-ease);
+  }
+
+  .item-table tbody tr:hover {
+    background: rgb(var(--app-primary-rgb) / 5%);
+  }
+
+  .item-table th.col-thumb { width: 96px; }
+
+  .item-table .thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow);
+  }
+
+  .item-table .item-name {
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+
+  .item-table .item-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--app-primary);
+  }
+}
+
 /* Table rows become stacked cards on phones. */
 @media (max-width: 767.98px) {
   .responsive-table thead {
