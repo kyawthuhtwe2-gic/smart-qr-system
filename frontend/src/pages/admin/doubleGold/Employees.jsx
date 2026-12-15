@@ -12,7 +12,7 @@ import FilterBar from '../../../components/common/FilterBar';
 import IconButton from '../../../components/common/IconButton';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
-import StatusBadge from '../../../components/common/StatusBadge';
+import ToggleSwitch from '../../../components/common/ToggleSwitch';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import EmployeeForm from './EmployeeForm';
 import EmployeePermissionsDialog from './EmployeePermissionsDialog';
@@ -41,6 +41,7 @@ export default function Employees({ embedded = false }) {
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [pendingIds, setPendingIds] = useState(() => new Set());
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -77,13 +78,28 @@ export default function Employees({ embedded = false }) {
     load();
   };
 
+  /** Flip the switch immediately, call the API in the background, roll back if it fails. */
   const toggleActive = async (employee) => {
+    if (pendingIds.has(employee.id)) {
+      return;
+    }
+    const snapshot = result;
+    const nextActive = !employee.is_active;
+    setPendingIds((current) => new Set(current).add(employee.id));
+    setResult((current) => ({ ...current, data: current.data.map((e) => (e.id === employee.id ? { ...e, is_active: nextActive } : e)) }));
     try {
-      await updateEmployee(employee.id, { name: employee.name, email: employee.email || undefined, is_active: !employee.is_active, permissions: employee.permissions });
-      toast.success(`${employee.name} is now ${employee.is_active ? 'inactive' : 'active'}.`);
-      await load();
+      await updateEmployee(employee.id, { name: employee.name, email: employee.email || undefined, is_active: nextActive, permissions: employee.permissions });
+      toast.success(`${employee.name} is now ${nextActive ? 'active' : 'inactive'}.`);
+      load();
     } catch (err) {
+      setResult(snapshot);
       toast.error(parseApiError(err).message);
+    } finally {
+      setPendingIds((current) => {
+        const next = new Set(current);
+        next.delete(employee.id);
+        return next;
+      });
     }
   };
 
@@ -191,7 +207,13 @@ export default function Employees({ embedded = false }) {
                     <td data-label="Email">{employee.email || '—'}</td>
                     <td data-label="Phone">{employee.phone || '—'}</td>
                     <td data-label="Status">
-                      <StatusBadge on={employee.is_active} onClick={canUpdate ? () => toggleActive(employee) : undefined} />
+                      <ToggleSwitch
+                        on={employee.is_active}
+                        label={`Employee ${employee.name}`}
+                        title={employee.is_active ? 'Click to deactivate employee' : 'Click to activate employee'}
+                        disabled={!canUpdate || pendingIds.has(employee.id)}
+                        onClick={() => toggleActive(employee)}
+                      />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
