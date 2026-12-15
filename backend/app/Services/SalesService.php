@@ -10,6 +10,7 @@ use App\Models\SaleItem;
 use App\Models\Shop;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\CurrentShop;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -404,24 +405,10 @@ class SalesService
     }
 
     /**
-     * Default whole-number sales tax percentage from SHOP_TAX_RATE.
+     * Default whole-number sales tax percentage from the shop settings.
      */
     public function defaultTaxRate(): string
     {
-        $configuredRate = config('shop.tax_rate', 0);
-        if (! (is_int($configuredRate) || (is_string($configuredRate) && preg_match('/^\d+$/D', $configuredRate)))) {
-            throw ValidationException::withMessages([
-                'tax_rate' => ['The default tax rate must be a whole number between 0 and 100.'],
-            ]);
-        }
-
-        $taxRate = (int) $configuredRate;
-        if ($taxRate > 100) {
-            throw ValidationException::withMessages([
-                'tax_rate' => ['The default tax rate must be a whole number between 0 and 100.'],
-            ]);
-        }
-
-        return (string) $taxRate;
+        return (string) (int) (CurrentShop::get()?->tax_rate ?? 0);
     }
 }

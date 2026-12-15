@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\ActivatePackageRequest;
 use App\Models\Item;
 use App\Models\Purchase;
 use App\Models\Shop;
@@ -27,35 +26,6 @@ class PackageSyncController extends Controller
         $package = CurrentShop::packageKey();
 
         return ApiResponse::success($this->packageData($package), 'Package retrieved successfully');
-    }
-
-    /**
-     * Activate Double Gold using the product key configured on the server.
-     */
-    public function activate(ActivatePackageRequest $request): JsonResponse
-    {
-        $shop = CurrentShop::require();
-        $expectedKey = trim((string) config('shop.product_key'));
-
-        if ($expectedKey === '') {
-            return ApiResponse::error('Package activation is not configured on this server.', 503);
-        }
-
-        if (! hash_equals($expectedKey, (string) $request->validated('product_key'))) {
-            return ApiResponse::error('The product key is invalid.', 422, [
-                'product_key' => ['The product key is invalid.'],
-            ]);
-        }
-
-        $shop->forceFill([
-            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
-            'activated_key_hash' => Shop::hashProductKey($expectedKey),
-        ])->save();
-
-        return ApiResponse::success(
-            $this->packageData((string) $shop->package_key),
-            'Double Gold package activated successfully',
-        );
     }
 
     /**

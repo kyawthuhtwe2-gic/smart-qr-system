@@ -1,11 +1,6 @@
 <?php
 
 return [
-    'product_key' => env('PRODUCT_KEY', ''),
-
-    // Whole-number sales tax percentage (0-100) applied to every sale, for example SHOP_TAX_RATE=5.
-    'tax_rate' => env('SHOP_TAX_RATE', 0),
-
     // Optional plan pricing shown on Settings > Package. Leave the amount empty to show "Contact us".
     // Billing period is a free label such as "month", "year" or "one-time".
     'pricing' => [

@@ -32,7 +32,7 @@ class SalesSchemaAndModelTest extends TestCase
         $this->assertSame('Existing Shop', Shop::current()->name);
         $this->assertSame('Existing Category', Category::findOrFail($category->id)->name);
         $this->assertSame('Existing Item', Item::findOrFail($item->id)->name);
-        $this->assertFalse(Schema::hasColumn('shops', 'tax_rate'));
+        $this->assertSame(0, $shop->tax_rate);
     }
 
     public function test_sales_and_related_models_preserve_decimal_values_and_relationships(): void

@@ -83,19 +83,12 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/v1/settings/package')->assertForbidden();
     }
 
-    public function test_package_permission_controls_visibility_and_buy_action(): void
+    public function test_package_permission_controls_visibility(): void
     {
         $this->actAsEmployee(['package']);
 
         $this->getJson('/api/v1/settings/package')->assertOk();
-        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'valid-key'])->assertForbidden();
-
-        config(['shop.product_key' => 'valid-key']);
-        $this->actAsEmployee(['package_buy']);
-
-        $this->getJson('/api/v1/settings/package')->assertOk();
-        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'valid-key'])->assertOk();
-        $this->assertDatabaseHas('shops', ['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'x'])->assertStatus(404);
     }
 
     public function test_view_permissions_are_read_only(): void

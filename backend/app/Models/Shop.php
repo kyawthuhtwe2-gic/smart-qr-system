@@ -7,25 +7,49 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use LogicException;
 
 /**
  * The application supports exactly one shop record.
  */
-#[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'package_key'])]
+#[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'package_key', 'tax_rate'])]
 class Shop extends Model
 {
     public const PACKAGE_GOLD = 'gold';
 
     public const PACKAGE_DOUBLE_GOLD = 'double_gold';
 
+    public const PACKAGE_STATUS_ACTIVE = 'active';
+
+    public const PACKAGE_STATUS_SUSPENDED = 'suspended';
+
     /** @use HasFactory<ShopFactory> */
     use HasFactory;
+
+    /** Only Main Admin account provisioning may add shops beyond the first. */
+    private static bool $allowAdditional = false;
+
+    /**
+     * Create a shop for a new Shop Admin account (the single-shop guard stays on for everything else).
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function createForAccount(array $attributes): self
+    {
+        static::$allowAdditional = true;
+
+        try {
+            return static::create($attributes);
+        } finally {
+            static::$allowAdditional = false;
+        }
+    }
 
     protected static function booted(): void
     {
         static::creating(function (Shop $shop): void {
-            if (static::query()->exists()) {
+            if (! static::$allowAdditional && static::query()->exists()) {
                 throw new LogicException('Only one shop record is supported.');
             }
         });
@@ -38,7 +62,17 @@ class Shop extends Model
     {
         return [
             'is_active' => 'boolean',
+            'package_expires_at' => 'datetime',
+            'tax_rate' => 'integer',
         ];
+    }
+
+    /**
+     * @return HasOne<User, $this>
+     */
+    public function admin(): HasOne
+    {
+        return $this->hasOne(User::class)->where('role', User::ROLE_ADMIN);
     }
 
     /**
@@ -49,42 +83,32 @@ class Shop extends Model
         return $this->hasMany(Sale::class);
     }
 
-    public static function current(): ?self
+    public function isPackageExpired(): bool
     {
-        $shop = static::query()->first();
-
-        $shop?->syncPackageWithProductKey();
-
-        return $shop;
+        return $this->package_expires_at !== null && $this->package_expires_at->isPast();
     }
 
-    public static function hashProductKey(string $key): string
+    /** Whether the assigned package is currently in force (not suspended, not expired). */
+    public function isPackageInForce(): bool
     {
-        return hash('sha256', trim($key));
+        return $this->package_status !== self::PACKAGE_STATUS_SUSPENDED && ! $this->isPackageExpired();
     }
 
     /**
-     * Package follows the key: Double Gold while the key stored at activation
-     * equals the server PRODUCT_KEY, Gold while they differ.
+     * The package whose features are enforced. A suspended or expired Double Gold
+     * shop falls back to Gold; Gold features are never revoked.
      */
-    public function syncPackageWithProductKey(): void
+    public function effectivePackage(): string
     {
-        $currentHash = static::hashProductKey((string) config('shop.product_key'));
-
-        if ($this->activated_key_hash === null) {
-            if ($this->package_key === self::PACKAGE_DOUBLE_GOLD) {
-                $this->forceFill(['activated_key_hash' => $currentHash])->saveQuietly();
-            }
-
-            return;
+        if ($this->package_key === self::PACKAGE_DOUBLE_GOLD && $this->isPackageInForce()) {
+            return self::PACKAGE_DOUBLE_GOLD;
         }
 
-        $package = hash_equals($this->activated_key_hash, $currentHash)
-            ? self::PACKAGE_DOUBLE_GOLD
-            : self::PACKAGE_GOLD;
+        return self::PACKAGE_GOLD;
+    }
 
-        if ($this->package_key !== $package) {
-            $this->forceFill(['package_key' => $package])->saveQuietly();
-        }
+    public static function current(): ?self
+    {
+        return static::query()->first();
     }
 }

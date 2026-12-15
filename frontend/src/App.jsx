@@ -7,11 +7,11 @@ import AdminLayout from './layouts/AdminLayout';
 import Login from './pages/auth/Login';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
-import Dashboard from './pages/admin/Dashboard';
-import CategoryList from './pages/admin/categories/CategoryList';
-import ItemList from './pages/admin/menu/ItemList';
-import TableList from './pages/admin/tables/TableList';
-import Settings from './pages/admin/settings/Settings';
+import Dashboard from './pages/admin/gold/Dashboard';
+import CategoryList from './pages/admin/gold/categories/CategoryList';
+import ItemList from './pages/admin/gold/menu/ItemList';
+import TableList from './pages/admin/gold/tables/TableList';
+import Settings from './pages/admin/gold/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
 import Sales from './pages/admin/doubleGold/Sales';
 import SalesHistory from './pages/admin/doubleGold/SalesHistory';
@@ -21,6 +21,7 @@ import PurchaseHistory from './pages/admin/doubleGold/PurchaseHistory';
 import Expenses from './pages/admin/doubleGold/Expenses';
 import Warehouse from './pages/admin/doubleGold/Warehouse';
 import Reports from './pages/admin/doubleGold/Reports';
+import MainAdminApp from './routes/MainAdminApp';
 import { LoadingBlock } from './components/common/Spinner';
 import { appendRolePath, ROLE_PREFIXES, rolePrefixFor } from './utils/rolePaths';
 
@@ -102,6 +103,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/menu/:token" element={<PublicMenu />} />
+      <Route path="/main-admin/*" element={<MainAdminApp />} />
 
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />

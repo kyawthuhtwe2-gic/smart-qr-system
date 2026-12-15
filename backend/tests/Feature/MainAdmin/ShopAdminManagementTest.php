@@ -1,0 +1,168 @@
+<?php
+
+namespace Tests\Feature\MainAdmin;
+
+use App\Models\Sale;
+use App\Models\Shop;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use LogicException;
+use Tests\TestCase;
+
+class ShopAdminManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const BASE = '/api/v1/main-admin/shop-admins';
+
+    private function asMainAdmin(): static
+    {
+        $user = User::factory()->create(['password' => 'main-secret-1']);
+        $user->forceFill(['role' => User::ROLE_MAIN_ADMIN])->save();
+        $token = $this->postJson('/api/v1/main-admin/auth/login', ['email' => $user->email, 'password' => 'main-secret-1'])->json('data.token');
+
+        return $this->withToken($token);
+    }
+
+    private function create(string $email = 'owner@example.com', string $password = 'secret-pass-1'): array
+    {
+        return $this->asMainAdmin()->postJson(self::BASE, ['email' => $email, 'password' => $password])
+            ->assertCreated()->json('data');
+    }
+
+    public function test_create_makes_admin_with_own_gold_shop(): void
+    {
+        $data = $this->create();
+
+        $this->assertSame('owner@example.com', $data['email']);
+        $this->assertSame(Shop::PACKAGE_GOLD, $data['shop']['package_key']);
+        $user = User::where('email', 'owner@example.com')->first();
+        $this->assertSame(User::ROLE_ADMIN, $user->role);
+        $this->assertSame($data['shop']['id'], $user->shop_id);
+        $this->assertTrue($user->is_active);
+        $this->assertTrue(Shop::find($user->shop_id)->is_active);
+    }
+
+    public function test_multiple_shop_admins_each_get_their_own_shop(): void
+    {
+        $a = $this->create('a@example.com');
+        $b = $this->create('b@example.com');
+
+        $this->assertNotSame($a['shop']['id'], $b['shop']['id']);
+        $this->assertSame(2, Shop::count());
+    }
+
+    public function test_single_shop_guard_still_applies_elsewhere(): void
+    {
+        Shop::factory()->create();
+
+        $this->expectException(LogicException::class);
+        Shop::factory()->create();
+    }
+
+    public function test_create_validates_input_and_ignores_extra_fields(): void
+    {
+        $this->create('dup@example.com');
+
+        $this->asMainAdmin()->postJson(self::BASE, ['email' => 'dup@example.com', 'password' => 'secret-pass-1'])
+            ->assertStatus(422)->assertJsonValidationErrors(['email'], 'errors');
+        $this->asMainAdmin()->postJson(self::BASE, ['email' => 'x@example.com', 'password' => 'short'])
+            ->assertStatus(422)->assertJsonValidationErrors(['password'], 'errors');
+
+        $this->asMainAdmin()->postJson(self::BASE, ['email' => 'e@example.com', 'password' => 'secret-pass-1', 'role' => 'main_admin'])->assertCreated();
+        $this->assertSame(User::ROLE_ADMIN, User::where('email', 'e@example.com')->value('role'));
+    }
+
+    public function test_list_and_search(): void
+    {
+        $this->create('alpha@example.com');
+        $this->create('beta@example.com');
+
+        $this->asMainAdmin()->getJson(self::BASE)->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonMissingPath('data.0.password');
+        $this->asMainAdmin()->getJson(self::BASE.'?search=ALPH')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.email', 'alpha@example.com');
+        $this->asMainAdmin()->getJson(self::BASE.'?search=%25')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_main_admin_and_employee_accounts_are_not_listed_or_manageable(): void
+    {
+        $main = User::factory()->create();
+        $main->forceFill(['role' => User::ROLE_MAIN_ADMIN])->save();
+
+        $this->asMainAdmin()->getJson(self::BASE)->assertJsonCount(0, 'data');
+        $this->asMainAdmin()->deleteJson(self::BASE.'/'.$main->id)->assertStatus(404);
+        $this->assertNotNull(User::find($main->id));
+    }
+
+    public function test_update_email(): void
+    {
+        $a = $this->create('a@example.com');
+        $this->create('b@example.com');
+
+        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'new@example.com'])->assertOk()->assertJsonPath('data.email', 'new@example.com');
+        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'b@example.com'])->assertStatus(422);
+        $this->asMainAdmin()->putJson(self::BASE.'/'.$a['id'], ['email' => 'new@example.com'])->assertOk();
+    }
+
+    public function test_reset_password_revokes_tokens_and_new_password_works(): void
+    {
+        $a = $this->create('a@example.com', 'old-secret-1');
+        $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'old-secret-1'])->assertOk();
+        $this->assertSame(1, User::find($a['id'])->tokens()->count());
+
+        $this->asMainAdmin()->postJson(self::BASE.'/'.$a['id'].'/reset-password', ['password' => 'brand-new-pass'])->assertOk();
+
+        $this->assertSame(0, User::find($a['id'])->tokens()->count());
+        $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'old-secret-1'])->assertStatus(401);
+        $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'brand-new-pass'])->assertOk();
+        $this->asMainAdmin()->postJson(self::BASE.'/'.$a['id'].'/reset-password', ['password' => 'x'])->assertStatus(422);
+    }
+
+    public function test_deactivate_blocks_login_and_revokes_tokens_and_reactivate_restores(): void
+    {
+        $a = $this->create('a@example.com', 'old-secret-1');
+        $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'old-secret-1'])->assertOk();
+
+        $this->asMainAdmin()->patchJson(self::BASE.'/'.$a['id'].'/status', ['is_active' => false])
+            ->assertOk()->assertJsonPath('data.is_active', false)->assertJsonPath('data.shop.is_active', false);
+        $this->assertSame(0, User::find($a['id'])->tokens()->count());
+        $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'old-secret-1'])->assertStatus(401);
+
+        $this->asMainAdmin()->patchJson(self::BASE.'/'.$a['id'].'/status', ['is_active' => true])->assertOk();
+        $this->postJson('/api/v1/auth/login', ['email' => 'a@example.com', 'password' => 'old-secret-1'])->assertOk();
+        $this->asMainAdmin()->patchJson(self::BASE.'/'.$a['id'].'/status', [])->assertStatus(422);
+    }
+
+    public function test_delete_removes_account_and_its_shop(): void
+    {
+        $a = $this->create('a@example.com');
+
+        $this->asMainAdmin()->deleteJson(self::BASE.'/'.$a['id'])->assertOk();
+
+        $this->assertNull(User::find($a['id']));
+        $this->assertNull(Shop::find($a['shop']['id']));
+    }
+
+    public function test_delete_is_refused_when_shop_has_sales(): void
+    {
+        $a = $this->create('a@example.com');
+        Sale::factory()->create(['shop_id' => $a['shop']['id']]);
+
+        $this->asMainAdmin()->deleteJson(self::BASE.'/'.$a['id'])->assertStatus(409);
+        $this->assertNotNull(User::find($a['id']));
+        $this->assertNotNull(Shop::find($a['shop']['id']));
+    }
+
+    public function test_endpoints_are_main_admin_only(): void
+    {
+        $this->getJson(self::BASE)->assertStatus(401);
+
+        $shopAdmin = User::factory()->create(['password' => 'x-secret-123']);
+        $token = $this->postJson('/api/v1/auth/login', ['email' => $shopAdmin->email, 'password' => 'x-secret-123'])->json('data.token');
+
+        $this->withToken($token)->getJson(self::BASE)->assertStatus(403);
+        $this->withToken($token)->postJson(self::BASE, ['email' => 'z@example.com', 'password' => 'secret-pass-1'])->assertStatus(403);
+        $this->withToken($token)->deleteJson(self::BASE.'/'.$shopAdmin->id)->assertStatus(403);
+    }
+}

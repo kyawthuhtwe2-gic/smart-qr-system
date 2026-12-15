@@ -29,13 +29,13 @@ class SalesApiTest extends TestCase
         config(['services.image_driver' => 'local']);
         Storage::fake('public');
         Storage::fake('local');
-        config(['shop.tax_rate' => '8']);
         $this->shop = Shop::factory()->create([
             'name' => 'Original Shop',
             'address' => '10 Original Street',
             'phone' => '555-0100',
             'currency' => 'USD',
             'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
+            'tax_rate' => 8,
         ]);
         Sanctum::actingAs(User::factory()->create());
     }
@@ -129,12 +129,11 @@ class SalesApiTest extends TestCase
             ->assertJsonValidationErrors('tax_rate');
     }
 
-    public function test_sales_config_rejects_fractional_default_tax_rate(): void
+    public function test_sales_config_uses_the_shop_tax_rate(): void
     {
-        config(['shop.tax_rate' => '5.5']);
+        $this->shop->update(['tax_rate' => 15]);
 
-        $this->getJson('/api/v1/sales/config')->assertUnprocessable()
-            ->assertJsonValidationErrors('tax_rate');
+        $this->getJson('/api/v1/sales/config')->assertOk()->assertJsonPath('data.tax_rate', '15');
     }
 
     public function test_sales_are_idempotent_and_reject_key_reuse_for_a_different_request(): void

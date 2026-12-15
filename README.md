@@ -71,7 +71,7 @@ Needs Docker Desktop.
    | Frontend | http://localhost:5173 |
    | Backend API | http://localhost:8000/api/v1 |
 
-Log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `backend/.env`.
+Log in to `/main-admin/login` with `MAIN_ADMIN_EMAIL` and `MAIN_ADMIN_PASSWORD` from `backend/.env`, then create Shop Admin accounts under Shop Admins.
 
 **Other Docker commands**
 
@@ -138,13 +138,12 @@ SANCTUM_STATEFUL_DOMAINS=localhost:5173
 SANCTUM_TOKEN_EXPIRATION=1440
 CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=choose_a_strong_password
-PRODUCT_KEY=your_double_gold_product_key
+MAIN_ADMIN_EMAIL=main-admin@example.com
+MAIN_ADMIN_PASSWORD=choose_a_strong_password
 ```
 
-`ADMIN_PASSWORD` is required. If blank, the seeder does not create the admin. An existing admin is never changed.
-`PRODUCT_KEY` is a server-only key used to activate Double Gold from Settings > Package. Keep it secret; do not add it to frontend environment variables.
+`MAIN_ADMIN_PASSWORD` is required. If blank, the seeder does not create the Main Admin. An existing Main Admin is never changed.
+Packages (Gold / Double Gold) are assigned by the Main Admin. The sales tax rate is set per shop in Settings > Profile.
 
 **`frontend/.env`**
 
@@ -251,7 +250,7 @@ Report endpoints accept date presets (`today`, `yesterday`, `last_7_days`, `last
 | Problem | Fix |
 |---|---|
 | `Composer dependencies require a PHP version ">= 8.4.1"` | PHP too old. Backend image must be `php:8.4-cli-alpine` or newer. Run `docker compose build --no-cache backend`. |
-| Backend container keeps restarting | Run `docker compose logs backend`. Check `backend/.env` has `APP_KEY`, `DB_PASSWORD`, `ADMIN_PASSWORD`. |
+| Backend container keeps restarting | Run `docker compose logs backend`. Check `backend/.env` has `APP_KEY`, `DB_PASSWORD`, `MAIN_ADMIN_PASSWORD`. |
 | Business card shows a letter, not the logo | Upload a logo in Settings > Profile, save, then reload. The backend must be running so `/settings/shop/logo` works. |
 | Business card colors reset | Colors live in browser storage. Another browser, device or cleared site data starts from the defaults. |
 | Frontend change not showing | Docker frontend needs rebuild, or use `run.bat frontend`. |

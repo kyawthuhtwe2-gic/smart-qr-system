@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -23,12 +24,16 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
+    /** Platform owner: manages shops, never signs in through the shop login. */
+    public const ROLE_MAIN_ADMIN = 'main_admin';
+
     /** A shop employee: what they may do is the permission list on their employee record. */
     public const ROLE_EMPLOYEE = 'employee';
 
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -37,6 +42,11 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isMainAdmin(): bool
+    {
+        return $this->role === self::ROLE_MAIN_ADMIN;
     }
 
     public function isEmployee(): bool
@@ -54,7 +64,7 @@ class User extends Authenticatable
     /** Admins, plus employees whose account has not been deactivated. */
     public function canLogin(): bool
     {
-        return $this->isAdmin() || $this->activeEmployee() !== null;
+        return ($this->isAdmin() && ($this->is_active ?? true)) || $this->activeEmployee() !== null;
     }
 
     /**
@@ -95,6 +105,14 @@ class User extends Authenticatable
         return $this->isEmployee()
             && ! in_array('reports', $permissions, true)
             && ! in_array('sales_all', $permissions, true);
+    }
+
+    /**
+     * @return BelongsTo<Shop, $this>
+     */
+    public function shop(): BelongsTo
+    {
+        return $this->belongsTo(Shop::class);
     }
 
     /**

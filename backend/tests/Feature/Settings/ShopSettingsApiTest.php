@@ -40,6 +40,7 @@ class ShopSettingsApiTest extends TestCase
             'address' => '1 Main St',
             'phone' => '+1 (555) 010-0100',
             'currency' => 'USD',
+            'tax_rate' => 0,
         ], $overrides);
     }
 
@@ -105,6 +106,21 @@ class ShopSettingsApiTest extends TestCase
 
         $this->assertSame(1, Shop::count());
         $this->assertSame('Second Save', Shop::first()->name);
+    }
+
+    public function test_tax_rate_is_saved_returned_and_validated(): void
+    {
+        $this->actingAsAdmin();
+        Shop::factory()->create();
+
+        $this->putJson('/api/v1/settings/shop', $this->payload(['tax_rate' => 12]))->assertOk()->assertJsonPath('data.shop.tax_rate', 12);
+        $this->assertSame(12, Shop::first()->tax_rate);
+        $this->getJson('/api/v1/settings/shop')->assertJsonPath('data.shop.tax_rate', 12);
+
+        foreach ([-1, 101, '5.5', 'abc', ''] as $bad) {
+            $this->putJson('/api/v1/settings/shop', $this->payload(['tax_rate' => $bad]))->assertStatus(422)->assertJsonValidationErrors(['tax_rate'], 'errors');
+        }
+        $this->assertSame(12, Shop::first()->tax_rate);
     }
 
     public function test_validation(): void

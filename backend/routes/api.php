@@ -6,6 +6,10 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\InvoicesController;
+use App\Http\Controllers\Api\V1\MainAdmin\AuthController as MainAdminAuthController;
+use App\Http\Controllers\Api\V1\MainAdmin\ShopAdminController;
+use App\Http\Controllers\Api\V1\MainAdmin\ShopPackageController;
+use App\Http\Controllers\Api\V1\MainAdmin\DashboardController as MainAdminDashboardController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MenuThemeController;
 use App\Http\Controllers\Api\V1\PackageSyncController;
@@ -51,6 +55,25 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset');
     });
 
+    // Main Admin (separate from shop admin)
+    Route::prefix('main-admin')->group(function () {
+        Route::post('auth/login', [MainAdminAuthController::class, 'login'])->middleware('throttle:login');
+        Route::middleware(['auth:sanctum', 'main.admin', 'throttle:api'])->group(function () {
+            Route::post('auth/logout', [MainAdminAuthController::class, 'logout']);
+            Route::get('auth/me', [MainAdminAuthController::class, 'me']);
+            Route::get('dashboard', [MainAdminDashboardController::class, 'index']);
+            Route::get('packages', [ShopPackageController::class, 'index']);
+            Route::get('shops/{shop}/package-history', [ShopPackageController::class, 'history']);
+            Route::put('shops/{shop}/package', [ShopPackageController::class, 'assign']);
+            Route::put('shops/{shop}/package/expiry', [ShopPackageController::class, 'expiry']);
+            Route::post('shops/{shop}/package/renew', [ShopPackageController::class, 'renew']);
+            Route::patch('shops/{shop}/package/status', [ShopPackageController::class, 'status']);
+            Route::post('shop-admins/{shopAdmin}/reset-password', [ShopAdminController::class, 'resetPassword']);
+            Route::patch('shop-admins/{shopAdmin}/status', [ShopAdminController::class, 'updateStatus']);
+            Route::apiResource('shop-admins', ShopAdminController::class)->parameters(['shop-admins' => 'shopAdmin'])->except(['show']);
+        });
+    });
+
     // Shop name + logo for the login screen (no login, rate limited)
     Route::get('public/branding', [PublicBrandingController::class, 'show'])->middleware('throttle:public-menu');
 
@@ -62,7 +85,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
     });
 
     // Admin (protected)
-    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+    Route::middleware(['auth:sanctum', 'not.main.admin', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('dashboard', [DashboardController::class, 'index'])->middleware('throttle:heavy');
@@ -71,7 +94,6 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
         Route::put('settings/shop', [ShopSettingsController::class, 'update'])->middleware('throttle:uploads');
         Route::get('settings/shop/logo', [ShopSettingsController::class, 'logo']);
         Route::get('settings/package', [PackageSyncController::class, 'package'])->middleware('can.edit:package');
-        Route::post('settings/package/activate', [PackageSyncController::class, 'activate'])->middleware(['can.edit:package_buy', 'throttle:5,1']);
         Route::prefix('settings/sync')->middleware(['admin', 'package.feature:sync', 'throttle:heavy'])->group(function () {
             Route::post('migrate', [PackageSyncController::class, 'migrate']);
             Route::post('availability', [PackageSyncController::class, 'availability']);

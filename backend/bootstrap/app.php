@@ -3,6 +3,8 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureCrudPermission;
 use App\Http\Middleware\EnsureEditPermission;
+use App\Http\Middleware\EnsureMainAdmin;
+use App\Http\Middleware\EnsureNotMainAdmin;
 use App\Http\Middleware\EnsurePackageFeature;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -27,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureAdmin::class,
+            'main.admin' => EnsureMainAdmin::class,
+            'not.main.admin' => EnsureNotMainAdmin::class,
             'package.feature' => EnsurePackageFeature::class,
             'can.edit' => EnsureEditPermission::class,
             'can.crud' => EnsureCrudPermission::class,

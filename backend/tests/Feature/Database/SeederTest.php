@@ -7,32 +7,19 @@ use App\Models\Item;
 use App\Models\Shop;
 use App\Models\ShopTable;
 use App\Models\User;
-use Database\Seeders\AdminSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class SeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function configureAdmin(string $password = 'seed-admin-pass-1'): void
-    {
-        config([
-            'admin.name' => 'Seed Admin',
-            'admin.email' => 'seed-admin@example.com',
-            'admin.password' => $password,
-        ]);
-    }
-
     public function test_database_seeder_creates_expected_data(): void
     {
-        $this->configureAdmin();
-
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(1, User::count());
+        $this->assertSame(0, User::count());
         $this->assertSame(1, Shop::count());
         $this->assertEqualsCanonicalizing(
             ['Rice', 'Noodles', 'Chicken', 'Drinks', 'Desserts'],
@@ -48,39 +35,31 @@ class SeederTest extends TestCase
 
     public function test_seeding_twice_creates_no_duplicates_and_keeps_tokens(): void
     {
-        $this->configureAdmin();
-
         $this->seed(DatabaseSeeder::class);
-        $counts = [User::count(), Shop::count(), Category::count(), Item::count(), ShopTable::count()];
+        $counts = [Shop::count(), Category::count(), Item::count(), ShopTable::count()];
         $tokens = ShopTable::orderBy('id')->pluck('qr_token')->all();
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame($counts, [User::count(), Shop::count(), Category::count(), Item::count(), ShopTable::count()]);
+        $this->assertSame($counts, [Shop::count(), Category::count(), Item::count(), ShopTable::count()]);
         $this->assertSame($tokens, ShopTable::orderBy('id')->pluck('qr_token')->all());
     }
 
-    public function test_reseeding_refreshes_item_prices_but_keeps_admin_password_and_other_edits(): void
+    public function test_reseeding_refreshes_item_prices_but_keeps_other_edits(): void
     {
-        $this->configureAdmin();
         $this->seed(DatabaseSeeder::class);
 
-        $admin = User::where('email', 'seed-admin@example.com')->first();
-        $admin->update(['password' => 'changed-by-admin-9']);
         Item::where('name', 'Pad Thai')->update(['price' => '99.00']);
         Shop::first()->update(['name' => 'Renamed']);
 
-        $this->configureAdmin('different-env-password');
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertTrue(Hash::check('changed-by-admin-9', $admin->fresh()->password));
         $this->assertSame('6000.00', Item::where('name', 'Pad Thai')->first()->price);
         $this->assertSame('Renamed', Shop::first()->name);
     }
 
     public function test_soft_deleted_seed_category_is_not_recreated(): void
     {
-        $this->configureAdmin();
         $this->seed(DatabaseSeeder::class);
 
         Category::where('name', 'Rice')->first()->items()->delete();
@@ -89,33 +68,5 @@ class SeederTest extends TestCase
 
         $this->assertSame(1, Category::withTrashed()->where('name', 'Rice')->count());
         $this->assertNull(Category::where('name', 'Rice')->first());
-    }
-
-    public function test_seeded_admin_can_authenticate(): void
-    {
-        $this->configureAdmin('seed-admin-pass-1');
-        $this->seed(DatabaseSeeder::class);
-
-        $this->postJson('/api/v1/auth/login', ['email' => 'seed-admin@example.com', 'password' => 'seed-admin-pass-1'])
-            ->assertOk()
-            ->assertJsonPath('data.user.role', 'admin')
-            ->assertJsonStructure(['data' => ['token']]);
-    }
-
-    public function test_admin_seeder_skips_creation_without_password(): void
-    {
-        $this->configureAdmin('');
-
-        $this->seed(AdminSeeder::class);
-
-        $this->assertSame(0, User::count());
-    }
-
-    public function test_no_hardcoded_admin_password_in_seeders(): void
-    {
-        $source = file_get_contents(database_path('seeders/AdminSeeder.php'));
-
-        $this->assertStringNotContainsString("'password' => '", $source);
-        $this->assertStringContainsString("config('admin.password')", $source);
     }
 }

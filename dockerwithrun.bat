@@ -27,7 +27,7 @@ if /i "%~1"=="reset" ( docker compose down -v & exit /b %errorlevel% )
 if /i "%~1"=="logs"  ( docker compose logs -f & exit /b %errorlevel% )
 
 if not exist "backend\.env" (
-    echo [ERROR] backend\.env not found. Create it with APP_KEY, DB_PASSWORD and ADMIN_PASSWORD set.
+    echo [ERROR] backend\.env not found. Create it with APP_KEY, DB_PASSWORD and MAIN_ADMIN_PASSWORD set.
     exit /b 1
 )
 

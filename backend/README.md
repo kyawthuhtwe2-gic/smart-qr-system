@@ -36,10 +36,8 @@ user and a shop package that enables reports. They provide date-filtered
 financial, sales, product, category, cash, invoice, and refund data, with PDF
 and Excel downloads from `/reports/export`.
 
-Set `PRODUCT_KEY` in `backend/.env` to the product key that admins can enter
-under Settings > Package. The key is validated server-side and is never sent
-from the server to the frontend or stored in the database; the submitted key
-is used only for comparison.
+Packages are assigned by the Main Admin (Main Admin panel > Packages). There
+is no product key in `.env`.
 
 ## Structure
 

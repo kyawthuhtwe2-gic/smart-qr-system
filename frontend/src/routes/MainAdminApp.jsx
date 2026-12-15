@@ -1,0 +1,44 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { MainAdminAuthProvider } from '../context/MainAdminAuthContext';
+import MainAdminRoute from './MainAdminRoute';
+import MainAdminLayout from '../layouts/MainAdminLayout';
+import ThemeToggle from '../components/common/ThemeToggle';
+import MainAdminLogin from '../pages/mainAdmin/MainAdminLogin';
+import ShopAdmins from '../pages/mainAdmin/ShopAdmins';
+import Packages from '../pages/mainAdmin/Packages';
+import MainAdminDashboard from '../pages/mainAdmin/MainAdminDashboard';
+
+function LoginShell() {
+  return (
+    <div className="auth-wrap">
+      <div className="auth-theme">
+        <ThemeToggle />
+      </div>
+      <div style={{ width: '100%', maxWidth: 420 }}>
+        <div className="card">
+          <div className="card-body p-4">
+            <MainAdminLogin />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function MainAdminApp() {
+  return (
+    <MainAdminAuthProvider>
+      <Routes>
+        <Route path="login" element={<LoginShell />} />
+        <Route element={<MainAdminRoute />}>
+          <Route element={<MainAdminLayout />}>
+            <Route index element={<MainAdminDashboard />} />
+            <Route path="shop-admins" element={<ShopAdmins />} />
+            <Route path="packages" element={<Packages />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to="/main-admin" replace />} />
+      </Routes>
+    </MainAdminAuthProvider>
+  );
+}
