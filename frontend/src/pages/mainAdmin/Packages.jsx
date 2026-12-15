@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, History as HistoryIcon, PackageCheck, Pause, Play, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, PackageCheck, Pause, Play, RefreshCw } from 'lucide-react';
 import {
   assignPackage,
   fetchPackageHistory,
@@ -22,7 +22,57 @@ import FormField from '../../components/forms/FormField';
 import { LoadingBlock } from '../../components/common/Spinner';
 
 const LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
-const FILTERS = [{ key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search shop or admin email' }];
+const DEFAULT_SORT = 'id:asc';
+const FILTERS = [
+  { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search shop or admin email' },
+  {
+    key: 'package',
+    label: 'Package',
+    icon: Gem,
+    type: 'select',
+    options: [
+      { value: '', label: 'All packages' },
+      { value: 'gold', label: 'Gold' },
+      { value: 'double_gold', label: 'Double Gold' },
+    ],
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    icon: CircleCheck,
+    type: 'select',
+    options: [
+      { value: '', label: 'All statuses' },
+      { value: 'active', label: 'Active' },
+      { value: 'suspended', label: 'Suspended' },
+      { value: 'expired', label: 'Expired' },
+    ],
+  },
+  {
+    key: 'sort',
+    label: 'Sort',
+    icon: ArrowUpDown,
+    type: 'select',
+    empty: DEFAULT_SORT,
+    options: [
+      { value: 'id:asc', label: 'Oldest first' },
+      { value: 'id:desc', label: 'Newest first' },
+      { value: 'name:asc', label: 'Shop A–Z' },
+      { value: 'name:desc', label: 'Shop Z–A' },
+      { value: 'expires:asc', label: 'Expiring soonest' },
+    ],
+  },
+];
+
+const packageState = (shop) => (shop.package_status === 'suspended' ? 'suspended' : shop.is_expired ? 'expired' : 'active');
+const FAR = Number.MAX_SAFE_INTEGER;
+const SORTERS = {
+  'id:asc': (a, b) => a.id - b.id,
+  'id:desc': (a, b) => b.id - a.id,
+  'name:asc': (a, b) => a.name.localeCompare(b.name),
+  'name:desc': (b, a) => a.name.localeCompare(b.name),
+  'expires:asc': (a, b) => (a.package_expires_at ? Date.parse(a.package_expires_at) : FAR) - (b.package_expires_at ? Date.parse(b.package_expires_at) : FAR),
+};
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : 'Never');
 const toIso = (dateStr) => new Date(`${dateStr}T23:59:59`).toISOString();
@@ -137,6 +187,9 @@ function HistoryDialog({ shop, onClose }) {
 export default function Packages() {
   const toast = useToast();
   const [search, setSearch] = useState('');
+  const [pkg, setPkg] = useState('');
+  const [status, setStatus] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const debounced = useDebounce(search);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -180,23 +233,35 @@ export default function Packages() {
     }
   };
 
-  const filtered = Boolean(debounced.trim());
+  const visible = useMemo(
+    () =>
+      (data?.shops || [])
+        .filter((s) => pkg === '' || s.package_key === pkg)
+        .filter((s) => status === '' || packageState(s) === status)
+        .sort(SORTERS[sort]),
+    [data, pkg, status, sort],
+  );
+  const filtered = Boolean(debounced.trim() || pkg !== '' || status !== '');
   const suspending = toToggle && toToggle.package_status !== 'suspended';
 
   return (
     <div>
       <PageHeader title="Packages" subtitle="Assign packages, expiry and status for each shop." />
 
-      <FilterBar filters={FILTERS} values={{ search }} onChange={(key, v) => setSearch(v)} />
+      <FilterBar
+        filters={FILTERS}
+        values={{ search, package: pkg, status, sort }}
+        onChange={(key, v) => ({ search: setSearch, package: setPkg, status: setStatus, sort: setSort })[key](v)}
+      />
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
       <div className="card">
         {!data && !error ? (
           <LoadingBlock />
-        ) : data && data.shops.length === 0 ? (
+        ) : data && visible.length === 0 ? (
           <EmptyState icon={PackageCheck} title={filtered ? 'No matching shops' : 'No shops yet'}>
-            {filtered ? 'Try a different search.' : 'Shops appear here once you create a Shop Admin.'}
+            {filtered ? 'Try a different search or filter.' : 'Shops appear here once you create a Shop Admin.'}
           </EmptyState>
         ) : (
           data && (
@@ -214,7 +279,7 @@ export default function Packages() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.shops.map((shop, index) => (
+                  {visible.map((shop, index) => (
                     <tr key={shop.id}>
                       <td data-label="No">{index + 1}</td>
                       <td data-label="Shop" className="fw-semibold">{shop.name}</td>

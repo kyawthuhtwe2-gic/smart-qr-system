@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Pencil, Plus, Store, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUpDown, CircleCheck, Gem, KeyRound, Pencil, Plus, Store, Trash2 } from 'lucide-react';
 import {
   createShopAdmin,
   deleteShopAdmin,
@@ -23,7 +23,52 @@ import FormField from '../../components/forms/FormField';
 import { LoadingBlock } from '../../components/common/Spinner';
 
 const PACKAGE_LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
-const FILTERS = [{ key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' }];
+const DEFAULT_SORT = 'newest';
+const FILTERS = [
+  { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search email or shop' },
+  {
+    key: 'status',
+    label: 'Status',
+    icon: CircleCheck,
+    type: 'select',
+    options: [
+      { value: '', label: 'All statuses' },
+      { value: '1', label: 'Active' },
+      { value: '0', label: 'Inactive' },
+    ],
+  },
+  {
+    key: 'package',
+    label: 'Package',
+    icon: Gem,
+    type: 'select',
+    options: [
+      { value: '', label: 'All packages' },
+      { value: 'gold', label: 'Gold' },
+      { value: 'double_gold', label: 'Double Gold' },
+    ],
+  },
+  {
+    key: 'sort',
+    label: 'Sort',
+    icon: ArrowUpDown,
+    type: 'select',
+    empty: DEFAULT_SORT,
+    options: [
+      { value: 'newest', label: 'Newest first' },
+      { value: 'oldest', label: 'Oldest first' },
+      { value: 'email:asc', label: 'Email A–Z' },
+      { value: 'email:desc', label: 'Email Z–A' },
+    ],
+  },
+];
+
+const SORTERS = {
+  newest: (a, b) => b.id - a.id,
+  oldest: (a, b) => a.id - b.id,
+  'email:asc': (a, b) => a.email.localeCompare(b.email),
+  'email:desc': (b, a) => a.email.localeCompare(b.email),
+};
 
 /**
  * One dialog for the three form actions.
@@ -92,6 +137,9 @@ function AccountDialog({ mode, row, onClose, onSaved }) {
 export default function ShopAdmins() {
   const toast = useToast();
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [pkg, setPkg] = useState('');
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const debounced = useDebounce(search);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
@@ -144,7 +192,15 @@ export default function ShopAdmins() {
     }
   };
 
-  const filtered = Boolean(debounced.trim());
+  const visible = useMemo(
+    () =>
+      (rows || [])
+        .filter((r) => status === '' || String(Number(r.is_active)) === status)
+        .filter((r) => pkg === '' || r.shop?.package_key === pkg)
+        .sort(SORTERS[sort]),
+    [rows, status, pkg, sort],
+  );
+  const filtered = Boolean(debounced.trim() || status !== '' || pkg !== '');
 
   return (
     <div>
@@ -159,14 +215,18 @@ export default function ShopAdmins() {
         }
       />
 
-      <FilterBar filters={FILTERS} values={{ search }} onChange={(key, v) => setSearch(v)} />
+      <FilterBar
+        filters={FILTERS}
+        values={{ search, status, package: pkg, sort }}
+        onChange={(key, v) => ({ search: setSearch, status: setStatus, package: setPkg, sort: setSort })[key](v)}
+      />
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
       <div className="card">
         {!rows && !error ? (
           <LoadingBlock />
-        ) : rows && rows.length === 0 ? (
+        ) : rows && visible.length === 0 ? (
           <EmptyState
             icon={Store}
             title={filtered ? 'No matching shop admins' : 'No shop admins yet'}
@@ -179,7 +239,7 @@ export default function ShopAdmins() {
               )
             }
           >
-            {filtered ? 'Try a different search.' : 'Create the first Shop Admin to give a shop access.'}
+            {filtered ? 'Try a different search or filter.' : 'Create the first Shop Admin to give a shop access.'}
           </EmptyState>
         ) : (
           rows && (
@@ -196,7 +256,7 @@ export default function ShopAdmins() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row, index) => (
+                  {visible.map((row, index) => (
                     <tr key={row.id}>
                       <td data-label="No">{index + 1}</td>
                       <td data-label="Email" className="fw-semibold">{row.email}</td>
