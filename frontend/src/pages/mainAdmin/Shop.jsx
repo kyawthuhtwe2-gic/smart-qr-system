@@ -10,11 +10,12 @@ import EmptyState from '../../components/common/EmptyState';
 import FilterBar from '../../components/common/FilterBar';
 import IconButton from '../../components/common/IconButton';
 import PageHeader from '../../components/common/PageHeader';
+import Pagination from '../../components/common/Pagination';
 import StatusBadge from '../../components/common/StatusBadge';
 import { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
-import { LABELS, PackageDialog, PackageHistoryPage, StatusPill, fmt } from './PackageDialogs';
+import { LABELS, PackageDialog, PackageHistoryPage, StatusPill, fmt } from './ShopPackage';
 
 const DEFAULT_SORT = 'newest';
 const FILTERS = [
@@ -80,6 +81,8 @@ const SORTERS = {
   'expires:asc': (a, b) => expiry(a) - expiry(b),
 };
 
+const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_MAIN_ADMIN_SHOPS_PAGE_SIZE, 10) || 10;
+
 /** Shop management: one table, one row per Shop Admin with their shop's package. */
 export default function Shop() {
   const toast = useToast();
@@ -88,6 +91,7 @@ export default function Shop() {
   const [pkg, setPkg] = useState('');
   const [pstatus, setPstatus] = useState('');
   const [sort, setSort] = useState(DEFAULT_SORT);
+  const [page, setPage] = useState(1);
   const debounced = useDebounce(search);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
@@ -171,6 +175,10 @@ export default function Shop() {
   );
   const filtered = Boolean(debounced.trim() || status !== '' || pkg !== '' || pstatus !== '');
   const suspending = toToggle && toToggle.shop.package_status !== 'suspended';
+  const lastPage = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const currentPage = Math.min(page, lastPage);
+  const pageRows = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageMeta = { current_page: currentPage, last_page: lastPage, total: visible.length };
 
   if (dialog?.kind === 'history') {
     return <PackageHistoryPage shop={dialog.shop} onBack={closeDialog} />;
@@ -192,7 +200,10 @@ export default function Shop() {
       <FilterBar
         filters={FILTERS}
         values={{ search, status, package: pkg, pstatus, sort }}
-        onChange={(key, v) => ({ search: setSearch, status: setStatus, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v)}
+        onChange={(key, v) => {
+          ({ search: setSearch, status: setStatus, package: setPkg, pstatus: setPstatus, sort: setSort })[key](v);
+          setPage(1);
+        }}
       />
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
@@ -232,12 +243,12 @@ export default function Shop() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((row, index) => {
+                  {pageRows.map((row, index) => {
                     const shop = row.shop;
                     const suspended = shop?.package_status === 'suspended';
                     return (
                       <tr key={row.id}>
-                        <td data-label="No">{index + 1}</td>
+                        <td data-label="No">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                         <td data-label="Email">
                           {shop ? (
                             <button
@@ -300,6 +311,7 @@ export default function Shop() {
           )
         )}
       </div>
+      <Pagination meta={pageMeta} onPage={setPage} />
 
       {dialog?.kind === 'account' && <AccountDialog mode={dialog.mode} row={dialog.row} onClose={closeDialog} onSaved={handleSaved} />}
       {dialog?.kind === 'package' && <PackageDialog mode={dialog.mode} shop={dialog.shop} onClose={closeDialog} onSaved={handleSaved} />}

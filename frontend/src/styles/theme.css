@@ -1687,6 +1687,23 @@ body.nav-open {
 
 /* Phone: 2 tiles per row, compact so labels and values fit. */
 @media (max-width: 575.98px) {
+  .shop-admin-dashboard .shop-dashboard-header {
+    flex-wrap: nowrap !important;
+  }
+
+  .shop-admin-dashboard .shop-dashboard-header > div:first-child {
+    flex: 1 1 0 !important;
+  }
+
+  .shop-admin-dashboard .shop-dashboard-header > div:last-child,
+  .shop-admin-dashboard .dashboard-actions {
+    flex-wrap: nowrap !important;
+  }
+
+  .shop-admin-dashboard .dashboard-actions .btn {
+    min-height: 44px;
+  }
+
   .dash-stats-wrap .dash-stats {
     gap: 0.5rem;
     padding: 0.55rem;

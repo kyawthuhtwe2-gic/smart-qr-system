@@ -9,6 +9,7 @@ import FormField from '../../components/forms/FormField';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import { LoadingBlock } from '../../components/common/Spinner';
+import Pagination from '../../components/common/Pagination';
 
 export const LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
 
@@ -100,6 +101,7 @@ const ACTIONS = {
 const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Never');
 const fmtWhen = (iso) => new Date(iso).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const cap = (v) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : '-');
+const HISTORY_PAGE_SIZE = Number.parseInt(import.meta.env.VITE_PACKAGE_HISTORY_PAGE_SIZE, 10) || 10;
 
 /** "From → To" for one field; shows a plain value when nothing changed. */
 function Change({ from, to }) {
@@ -119,6 +121,7 @@ export function PackageHistoryPage({ shop, onBack }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -129,6 +132,11 @@ export function PackageHistoryPage({ shop, onBack }) {
       active = false;
     };
   }, [shop.id, attempt]);
+
+  const lastPage = Math.max(1, Math.ceil((rows?.length || 0) / HISTORY_PAGE_SIZE));
+  const currentPage = Math.min(page, lastPage);
+  const pageRows = rows?.slice((currentPage - 1) * HISTORY_PAGE_SIZE, currentPage * HISTORY_PAGE_SIZE) || [];
+  const pageMeta = rows ? { current_page: currentPage, last_page: lastPage, total: rows.length } : null;
 
   return (
     <div>
@@ -173,7 +181,7 @@ export function PackageHistoryPage({ shop, onBack }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((h) => {
+                  {pageRows.map((h) => {
                     const meta = ACTIONS[h.action] || { label: cap(h.action.replace('_', ' ')), icon: HistoryIcon, badge: 'app-badge-muted' };
                     const Icon = meta.icon;
                     return (
@@ -197,6 +205,7 @@ export function PackageHistoryPage({ shop, onBack }) {
           )
         )}
       </div>
+      <Pagination meta={pageMeta} onPage={setPage} />
     </div>
   );
 }

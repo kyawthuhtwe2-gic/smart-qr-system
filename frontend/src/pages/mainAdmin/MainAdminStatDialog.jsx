@@ -5,7 +5,7 @@ import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
 import { LoadingBlock } from '../../components/common/Spinner';
 import StatusBadge from '../../components/common/StatusBadge';
-import { LABELS, StatusPill } from './PackageDialogs';
+import { LABELS, StatusPill } from './ShopPackage';
 
 const CARD_DETAILS = {
   total_shops: { title: 'Total shops', filter: () => true },
