@@ -116,6 +116,40 @@ class MainAdminTest extends TestCase
             ->assertJsonPath('data.monthly.0.total_shops', 0);
     }
 
+    private function shop(array $attrs = []): Shop
+    {
+        return Shop::createForAccount(array_merge(['name' => 'Shop '.Shop::count(), 'currency' => 'USD', 'is_active' => true], $attrs));
+    }
+
+    public function test_dashboard_reports_package_warnings(): void
+    {
+        $expired = $this->shop();
+        $soon = $this->shop();
+        $far = $this->shop();
+        $suspended = $this->shop();
+        $both = $this->shop();
+        $this->shop();
+        $expired->forceFill(['package_expires_at' => now()->subDays(3)])->save();
+        $soon->forceFill(['package_expires_at' => now()->addDays(5)])->save();
+        $far->forceFill(['package_expires_at' => now()->addDays(90)])->save();
+        $suspended->forceFill(['package_status' => Shop::PACKAGE_STATUS_SUSPENDED])->save();
+        $both->forceFill(['package_status' => Shop::PACKAGE_STATUS_SUSPENDED, 'package_expires_at' => now()->subDay()])->save();
+        $token = $this->token($this->mainAdmin());
+
+        $res = $this->withToken($token)->getJson('/api/v1/main-admin/dashboard')->assertOk()
+            ->assertJsonPath('data.package_warnings.expired', 2)
+            ->assertJsonPath('data.package_warnings.expiring_soon', 1)
+            ->assertJsonPath('data.package_warnings.suspended', 2)
+            ->assertJsonPath('data.package_warnings.expiring_days', 14);
+
+        $list = collect($res->json('data.package_warnings.shops'));
+        $this->assertSame(['expired', 'expired', 'suspended', 'expiring'], $list->pluck('kind')->all());
+        $this->assertEqualsCanonicalizing([$expired->id, $both->id], $list->where('kind', 'expired')->pluck('id')->all());
+        $this->assertSame([$suspended->id], $list->where('kind', 'suspended')->pluck('id')->all());
+        $this->assertSame([$soon->id], $list->where('kind', 'expiring')->pluck('id')->all());
+        $this->assertNotContains($far->id, $list->pluck('id')->all());
+    }
+
     public function test_me_and_logout_revoke_token(): void
     {
         $token = $this->token($this->mainAdmin());

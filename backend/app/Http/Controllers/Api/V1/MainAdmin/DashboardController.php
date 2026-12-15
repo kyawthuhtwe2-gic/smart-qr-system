@@ -18,7 +18,61 @@ class DashboardController extends Controller
             'gold_shops' => Shop::query()->where('package_key', Shop::PACKAGE_GOLD)->count(),
             'double_gold_shops' => Shop::query()->where('package_key', Shop::PACKAGE_DOUBLE_GOLD)->count(),
             'monthly' => $this->monthly(self::MONTHS),
+            'package_warnings' => $this->packageWarnings(),
         ], 'Dashboard retrieved');
+    }
+
+    /** Packages expiring within this many days count as "expiring soon". */
+    private const EXPIRING_DAYS = 14;
+
+    private const ALERT_LIMIT = 10;
+
+    /**
+     * Expired, expiring-soon and suspended packages. A shop in several states is listed once
+     * (expired, then suspended, then expiring), but counted in each state.
+     *
+     * @return array{expiring_days: int, expired: int, expiring_soon: int, suspended: int, shops: list<array<string, mixed>>}
+     */
+    private function packageWarnings(): array
+    {
+        $now = CarbonImmutable::now();
+        $soon = $now->addDays(self::EXPIRING_DAYS);
+
+        $expired = fn ($q) => $q->whereNotNull('package_expires_at')->where('package_expires_at', '<', $now);
+        $expiring = fn ($q) => $q->whereNotNull('package_expires_at')->where('package_expires_at', '>=', $now)->where('package_expires_at', '<=', $soon);
+        $suspended = fn ($q) => $q->where('package_status', Shop::PACKAGE_STATUS_SUSPENDED);
+
+        $shops = Shop::query()
+            ->with('admin:id,email,shop_id')
+            ->where(fn ($q) => $q->where($expired)->orWhere($expiring)->orWhere($suspended))
+            ->get()
+            ->map(function (Shop $shop) use ($now) {
+                $at = $shop->package_expires_at;
+                $kind = $at !== null && $at->lt($now) ? 'expired'
+                    : ($shop->package_status === Shop::PACKAGE_STATUS_SUSPENDED ? 'suspended' : 'expiring');
+
+                return [
+                    'id' => $shop->id,
+                    'name' => $shop->name,
+                    'admin_email' => $shop->admin?->email,
+                    'package_key' => $shop->package_key,
+                    'kind' => $kind,
+                    'expires_at' => $at?->toISOString(),
+                ];
+            })
+            ->sortBy([
+                fn ($a, $b) => ['expired' => 0, 'suspended' => 1, 'expiring' => 2][$a['kind']] <=> ['expired' => 0, 'suspended' => 1, 'expiring' => 2][$b['kind']],
+                fn ($a, $b) => strcmp((string) $a['expires_at'], (string) $b['expires_at']),
+            ])
+            ->values();
+
+        return [
+            'expiring_days' => self::EXPIRING_DAYS,
+            'expired' => Shop::query()->where($expired)->count(),
+            'expiring_soon' => Shop::query()->where($expiring)->count(),
+            'suspended' => Shop::query()->where($suspended)->count(),
+            'shops' => $shops->take(self::ALERT_LIMIT)->all(),
+        ];
     }
 
     private const MONTHS = 6;

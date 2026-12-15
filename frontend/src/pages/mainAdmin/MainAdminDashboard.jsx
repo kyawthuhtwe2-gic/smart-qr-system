@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, Crown, Gem, LayoutDashboard, Plus, RefreshCw, Store, Zap } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, Crown, Gem, LayoutDashboard, CirclePause, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -18,6 +18,16 @@ const CARDS = [
   { key: 'gold_shops', label: 'Gold shops', icon: Crown, tone: 'warning' },
   { key: 'double_gold_shops', label: 'Double Gold shops', icon: Gem },
 ];
+
+const WARNING_CARDS = [
+  { key: 'expired', label: 'Expired packages', icon: CircleX, tone: 'danger' },
+  { key: 'expiring_soon', label: 'Expiring soon', icon: Clock, tone: 'warning' },
+  { key: 'suspended', label: 'Suspended packages', icon: CirclePause, tone: 'danger' },
+];
+
+const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
+const PACKAGE_LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
 
 const QUICK_ACTIONS = [
   { to: '/main-admin/shops', label: 'Manage shops', icon: Plus, tone: 'primary' },
@@ -97,6 +107,8 @@ export default function MainAdminDashboard() {
   const monthly = data.monthly || [];
   const growth = monthly.map((m) => ({ label: m.label, value: m.total_shops }));
   const added = monthly.map((m) => ({ label: m.label, value: m.new_shops }));
+  const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 14, shops: [] };
+  const warningTotal = warnings.expired + warnings.expiring_soon + warnings.suspended;
   const packages = [
     { name: 'Gold', value: data.gold_shops, cls: 'viz-s1' },
     { name: 'Double Gold', value: data.double_gold_shops, cls: 'viz-s2' },
@@ -135,6 +147,59 @@ export default function MainAdminDashboard() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="card dash-card mt-4">
+        <div className="card-header dash-card-head">
+          <span className="dash-card-icon">
+            <TriangleAlert size={18} aria-hidden="true" />
+          </span>
+          <h2 className="dash-card-title">Package warnings</h2>
+          <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View shops</Link>
+        </div>
+        <div className="dash-stats">
+          {WARNING_CARDS.map(({ key, label, icon, tone }) => (
+            <div className="dash-stat" key={key}>
+              <StatCard label={key === 'expiring_soon' ? `${label} (${warnings.expiring_days}d)` : label} value={warnings[key]} icon={icon} tone={warnings[key] > 0 ? tone : undefined} />
+            </div>
+          ))}
+        </div>
+        {warningTotal === 0 ? (
+          <div className="px-3 pb-3 text-secondary d-flex align-items-center gap-2">
+            <CircleCheck size={16} className="text-success" aria-hidden="true" />
+            All packages are in good standing.
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table app-table responsive-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Shop</th>
+                  <th>Admin</th>
+                  <th>Package</th>
+                  <th>Expires</th>
+                  <th className="col-status">Warning</th>
+                </tr>
+              </thead>
+              <tbody>
+                {warnings.shops.map((shop) => (
+                  <tr key={shop.id}>
+                    <td data-label="Shop" className="fw-semibold">{shop.name}</td>
+                    <td data-label="Admin">{shop.admin_email || '-'}</td>
+                    <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>
+                    <td data-label="Expires">{fmtDate(shop.expires_at)}</td>
+                    <td data-label="Warning">
+                      <span className={`app-badge ${shop.kind === 'expiring' ? 'app-badge-warning' : 'app-badge-danger'}`}>
+                        {shop.kind === 'expiring' ? <Clock size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
+                        {KIND_LABELS[shop.kind]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <div className="dash-charts mt-4">
