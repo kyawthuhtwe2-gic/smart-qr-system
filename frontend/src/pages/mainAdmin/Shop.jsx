@@ -276,7 +276,7 @@ export default function Shop() {
                     <th>Package</th>
                     <th>Expires</th>
                     <th>Warning</th>
-                    <th className="col-status">Login access</th>
+                    <th className="col-status">Account</th>
                     <th className="col-actions text-end">Actions</th>
                   </tr>
                 </thead>
@@ -318,7 +318,7 @@ export default function Shop() {
                             );
                           })()}
                         </td>
-                        <td data-label="Login access">
+                        <td data-label="Account">
                           <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={pending.has(`account:${row.id}`)} onClick={() => toggleActive(row)} />
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">

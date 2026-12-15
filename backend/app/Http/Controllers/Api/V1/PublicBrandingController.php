@@ -12,10 +12,12 @@ class PublicBrandingController extends Controller
 {
     /**
      * Shop name and logo only, for pre-login screens. Nothing else is exposed.
+     * With several shops the login page is shared, so no single shop may be shown (it would be the wrong one).
      */
     public function show(ImageService $images): JsonResponse
     {
-        $shop = Shop::current();
+        $shops = Shop::query()->limit(2)->get();
+        $shop = $shops->count() === 1 ? $shops->first() : null;
 
         return ApiResponse::success([
             'shop' => $shop ? ['name' => $shop->name, 'logo_url' => $images->url($shop->logo)] : null,

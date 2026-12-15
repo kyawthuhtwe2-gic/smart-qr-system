@@ -73,8 +73,12 @@ export function PackageDialog({ mode, shop, onClose, onSaved }) {
   const title = { package: 'Change package', expiry: 'Update expiration date', renew: 'Renew package' }[mode];
 
   return (
-    <FormDialog title={`${title}: ${shop.name}`} submitLabel={mode === 'renew' ? 'Renew' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title={title} submitLabel={mode === 'renew' ? 'Renew' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
+      <div className="mb-3">
+        <div className="text-secondary small">Shop</div>
+        <div className="fw-semibold">{shop.name}</div>
+      </div>
       {mode === 'package' ? (
         <FormField label="Package" name="package" as="select" value={packageKey} onChange={(e) => setPackageKey(e.target.value)} errors={errors} help="Downgrading to Gold removes access to Double Gold features immediately.">
           {Object.keys(LABELS).map((key) => (
