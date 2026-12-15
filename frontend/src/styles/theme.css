@@ -2588,3 +2588,36 @@ body.sidebar-collapsed .user-avatar-btn:hover {
     transition: none;
   }
 }
+
+/* Thin indeterminate progress bar. Always takes its height so showing it never shifts the layout. */
+.sync-bar {
+  position: relative;
+  height: 4px;
+  margin: 0 0 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+.sync-bar.is-active {
+  background: rgba(34, 197, 94, 0.18);
+}
+.sync-bar.is-active::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34d86a, #16a34a);
+  animation: sync-bar-slide 1s ease-in-out infinite;
+}
+@keyframes sync-bar-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(290%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-bar.is-active::before {
+    width: 100%;
+    animation: none;
+  }
+}

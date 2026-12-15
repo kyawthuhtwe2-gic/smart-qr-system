@@ -227,6 +227,8 @@ export default function Shop() {
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
 
+      <div className={`sync-bar${pending.size ? ' is-active' : ''}`} role="progressbar" aria-label="Saving changes" aria-hidden={!pending.size} />
+
       <div className="card">
         {!rows && !error ? (
           <LoadingBlock />
