@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Database\Factories\ExpenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['type', 'category', 'amount', 'expense_date', 'notes', 'created_by'])]
+#[Fillable(['shop_id', 'type', 'category', 'amount', 'expense_date', 'notes', 'created_by'])]
 class Expense extends Model
 {
     /** @use HasFactory<ExpenseFactory> */
-    use HasFactory;
+    use BelongsToCurrentShop, HasFactory;
 
     /** Money out (reduces profit). */
     public const TYPE_DEBIT = 'debit';

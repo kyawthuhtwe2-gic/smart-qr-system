@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ItemFactory;
+use App\Models\Concerns\BelongsToCurrentShop;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order'])]
+#[Fillable(['shop_id', 'category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order'])]
 class Item extends Model
 {
     /** @use HasFactory<ItemFactory> */
-    use HasFactory, SoftDeletes;
+    use BelongsToCurrentShop, HasFactory, SoftDeletes;
 
     /**
      * Price is kept as a fixed-point decimal string to avoid floating-point errors.

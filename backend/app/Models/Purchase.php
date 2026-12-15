@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Database\Factories\PurchaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,11 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['supplier_id', 'reference', 'purchased_at', 'notes', 'total_cost', 'idempotency_key', 'created_by'])]
+#[Fillable(['shop_id', 'supplier_id', 'reference', 'purchased_at', 'notes', 'total_cost', 'idempotency_key', 'created_by'])]
 class Purchase extends Model
 {
     /** @use HasFactory<PurchaseFactory> */
-    use HasFactory;
+    use BelongsToCurrentShop, HasFactory;
 
     /**
      * @return array<string, string>

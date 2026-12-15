@@ -24,7 +24,7 @@ class PublicMenuService
     public function context(string $token): ?array
     {
         $table = $this->tables->resolvePublicTable($token);
-        $shop = Shop::current();
+        $shop = $table?->shop;
 
         if (! $table || ! $shop || ! $shop->is_active) {
             return null;
@@ -39,24 +39,26 @@ class PublicMenuService
      *
      * @return Collection<int, Category>
      */
-    public function categories(): Collection
+    public function categories(int $shopId): Collection
     {
-        return Category::query()
+        return Category::withoutGlobalScope('current_shop')
+            ->where('shop_id', $shopId)
             ->active()
             ->ordered()
-            ->whereHas('items', fn (Builder $q) => $q->available())
-            ->with(['items' => fn ($q) => $q->available()->ordered()])
+            ->whereHas('items', fn (Builder $q) => $q->withoutGlobalScope('current_shop')->where('shop_id', $shopId)->available())
+            ->with(['items' => fn ($q) => $q->withoutGlobalScope('current_shop')->where('shop_id', $shopId)->available()->ordered()])
             ->get();
     }
 
     /**
      * @param  array<string, mixed>  $filters
      */
-    public function items(array $filters): LengthAwarePaginator
+    public function items(array $filters, int $shopId): LengthAwarePaginator
     {
-        $query = Item::query()
+        $query = Item::withoutGlobalScope('current_shop')
+            ->where('shop_id', $shopId)
             ->available()
-            ->whereHas('category', fn (Builder $q) => $q->active());
+            ->whereHas('category', fn (Builder $q) => $q->withoutGlobalScope('current_shop')->where('shop_id', $shopId)->active());
 
         if (filled($filters['search'] ?? null)) {
             $term = '%'.addcslashes($filters['search'], '%_\\').'%';

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Shop;
+use App\Support\CurrentShop;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -15,7 +16,7 @@ class ShopSettingsService
 
     public function current(): ?Shop
     {
-        return Shop::current();
+        return CurrentShop::get();
     }
 
     /**
@@ -26,7 +27,7 @@ class ShopSettingsService
      */
     public function update(array $data, ?UploadedFile $logo = null, bool $removeLogo = false): Shop
     {
-        $shop = Shop::current();
+        $shop = CurrentShop::get();
         $oldPath = $shop?->logo;
         $newPath = $logo ? $this->images->store($logo, self::LOGO_DIR) : null;
 

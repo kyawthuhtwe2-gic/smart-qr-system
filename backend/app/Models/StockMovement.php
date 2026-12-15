@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['item_id', 'type', 'quantity_change', 'quantity_after', 'purchase_id', 'sale_id', 'note', 'created_by'])]
+#[Fillable(['shop_id', 'item_id', 'type', 'quantity_change', 'quantity_after', 'purchase_id', 'sale_id', 'note', 'created_by'])]
 class StockMovement extends Model
 {
+    use BelongsToCurrentShop;
+
     public const TYPE_PURCHASE = 'purchase';
 
     public const TYPE_SALE = 'sale';

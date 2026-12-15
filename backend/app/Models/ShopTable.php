@@ -2,21 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Database\Factories\ShopTableFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
  * `qr_token` is deliberately not fillable: it is generated server-side only
  * (on create, and by explicit regeneration).
  */
-#[Fillable(['table_number', 'is_active'])]
+#[Fillable(['shop_id', 'table_number', 'is_active'])]
 class ShopTable extends Model
 {
     /** @use HasFactory<ShopTableFactory> */
-    use HasFactory;
+    use BelongsToCurrentShop, HasFactory;
 
     public const TOKEN_LENGTH = 48;
 
@@ -46,7 +48,7 @@ class ShopTable extends Model
     {
         do {
             $token = Str::random(self::TOKEN_LENGTH);
-        } while (static::query()->where('qr_token', $token)->exists());
+        } while (static::withoutGlobalScope('current_shop')->where('qr_token', $token)->exists());
 
         return $token;
     }
@@ -54,6 +56,14 @@ class ShopTable extends Model
     public static function isWellFormedToken(string $token): bool
     {
         return (bool) preg_match('/^[A-Za-z0-9]{'.self::TOKEN_LENGTH.'}$/', $token);
+    }
+
+    /**
+     * @return BelongsTo<Shop, $this>
+     */
+    public function shop(): BelongsTo
+    {
+        return $this->belongsTo(Shop::class);
     }
 
     /**

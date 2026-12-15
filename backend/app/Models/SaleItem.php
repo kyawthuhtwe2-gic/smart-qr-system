@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Database\Factories\SaleItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'sale_id',
+    'shop_id',
     'item_id',
     'category_id',
     'idempotency_key',
@@ -22,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SaleItem extends Model
 {
     /** @use HasFactory<SaleItemFactory> */
-    use HasFactory;
+    use BelongsToCurrentShop, HasFactory;
 
     /**
      * @return array<string, string>

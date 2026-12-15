@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 // `user_id` is not fillable: the login account is linked by EmployeeService only.
-#[Fillable(['name', 'permissions', 'phone', 'notes', 'is_active'])]
+#[Fillable(['shop_id', 'name', 'permissions', 'phone', 'notes', 'is_active'])]
 class Employee extends Model
 {
     /** @use HasFactory<EmployeeFactory> */
-    use HasFactory, SoftDeletes;
+    use BelongsToCurrentShop, HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>

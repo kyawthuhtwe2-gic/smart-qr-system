@@ -33,8 +33,8 @@ class PublicMenuController extends Controller
         return $this->fresh(ApiResponse::success([
             'shop' => new PublicShopResource($context['shop']),
             'table' => ['table_number' => $context['table']->table_number],
-            'theme' => $this->themes->current(),
-            'categories' => PublicCategoryResource::collection($this->menu->categories()),
+            'theme' => $this->themes->current($context['shop']->id),
+            'categories' => PublicCategoryResource::collection($this->menu->categories($context['shop']->id)),
         ], 'Menu retrieved successfully'));
     }
 
@@ -50,7 +50,7 @@ class PublicMenuController extends Controller
         }
 
         return $this->fresh(ApiResponse::success([
-            'categories' => PublicCategoryResource::collection($this->menu->categories()),
+            'categories' => PublicCategoryResource::collection($this->menu->categories($context['shop']->id)),
         ], 'Categories retrieved successfully'));
     }
 
@@ -66,7 +66,7 @@ class PublicMenuController extends Controller
         }
 
         return $this->fresh(ApiResponse::paginated(
-            $this->menu->items($request->filters()),
+            $this->menu->items($request->filters(), $context['shop']->id),
             PublicItemResource::class,
             'Items retrieved successfully',
         ));

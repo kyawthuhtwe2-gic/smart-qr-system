@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Shop;
 use App\Models\ShopTable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -84,9 +83,12 @@ class TableService
             return null;
         }
 
-        $table = ShopTable::query()->where('qr_token', $token)->where('is_active', true)->first();
+        $table = ShopTable::withoutGlobalScope('current_shop')
+            ->where('qr_token', $token)
+            ->where('is_active', true)
+            ->first();
 
-        if (! $table || ! Shop::current()?->is_active) {
+        if (! $table || ! $table->shop?->is_active) {
             return null;
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCurrentShop;
 use Database\Factories\SupplierFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,11 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'contact_name', 'phone', 'email', 'address', 'notes', 'is_active'])]
+#[Fillable(['shop_id', 'name', 'contact_name', 'phone', 'email', 'address', 'notes', 'is_active'])]
 class Supplier extends Model
 {
     /** @use HasFactory<SupplierFactory> */
-    use HasFactory, SoftDeletes;
+    use BelongsToCurrentShop, HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>

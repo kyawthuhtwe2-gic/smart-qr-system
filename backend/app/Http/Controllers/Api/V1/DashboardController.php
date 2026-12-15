@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemResource;
-use App\Models\Shop;
 use App\Services\DashboardService;
+use App\Support\CurrentShop;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,8 +22,8 @@ class DashboardController extends Controller
             'stats' => $this->dashboard->stats(),
             'recent_menu_updates' => ItemResource::collection($this->dashboard->recentMenuUpdates()),
             'shop' => [
-                'name' => Shop::current()?->name,
-                'currency' => Shop::current()?->currency,
+                'name' => CurrentShop::get()?->name,
+                'currency' => CurrentShop::get()?->currency,
             ],
         ], 'Dashboard retrieved successfully');
     }

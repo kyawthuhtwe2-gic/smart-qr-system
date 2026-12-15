@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ShopTableResource;
-use App\Models\Shop;
+use App\Support\CurrentShop;
 use App\Models\ShopTable;
 use App\Services\QrCodeService;
 use App\Services\TableService;
@@ -45,7 +45,7 @@ class TableQrController extends Controller
         Gate::authorize('view', $table);
 
         return ApiResponse::success([
-            'shop_name' => Shop::current()?->name ?? config('app.name'),
+            'shop_name' => CurrentShop::get()?->name ?? config('app.name'),
             'table_number' => $table->table_number,
             'menu_url' => $table->menuUrl(),
             'qr_svg' => $this->qr->svg($table->menuUrl(), 400),

@@ -9,11 +9,9 @@ class CurrentShop
     public static function get(): ?Shop
     {
         // A Shop Admin is bound to their own shop; accounts without one keep the legacy single-shop lookup.
-        $shopId = auth()->user()?->shop_id;
-        $shop = $shopId ? Shop::query()->find($shopId) : null;
-
-        if ($shop) {
-            return $shop;
+        $user = auth()->user();
+        if ($user?->shop_id) {
+            return Shop::query()->find($user->shop_id);
         }
 
         return Shop::current();

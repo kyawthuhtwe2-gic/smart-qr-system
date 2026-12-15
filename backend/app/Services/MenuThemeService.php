@@ -28,9 +28,13 @@ class MenuThemeService
     /**
      * @return array<string, string>
      */
-    public function current(): array
+    public function current(?int $shopId = null): array
     {
-        $stored = json_decode((string) Setting::get(self::KEY, ''), true);
+        $query = Setting::query();
+        if ($shopId !== null) {
+            $query->withoutGlobalScope('current_shop')->where('shop_id', $shopId);
+        }
+        $stored = json_decode((string) $query->where('key', self::KEY)->value('value'), true);
 
         return array_merge(self::DEFAULTS, is_array($stored) ? array_intersect_key($stored, self::DEFAULTS) : []);
     }

@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Shop;
 use App\Models\User;
-use App\Support\CurrentShop;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -29,7 +28,8 @@ class AuthService
         }
 
         // Employee accounts are a Double Gold feature.
-        if (! $user->isAdmin() && CurrentShop::packageKey() !== Shop::PACKAGE_DOUBLE_GOLD) {
+        $shop = $user->shop_id ? Shop::query()->find($user->shop_id) : Shop::current();
+        if (! $user->isAdmin() && $shop?->effectivePackage() !== Shop::PACKAGE_DOUBLE_GOLD) {
             return null;
         }
 

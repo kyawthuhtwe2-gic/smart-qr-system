@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Employee;
 use App\Models\User;
+use App\Support\CurrentShop;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -114,6 +115,7 @@ class EmployeeService
             'email' => $data['email'],
             'password' => $data['password'],
             'role' => User::ROLE_EMPLOYEE,
+            'shop_id' => CurrentShop::require()->id,
         ])->save();
 
         $employee->user_id = $user->id;
