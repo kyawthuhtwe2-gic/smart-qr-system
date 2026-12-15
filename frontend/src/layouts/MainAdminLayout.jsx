@@ -85,7 +85,7 @@ export default function MainAdminLayout() {
             <ShieldCheck size={20} aria-hidden="true" />
           </button>
           <div className="brand-text">
-            <div className="brand-name">Smart QR</div>
+            <div className="brand-name">Smart QR System</div>
             <div className="brand-sub">Main Admin</div>
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />

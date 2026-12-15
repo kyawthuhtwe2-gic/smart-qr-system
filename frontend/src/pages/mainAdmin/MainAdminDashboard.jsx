@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleCheck, Crown, RefreshCw, Store, Gem } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, CircleCheck, Crown, RefreshCw, Store, Gem } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { LoadingBlock } from '../../components/common/Spinner';
+import ChartCard from '../../components/charts/ChartCard';
+import LineChart from '../../components/charts/LineChart';
+import BarChart from '../../components/charts/BarChart';
+import DonutChart from '../../components/charts/DonutChart';
 
 const CARDS = [
   { key: 'total_shops', label: 'Total shops', icon: Store },
@@ -43,6 +47,15 @@ export default function MainAdminDashboard() {
     );
   }
 
+  const { data } = state;
+  const monthly = data.monthly || [];
+  const growth = monthly.map((m) => ({ label: m.label, value: m.total_shops }));
+  const added = monthly.map((m) => ({ label: m.label, value: m.new_shops }));
+  const packages = [
+    { name: 'Gold', value: data.gold_shops, cls: 'viz-s1' },
+    { name: 'Double Gold', value: data.double_gold_shops, cls: 'viz-s2' },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -67,6 +80,17 @@ export default function MainAdminDashboard() {
             </div>
           ))}
         </div>
+      </div>
+      <div className="dash-charts">
+        <ChartCard icon={ChartLine} title="Shop growth" subtitle="Total shops, last 6 months" columns={['Month', 'Total shops']} rows={monthly.map((m) => [m.label, m.total_shops])}>
+          <LineChart points={growth} seriesLabel="Total shops" />
+        </ChartCard>
+        <ChartCard icon={ChartColumn} title="New shops" subtitle="Added per month" columns={['Month', 'New shops']} rows={monthly.map((m) => [m.label, m.new_shops])}>
+          <BarChart points={added} seriesLabel="New shops" />
+        </ChartCard>
+        <ChartCard icon={ChartPie} title="Packages" subtitle="Shops by package" columns={['Package', 'Shops']} rows={packages.map((p) => [p.name, p.value])}>
+          <DonutChart slices={packages} centerLabel="Shops" />
+        </ChartCard>
       </div>
       <div className="d-flex flex-wrap gap-2">
         <Link to="/main-admin/shop-admins" className="btn btn-primary">Manage Shop Admins</Link>

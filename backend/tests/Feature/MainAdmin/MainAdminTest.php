@@ -109,7 +109,11 @@ class MainAdminTest extends TestCase
             ->assertJsonPath('data.total_shops', 1)
             ->assertJsonPath('data.active_shops', 1)
             ->assertJsonPath('data.gold_shops', 1)
-            ->assertJsonPath('data.double_gold_shops', 0);
+            ->assertJsonPath('data.double_gold_shops', 0)
+            ->assertJsonCount(6, 'data.monthly')
+            ->assertJsonPath('data.monthly.5.new_shops', 1)
+            ->assertJsonPath('data.monthly.5.total_shops', 1)
+            ->assertJsonPath('data.monthly.0.total_shops', 0);
     }
 
     public function test_me_and_logout_revoke_token(): void
