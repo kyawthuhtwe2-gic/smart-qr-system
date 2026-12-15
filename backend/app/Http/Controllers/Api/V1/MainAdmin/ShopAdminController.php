@@ -39,9 +39,10 @@ class ShopAdminController extends Controller
 
         $user = DB::transaction(function () use ($request, $email) {
             $local = Str::before($email, '@');
+            $shopName = trim((string) $request->validated('name'));
 
             $shop = Shop::createForAccount([
-                'name' => Str::limit($local, 100, '').' Shop',
+                'name' => $shopName !== '' ? $shopName : Str::limit($local, 100, '').' Shop',
                 'currency' => 'USD',
                 'is_active' => true,
                 'package_key' => Shop::PACKAGE_GOLD,

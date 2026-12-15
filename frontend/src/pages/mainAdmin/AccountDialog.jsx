@@ -12,7 +12,7 @@ import FormField from '../../components/forms/FormField';
  */
 export default function AccountDialog({ mode, row, onClose, onSaved }) {
   const toast = useToast();
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
@@ -26,7 +26,7 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
     setErrors({});
     try {
       if (mode === 'create') {
-        await createShopAdmin({ email: form.email, password: form.password });
+        await createShopAdmin({ name: form.name.trim(), email: form.email, password: form.password });
         toast.success('Shop admin created.');
       } else {
         await resetShopAdminPassword(row.id, form.password);
@@ -47,6 +47,9 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
   return (
     <FormDialog title={title} submitLabel={mode === 'create' ? 'Create' : 'Save'} submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
+      {mode === 'create' && (
+        <FormField label="Shop name" name="name" value={form.name} onChange={handleChange} errors={errors} maxLength={100} autoComplete="off" required />
+      )}
       {mode === 'create' && (
         <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} errors={errors} maxLength={255} autoComplete="off" required />
       )}

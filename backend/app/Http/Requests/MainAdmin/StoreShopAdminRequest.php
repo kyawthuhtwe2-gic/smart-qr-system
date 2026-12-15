@@ -15,6 +15,7 @@ class StoreShopAdminRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'name' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(8), 'max:255'],
         ];
