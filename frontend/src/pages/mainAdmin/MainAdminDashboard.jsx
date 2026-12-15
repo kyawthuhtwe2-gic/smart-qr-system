@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, CircleCheck, Crown, RefreshCw, Store, Gem } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, Crown, Gem, LayoutDashboard, PackageCheck, Plus, RefreshCw, Store, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -18,6 +18,53 @@ const CARDS = [
   { key: 'gold_shops', label: 'Gold shops', icon: Crown, tone: 'warning' },
   { key: 'double_gold_shops', label: 'Double Gold shops', icon: Gem },
 ];
+
+const QUICK_ACTIONS = [
+  { to: '/main-admin/shop-admins', label: 'Manage shop admins', icon: Plus, tone: 'primary' },
+  { to: '/main-admin/packages', label: 'Manage packages', icon: PackageCheck, tone: 'info' },
+];
+
+/** "Quick actions" button that opens a popup list of shortcuts (same control as the shop dashboard). */
+function QuickActionsMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+    const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="dash-menu" ref={ref}>
+      <button type="button" className="btn btn-primary btn-ic" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Zap size={16} aria-hidden="true" />
+        Quick actions
+      </button>
+      {open && (
+        <div className="dash-menu-list" role="menu">
+          {QUICK_ACTIONS.map(({ to, label, icon: Icon, tone }) => (
+            <Link key={to} to={to} role="menuitem" className="dash-action" onClick={() => setOpen(false)}>
+              <span className={`dash-action-icon tone-${tone}`}>
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span className="dash-action-label">{label}</span>
+              <ChevronRight size={18} className="dash-action-chevron" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function MainAdminDashboard() {
   const [state, setState] = useState({ loading: true, error: '', data: null });
@@ -62,26 +109,36 @@ export default function MainAdminDashboard() {
         title="Dashboard"
         subtitle="Overview of all shops"
         actions={
-          <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
-            <RefreshCw size={16} aria-hidden="true" />
-            Refresh
-          </button>
+          <div className="dashboard-actions d-flex flex-wrap gap-2">
+            <QuickActionsMenu />
+            <button type="button" className="btn btn-outline-secondary btn-ic" onClick={load}>
+              <RefreshCw size={16} aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
         }
       />
-      <div className="card dash-card mb-4">
-        <div className="card-header dash-card-head">
-          <span className="dash-card-icon"><Store size={18} aria-hidden="true" /></span>
-          <h2 className="dash-card-title">Overview</h2>
-        </div>
-        <div className="dash-stats">
-          {CARDS.map(({ key, label, icon, tone }) => (
-            <div className="dash-stat" key={key}>
-              <StatCard label={label} value={state.data[key]} icon={icon} tone={tone} />
+      <div className="dash-top">
+        <div className="dash-stats-wrap">
+          <div className="card dash-card">
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon">
+                <LayoutDashboard size={18} aria-hidden="true" />
+              </span>
+              <h2 className="dash-card-title">Overview</h2>
             </div>
-          ))}
+            <div className="dash-stats">
+              {CARDS.map(({ key, label, icon, tone }) => (
+                <div className="dash-stat" key={key}>
+                  <StatCard label={label} value={state.data[key]} icon={icon} tone={tone} />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-      <div className="dash-charts">
+
+      <div className="dash-charts mt-4">
         <ChartCard icon={ChartLine} title="Shop growth" subtitle="Total shops, last 6 months" columns={['Month', 'Total shops']} rows={monthly.map((m) => [m.label, m.total_shops])}>
           <LineChart points={growth} seriesLabel="Total shops" />
         </ChartCard>
@@ -91,10 +148,6 @@ export default function MainAdminDashboard() {
         <ChartCard icon={ChartPie} title="Packages" subtitle="Shops by package" columns={['Package', 'Shops']} rows={packages.map((p) => [p.name, p.value])}>
           <DonutChart slices={packages} centerLabel="Shops" />
         </ChartCard>
-      </div>
-      <div className="d-flex flex-wrap gap-2">
-        <Link to="/main-admin/shop-admins" className="btn btn-primary">Manage Shop Admins</Link>
-        <Link to="/main-admin/packages" className="btn btn-outline-primary">Manage Packages</Link>
       </div>
     </div>
   );
