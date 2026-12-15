@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { ArrowUpDown, Check, CircleCheck, Copy, Download, ExternalLink, Eye, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Check, CircleCheck, Copy, Download, ExternalLink, LoaderCircle, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { parseApiError } from '../../../../api/client';
 import { deleteTable, downloadTableQr, getTablePrintData, listTables, setTableActive } from '../../../../api/tables';
 import { qrFilename } from '../../../../utils/qr';
@@ -18,6 +18,7 @@ import PageHeader from '../../../../components/common/PageHeader';
 import Pagination from '../../../../components/common/Pagination';
 import FilterBar from '../../../../components/common/FilterBar';
 import ToggleSwitch from '../../../../components/common/ToggleSwitch';
+import RowMenu from '../../../mainAdmin/RowMenu';
 
 const DEFAULT_SORT = 'table_number:asc';
 
@@ -260,8 +261,15 @@ export default function TableList() {
                 {result.data.map((table, index) => (
                   <tr key={table.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td data-label="Table" className="fw-semibold">
-                      {table.table_number}
+                    <td data-label="Table">
+                      <button
+                        type="button"
+                        className="btn btn-link p-0 border-0 text-start fw-semibold plain-link plain-link-underline"
+                        title={`View QR for ${table.table_number}`}
+                        onClick={() => setPreview(table)}
+                      >
+                        {table.table_number}
+                      </button>
                     </td>
                     <td data-label="Status">
                       <ToggleSwitch
@@ -289,29 +297,29 @@ export default function TableList() {
                           label={`Copy menu link for ${table.table_number}`}
                           onClick={() => copyLink(table)}
                         />
-                        <IconButton icon={Eye} label={`Preview QR for ${table.table_number}`} variant="primary" onClick={() => setPreview(table)} />
                         <IconButton
                           icon={printingId === table.id ? LoaderCircle : Printer}
                           label={`Print QR for ${table.table_number}`}
                           disabled={printingId === table.id}
                           onClick={() => print(table)}
                         />
-                        <IconButton
-                          icon={downloadingId === table.id ? LoaderCircle : Download}
-                          label={`Download PNG for ${table.table_number}`}
-                          disabled={downloadingId === table.id}
-                          onClick={() => download(table)}
+                        <RowMenu
+                          label={`More details for ${table.table_number}`}
+                          items={[
+                            { label: 'Download PNG', icon: Download, onClick: () => download(table) },
+                            { label: 'Edit', icon: Pencil, hidden: !canUpdate, onClick: () => setDialog(table.id) },
+                            {
+                              label: 'Delete',
+                              icon: Trash2,
+                              danger: true,
+                              hidden: !canDelete,
+                              onClick: () => {
+                                setDeleteError('');
+                                setToDelete(table);
+                              },
+                            },
+                          ]}
                         />
-                        {canUpdate && <IconButton icon={Pencil} label={`Edit ${table.table_number}`} onClick={() => setDialog(table.id)} variant="outline-primary" />}
-                        {canDelete && <IconButton
-                          icon={Trash2}
-                          label={`Delete ${table.table_number}`}
-                          variant="outline-danger"
-                          onClick={() => {
-                            setDeleteError('');
-                            setToDelete(table);
-                          }}
-                        />}
                       </div>
                     </td>
                   </tr>
