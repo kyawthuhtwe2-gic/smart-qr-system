@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, PanelLeftClose, ShieldCheck, Store, UserRound, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, PanelLeftClose, Store, UserRound, X } from 'lucide-react';
 import { useMainAdminAuth } from '../context/MainAdminAuthContext';
 import ThemeToggle from '../components/common/ThemeToggle';
+import MainAdminLogo from '../components/common/MainAdminLogo';
 import IconButton from '../components/common/IconButton';
 import ConfirmModal from '../components/common/ConfirmModal';
 
@@ -81,7 +82,7 @@ export default function MainAdminLayout() {
             tabIndex={collapsed ? 0 : -1}
             onClick={() => collapsed && setCollapsed(false)}
           >
-            <ShieldCheck size={20} aria-hidden="true" />
+            <MainAdminLogo size={26} />
           </button>
           <div className="brand-text">
             <div className="brand-name">Smart QR System</div>

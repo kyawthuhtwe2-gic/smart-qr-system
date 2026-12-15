@@ -3,6 +3,7 @@ import { MainAdminAuthProvider } from '../context/MainAdminAuthContext';
 import MainAdminRoute from './MainAdminRoute';
 import MainAdminLayout from '../layouts/MainAdminLayout';
 import ThemeToggle from '../components/common/ThemeToggle';
+import MainAdminLogo from '../components/common/MainAdminLogo';
 import MainAdminLogin from '../pages/mainAdmin/MainAdminLogin';
 import Shop from '../pages/mainAdmin/Shop';
 import MainAdminDashboard from '../pages/mainAdmin/MainAdminDashboard';
@@ -14,6 +15,12 @@ function LoginShell() {
         <ThemeToggle />
       </div>
       <div style={{ width: '100%', maxWidth: 420 }}>
+        <div className="auth-brand">
+          <span className="brand-mark" aria-hidden="true">
+            <MainAdminLogo size={30} />
+          </span>
+          <h1 className="h4 mb-0 fw-bold">Smart QR Main Admin</h1>
+        </div>
         <div className="card">
           <div className="card-body p-4">
             <MainAdminLogin />
