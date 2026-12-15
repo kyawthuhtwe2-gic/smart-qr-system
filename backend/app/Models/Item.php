@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Database\Factories\ItemFactory;
 use App\Models\Concerns\BelongsToCurrentShop;
+use Database\Factories\ItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
