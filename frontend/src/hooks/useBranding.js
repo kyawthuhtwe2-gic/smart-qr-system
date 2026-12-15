@@ -8,6 +8,7 @@ const toBranding = (shop) => ({
   name: shop.name,
   logoUrl: shop.logo_url || '',
   packageKey: resolvePackageKey(shop.package_key),
+  expiresAt: shop.package_expires_at || null,
   loaded: true,
 });
 
@@ -26,7 +27,7 @@ export function notifyPackageUpdated(packageKey) {
 
 /** Shop name + logo for the admin shell. Falls back to the product name. */
 export default function useBranding() {
-  const [branding, setBranding] = useState({ name: 'Smart QR Shop', logoUrl: '', packageKey: null, loaded: false });
+  const [branding, setBranding] = useState({ name: 'Smart QR Shop', logoUrl: '', packageKey: null, expiresAt: null, loaded: false });
 
   useEffect(() => {
     let active = true;

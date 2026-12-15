@@ -14,7 +14,8 @@ function remaining(ms) {
 }
 
 /** Package expiry date with a live countdown (ticks every second). `expiresAt` is an ISO string or null. */
-export default function ExpiryCountdown({ expiresAt }) {
+export default function ExpiryCountdown({ expiresAt, compact = false }) {
+  const base = compact ? 'expiry-box expiry-box-side' : 'expiry-box';
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function ExpiryCountdown({ expiresAt }) {
 
   if (!expiresAt) {
     return (
-      <div className="expiry-box">
+      <div className={base}>
         <span className="expiry-icon">
           <CalendarClock size={18} aria-hidden="true" />
         </span>
@@ -51,7 +52,7 @@ export default function ExpiryCountdown({ expiresAt }) {
   ];
 
   return (
-    <div className={`expiry-box${expired ? ' is-expired' : soon ? ' is-soon' : ''}`}>
+    <div className={`${base}${expired ? ' is-expired' : soon ? ' is-soon' : ''}`}>
       <span className="expiry-icon">
         <CalendarClock size={18} aria-hidden="true" />
       </span>

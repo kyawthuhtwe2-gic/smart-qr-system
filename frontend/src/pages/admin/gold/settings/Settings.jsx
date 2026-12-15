@@ -12,7 +12,6 @@ import FormField from '../../../../components/forms/FormField';
 import ImageField from '../../../../components/forms/ImageField';
 import '../../../../styles/customize.css';
 import ProfilePreview from '../../../../components/settings/ProfilePreview';
-import ExpiryCountdown from '../../../../components/common/ExpiryCountdown';
 import { notifyBrandingUpdated } from '../../../../hooks/useBranding';
 // Heavy tabs load on first visit only.
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
@@ -162,7 +161,7 @@ export default function Settings() {
 
   return (
     <div>
-      <PageHeader title="Settings" subtitle={tabs.find((t) => t.id === tab)?.subtitle} actions={saved && <ExpiryCountdown expiresAt={saved.package_expires_at} />} />
+      <PageHeader title="Settings" subtitle={tabs.find((t) => t.id === tab)?.subtitle} />
       <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
         {tabs.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item">

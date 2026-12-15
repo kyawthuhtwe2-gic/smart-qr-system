@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
+import ExpiryCountdown from '../components/common/ExpiryCountdown';
 import LogoImage from '../components/common/LogoImage';
 import ConfirmModal from '../components/common/ConfirmModal';
 import { rolePrefixFor } from '../utils/rolePaths';
@@ -208,6 +209,11 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-footer">
+          {branding.loaded && role !== 'main_admin' && (
+            <div className="sidebar-expiry">
+              <ExpiryCountdown expiresAt={branding.expiresAt} compact />
+            </div>
+          )}
           <div className="sidebar-theme">
             <span className="sidebar-theme-label">Theme</span>
             <span className="sidebar-theme-full"><ThemeToggle /></span>
