@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChartColumn, Table2 } from 'lucide-react';
 import './charts.css';
 
 /** Card shell for a chart: title, the chart, and a "Show data" table toggle (non-visual access). */
@@ -17,9 +18,14 @@ export default function ChartCard({ icon: Icon, title, subtitle, columns, rows, 
           <h2 className="dash-card-title">{title}</h2>
           {subtitle && <div className="text-secondary small">{subtitle}</div>}
         </div>
-        <button type="button" className="btn btn-sm btn-outline-secondary ms-auto viz-table-toggle" aria-pressed={table} onClick={() => setTable((t) => !t)}>
-          {table ? 'Show chart' : 'Show data'}
-        </button>
+        <div className="btn-group btn-group-sm ms-auto viz-view-toggle" role="group" aria-label="Chart view">
+          <button type="button" className={`btn btn-ic ${!table ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={!table} aria-label="Chart view" title="Chart view" onClick={() => setTable(false)}>
+            <ChartColumn size={16} aria-hidden="true" />
+          </button>
+          <button type="button" className={`btn btn-ic ${table ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={table} aria-label="Table view" title="Table view" onClick={() => setTable(true)}>
+            <Table2 size={16} aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <div className="card-body">
         {table ? (

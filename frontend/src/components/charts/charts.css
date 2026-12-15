@@ -51,7 +51,8 @@
 .viz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--app-text); margin-top: 8px; }
 .viz-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .viz-legend-item span.val { color: var(--app-muted); }
-.viz-table-toggle { font-size: 12px; }
+.viz-view-toggle { flex: 0 0 auto; }
+.viz-view-toggle .btn { min-width: 36px; padding-inline: 0.6rem; }
 .viz-table { font-size: 13px; }
 .viz-donut-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; }
 .viz-donut-center { fill: var(--app-text); font-size: 30px; font-weight: 700; }
