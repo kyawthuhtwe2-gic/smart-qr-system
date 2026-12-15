@@ -39,7 +39,7 @@ export default function MainAdminLogin() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2 className="h5 fw-bold mb-1">Main Admin</h2>
+      <h2 className="h5 fw-bold mb-1">Welcome back</h2>
       <p className="text-secondary mb-4">Sign in to manage all shops.</p>
       {error && <Alert>{error}</Alert>}
       <FormField label="Email" name="email" type="email" icon={Mail} value={form.email} onChange={handleChange} errors={errors} autoComplete="username" required />
