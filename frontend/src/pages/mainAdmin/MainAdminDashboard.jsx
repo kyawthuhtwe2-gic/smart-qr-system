@@ -167,6 +167,7 @@ export default function MainAdminDashboard() {
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
+                  <th className="col-no">No</th>
                   <th>Shop</th>
                   <th>Admin</th>
                   <th>Package</th>
@@ -175,8 +176,9 @@ export default function MainAdminDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {warnings.shops.map((shop) => (
+                {warnings.shops.map((shop, index) => (
                   <tr key={shop.id}>
+                    <td data-label="No">{index + 1}</td>
                     <td data-label="Shop" className="fw-semibold">{shop.name}</td>
                     <td data-label="Admin">{shop.admin_email || '-'}</td>
                     <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>

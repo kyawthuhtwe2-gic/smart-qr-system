@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, Gem, History as HistoryIcon, KeyRound, PackageCheck, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Gem, History as HistoryIcon, KeyRound, PackageCheck, Pause, Play, Plus, RefreshCw, Store, Trash2 } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -15,7 +15,7 @@ import ToggleSwitch from '../../components/common/ToggleSwitch';
 import { LoadingBlock } from '../../components/common/Spinner';
 import AccountDialog from './AccountDialog';
 import RowMenu from './RowMenu';
-import { LABELS, PackageDialog, PackageHistoryPage, StatusPill, fmt } from './ShopPackage';
+import { LABELS, PackageDialog, PackageHistoryPage, fmt } from './ShopPackage';
 
 const DEFAULT_SORT = 'newest';
 const FILTERS = [
@@ -73,6 +73,20 @@ const FILTERS = [
 const FAR = Number.MAX_SAFE_INTEGER;
 const expiry = (r) => (r.shop?.package_expires_at ? Date.parse(r.shop.package_expires_at) : FAR);
 const packageState = (shop) => (shop?.package_status === 'suspended' ? 'suspended' : shop?.is_expired ? 'expired' : 'active');
+const EXPIRING_DAYS = 14;
+const WARNINGS = {
+  expired: { label: 'Expired', badge: 'app-badge-danger', icon: CircleX },
+  suspended: { label: 'Suspended', badge: 'app-badge-danger', icon: CircleX },
+  expiring: { label: 'Expiring soon', badge: 'app-badge-warning', icon: Clock },
+};
+/** Same priority as the dashboard: expired, then suspended, then expiring soon. */
+const warningKind = (shop) => {
+  if (!shop) return null;
+  if (shop.is_expired) return 'expired';
+  if (shop.package_status === 'suspended') return 'suspended';
+  const at = shop.package_expires_at ? Date.parse(shop.package_expires_at) : null;
+  return at !== null && at - Date.now() <= EXPIRING_DAYS * 86400000 ? 'expiring' : null;
+};
 const SORTERS = {
   newest: (a, b) => b.id - a.id,
   oldest: (a, b) => a.id - b.id,
@@ -261,7 +275,7 @@ export default function Shop() {
                     <th>Shop</th>
                     <th>Package</th>
                     <th>Expires</th>
-                    <th>Package access</th>
+                    <th>Warning</th>
                     <th className="col-status">Login access</th>
                     <th className="col-actions text-end">Actions</th>
                   </tr>
@@ -289,12 +303,21 @@ export default function Shop() {
                         <td data-label="Shop">{shop?.name || '-'}</td>
                         <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
-                        <td data-label="Package access">{shop ? (
-                          <span className="d-inline-flex align-items-center gap-2">
-                            <ToggleSwitch on={shop.package_status !== 'suspended'} label={`Package of ${shop.name}`} title={shop.package_status === 'suspended' ? 'Click to activate package' : 'Click to suspend package'} disabled={pending.has(`package:${shop.id}`)} onClick={() => togglePackage(shop)} />
-                            {shop.package_status !== 'suspended' && shop.is_expired && <StatusPill shop={shop} />}
-                          </span>
-                        ) : '-'}</td>
+                        <td data-label="Warning">
+                          {(() => {
+                            const warn = WARNINGS[warningKind(shop)];
+                            if (!warn) {
+                              return <span className="text-secondary">-</span>;
+                            }
+                            const WarnIcon = warn.icon;
+                            return (
+                              <span className={`app-badge ${warn.badge}`}>
+                                <WarnIcon size={14} aria-hidden="true" />
+                                {warn.label}
+                              </span>
+                            );
+                          })()}
+                        </td>
                         <td data-label="Login access">
                           <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={pending.has(`account:${row.id}`)} onClick={() => toggleActive(row)} />
                         </td>
@@ -308,6 +331,12 @@ export default function Shop() {
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 { label: 'Renew package', icon: RefreshCw, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'renew', shop }) },
+                                {
+                                  label: shop?.package_status === 'suspended' ? 'Activate package' : 'Suspend package',
+                                  icon: shop?.package_status === 'suspended' ? Play : Pause,
+                                  hidden: !shop,
+                                  onClick: () => togglePackage(shop),
+                                },
                                 {
                                   label: 'Delete',
                                   icon: Trash2,
