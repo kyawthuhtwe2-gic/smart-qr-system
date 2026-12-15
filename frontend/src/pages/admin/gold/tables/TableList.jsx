@@ -286,7 +286,7 @@ export default function TableList() {
                           href={table.menu_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn btn-outline-secondary btn-sm btn-icon"
+                          className="btn btn-outline-primary btn-sm btn-icon"
                           aria-label={`Open menu link for ${table.table_number}`}
                           title={`Open menu link for ${table.table_number}`}
                         >
@@ -295,11 +295,13 @@ export default function TableList() {
                         <IconButton
                           icon={copiedId === table.id ? Check : Copy}
                           label={`Copy menu link for ${table.table_number}`}
+                          variant="outline-primary"
                           onClick={() => copyLink(table)}
                         />
                         <IconButton
                           icon={printingId === table.id ? LoaderCircle : Printer}
                           label={`Print QR for ${table.table_number}`}
+                          variant="outline-primary"
                           disabled={printingId === table.id}
                           onClick={() => print(table)}
                         />

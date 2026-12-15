@@ -226,7 +226,7 @@ export default function Employees({ embedded = false }) {
                       <div className="d-inline-flex gap-2">
                         {canUpdate && (
                           <>
-                        <IconButton icon={ShieldCheck} label={`Permissions for ${employee.name}`} onClick={() => setPermissionsFor(employee)} variant="success" />
+                        <IconButton icon={ShieldCheck} label={`Permissions for ${employee.name}`} onClick={() => setPermissionsFor(employee)} variant="outline-primary" />
                         {employee.email && <IconButton icon={KeyRound} label={`Reset password for ${employee.name}`} onClick={() => setPasswordFor(employee)} variant="outline-primary" />}
                         <IconButton icon={Pencil} label={`Edit ${employee.name}`} onClick={() => setDialog(employee.id)} variant="outline-primary" />
                           </>

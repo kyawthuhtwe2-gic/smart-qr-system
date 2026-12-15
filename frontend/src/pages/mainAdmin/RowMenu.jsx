@@ -47,7 +47,7 @@ export default function RowMenu({ label, items }) {
   return (
     <>
       <span ref={buttonRef} className="d-inline-flex">
-        <IconButton icon={Ellipsis} label={label} variant="outline-secondary" aria-haspopup="menu" aria-expanded={Boolean(pos)} onClick={toggle} />
+        <IconButton icon={Ellipsis} label={label} variant="outline-primary" aria-haspopup="menu" aria-expanded={Boolean(pos)} onClick={toggle} />
       </span>
       {pos &&
         createPortal(
