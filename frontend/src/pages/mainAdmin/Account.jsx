@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Gem, History as HistoryIcon, KeyRound, PackageCheck, Pause, Play, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Gem, History as HistoryIcon, KeyRound, Pencil, PackageCheck, Pause, Play, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -329,6 +329,7 @@ export default function Account() {
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
+                            <IconButton icon={Pencil} label={`Edit ${row.email}`} variant="outline-primary" onClick={() => setDialog({ kind: 'account', mode: 'edit', row })} />
                             {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })} />}
                             {shop && <IconButton icon={RefreshCw} label={`Renew package for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'renew', shop })} />}
                             {shop && <IconButton icon={PackageCheck} label={`Change package of ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'package', shop })} />}

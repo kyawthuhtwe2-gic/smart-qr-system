@@ -43,6 +43,9 @@ export const listShopAdmins = (search = '') =>
 
 export const createShopAdmin = (payload) => client.post('/shop-admins', payload).then((r) => r.data.data);
 
+export const updateShopAdminName = (id, name) =>
+  client.patch(`/shop-admins/${id}/name`, { name }).then((r) => r.data.data);
+
 export const resetShopAdminPassword = (id, password) => client.post(`/shop-admins/${id}/reset-password`, { password });
 
 export const setShopAdminActive = (id, isActive) =>

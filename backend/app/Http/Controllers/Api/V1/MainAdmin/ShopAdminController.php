@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\MainAdmin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MainAdmin\ResetShopAdminPasswordRequest;
 use App\Http\Requests\MainAdmin\StoreShopAdminRequest;
+use App\Http\Requests\MainAdmin\UpdateShopAdminNameRequest;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\ApiResponse;
@@ -59,6 +60,15 @@ class ShopAdminController extends Controller
         });
 
         return ApiResponse::success($this->payload($user->load('shop')), 'Shop admin created', 201);
+    }
+
+    public function updateName(UpdateShopAdminNameRequest $request, User $shopAdmin): JsonResponse
+    {
+        $this->ensureShopAdmin($shopAdmin);
+
+        $shopAdmin->forceFill(['name' => trim($request->validated('name'))])->save();
+
+        return ApiResponse::success($this->payload($shopAdmin->load('shop')), 'Account name updated');
     }
 
     public function resetPassword(ResetShopAdminPasswordRequest $request, User $shopAdmin): JsonResponse

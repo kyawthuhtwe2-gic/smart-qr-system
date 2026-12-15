@@ -6,11 +6,11 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\InvoicesController;
+use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MainAdmin\AuthController as MainAdminAuthController;
+use App\Http\Controllers\Api\V1\MainAdmin\DashboardController as MainAdminDashboardController;
 use App\Http\Controllers\Api\V1\MainAdmin\ShopAdminController;
 use App\Http\Controllers\Api\V1\MainAdmin\ShopPackageController;
-use App\Http\Controllers\Api\V1\MainAdmin\DashboardController as MainAdminDashboardController;
-use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\MenuThemeController;
 use App\Http\Controllers\Api\V1\PackageSyncController;
 use App\Http\Controllers\Api\V1\PaymentsController;
@@ -38,7 +38,7 @@ Route::get('health', function () {
             'status' => 'ok',
             'database' => 'connected',
         ], 'Service is healthy');
-    } catch (\Throwable $exception) {
+    } catch (Throwable $exception) {
         report($exception);
 
         return ApiResponse::error('Database unavailable', 503, [
@@ -69,6 +69,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::post('shops/{shop}/package/renew', [ShopPackageController::class, 'renew']);
             Route::patch('shops/{shop}/package/status', [ShopPackageController::class, 'status']);
             Route::post('shop-admins/{shopAdmin}/reset-password', [ShopAdminController::class, 'resetPassword']);
+            Route::patch('shop-admins/{shopAdmin}/name', [ShopAdminController::class, 'updateName']);
             Route::patch('shop-admins/{shopAdmin}/status', [ShopAdminController::class, 'updateStatus']);
             Route::apiResource('shop-admins', ShopAdminController::class)->parameters(['shop-admins' => 'shopAdmin'])->except(['show', 'update']);
         });

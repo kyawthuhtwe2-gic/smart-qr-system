@@ -153,6 +153,16 @@ class ShopAdminManagementTest extends TestCase
         $this->assertSame('a@example.com', User::find($a['id'])->email);
     }
 
+    public function test_account_name_can_be_updated(): void
+    {
+        $a = $this->create('a@example.com');
+
+        $this->asMainAdmin()->patchJson(self::BASE.'/'.$a['id'].'/name', ['name' => '  Aye Aye  '])
+            ->assertOk()->assertJsonPath('data.name', 'Aye Aye');
+        $this->assertSame('Aye Aye', User::find($a['id'])->name);
+        $this->asMainAdmin()->patchJson(self::BASE.'/'.$a['id'].'/name', ['name' => ''])->assertUnprocessable();
+    }
+
     public function test_reset_password_revokes_tokens_and_new_password_works(): void
     {
         $a = $this->create('a@example.com', 'old-secret-1');
