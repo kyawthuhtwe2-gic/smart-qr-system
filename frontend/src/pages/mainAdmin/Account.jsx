@@ -65,8 +65,6 @@ const FILTERS = [
       { value: 'oldest', label: 'Oldest first' },
       { value: 'name:asc', label: 'Name A–Z' },
       { value: 'name:desc', label: 'Name Z–A' },
-      { value: 'email:asc', label: 'Email A–Z' },
-      { value: 'email:desc', label: 'Email Z–A' },
       { value: 'expires:asc', label: 'Expiring soonest' },
       { value: 'expires:desc', label: 'Expiring latest' },
     ],
@@ -95,8 +93,6 @@ const SORTERS = {
   oldest: (a, b) => a.id - b.id,
   'name:asc': (a, b) => (a.name || '').localeCompare(b.name || ''),
   'name:desc': (b, a) => (a.name || '').localeCompare(b.name || ''),
-  'email:asc': (a, b) => a.email.localeCompare(b.email),
-  'email:desc': (b, a) => a.email.localeCompare(b.email),
   'expires:asc': (a, b) => expiry(a) - expiry(b),
   'expires:desc': (a, b) => expiry(b) - expiry(a),
 };

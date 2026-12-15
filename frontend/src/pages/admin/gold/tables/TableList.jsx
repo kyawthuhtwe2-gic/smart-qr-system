@@ -17,7 +17,7 @@ import { LoadingBlock } from '../../../../components/common/Spinner';
 import PageHeader from '../../../../components/common/PageHeader';
 import Pagination from '../../../../components/common/Pagination';
 import FilterBar from '../../../../components/common/FilterBar';
-import StatusBadge from '../../../../components/common/StatusBadge';
+import ToggleSwitch from '../../../../components/common/ToggleSwitch';
 
 const DEFAULT_SORT = 'table_number:asc';
 
@@ -67,6 +67,7 @@ export default function TableList() {
   const [result, setResult] = useState({ data: [], meta: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [pendingIds, setPendingIds] = useState(() => new Set());
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -113,13 +114,28 @@ export default function TableList() {
     load();
   };
 
+  /** Flip the switch immediately, call the API in the background, roll back if it fails. */
   const toggleActive = async (table) => {
+    if (pendingIds.has(table.id)) {
+      return;
+    }
+    const snapshot = result;
+    const nextActive = !table.is_active;
+    setPendingIds((current) => new Set(current).add(table.id));
+    setResult((current) => ({ ...current, data: current.data.map((t) => (t.id === table.id ? { ...t, is_active: nextActive } : t)) }));
     try {
-      await setTableActive(table.id, !table.is_active);
-      toast.success(`${table.table_number} ${table.is_active ? 'deactivated' : 'activated'}.`);
-      await load();
+      await setTableActive(table.id, nextActive);
+      toast.success(`${table.table_number} ${nextActive ? 'activated' : 'deactivated'}.`);
+      load();
     } catch (err) {
+      setResult(snapshot);
       toast.error(parseApiError(err).message);
+    } finally {
+      setPendingIds((current) => {
+        const next = new Set(current);
+        next.delete(table.id);
+        return next;
+      });
     }
   };
 
@@ -206,6 +222,11 @@ export default function TableList() {
 
       {error && <Alert>{error}</Alert>}
 
+      <div className={`sync-status${pendingIds.size ? ' is-active' : ''}`} role="status" aria-live="polite">
+        <span className="sync-status-label">{pendingIds.size ? `Saving ${pendingIds.size > 1 ? `${pendingIds.size} changes` : 'change'}...` : ''}</span>
+        <div className="sync-bar" role="progressbar" aria-label="Saving changes" aria-hidden={!pendingIds.size} />
+      </div>
+
       <div className="card">
         {loading ? (
           <LoadingBlock />
@@ -243,7 +264,13 @@ export default function TableList() {
                       {table.table_number}
                     </td>
                     <td data-label="Status">
-                      <StatusBadge on={table.is_active} onClick={canUpdate ? () => toggleActive(table) : undefined} title="Click to toggle. Inactive tables reject QR scans." />
+                      <ToggleSwitch
+                        on={table.is_active}
+                        label={`QR code ${table.table_number}`}
+                        title={table.is_active ? 'Click to deactivate. Inactive QR codes reject scans.' : 'Click to activate'}
+                        disabled={!canUpdate || pendingIds.has(table.id)}
+                        onClick={() => toggleActive(table)}
+                      />
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
