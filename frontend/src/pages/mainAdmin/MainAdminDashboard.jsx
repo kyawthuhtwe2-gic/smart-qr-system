@@ -138,10 +138,15 @@ export default function MainAdminDashboard() {
               </span>
               <h2 className="dash-card-title">Overview</h2>
             </div>
-            <div className="dash-stats">
+            <div className="dash-stats dash-stats-7">
               {CARDS.map(({ key, label, icon, tone }) => (
                 <div className="dash-stat" key={key}>
                   <StatCard label={label} value={state.data[key]} icon={icon} tone={tone} />
+                </div>
+              ))}
+              {WARNING_CARDS.map(({ key, label, icon, tone }) => (
+                <div className="dash-stat" key={key}>
+                  <StatCard label={key === 'expiring_soon' ? `${label} (${warnings.expiring_days}d)` : label} value={warnings[key]} icon={icon} tone={warnings[key] > 0 ? tone : undefined} />
                 </div>
               ))}
             </div>
@@ -149,27 +154,15 @@ export default function MainAdminDashboard() {
         </div>
       </div>
 
-      <div className="card dash-card mt-4">
-        <div className="card-header dash-card-head">
-          <span className="dash-card-icon">
-            <TriangleAlert size={18} aria-hidden="true" />
-          </span>
-          <h2 className="dash-card-title">Package warnings</h2>
-          <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View shops</Link>
-        </div>
-        <div className="dash-stats">
-          {WARNING_CARDS.map(({ key, label, icon, tone }) => (
-            <div className="dash-stat" key={key}>
-              <StatCard label={key === 'expiring_soon' ? `${label} (${warnings.expiring_days}d)` : label} value={warnings[key]} icon={icon} tone={warnings[key] > 0 ? tone : undefined} />
-            </div>
-          ))}
-        </div>
-        {warningTotal === 0 ? (
-          <div className="px-3 pb-3 text-secondary d-flex align-items-center gap-2">
-            <CircleCheck size={16} className="text-success" aria-hidden="true" />
-            All packages are in good standing.
+      {warningTotal > 0 && (
+        <div className="card dash-card mt-4">
+          <div className="card-header dash-card-head">
+            <span className="dash-card-icon">
+              <TriangleAlert size={18} aria-hidden="true" />
+            </span>
+            <h2 className="dash-card-title">Package warnings</h2>
+            <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View shops</Link>
           </div>
-        ) : (
           <div className="table-responsive">
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
@@ -199,8 +192,8 @@ export default function MainAdminDashboard() {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="dash-charts mt-4">
         <ChartCard icon={ChartLine} title="Shop growth" subtitle="Total shops, last 6 months" columns={['Month', 'Total shops']} rows={monthly.map((m) => [m.label, m.total_shops])}>

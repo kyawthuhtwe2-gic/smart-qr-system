@@ -2496,3 +2496,10 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   }
 
 }
+
+/* Main Admin overview has 7 tiles: keep them on one row on desktop (the shop dashboard keeps its 6). */
+@media (min-width: 992px) {
+  .dash-stats.dash-stats-7 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
