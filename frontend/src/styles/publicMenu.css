@@ -188,14 +188,24 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--app-bg);
-  padding: 0.6rem 1rem 0;
+  background: color-mix(in srgb, var(--app-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  padding: 0.75rem 1rem 0;
   border-bottom: 1px solid var(--app-border);
 }
 
 .pm-search .form-control {
   border-radius: 999px;
   font-size: 1rem;
+  min-height: 46px;
+  box-shadow: var(--app-shadow);
+  transition: box-shadow var(--app-ease), border-color var(--app-ease);
+}
+
+.pm-search .form-control:focus {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 4px rgb(var(--app-primary-rgb) / 18%);
 }
 
 .pm-nav {
@@ -241,6 +251,7 @@
   background: var(--app-primary);
   border-color: var(--app-primary);
   color: var(--app-on-primary);
+  box-shadow: 0 6px 14px rgb(var(--app-primary-rgb) / 32%);
 }
 
 .pm-main {
@@ -256,9 +267,19 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.9rem;
+}
+
+.pm-section-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 5px;
+  height: 1.3em;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--app-primary), rgb(var(--app-primary-rgb) / 35%));
 }
 
 .pm-section-text {
@@ -280,6 +301,18 @@
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+@media (hover: hover) {
+  .pm-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--app-shadow-lg);
+    border-color: rgb(var(--app-primary-rgb) / 45%);
+  }
 }
 
 .pm-card-img {
@@ -320,8 +353,16 @@
 .pm-price {
   flex-shrink: 0;
   color: var(--app-primary);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-card-head > .pm-price {
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(var(--app-primary-rgb) / 11%);
 }
 
 .pm-featured {
@@ -442,6 +483,18 @@
 
 .pm-design-grid .pm-card-media {
   padding: 0.5rem 0.5rem 0;
+}
+
+.pm-design-grid .pm-card-media .pm-card-img {
+  transition: transform 400ms ease;
+}
+
+.pm-design-grid .pm-card:hover .pm-card-img {
+  transform: scale(1.04);
+}
+
+.pm-design-grid .pm-card-media {
+  overflow: hidden;
 }
 
 .pm-design-grid .pm-card-media .pm-card-img {
