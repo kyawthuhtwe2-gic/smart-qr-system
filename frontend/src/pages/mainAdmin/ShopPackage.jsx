@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, History as HistoryIcon, PackageCheck, RefreshCw, Store, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, Crown, Gem, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -158,11 +158,30 @@ export function PackageHistoryPage({ shop, onBack }) {
     <div>
       <button type="button" className="back-link" onClick={onBack}>
         <ArrowLeft size={16} aria-hidden="true" />
-        Back to shops
+        Back to accounts
       </button>
       <PageHeader
         title="Package history"
-        subtitle={`${shop.name} · ${LABELS[shop.package_key] || '-'}${shop.admin_email ? ` · ${shop.admin_email}` : ''}`}
+        subtitle={(
+          <span className="d-inline-flex flex-wrap align-items-center gap-2 mt-1">
+            <span className="d-inline-flex align-items-center gap-1 fw-semibold text-body">
+              <Store size={15} aria-hidden="true" />
+              {shop.name}
+            </span>
+            {shop.package_key && (
+              <span className={`app-badge ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
+                {shop.package_key === 'double_gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}
+                {LABELS[shop.package_key]}
+              </span>
+            )}
+            {shop.admin_email && (
+              <span className="d-inline-flex align-items-center gap-1">
+                <Mail size={15} aria-hidden="true" />
+                {shop.admin_email}
+              </span>
+            )}
+          </span>
+        )}
       />
       {error && (
         <Alert action={<button type="button" className="btn btn-sm btn-outline-danger btn-ic" onClick={() => { setError(''); setRows(null); setAttempt((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" />Retry</button>}>
