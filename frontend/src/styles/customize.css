@@ -239,11 +239,11 @@
   display: none;
 }
 
-.cz-frame.cz-frame--mobile .pm-design-compact .pm-grid {
+.cz-frame.cz-frame--mobile .pm-design-gallery .pm-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.cz-frame.cz-frame--tablet .pm-design-compact .pm-grid {
+.cz-frame.cz-frame--tablet .pm-design-gallery .pm-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 

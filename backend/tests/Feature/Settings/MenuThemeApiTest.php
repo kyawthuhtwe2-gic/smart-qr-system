@@ -65,7 +65,7 @@ class MenuThemeApiTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
-        foreach (['table', 'compact', 'editorial'] as $design) {
+        foreach (['table', 'gallery', 'editorial'] as $design) {
             $this->putJson('/api/v1/settings/menu-theme', $this->payload(['design' => $design]))
                 ->assertOk()
                 ->assertJsonPath('data.theme.design', $design);

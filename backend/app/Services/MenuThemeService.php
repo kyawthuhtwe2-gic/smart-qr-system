@@ -11,7 +11,7 @@ class MenuThemeService
 {
     public const KEY = 'menu_theme';
 
-    public const DESIGNS = ['grid', 'list', 'showcase', 'table', 'compact', 'editorial'];
+    public const DESIGNS = ['grid', 'list', 'showcase', 'table', 'gallery', 'editorial'];
 
     public const FONTS = ['system', 'serif', 'rounded', 'mono'];
 
