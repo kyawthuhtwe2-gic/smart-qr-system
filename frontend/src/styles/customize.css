@@ -52,7 +52,20 @@
 }
 
 .cz-design-text small {
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
   color: var(--app-muted);
+  transition: max-height var(--app-ease), opacity var(--app-ease), margin-top var(--app-ease);
+}
+
+.cz-design.selected .cz-design-text small,
+.cz-design:hover .cz-design-text small,
+.cz-design:focus-visible .cz-design-text small {
+  max-height: 6rem;
+  margin-top: 0.15rem;
+  opacity: 1;
 }
 
 .cz-check {
