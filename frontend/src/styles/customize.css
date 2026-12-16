@@ -196,9 +196,12 @@
   box-shadow: var(--app-shadow-lg);
 }
 
-/* Inside the preview frame the page must fit the frame, not the browser window. */
+/* Inside the preview frame the page must fill the device frame (its "100vh"), not the browser window. */
+.cz-frame .pm-root {
+  min-height: 100%;
+}
+
 .cz-frame .pm-page {
-  min-height: 0;
   max-width: none;
 }
 

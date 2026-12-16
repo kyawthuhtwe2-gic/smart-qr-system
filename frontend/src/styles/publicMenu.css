@@ -1,11 +1,13 @@
 /* Customer menu. Colors come from the shared theme tokens, so light/dark follow the toggle. */
 .pm-root {
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--app-bg);
   color: var(--app-text);
 }
 
 .pm-page {
-  min-height: 100vh;
+  min-height: inherit;
   max-width: 760px;
   font-family: var(--pm-font, inherit);
   margin: 0 auto;
