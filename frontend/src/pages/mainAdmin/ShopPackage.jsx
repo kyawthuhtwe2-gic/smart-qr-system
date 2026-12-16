@@ -164,10 +164,6 @@ export function PackageHistoryPage({ shop, onBack }) {
         title="Package history"
         subtitle={(
           <span className="d-inline-flex flex-wrap align-items-center gap-2 mt-1">
-            <span className="d-inline-flex align-items-center gap-1 fw-semibold text-body">
-              <Store size={15} aria-hidden="true" />
-              {shop.name}
-            </span>
             {shop.package_key && (
               <span className={`app-badge ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
                 {shop.package_key === 'double_gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}

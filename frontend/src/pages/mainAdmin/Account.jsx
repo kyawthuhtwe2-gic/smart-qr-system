@@ -326,12 +326,12 @@ export default function Account() {
                               </span>
                             )}
                             {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })} />}
-                            {shop && <IconButton icon={RefreshCw} label={`Renew package for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'renew', shop })} />}
                             {shop && <IconButton icon={PackageCheck} label={`Change package of ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'package', shop })} />}
                             <RowMenu
                               label={`More actions for ${row.email}`}
                               items={[
                                 { label: 'Reset password', icon: KeyRound, onClick: () => setDialog({ kind: 'account', mode: 'password', row }) },
+                                { label: 'Renew package', icon: RefreshCw, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'renew', shop }) },
                                 { label: 'Update expiration date', icon: CalendarClock, hidden: !shop, onClick: () => setDialog({ kind: 'package', mode: 'expiry', shop }) },
                                 {
                                   label: shop?.package_status === 'suspended' ? 'Activate package' : 'Suspend package',
