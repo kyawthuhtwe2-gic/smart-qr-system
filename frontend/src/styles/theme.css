@@ -463,6 +463,69 @@ body {
   background: rgb(var(--app-primary-rgb) / 14%);
 }
 
+/* Package tier icon: round gradient chip (Gold = amber, Double Gold = violet). */
+.pkg-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--app-surface), 0 0 0 3px var(--pkg-ring), 0 3px 8px -2px var(--pkg-glow);
+  cursor: default;
+}
+
+.pkg-icon-gold {
+  --pkg-ring: #f59e0b;
+  --pkg-glow: rgb(245 158 11 / 55%);
+  background: linear-gradient(135deg, #fcd34d, #d97706);
+}
+
+.pkg-icon-double_gold {
+  --pkg-ring: #8b5cf6;
+  --pkg-glow: rgb(139 92 246 / 55%);
+  background: linear-gradient(135deg, #a78bfa, #6d28d9);
+}
+
+/* Package history page header: tier icon + title + meta chips. */
+.ph-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.ph-head-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.ph-head-body {
+  min-width: 0;
+}
+
+.ph-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ph-head-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--app-muted);
+  background: var(--app-surface);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
 .app-badge-muted {
   color: var(--app-muted);
   background: var(--app-surface-2);

@@ -7,7 +7,6 @@ import Alert from '../../components/common/Alert';
 import FormDialog from '../../components/common/FormDialog';
 import FormField from '../../components/forms/FormField';
 import EmptyState from '../../components/common/EmptyState';
-import PageHeader from '../../components/common/PageHeader';
 import { LoadingBlock } from '../../components/common/Spinner';
 import Pagination from '../../components/common/Pagination';
 
@@ -160,25 +159,29 @@ export function PackageHistoryPage({ shop, onBack }) {
         <ArrowLeft size={16} aria-hidden="true" />
         Back to accounts
       </button>
-      <PageHeader
-        title="Package history"
-        subtitle={(
-          <span className="d-inline-flex flex-wrap align-items-center gap-2 mt-1">
+      <header className="ph-head">
+        {shop.package_key && (
+          <span className={`pkg-icon pkg-icon-${shop.package_key} ph-head-icon`} aria-hidden="true">
+            {shop.package_key === 'double_gold' ? <Gem size={24} /> : <Crown size={24} />}
+          </span>
+        )}
+        <div className="ph-head-body">
+          <h1 className="page-title mb-1">Package history</h1>
+          <div className="ph-head-meta">
             {shop.package_key && (
               <span className={`app-badge ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
-                {shop.package_key === 'double_gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}
-                {LABELS[shop.package_key]}
+                {LABELS[shop.package_key]} plan
               </span>
             )}
             {shop.admin_email && (
-              <span className="d-inline-flex align-items-center gap-1">
-                <Mail size={15} aria-hidden="true" />
+              <span className="ph-head-chip">
+                <Mail size={14} aria-hidden="true" />
                 {shop.admin_email}
               </span>
             )}
-          </span>
-        )}
-      />
+          </div>
+        </div>
+      </header>
       {error && (
         <Alert action={<button type="button" className="btn btn-sm btn-outline-danger btn-ic" onClick={() => { setError(''); setRows(null); setAttempt((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" />Retry</button>}>
           {error}

@@ -321,8 +321,8 @@ export default function Account() {
                               );
                             })()}
                             {shop?.package_key && (
-                              <span className={`app-badge align-self-center ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`} title={LABELS[shop.package_key]} aria-label={LABELS[shop.package_key]}>
-                                {shop.package_key === 'double_gold' ? <Gem size={16} aria-hidden="true" /> : <Crown size={16} aria-hidden="true" />}
+                              <span className={`pkg-icon pkg-icon-${shop.package_key} align-self-center`} title={LABELS[shop.package_key]} aria-label={LABELS[shop.package_key]} role="img">
+                                {shop.package_key === 'double_gold' ? <Gem size={15} aria-hidden="true" /> : <Crown size={15} aria-hidden="true" />}
                               </span>
                             )}
                             {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })} />}
