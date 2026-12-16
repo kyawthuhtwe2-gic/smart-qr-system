@@ -7,11 +7,11 @@ import { LoadingBlock } from '../../components/common/Spinner';
 import { LABELS } from './ShopPackage';
 
 const CARD_DETAILS = {
-  total_shops: { title: 'Total shops', filter: () => true },
-  active_shops: { title: 'Active shops', filter: (shop) => shop.is_active },
-  inactive_shops: { title: 'Inactive shops', filter: (shop) => !shop.is_active },
-  gold_shops: { title: 'Gold shops', filter: (shop) => shop.package_key === 'gold' },
-  double_gold_shops: { title: 'Double Gold shops', filter: (shop) => shop.package_key === 'double_gold' },
+  total_shops: { title: 'Total accounts', filter: () => true },
+  active_shops: { title: 'Active accounts', filter: (shop) => shop.is_active },
+  inactive_shops: { title: 'Inactive accounts', filter: (shop) => !shop.is_active },
+  gold_shops: { title: 'Gold accounts', filter: (shop) => shop.package_key === 'gold' },
+  double_gold_shops: { title: 'Double Gold accounts', filter: (shop) => shop.package_key === 'double_gold' },
   package_alerts: { filter: (shop, expiringDays) => getWarnings(shop, expiringDays).length > 0 },
 };
 
@@ -91,7 +91,7 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
               {state.error && <Alert>{state.error}</Alert>}
               {state.loading && <LoadingBlock />}
               {!state.loading && !state.error && shops.length === 0 && (
-                <div className="text-center text-secondary py-5">No shops to show.</div>
+                <div className="text-center text-secondary py-5">No accounts to show.</div>
               )}
               {!state.loading && !state.error && shops.length > 0 && (
                 <div className="table-responsive">
@@ -99,7 +99,7 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                     <thead>
                       <tr>
                         <th className="st-no">No</th>
-                        <th>Shop</th>
+                        <th>Account</th>
                         <th>Admin</th>
                         <th>Package</th>
                         <th>Expires</th>
@@ -132,10 +132,10 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
             </div>
             <div className="modal-footer justify-content-between">
               <span className="text-secondary small">
-                {state.loading || state.error ? '' : isAlerts ? `${alertCount} alerts across ${shops.length} shops` : `${shops.length} shops`}
+                {state.loading || state.error ? '' : isAlerts ? `${alertCount} alerts across ${shops.length} accounts` : `${shops.length} accounts`}
               </span>
               <Link to="/main-admin/shops" className="btn btn-primary btn-ic" onClick={onClose}>
-                View all shops
+                View all accounts
               </Link>
             </div>
           </div>

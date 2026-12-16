@@ -14,11 +14,11 @@ import DonutChart from '../../components/charts/DonutChart';
 import MainAdminStatDialog from './MainAdminStatDialog';
 
 const CARDS = [
-  { key: 'total_shops', label: 'Total shops', icon: Store },
-  { key: 'active_shops', label: 'Active shops', icon: CircleCheck, tone: 'success' },
-  { key: 'inactive_shops', label: 'Inactive shops', icon: CircleX, tone: 'danger' },
-  { key: 'gold_shops', label: 'Gold shops', icon: Crown, tone: 'warning' },
-  { key: 'double_gold_shops', label: 'Double Gold shops', icon: Gem },
+  { key: 'total_shops', label: 'Total accounts', icon: Store },
+  { key: 'active_shops', label: 'Active accounts', icon: CircleCheck, tone: 'success' },
+  { key: 'inactive_shops', label: 'Inactive accounts', icon: CircleX, tone: 'danger' },
+  { key: 'gold_shops', label: 'Gold accounts', icon: Crown, tone: 'warning' },
+  { key: 'double_gold_shops', label: 'Double Gold accounts', icon: Gem },
   { key: 'package_alerts', label: 'Package alerts', icon: TriangleAlert, tone: 'danger' },
 ];
 
@@ -27,7 +27,7 @@ const PACKAGE_LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '-');
 
 const QUICK_ACTIONS = [
-  { to: '/main-admin/shops', label: 'Manage shops', icon: Plus, tone: 'primary' },
+  { to: '/main-admin/shops', label: 'Manage accounts', icon: Plus, tone: 'primary' },
 ];
 
 /** "Quick actions" button that opens a popup list of shortcuts (same control as the shop dashboard). */
@@ -122,7 +122,7 @@ export default function MainAdminDashboard() {
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle="Overview of all shops"
+        subtitle="Overview of all accounts"
         nowrap
         actions={
           <div className="dashboard-actions d-flex gap-2">
@@ -161,14 +161,14 @@ export default function MainAdminDashboard() {
               <TriangleAlert size={18} aria-hidden="true" />
             </span>
             <h2 className="dash-card-title">Package warnings</h2>
-            <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View shops</Link>
+            <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View accounts</Link>
           </div>
           <div className="table-responsive">
             <table className="table app-table responsive-table align-middle mb-0">
               <thead>
                 <tr>
                   <th className="col-no">No</th>
-                  <th>Shop</th>
+                  <th>Account</th>
                   <th>Admin</th>
                   <th>Package</th>
                   <th>Expires</th>
@@ -179,7 +179,7 @@ export default function MainAdminDashboard() {
                 {warnings.shops.map((shop, index) => (
                   <tr key={shop.id}>
                     <td data-label="No">{index + 1}</td>
-                    <td data-label="Shop" className="fw-semibold">{shop.name}</td>
+                    <td data-label="Account" className="fw-semibold">{shop.name}</td>
                     <td data-label="Admin">{shop.admin_email || '-'}</td>
                     <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>
                     <td data-label="Expires">{fmtDate(shop.expires_at)}</td>
@@ -198,14 +198,14 @@ export default function MainAdminDashboard() {
       )}
 
       <div className="dash-charts mt-4">
-        <ChartCard icon={ChartLine} title="Shop growth" subtitle="Total shops, last 6 months" columns={['Month', 'Total shops']} rows={monthly.map((m) => [m.label, m.total_shops])}>
-          <LineChart points={growth} seriesLabel="Total shops" />
+        <ChartCard icon={ChartLine} title="Account growth" subtitle="Total accounts, last 6 months" columns={['Month', 'Total accounts']} rows={monthly.map((m) => [m.label, m.total_shops])}>
+          <LineChart points={growth} seriesLabel="Total accounts" />
         </ChartCard>
-        <ChartCard icon={ChartColumn} title="New shops" subtitle="Added per month" columns={['Month', 'New shops']} rows={monthly.map((m) => [m.label, m.new_shops])}>
-          <BarChart points={added} seriesLabel="New shops" />
+        <ChartCard icon={ChartColumn} title="New accounts" subtitle="Added per month" columns={['Month', 'New accounts']} rows={monthly.map((m) => [m.label, m.new_shops])}>
+          <BarChart points={added} seriesLabel="New accounts" />
         </ChartCard>
-        <ChartCard icon={ChartPie} title="Packages" subtitle="Shops by package" columns={['Package', 'Shops']} rows={packages.map((p) => [p.name, p.value])}>
-          <DonutChart slices={packages} centerLabel="Shops" />
+        <ChartCard icon={ChartPie} title="Packages" subtitle="Accounts by package" columns={['Package', 'Accounts']} rows={packages.map((p) => [p.name, p.value])}>
+          <DonutChart slices={packages} centerLabel="Accounts" />
         </ChartCard>
       </div>
       {openStat && <MainAdminStatDialog stat={openStat} expiringDays={warnings.expiring_days} onClose={closeStat} />}

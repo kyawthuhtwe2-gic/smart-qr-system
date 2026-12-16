@@ -800,6 +800,10 @@
   width: auto;
 }
 
+.pm-table-desc {
+  display: none;
+}
+
 @media (max-width: 575.98px) {
   .pm-menu-table th:nth-child(2),
   .pm-menu-table td:nth-child(2) {
@@ -808,11 +812,36 @@
 
   .pm-menu-table th,
   .pm-menu-table td {
-    padding: 0.65rem 0.55rem;
+    padding: 0.7rem 0.6rem;
+  }
+
+  .pm-menu-table td {
+    vertical-align: top;
+  }
+
+  .pm-table-item {
+    align-items: flex-start;
+  }
+
+  .pm-table-item strong {
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+
+  .pm-table-desc {
+    display: -webkit-box;
+    margin-top: 0.15rem;
+    overflow: hidden;
+    color: var(--app-muted);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 
   .pm-table-price {
-    width: 82px;
+    width: 84px;
+    font-size: 0.85rem;
   }
 }
 

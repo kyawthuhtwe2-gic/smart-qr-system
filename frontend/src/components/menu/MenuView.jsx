@@ -79,6 +79,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
                   <span>
                     <strong>{item.name}</strong>
                     {item.is_featured && <small>Recommended</small>}
+                    {item.description && <span className="pm-table-desc">{item.description}</span>}
                   </span>
                 </div>
               </td>
