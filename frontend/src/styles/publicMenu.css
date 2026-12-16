@@ -1,7 +1,7 @@
 /* Customer menu. Colors come from the shared theme tokens, so light/dark follow the toggle. */
 .pm-root {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   background: var(--app-bg);
   color: var(--app-text);
 }
@@ -20,8 +20,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   padding: 3.25rem 1.25rem 2rem;
   text-align: center;
   overflow: hidden;
