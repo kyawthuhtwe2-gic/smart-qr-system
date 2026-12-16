@@ -3,6 +3,26 @@ import { ChevronDown, MapPin, Phone } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
 import LogoImage from '../common/LogoImage';
 
+/**
+ * Scroll to the search/category bar. Inside the scaled Customize preview frame, scroll only that
+ * frame (never the admin page) and convert the on-screen distance back to unscaled frame pixels.
+ */
+function scrollToMenu(button) {
+  const target = button.closest('.pm-root')?.querySelector('.pm-sticky');
+  if (!target) {
+    return;
+  }
+  const frame = button.closest('.cz-frame');
+  if (!frame) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const frameRect = frame.getBoundingClientRect();
+  const scale = frameRect.height / frame.offsetHeight || 1;
+  const offset = (target.getBoundingClientRect().top - frameRect.top) / scale;
+  frame.scrollTo({ top: frame.scrollTop + offset, behavior: 'smooth' });
+}
+
 function MenuHeader({ shop }) {
   return (
     <header className="pm-header">
@@ -42,7 +62,7 @@ function MenuHeader({ shop }) {
       <button
         type="button"
         className="pm-cta"
-        onClick={(event) => event.currentTarget.closest('.pm-root')?.querySelector('.pm-sticky')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        onClick={(event) => scrollToMenu(event.currentTarget)}
       >
         View menu
         <ChevronDown size={18} aria-hidden="true" />

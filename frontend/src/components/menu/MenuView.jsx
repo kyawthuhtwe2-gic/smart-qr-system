@@ -53,6 +53,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
     if (!preview) {
       document.getElementById(`category-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    // Preview: items are sample data, nothing to jump to.
   };
 
   return (
