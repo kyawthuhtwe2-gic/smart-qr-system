@@ -505,6 +505,22 @@ body {
   min-width: 0;
 }
 
+.ph-head-eyebrow {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--app-primary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ph-head-description {
+  margin: 0 0 0.7rem;
+  color: var(--app-muted);
+  font-size: 0.9rem;
+}
+
 .ph-head-meta {
   display: flex;
   flex-wrap: wrap;
