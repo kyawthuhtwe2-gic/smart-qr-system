@@ -277,7 +277,6 @@ export default function Account() {
                     <th>Email</th>
                     <th>Phone</th>
                     <th>Expires</th>
-                    <th>Warning</th>
                     <th className="col-status">Account</th>
                     <th className="col-actions text-end">Actions</th>
                   </tr>
@@ -305,26 +304,22 @@ export default function Account() {
                         <td data-label="Email">{row.email}</td>
                         <td data-label="Phone">{row.phone || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
-                        <td data-label="Warning">
-                          {(() => {
-                            const warn = WARNINGS[warningKind(shop)];
-                            if (!warn) {
-                              return <span className="text-secondary">-</span>;
-                            }
-                            const WarnIcon = warn.icon;
-                            return (
-                              <span className={`app-badge ${warn.badge}`}>
-                                <WarnIcon size={14} aria-hidden="true" />
-                                {warn.label}
-                              </span>
-                            );
-                          })()}
-                        </td>
                         <td data-label="Account">
                           <ToggleSwitch on={row.is_active} label={`Account ${row.email}`} title={row.is_active ? 'Click to deactivate account' : 'Click to activate account'} disabled={pending.has(`account:${row.id}`)} onClick={() => toggleActive(row)} />
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
+                            {(() => {
+                              const warn = WARNINGS[warningKind(shop)];
+                              if (!warn) return null;
+                              const WarnIcon = warn.icon;
+                              return (
+                                <span className={`app-badge align-self-center ${warn.badge}`}>
+                                  <WarnIcon size={14} aria-hidden="true" />
+                                  {warn.label}
+                                </span>
+                              );
+                            })()}
                             {shop?.package_key && (
                               <span className={`app-badge align-self-center ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`} title={LABELS[shop.package_key]} aria-label={LABELS[shop.package_key]}>
                                 {shop.package_key === 'double_gold' ? <Gem size={16} aria-hidden="true" /> : <Crown size={16} aria-hidden="true" />}
