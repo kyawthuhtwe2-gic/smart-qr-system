@@ -1,8 +1,11 @@
 /* Customer menu. Colors come from the shared theme tokens, so light/dark follow the toggle. */
-.pm-page {
-  min-height: 100vh;
+.pm-root {
   background: var(--app-bg);
   color: var(--app-text);
+}
+
+.pm-page {
+  min-height: 100vh;
   max-width: 760px;
   font-family: var(--pm-font, inherit);
   margin: 0 auto;
@@ -265,12 +268,20 @@
 }
 
 
-/* ---------- Admin-chosen colors (light mode only; dark mode keeps the shared dark tokens) ---------- */
+/* ---------- Admin-chosen colors (primary in both modes; background tinted in dark mode) ---------- */
 [data-bs-theme='light'] .pm-custom {
   --app-bg: var(--pm-bg);
+}
+
+/* Primary color applies in both modes. Dark mode gets a deep shade tinted by the chosen background. */
+.pm-custom {
   --app-primary: var(--pm-primary);
   --app-primary-rgb: var(--pm-primary-rgb);
   --app-on-primary: var(--pm-on-primary);
+}
+
+[data-bs-theme='dark'] .pm-custom {
+  --app-bg: color-mix(in srgb, var(--pm-bg) 14%, #0b1020);
 }
 
 [data-bs-theme='light'] .pm-custom.pm-custom-dark {
@@ -304,7 +315,7 @@
 }
 
 /* ---------- Design 1: Modern Grid (responsive 1 / 2 / 3 columns, stacked cards) ---------- */
-.pm-design-grid {
+.pm-design-grid .pm-page {
   max-width: 1100px;
 }
 
@@ -320,11 +331,15 @@
   overflow: hidden;
 }
 
+.pm-design-grid .pm-card-media {
+  padding: 0.5rem 0.5rem 0;
+}
+
 .pm-design-grid .pm-card-media .pm-card-img {
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
-  border-radius: 0;
+  border-radius: calc(var(--app-radius) - 4px);
 }
 
 .pm-design-grid .pm-card-body {
@@ -362,7 +377,7 @@
 }
 
 /* ---------- Design 2: List View (single compact column) ---------- */
-.pm-design-list {
+.pm-design-list .pm-page {
   max-width: 760px;
 }
 
@@ -407,7 +422,7 @@
 }
 
 @media (min-width: 900px) {
-  .pm-design-list {
+  .pm-design-list .pm-page {
     max-width: 960px;
   }
 
@@ -437,7 +452,7 @@
 }
 
 /* ---------- Design 3: Modern Showcase (large hero images, bold type) ---------- */
-.pm-design-showcase {
+.pm-design-showcase .pm-page {
   max-width: 1200px;
 }
 
@@ -476,7 +491,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  border-radius: 0;
+  border-radius: 16px;
   transition: transform 400ms ease;
 }
 
@@ -486,11 +501,12 @@
 
 .pm-design-showcase .pm-card-media {
   overflow: hidden;
+  padding: 0.6rem 0.6rem 0;
 }
 
 .pm-design-showcase .pm-price-badge {
   position: absolute;
-  right: 0.75rem;
+  right: 1.35rem;
   bottom: 0.75rem;
   padding: 0.3rem 0.85rem;
   border-radius: 999px;

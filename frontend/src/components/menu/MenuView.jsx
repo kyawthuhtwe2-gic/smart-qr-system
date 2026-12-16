@@ -56,7 +56,8 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
   };
 
   return (
-    <div className={`pm-page ${className}`} style={style}>
+    <div className={`pm-root ${className}`} style={style}>
+    <div className="pm-page">
       <MenuHeader shop={shop} />
 
       <div className="pm-sticky">
@@ -99,6 +100,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
           </div>
         )}
       </main>
+    </div>
     </div>
   );
 }
