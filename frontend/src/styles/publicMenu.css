@@ -710,3 +710,241 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* ---------- Design 4: Table Format (item, details and price columns) ---------- */
+.pm-design-table .pm-page {
+  max-width: 920px;
+}
+
+.pm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+}
+
+.pm-menu-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.88rem;
+}
+
+.pm-menu-table th,
+.pm-menu-table td {
+  padding: 0.75rem 0.8rem;
+  border-bottom: 1px solid var(--app-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pm-menu-table th {
+  color: var(--app-muted);
+  background: var(--app-surface-2);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pm-menu-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pm-table-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.pm-table-item strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.pm-table-item small {
+  display: block;
+  color: var(--app-primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pm-table-thumb {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--app-surface-2);
+}
+
+.pm-table-thumb-empty {
+  display: grid;
+  place-items: center;
+  color: var(--app-muted);
+}
+
+.pm-table-price {
+  width: 120px;
+  text-align: right !important;
+  color: var(--app-primary);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pm-menu-table th:nth-child(2),
+.pm-menu-table td:nth-child(2) {
+  color: var(--app-muted);
+  width: auto;
+}
+
+@media (max-width: 575.98px) {
+  .pm-menu-table th:nth-child(2),
+  .pm-menu-table td:nth-child(2) {
+    display: none;
+  }
+
+  .pm-menu-table th,
+  .pm-menu-table td {
+    padding: 0.65rem 0.55rem;
+  }
+
+  .pm-table-price {
+    width: 82px;
+  }
+}
+
+/* ---------- Design 5: Compact Cards (dense, responsive) ---------- */
+.pm-design-compact .pm-page {
+  max-width: 1100px;
+}
+
+.pm-design-compact .pm-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pm-design-compact .pm-card {
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem;
+}
+
+.pm-design-compact .pm-card-media,
+.pm-design-compact .pm-card-media .pm-card-img {
+  flex-basis: 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+}
+
+.pm-design-compact .pm-card-title {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.pm-design-compact .pm-card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.75rem;
+}
+
+.pm-design-compact .pm-price {
+  font-size: 0.8rem;
+}
+
+.pm-design-compact .pm-featured {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .pm-design-compact .pm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .pm-design-compact .pm-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .pm-design-compact .pm-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Design 6: Editorial (large split cards) ---------- */
+.pm-design-editorial .pm-page {
+  max-width: 1060px;
+}
+
+.pm-design-editorial .pm-grid {
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.pm-design-editorial .pm-card {
+  display: grid;
+  grid-template-columns: minmax(150px, 42%) 1fr;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.pm-design-editorial .pm-card-media {
+  height: 100%;
+  min-height: 190px;
+}
+
+.pm-design-editorial .pm-card-media .pm-card-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.pm-design-editorial .pm-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.pm-design-editorial .pm-card-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.pm-design-editorial .pm-card-text {
+  line-height: 1.65;
+}
+
+.pm-design-editorial .pm-price-badge {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
+}
+
+@media (max-width: 575.98px) {
+  .pm-design-editorial .pm-card {
+    grid-template-columns: 1fr;
+  }
+
+  .pm-design-editorial .pm-card-media {
+    min-height: 180px;
+  }
+}

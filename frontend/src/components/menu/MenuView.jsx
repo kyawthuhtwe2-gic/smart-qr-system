@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Package, SearchX, Star } from 'lucide-react';
-import { matchesSearch } from '../../utils/format';
+import { formatPrice, matchesSearch } from '../../utils/format';
 import { menuThemeProps } from '../../utils/menuTheme';
 import MenuHeader from './MenuHeader';
 import MenuSearch from './MenuSearch';
@@ -56,6 +56,41 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
     // Preview: items are sample data, nothing to jump to.
   };
 
+  const renderTable = (items) => (
+    <div className="pm-table-wrap">
+      <table className="pm-menu-table">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Description</th>
+            <th scope="col" className="pm-table-price">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td data-label="Item">
+                <div className="pm-table-item">
+                  {item.image_url ? (
+                    <img src={item.image_url} alt="" className="pm-table-thumb" loading="lazy" />
+                  ) : (
+                    <span className="pm-table-thumb pm-table-thumb-empty" aria-hidden="true"><Package size={17} /></span>
+                  )}
+                  <span>
+                    <strong>{item.name}</strong>
+                    {item.is_featured && <small>Recommended</small>}
+                  </span>
+                </div>
+              </td>
+              <td data-label="Description">{item.description || '-'}</td>
+              <td data-label="Price" className="pm-table-price">{formatPrice(item.price, shop.currency)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div className={`pm-root ${className}`} style={style}>
     <div className="pm-page">
@@ -73,11 +108,13 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
               <Star size={20} className="text-warning" aria-hidden="true" />
               Recommended
             </h2>
-            <div className="pm-grid">
-              {featured.map((item) => (
-                <ItemCard key={`featured-${item.id}`} item={item} currency={shop.currency} design={design} />
-              ))}
-            </div>
+            {design === 'table' ? renderTable(featured) : (
+              <div className="pm-grid">
+                {featured.map((item) => (
+                  <ItemCard key={`featured-${item.id}`} item={item} currency={shop.currency} design={design} />
+                ))}
+              </div>
+            )}
           </section>
         )}
 
@@ -86,11 +123,13 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
             <h2 id={`category-title-${category.id}`} className="pm-section-title">
               {category.name}
             </h2>
-            <div className="pm-grid">
-              {category.items.map((item) => (
-                <ItemCard key={item.id} item={item} currency={shop.currency} design={design} />
-              ))}
-            </div>
+            {design === 'table' ? renderTable(category.items) : (
+              <div className="pm-grid">
+                {category.items.map((item) => (
+                  <ItemCard key={item.id} item={item} currency={shop.currency} design={design} />
+                ))}
+              </div>
+            )}
           </section>
         ))}
 

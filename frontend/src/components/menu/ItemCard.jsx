@@ -5,7 +5,7 @@ import { formatPrice } from '../../utils/format';
 function ItemCard({ item, currency, design = 'grid' }) {
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = item.image_url && !imageFailed;
-  const overlayPrice = design === 'showcase';
+  const overlayPrice = design === 'showcase' || design === 'editorial';
   const price = formatPrice(item.price, currency);
 
   return (

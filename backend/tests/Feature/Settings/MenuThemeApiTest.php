@@ -61,6 +61,17 @@ class MenuThemeApiTest extends TestCase
         $this->assertSame(1, Setting::where('key', 'menu_theme')->count());
     }
 
+    public function test_table_and_other_new_designs_are_accepted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        foreach (['table', 'compact', 'editorial'] as $design) {
+            $this->putJson('/api/v1/settings/menu-theme', $this->payload(['design' => $design]))
+                ->assertOk()
+                ->assertJsonPath('data.theme.design', $design);
+        }
+    }
+
     public function test_invalid_values_are_rejected(): void
     {
         Sanctum::actingAs(User::factory()->create());
