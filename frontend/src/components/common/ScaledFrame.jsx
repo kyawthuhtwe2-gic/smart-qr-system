@@ -29,7 +29,7 @@ export default function ScaledFrame({ width, height, maxScale = 1, device, child
   return (
     <div ref={wrapRef} className="cz-scale-wrap">
       <div className="cz-scale-box" style={{ width: width * scale, height: height * scale }}>
-        <div className={`cz-frame cz-frame--${device}`} style={{ width, height, transform: `scale(${scale})` }}>
+        <div className={`cz-frame cz-frame--${device}`} style={{ width, height, '--cz-h': `${height}px`, transform: `scale(${scale})` }}>
           {children}
         </div>
       </div>
