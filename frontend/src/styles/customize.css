@@ -183,6 +183,7 @@
 
 .cz-scale-box {
   position: relative;
+  container-type: size;
   margin: 0 auto;
   overflow: hidden;
 }

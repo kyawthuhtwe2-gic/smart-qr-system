@@ -921,6 +921,28 @@
   overflow: auto;
 }
 
+.pm-item-modal-preview .modal-dialog {
+  width: calc(100% - 1rem);
+  max-width: 34rem;
+  margin: 0.5rem auto;
+}
+
+.pm-item-modal-preview .pm-item-modal-image {
+  height: clamp(120px, 30cqw, 260px);
+}
+
+.pm-item-modal-preview .pm-item-modal-body {
+  padding: clamp(0.75rem, 3cqw, 1.25rem);
+}
+
+.pm-item-modal-preview .pm-item-modal-title {
+  font-size: clamp(1rem, 4cqw, 1.35rem);
+}
+
+.pm-item-modal-preview .pm-item-modal-price {
+  font-size: clamp(0.95rem, 3.5cqw, 1.15rem);
+}
+
 .pm-item-modal-content {
   position: relative;
   overflow: hidden;
