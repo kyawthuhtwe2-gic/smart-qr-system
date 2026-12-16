@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, Crown, Gem, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -172,7 +172,8 @@ export function PackageHistoryPage({ shop, onBack }) {
             {shop.name}
           </span>
           {shop.package_key && (
-            <span className={`app-badge ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
+            <span className={`app-badge d-inline-flex align-items-center gap-1 ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
+              {shop.package_key === 'double_gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}
               Current plan: {LABELS[shop.package_key]}
             </span>
           )}
