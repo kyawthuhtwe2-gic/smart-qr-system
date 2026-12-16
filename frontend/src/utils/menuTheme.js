@@ -1,9 +1,9 @@
 export const DESIGNS = [
   { value: 'grid', label: 'Modern Grid', text: 'Responsive card grid with image, name, price and description.' },
   { value: 'list', label: 'List View', text: 'Vertical list with small images and compact details.' },
-  { value: 'showcase', label: 'Modern Showcase', text: 'Large images, bold typography and stylish cards.' },
   { value: 'table', label: 'Table Format', text: 'Clean item, description and price columns for easy scanning.' },
   { value: 'gallery', label: 'Image Gallery', text: 'Image-only cards with item details on hover or in a popup.' },
+  { value: 'showcase', label: 'Modern Showcase', text: 'Large images, bold typography and stylish cards.' },
   { value: 'editorial', label: 'Editorial', text: 'Magazine-style featured items with large imagery and split layouts.' },
 ];
 
