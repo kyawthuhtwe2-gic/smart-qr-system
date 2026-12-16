@@ -111,7 +111,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
             {design === 'table' ? renderTable(featured) : (
               <div className="pm-grid">
                 {featured.map((item) => (
-                  <ItemCard key={`featured-${item.id}`} item={item} currency={shop.currency} design={design} />
+                  <ItemCard key={`featured-${item.id}`} item={item} currency={shop.currency} design={design} preview={preview} />
                 ))}
               </div>
             )}
@@ -126,7 +126,7 @@ export default function MenuView({ shop, table, categories, theme, preview = fal
             {design === 'table' ? renderTable(category.items) : (
               <div className="pm-grid">
                 {category.items.map((item) => (
-                  <ItemCard key={item.id} item={item} currency={shop.currency} design={design} />
+                  <ItemCard key={item.id} item={item} currency={shop.currency} design={design} preview={preview} />
                 ))}
               </div>
             )}

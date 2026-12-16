@@ -1,13 +1,21 @@
 import { memo, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Star, Package, X } from 'lucide-react';
 import { formatPrice } from '../../utils/format';
 
-function ItemCard({ item, currency, design = 'grid' }) {
+function ItemCard({ item, currency, design = 'grid', preview = false }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [dialogRoot, setDialogRoot] = useState(null);
   const showImage = item.image_url && !imageFailed;
   const overlayPrice = design === 'showcase' || design === 'editorial';
   const price = formatPrice(item.price, currency);
+  const openDetails = (event) => {
+    const root = preview ? event.currentTarget.closest('.cz-scale-box') : document.body;
+    setDialogRoot(root);
+    setDetailsOpen(true);
+  };
+  const closeDetails = () => setDetailsOpen(false);
 
   useEffect(() => {
     if (!detailsOpen) {
@@ -22,7 +30,7 @@ function ItemCard({ item, currency, design = 'grid' }) {
     return (
       <>
         <article className="pm-card pm-gallery-card">
-          <button type="button" className="pm-gallery-button" onClick={() => setDetailsOpen(true)} aria-label={`View ${item.name} details`}>
+          <button type="button" className="pm-gallery-button" onClick={openDetails} aria-label={`View ${item.name} details`}>
             <div className="pm-card-media">
               {showImage ? (
                 <img src={item.image_url} alt={item.name} className="pm-card-img" loading="lazy" onError={() => setImageFailed(true)} />
@@ -39,11 +47,11 @@ function ItemCard({ item, currency, design = 'grid' }) {
           </button>
         </article>
 
-        {detailsOpen && (
-          <div className="modal d-block pm-item-modal" role="dialog" aria-modal="true" aria-labelledby={`item-title-${item.id}`} onMouseDown={(event) => event.target === event.currentTarget && setDetailsOpen(false)}>
+        {detailsOpen && dialogRoot && createPortal(
+          <div className={`modal d-block pm-item-modal${preview ? ' pm-item-modal-preview' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`item-title-${item.id}`} onMouseDown={(event) => event.target === event.currentTarget && closeDetails()}>
             <div className="modal-dialog modal-dialog-centered modal-lg">
               <div className="modal-content pm-item-modal-content">
-                <button type="button" className="pm-item-modal-close" onClick={() => setDetailsOpen(false)} aria-label="Close item details">
+                <button type="button" className="pm-item-modal-close" onClick={closeDetails} aria-label="Close item details">
                   <X size={20} aria-hidden="true" />
                 </button>
                 {showImage ? (
@@ -66,7 +74,8 @@ function ItemCard({ item, currency, design = 'grid' }) {
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          dialogRoot,
         )}
       </>
     );

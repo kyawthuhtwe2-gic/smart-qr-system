@@ -915,6 +915,12 @@
   backdrop-filter: blur(6px);
 }
 
+.pm-item-modal-preview {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
 .pm-item-modal-content {
   position: relative;
   overflow: hidden;
