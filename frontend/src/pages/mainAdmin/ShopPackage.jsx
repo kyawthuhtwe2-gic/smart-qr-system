@@ -160,32 +160,34 @@ export function PackageHistoryPage({ shop, onBack }) {
         Back to accounts
       </button>
       <header className="ph-head">
-        {shop.package_key && (
-          <span className={`pkg-icon pkg-icon-${shop.package_key} ph-head-icon`} aria-hidden="true">
-            {shop.package_key === 'double_gold' ? <Gem size={24} /> : <Crown size={24} />}
-          </span>
-        )}
-        <div className="ph-head-body">
-          <span className="ph-head-eyebrow">Account activity</span>
-          <h1 className="page-title mb-1">Package history</h1>
-          <p className="ph-head-description">Review package updates and status changes for this shop.</p>
-          <div className="ph-head-meta">
-            <span className="ph-head-chip">
-              <Store size={14} aria-hidden="true" />
-              {shop.name}
+        <div className="ph-head-main">
+          {shop.package_key && (
+            <span className={`pkg-icon pkg-icon-${shop.package_key} ph-head-icon`} aria-hidden="true">
+              {shop.package_key === 'double_gold' ? <Gem size={24} /> : <Crown size={24} />}
             </span>
-            {shop.package_key && (
-              <span className={`app-badge ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
-                Current plan: {LABELS[shop.package_key]}
-              </span>
-            )}
-            {shop.admin_email && (
-              <span className="ph-head-chip">
-                <Mail size={14} aria-hidden="true" />
-                {shop.admin_email}
-              </span>
-            )}
+          )}
+          <div className="ph-head-body">
+            <span className="ph-head-eyebrow">Account activity</span>
+            <h1 className="page-title mb-1">Package history</h1>
+            <p className="ph-head-description">Review package updates and status changes for this shop.</p>
           </div>
+        </div>
+        <div className="ph-head-meta">
+          <span className="ph-head-chip">
+            <Store size={14} aria-hidden="true" />
+            {shop.name}
+          </span>
+          {shop.package_key && (
+            <span className={`app-badge ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
+              Current plan: {LABELS[shop.package_key]}
+            </span>
+          )}
+          {shop.admin_email && (
+            <span className="ph-head-chip">
+              <Mail size={14} aria-hidden="true" />
+              {shop.admin_email}
+            </span>
+          )}
         </div>
       </header>
       {error && (
