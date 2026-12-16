@@ -270,6 +270,17 @@
   vertical-align: top;
 }
 
+.cz-frame.cz-frame--mobile .pm-design-table .pm-menu-table,
+.cz-frame.cz-frame--tablet .pm-design-table .pm-menu-table {
+  table-layout: auto;
+}
+
+.cz-frame.cz-frame--mobile .pm-design-table .pm-table-price,
+.cz-frame.cz-frame--tablet .pm-design-table .pm-table-price {
+  width: 1%;
+  min-width: 5.5rem;
+}
+
 .cz-frame.cz-frame--mobile .pm-design-gallery .pm-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

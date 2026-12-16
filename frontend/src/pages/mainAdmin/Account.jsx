@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Gem, History as HistoryIcon, KeyRound, Pencil, PackageCheck, Pause, Play, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
+import { ArrowUpDown, CalendarClock, CircleCheck, CircleX, Clock, Crown, Gem, History as HistoryIcon, KeyRound, Pencil, PackageCheck, Pause, Play, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
 import { deleteShopAdmin, listShopAdmins, setPackageStatus, setShopAdminActive } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -276,7 +276,6 @@ export default function Account() {
                     <th>Name</th>
                     <th>Email</th>
                     <th>Phone</th>
-                    <th>Package</th>
                     <th>Expires</th>
                     <th>Warning</th>
                     <th className="col-status">Account</th>
@@ -305,7 +304,6 @@ export default function Account() {
                         </td>
                         <td data-label="Email">{row.email}</td>
                         <td data-label="Phone">{row.phone || '-'}</td>
-                        <td data-label="Package">{LABELS[shop?.package_key] || '-'}</td>
                         <td data-label="Expires">{fmt(shop?.package_expires_at)}</td>
                         <td data-label="Warning">
                           {(() => {
@@ -327,6 +325,11 @@ export default function Account() {
                         </td>
                         <td data-label="" className="text-end text-nowrap cell-actions">
                           <div className="d-inline-flex gap-2">
+                            {shop?.package_key && (
+                              <span className={`app-badge align-self-center ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`} title={LABELS[shop.package_key]} aria-label={LABELS[shop.package_key]}>
+                                {shop.package_key === 'double_gold' ? <Gem size={16} aria-hidden="true" /> : <Crown size={16} aria-hidden="true" />}
+                              </span>
+                            )}
                             {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })} />}
                             {shop && <IconButton icon={RefreshCw} label={`Renew package for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'renew', shop })} />}
                             {shop && <IconButton icon={PackageCheck} label={`Change package of ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'package', mode: 'package', shop })} />}
