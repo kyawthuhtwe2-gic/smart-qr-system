@@ -504,24 +504,8 @@ body {
   min-width: 0;
 }
 
-.ph-head-icon {
-  width: 3.25rem;
-  height: 3.25rem;
-  flex: 0 0 auto;
-}
-
 .ph-head-body {
   min-width: 0;
-}
-
-.ph-head-eyebrow {
-  display: block;
-  margin-bottom: 0.2rem;
-  color: var(--app-primary);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .ph-head-description {
@@ -563,7 +547,6 @@ body {
   .ph-head-meta {
     justify-content: flex-start;
     max-width: 100%;
-    padding-left: calc(3.25rem + 0.9rem);
   }
 }
 

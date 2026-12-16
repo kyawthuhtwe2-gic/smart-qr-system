@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, Crown, Gem, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -161,13 +161,7 @@ export function PackageHistoryPage({ shop, onBack }) {
       </button>
       <header className="ph-head">
         <div className="ph-head-main">
-          {shop.package_key && (
-            <span className={`pkg-icon pkg-icon-${shop.package_key} ph-head-icon`} aria-hidden="true">
-              {shop.package_key === 'double_gold' ? <Gem size={24} /> : <Crown size={24} />}
-            </span>
-          )}
           <div className="ph-head-body">
-            <span className="ph-head-eyebrow">Account activity</span>
             <h1 className="page-title mb-1">Package history</h1>
             <p className="ph-head-description">Review package updates and status changes for this shop.</p>
           </div>
