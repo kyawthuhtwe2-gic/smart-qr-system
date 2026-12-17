@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, Eye, Printer, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Eye, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
 import { listAdjustments, listPurchases, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import useCurrency from '../../../hooks/useCurrency';
@@ -128,10 +128,6 @@ function PurchaseDetails({ purchase, currency, onClose }) {
             </div>
             <div className="modal-footer">
               <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Close</button>
-              <button type="button" className="btn btn-primary btn-ic" onClick={() => window.print()}>
-                <Printer size={16} aria-hidden="true" />
-                Print voucher
-              </button>
             </div>
           </div>
         </div>
