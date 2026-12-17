@@ -1,7 +1,7 @@
 import { useOutletContext } from 'react-router-dom';
 import LogoImage from '../../../components/common/LogoImage';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Package, Plus, ShoppingBasket, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, listStock } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
@@ -228,15 +228,25 @@ export default function Warehouse() {
 
       {adjusting && (
         <FormDialog
-          title={`Adjust stock: ${adjusting.name}`}
+          title="Adjust stock"
           submitting={adjustBusy}
           onSubmit={(e) => { e.preventDefault(); submitAdjust(); }}
           onClose={() => !adjustBusy && setAdjusting(null)}
         >
           {adjustError && <Alert>{adjustError}</Alert>}
-          <div className="mb-3">
-            <div className="small text-secondary text-uppercase">Current stock</div>
-            <span className="fs-4 fw-bold">{adjusting.stock_quantity}</span> <span className="text-secondary">Units</span>
+          <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-2 bg-body-tertiary">
+            <span className="d-inline-flex align-items-center gap-2 text-secondary small">
+              <Package size={16} aria-hidden="true" />
+              Item
+            </span>
+            <span className="fw-semibold text-break text-end">{adjusting.name}</span>
+          </div>
+          <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-3 bg-body-tertiary">
+            <span className="d-inline-flex align-items-center gap-2 text-secondary small">
+              <Boxes size={16} aria-hidden="true" />
+              Current stock
+            </span>
+            <span className="fw-semibold text-end">{adjusting.stock_quantity} <span className="text-secondary fw-normal">Units</span></span>
           </div>
           <label className="form-label fw-semibold mb-1" htmlFor="quantity_change">Quantity adjustment</label>
           <div className="d-flex align-items-center gap-2">

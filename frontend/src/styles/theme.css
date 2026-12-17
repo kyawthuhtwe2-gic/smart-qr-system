@@ -996,6 +996,90 @@ button.app-badge:hover {
   border-radius: 50%;
 }
 
+/* Searchable select (e.g. item picker in the purchase form). */
+.search-select {
+  position: relative;
+}
+
+.search-select-control {
+  position: relative;
+}
+
+.search-select-icon,
+.search-select-chevron {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--app-muted);
+  pointer-events: none;
+}
+
+.search-select-icon {
+  left: 0.75rem;
+}
+
+.search-select-chevron {
+  right: 0.75rem;
+}
+
+.search-select-input.form-control {
+  padding-left: 2.15rem;
+  padding-right: 2.15rem;
+  text-overflow: ellipsis;
+}
+
+.search-select-list {
+  position: absolute;
+  z-index: 1060;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 0.3rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-lg);
+}
+
+.search-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.search-select-option small {
+  flex-shrink: 0;
+  color: var(--app-muted);
+}
+
+.search-select-option.active {
+  background: var(--app-surface-2, rgba(var(--app-muted-rgb), 0.12));
+}
+
+.search-select-option[aria-selected='true'] {
+  color: var(--app-primary);
+  font-weight: 600;
+}
+
+.search-select-option.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.search-select-empty {
+  padding: 0.6rem 0.65rem;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
 /* Count badge on dashboard tabs. */
 .dash-tab-badge {
   display: inline-grid;

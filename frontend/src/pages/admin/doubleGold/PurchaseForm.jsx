@@ -9,6 +9,7 @@ import { formatPrice } from '../../../utils/format';
 import Alert from '../../../components/common/Alert';
 import FormDialog from '../../../components/common/FormDialog';
 import FormField from '../../../components/forms/FormField';
+import SearchSelect from '../../../components/forms/SearchSelect';
 import { newIdempotencyKey } from './cash';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -136,14 +137,18 @@ export default function PurchaseForm({ onClose, onSaved, initialItemId = null })
       {lines.map((line, index) => (
         <div className="row g-3 align-items-center mb-3" key={line.key}>
           <div className="col-12 col-md-6">
-            <select className="form-select" aria-label={`Item ${index + 1}`} value={line.item_id} onChange={(e) => changeLine(line.key, 'item_id', e.target.value)}>
-              <option value="">Select an item</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id} disabled={usedIds.includes(String(item.id)) && String(item.id) !== line.item_id}>
-                  {item.name} (stock {item.stock_quantity})
-                </option>
-              ))}
-            </select>
+            <SearchSelect
+              ariaLabel={`Item ${index + 1}`}
+              placeholder="Search item"
+              value={line.item_id}
+              onChange={(v) => changeLine(line.key, 'item_id', v)}
+              options={items.map((item) => ({
+                value: String(item.id),
+                label: item.name,
+                hint: `stock ${item.stock_quantity}`,
+                disabled: usedIds.includes(String(item.id)) && String(item.id) !== line.item_id,
+              }))}
+            />
           </div>
           <div className="col-5 col-md-3">
             <input className="form-control" type="number" min="1" step="1" aria-label={`Quantity ${index + 1}`} placeholder="Qty" value={line.quantity} onChange={(e) => changeLine(line.key, 'quantity', e.target.value)} />
