@@ -159,8 +159,14 @@ export default function SalesDashboard() {
           </div>
           {stockRows.length > 0 ? (
             <div className="table-responsive">
-              <table className="table app-table responsive-table align-middle mb-0">
-                <thead><tr><th>Item</th><th>Status</th><th>Units remaining</th></tr></thead>
+              <table className="table app-table responsive-table item-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th className="col-status">Status</th>
+                    <th className="col-count text-end">Units remaining</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {stockRows.map((item) => {
                     const [label, badge] = item.status === 'out_of_stock'
@@ -170,9 +176,9 @@ export default function SalesDashboard() {
                         : ['In stock', 'app-badge-success'];
                     return (
                       <tr key={item.id}>
-                        <td data-label="Item">{item.item_name}</td>
+                          <td data-label="Item"><span className="item-name">{item.item_name}</span></td>
                         <td data-label="Status"><span className={`app-badge ${badge}`}>{label}</span></td>
-                        <td data-label="Units remaining">{Number(item.stock_quantity).toLocaleString()}</td>
+                          <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>
                       </tr>
                     );
                   })}
