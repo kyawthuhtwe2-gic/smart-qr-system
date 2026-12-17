@@ -173,7 +173,7 @@ export function PackageHistoryPage({ shop, onBack }) {
           </span>
           {shop.package_key && (
             <span className={`app-badge d-inline-flex align-items-center gap-1 ${shop.package_key === 'gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
-              {shop.package_key === 'gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}
+              {shop.package_key === 'gold' ? <Crown size={14} aria-hidden="true" /> : <Gem size={14} aria-hidden="true" />}
               Current plan: {LABELS[shop.package_key]}
             </span>
           )}

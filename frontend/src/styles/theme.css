@@ -463,7 +463,7 @@ body {
   background: rgb(var(--app-primary-rgb) / 14%);
 }
 
-/* Package tier icon: round gradient chip (Silver = amber, Gold = violet). */
+/* Package tier icon: neutral silver and warm gold gradient chips. */
 .pkg-icon {
   display: inline-grid;
   flex: 0 0 auto;
@@ -477,15 +477,15 @@ body {
 }
 
 .pkg-icon-silver {
-  --pkg-ring: #f59e0b;
-  --pkg-glow: rgb(245 158 11 / 55%);
-  background: linear-gradient(135deg, #fcd34d, #d97706);
+  --pkg-ring: #94a3b8;
+  --pkg-glow: rgb(148 163 184 / 55%);
+  background: linear-gradient(135deg, #dbe3ec, #64748b);
 }
 
 .pkg-icon-gold {
-  --pkg-ring: #8b5cf6;
-  --pkg-glow: rgb(139 92 246 / 55%);
-  background: linear-gradient(135deg, #a78bfa, #6d28d9);
+  --pkg-ring: #d4a017;
+  --pkg-glow: rgb(212 160 23 / 55%);
+  background: linear-gradient(135deg, #fde68a, #ca8a04);
 }
 
 /* Package history page header: tier icon + title + meta chips. */

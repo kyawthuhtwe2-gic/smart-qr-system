@@ -17,8 +17,8 @@ const CARDS = [
   { key: 'total_shops', label: 'Total accounts', icon: Store },
   { key: 'active_shops', label: 'Active accounts', icon: CircleCheck, tone: 'success' },
   { key: 'inactive_shops', label: 'Inactive accounts', icon: CircleX, tone: 'danger' },
-  { key: 'silver_shops', label: 'Silver accounts', icon: Crown, tone: 'warning' },
-  { key: 'gold_shops', label: 'Gold accounts', icon: Gem },
+  { key: 'silver_shops', label: 'Silver accounts', icon: Gem, tone: 'warning' },
+  { key: 'gold_shops', label: 'Gold accounts', icon: Crown },
   { key: 'package_alerts', label: 'Package alerts', icon: TriangleAlert, tone: 'danger' },
 ];
 

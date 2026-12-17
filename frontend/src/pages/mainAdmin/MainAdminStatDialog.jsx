@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { Crown, Gem } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { listShopAdmins } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
@@ -112,7 +113,13 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                           <td className="text-secondary">{index + 1}</td>
                           <td className="fw-semibold">{shop.name}</td>
                           <td>{shop.admin_email || '-'}</td>
-                          <td>{LABELS[shop.package_key] || '-'}</td>
+                          <td>
+                            {shop.package_key ? (
+                              <span className={`pkg-icon pkg-icon-${shop.package_key}`} title={LABELS[shop.package_key]} aria-label={LABELS[shop.package_key]} role="img">
+                                {shop.package_key === 'gold' ? <Crown size={15} aria-hidden="true" /> : <Gem size={15} aria-hidden="true" />}
+                              </span>
+                            ) : '-'}
+                          </td>
                           <td>{formatDate(shop.package_expires_at)}</td>
                           {isAlerts && (
                             <td>
