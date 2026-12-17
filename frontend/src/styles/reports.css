@@ -839,3 +839,44 @@
     bottom: -1px;
   }
 }
+
+/* ---- Bar / Line / List view tabs ---- */
+.reports-view-tabs {
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.reports-view-tabs .settings-tabs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.reports-view-tabs .nav-link {
+  position: relative;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.reports-view-tabs .nav-link.active {
+  background: transparent;
+  color: var(--app-primary);
+}
+
+.reports-view-tabs .nav-link.active::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: -1px;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--app-primary);
+  content: '';
+}
+
+/* Keep every tab label visible: there are only three or four of them. */
+.reports-view-tabs .settings-page-tabs .nav-link:not(.active) .settings-tab-label {
+  display: inline;
+}

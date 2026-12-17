@@ -11,7 +11,7 @@ import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { buildReportParams } from '../../../utils/reportFilters';
 import useRolePath from '../../../hooks/useRolePath';
-import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
+import { PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import '../../../styles/reports.css';
 
 // Ordered by how often a shop owner needs them: money first, then sales, then stock and costs.
@@ -395,7 +395,6 @@ export default function Reports({ embedded = false }) {
       chartValue: Number(item.gross_item_sales || 0),
     }))
     : [];
-  const maxItemComparison = Math.max(1, ...itemComparisons.map(({ chartValue }) => chartValue));
   const bestItemComparison = itemComparisons.reduce(
     (best, item) => item.chartValue > best.chartValue ? item : best,
     { chartValue: 0, chartLabel: '' },
@@ -687,8 +686,8 @@ export default function Reports({ embedded = false }) {
           ) : null}
 
           {/* Overview shows its own empty state below, so skip the table card when it has no rows. */}
-          {!(report === 'dashboard' && rows.length === 0) && (
-          <section className={`card reports-table-card${report === 'profit' ? ' mb-3' : ''}`}>
+          {!(report === 'dashboard' && rows.length === 0) && (!hasChart || view === 'list') && (
+          <section id={hasChart ? 'report-view-panel' : undefined} role={hasChart ? 'tabpanel' : undefined} aria-labelledby={hasChart ? 'report-view-list' : undefined} className={`card reports-table-card${report === 'profit' ? ' mb-3' : ''}`}>
             {report === 'profit' && <h2 className="h6 px-3 pt-3 mb-2">Daily breakdown</h2>}
             {rows.length === 0 ? (
               <EmptyState title="No report data found">Try a different date range or search term.</EmptyState>
