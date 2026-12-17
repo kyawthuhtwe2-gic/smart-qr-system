@@ -25,7 +25,7 @@ const formatUpdated = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const QUICK_ACTIONS = [
-  { to: '/warehouse/purchases?new=1', label: 'Add purchase', icon: Truck, tone: 'info', permissions: ['warehouse_insert'], doubleGoldOnly: true },
+  { to: '/warehouse', label: 'Add purchase', icon: Truck, tone: 'info', permissions: ['warehouse_insert'], doubleGoldOnly: true },
   { to: '/suppliers?new=1', label: 'Add supplier', icon: Store, tone: 'success', permissions: ['warehouse_insert'], doubleGoldOnly: true },
   { to: '/expenses?new=1', label: 'Add expense', icon: Wallet, tone: 'info', permissions: ['expenses_insert'], doubleGoldOnly: true },
   { to: '/settings?tab=employees&new=1', label: 'Add employee', icon: Users, tone: 'primary', permissions: ['employees_insert'], doubleGoldOnly: true },

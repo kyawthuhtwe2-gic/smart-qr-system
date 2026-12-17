@@ -1,6 +1,5 @@
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
-import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
 import { listPurchases, listSuppliers } from '../../../api/warehouse';
@@ -100,12 +99,6 @@ export default function PurchaseHistory() {
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState(null);
   const rolePath = useRolePath();
-  const navigate = useNavigate();
-  // `?new=1` (dashboard quick action) goes straight to the new-purchase page.
-  const openNew = useNewParam(canInsert);
-  useEffect(() => {
-    if (openNew) navigate(rolePath('/warehouse/purchases/new'), { replace: true });
-  }, [openNew, navigate, rolePath]);
   const debouncedSearch = useDebounce(filters.search);
   const { supplier_id: supplierId, sort } = filters;
 
@@ -149,7 +142,7 @@ export default function PurchaseHistory() {
         subtitle={WAREHOUSE_SUBTITLES.purchase}
         actions={
           canInsert && (
-          <Link to={rolePath('/warehouse/purchases/new')} className="btn btn-primary btn-ic" aria-label="Add purchase" title="Add purchase">
+          <Link to={rolePath('/warehouse')} className="btn btn-primary btn-ic" aria-label="Add purchase" title="Add purchase">
             <Plus size={17} aria-hidden="true" />
             <span className="d-none d-sm-inline">Add purchase</span>
           </Link>
