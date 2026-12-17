@@ -200,6 +200,16 @@ class RoleAccessTest extends TestCase
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Existing']);
     }
 
+    public function test_suspended_package_still_blocks_data_reads(): void
+    {
+        $this->shop->update(['package_status' => Shop::PACKAGE_STATUS_SUSPENDED]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/v1/categories')
+            ->assertForbidden()
+            ->assertJsonPath('errors.package.0', 'suspended');
+    }
+
     public function test_edit_permissions_open_write_routes(): void
     {
         $this->actAsEmployee(['expenses_edit', 'employees_edit', 'warehouse_edit']);
