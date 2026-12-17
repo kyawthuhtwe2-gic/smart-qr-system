@@ -705,6 +705,20 @@
   flex-wrap: wrap;
 }
 
+/* Chart tabs live in the card header, beside the date filter. */
+.sd-head-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 991.98px) {
+  .sd-overview-head .sd-head-tabs {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
 .sd-range.sd-range-inline {
   margin: 0 0 0 auto;
   padding: 3px 6px;
