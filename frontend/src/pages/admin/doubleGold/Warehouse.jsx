@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowUpDown, Boxes, History, Image as ImageIcon, LayoutGrid, List, Minus, Package, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
@@ -21,14 +21,14 @@ import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { newIdempotencyKey } from './cash';
-import { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import { WAREHOUSE_SUBTITLES } from './warehouseSubtitles';
 import '../../../styles/sales.css';
 
 const DEFAULT_SORT = 'name:asc';
 const SORTS = [
-  { value: 'name:asc', label: 'Name A–Z' },
-  { value: 'stock_quantity:asc', label: 'Stock low–high' },
-  { value: 'stock_quantity:desc', label: 'Stock high–low' },
+  { value: 'name:asc', label: 'Name Aâ€“Z' },
+  { value: 'stock_quantity:asc', label: 'Stock lowâ€“high' },
+  { value: 'stock_quantity:desc', label: 'Stock highâ€“low' },
   { value: 'updated_at:desc', label: 'Recently updated' },
 ];
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) || 10;
@@ -384,7 +384,7 @@ export default function Warehouse() {
             {checkoutError && <Alert>{checkoutError}</Alert>}
             <div className="dg-cart-summary">
               <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={submitPurchase}>
-                {busy ? 'Saving…' : 'Save purchase'}
+                {busy ? 'Savingâ€¦' : 'Save purchase'}
               </button>
             </div>
           </div>
@@ -588,7 +588,7 @@ export default function Warehouse() {
             <div className="text-danger small mt-1">{adjustErrors.quantity_change[0]}</div>
           ) : (
             <div className="small text-secondary mt-1">
-              Use + to add stock, − to remove.
+              Use + to add stock, âˆ’ to remove.
               {Number.isInteger(Number(adjustChange)) && adjustChange.trim() !== '' && Number(adjustChange) !== 0 && (
                 <> New stock: <strong className="text-body">{adjusting.stock_quantity + Number(adjustChange)}</strong></>
               )}

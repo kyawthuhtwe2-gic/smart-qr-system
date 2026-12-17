@@ -1,4 +1,4 @@
-import { Link, useOutletContext } from 'react-router-dom';
+﻿import { Link, useOutletContext } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
@@ -14,15 +14,15 @@ import IconButton from '../../../components/common/IconButton';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import { WAREHOUSE_SUBTITLES } from './warehouseSubtitles';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'purchased_at:desc';
 const SORTS = [
   { value: 'purchased_at:desc', label: 'Newest first' },
   { value: 'purchased_at:asc', label: 'Oldest first' },
-  { value: 'total_cost:desc', label: 'Cost high–low' },
-  { value: 'total_cost:asc', label: 'Cost low–high' },
+  { value: 'total_cost:desc', label: 'Cost highâ€“low' },
+  { value: 'total_cost:asc', label: 'Cost lowâ€“high' },
 ];
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) || 10;
 
@@ -48,9 +48,9 @@ function PurchaseDetails({ purchase, currency, onClose }) {
             </div>
             <div className="modal-body">
               <div className="row g-3 mb-3">
-                <div className="col-6 col-md-3"><div className="small text-secondary">Supplier</div><strong>{purchase.supplier_name || '—'}</strong></div>
+                <div className="col-6 col-md-3"><div className="small text-secondary">Supplier</div><strong>{purchase.supplier_name || 'â€”'}</strong></div>
                 <div className="col-6 col-md-3"><div className="small text-secondary">Date</div><strong>{purchase.purchased_at}</strong></div>
-                <div className="col-6 col-md-3"><div className="small text-secondary">Reference</div><strong>{purchase.reference || '—'}</strong></div>
+                <div className="col-6 col-md-3"><div className="small text-secondary">Reference</div><strong>{purchase.reference || 'â€”'}</strong></div>
                 <div className="col-6 col-md-3"><div className="small text-secondary">Total cost</div><strong>{formatPrice(purchase.total_cost, currency)}</strong></div>
               </div>
               <div className="table-responsive">
@@ -66,7 +66,7 @@ function PurchaseDetails({ purchase, currency, onClose }) {
                   <tbody>
                     {(purchase.items || []).map((line) => (
                       <tr key={line.id}>
-                        <td>{line.item_name || '—'}</td>
+                        <td>{line.item_name || 'â€”'}</td>
                         <td className="text-end">{line.quantity}</td>
                         <td className="text-end">{formatPrice(line.unit_cost, currency)}</td>
                         <td className="text-end">{formatPrice(line.line_total, currency)}</td>
@@ -201,8 +201,8 @@ export default function PurchaseHistory() {
                   <tr key={purchase.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Date">{purchase.purchased_at}</td>
-                    <td data-label="Supplier"><span className="fw-semibold">{purchase.supplier_name || '—'}</span></td>
-                    <td data-label="Reference">{purchase.reference || '—'}</td>
+                    <td data-label="Supplier"><span className="fw-semibold">{purchase.supplier_name || 'â€”'}</span></td>
+                    <td data-label="Reference">{purchase.reference || 'â€”'}</td>
                     <td data-label="Items" className="text-end">{purchase.items_count}</td>
                     <td data-label="Total cost" className="text-end">{formatPrice(purchase.total_cost, currency)}</td>
                     <td data-label="" className="text-end cell-actions">

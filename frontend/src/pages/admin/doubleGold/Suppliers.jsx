@@ -1,4 +1,4 @@
-import { Link, useOutletContext } from 'react-router-dom';
+﻿import { Link, useOutletContext } from 'react-router-dom';
 import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
@@ -16,14 +16,14 @@ import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import SupplierForm from './SupplierForm';
-import { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import { WAREHOUSE_SUBTITLES } from './warehouseSubtitles';
 import useRolePath from '../../../hooks/useRolePath';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
 const SORTS = [
-  { value: 'name:asc', label: 'Name A–Z' },
-  { value: 'name:desc', label: 'Name Z–A' },
+  { value: 'name:asc', label: 'Name Aâ€“Z' },
+  { value: 'name:desc', label: 'Name Zâ€“A' },
   { value: 'created_at:desc', label: 'Newest first' },
   { value: 'created_at:asc', label: 'Oldest first' },
 ];
@@ -193,8 +193,8 @@ export default function Suppliers() {
                   <tr key={supplier.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Supplier"><span className="fw-semibold">{supplier.name}</span></td>
-                    <td data-label="Contact">{supplier.contact_name || '—'}</td>
-                    <td data-label="Phone">{supplier.phone || '—'}</td>
+                    <td data-label="Contact">{supplier.contact_name || 'â€”'}</td>
+                    <td data-label="Phone">{supplier.phone || 'â€”'}</td>
                     <td data-label="Purchases" className="text-md-center">{supplier.purchases_count}</td>
                     <td data-label="Status">
                       <StatusBadge on={supplier.is_active} onClick={canUpdate ? () => toggleActive(supplier) : undefined} />
