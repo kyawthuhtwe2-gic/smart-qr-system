@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, Lock } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
 import { parseApiError } from '../../../../api/client';
 import { getPackage } from '../../../../api/settings';
 import Alert from '../../../../components/common/Alert';
+import ExpiryCountdown from '../../../../components/common/ExpiryCountdown';
+import PageHeader from '../../../../components/common/PageHeader';
 import { LoadingBlock } from '../../../../components/common/Spinner';
 import '../../../../styles/package.css';
 
@@ -56,6 +59,7 @@ const FEATURE_GROUPS = [
 const TOTAL_FEATURES = FEATURE_GROUPS.reduce((sum, g) => sum + g.features.length, 0);
 
 export default function PackageTab() {
+  const { expiresAt, packageLoaded } = useOutletContext();
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
 
@@ -79,6 +83,12 @@ export default function PackageTab() {
 
   return (
     <div className="pkg-wrap">
+      <PageHeader title="Package" subtitle="Review your current package and available plans." />
+      {packageLoaded && (
+        <div className="pkg-expiry">
+          <ExpiryCountdown expiresAt={expiresAt} compact />
+        </div>
+      )}
       <div className="pkg-grid">
         {PACKAGES.map(({ key, label, blurb }) => {
           const mine = info.package === key;

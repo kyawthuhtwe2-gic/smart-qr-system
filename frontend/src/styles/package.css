@@ -4,6 +4,10 @@
   margin-inline: auto;
 }
 
+.pkg-expiry {
+  margin-bottom: 1rem;
+}
+
 .pkg-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

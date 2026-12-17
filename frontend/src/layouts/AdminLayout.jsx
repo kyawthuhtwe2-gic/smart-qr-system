@@ -8,7 +8,6 @@ import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
 import LogoImage from '../components/common/LogoImage';
 import ConfirmModal from '../components/common/ConfirmModal';
-import ExpiryCountdown from '../components/common/ExpiryCountdown';
 import { rolePrefixFor } from '../utils/rolePaths';
 import { hasAnyPermission } from '../utils/permissions';
 
@@ -230,7 +229,7 @@ export default function AdminLayout() {
 
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      <div className={`app-main${branding.loaded && role === 'admin' ? ' app-main-expiry' : ''}`}>
+      <div className="app-main">
         <header className={`app-topbar d-lg-none${isGold ? ' app-topbar-gold' : ''}`}>
           <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton
@@ -247,13 +246,8 @@ export default function AdminLayout() {
         </header>
 
         <main className={`app-content${isGold ? ' app-content-gold' : ''}`}>
-          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, role: user?.role, can: (keys) => hasAnyPermission(user, keys) }} />
+          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, expiresAt: branding.expiresAt, role: user?.role, can: (keys) => hasAnyPermission(user, keys) }} />
         </main>
-        {branding.loaded && role === 'admin' && (
-          <div className="app-expiry-bar">
-            <ExpiryCountdown expiresAt={branding.expiresAt} compact />
-          </div>
-        )}
       </div>
 
       {confirmLogout && (

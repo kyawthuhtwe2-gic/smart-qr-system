@@ -1325,26 +1325,6 @@ button.app-badge:hover {
   margin: 0 auto;
 }
 
-.app-main-expiry .app-content {
-  padding-bottom: 6rem;
-}
-
-.app-expiry-bar {
-  position: fixed;
-  z-index: 1020;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: center;
-  padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
-  background: var(--app-surface);
-  border-top: 1px solid var(--app-border);
-  box-shadow: 0 -4px 16px rgb(15 23 42 / 7%);
-}
-
-.app-expiry-bar .expiry-box-side {
-  width: 100%;
-}
-
 body.nav-open {
   overflow: hidden;
 }
@@ -1411,16 +1391,6 @@ body.nav-open {
 
   .app-content {
     padding: 1.75rem 2rem 3rem;
-  }
-
-  .app-main-expiry .app-content {
-    padding-bottom: 7rem;
-  }
-
-  .app-expiry-bar {
-    left: 264px;
-    padding-inline: 2rem;
-    transition: left var(--app-ease);
   }
 
   .app-topbar {
@@ -3051,7 +3021,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   }
 }
 
-/* Expiry box in the main layout bottom bar. */
+/* Expiry box on the Package page. */
 .expiry-box-side {
   display: flex;
   width: 100%;
@@ -3114,10 +3084,5 @@ body.sidebar-collapsed .user-avatar-btn:hover {
   .expiry-box-side .expiry-icon {
     width: 30px;
     height: 30px;
-  }
-}
-@media (min-width: 992px) {
-  body.sidebar-collapsed .app-expiry-bar {
-    left: 72px;
   }
 }
