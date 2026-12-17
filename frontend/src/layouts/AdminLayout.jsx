@@ -242,7 +242,7 @@ export default function AdminLayout() {
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
       <div className="app-main">
-        <header className={`app-topbar${isDoubleGold ? ' app-topbar-double-gold' : ' d-lg-none'}`}>
+        <header className={`app-topbar d-lg-none${isDoubleGold ? ' app-topbar-double-gold' : ''}`}>
           <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton
               icon={Menu}
@@ -252,7 +252,7 @@ export default function AdminLayout() {
               className="d-lg-none"
               onClick={() => setOpen(true)}
             />
-            <span className={`topbar-brand${isDoubleGold ? ' d-lg-none' : ''}`}>{branding.name}</span>
+            <span className="topbar-brand">{branding.name}</span>
           </div>
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
         </header>
