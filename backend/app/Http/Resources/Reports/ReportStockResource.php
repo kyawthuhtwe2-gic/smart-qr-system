@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Reports;
 
+use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,12 +13,16 @@ class ReportStockResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $quantity = (int) $this->stock_quantity;
+
         return [
             'id' => $this->id,
             'item_name' => $this->item_name,
             'category_name' => $this->category_name,
-            'stock_quantity' => (int) $this->stock_quantity,
-            'status' => $this->stock_quantity > 0 ? 'in_stock' : 'out_of_stock',
+            'stock_quantity' => $quantity,
+            'status' => $quantity <= 0
+                ? 'out_of_stock'
+                : ($quantity <= Item::LOW_STOCK_THRESHOLD ? 'low_stock' : 'in_stock'),
         ];
     }
 }

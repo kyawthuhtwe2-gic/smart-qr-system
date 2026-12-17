@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Item;
 use App\Models\Refund;
 use App\Models\Sale;
 use App\Models\Shop;
@@ -201,6 +202,7 @@ class ReportsService
         $base = DB::table('items')->whereNull('items.deleted_at');
         $summary = (clone $base)
             ->selectRaw('COUNT(*) as items, COALESCE(SUM(stock_quantity), 0) as units, COALESCE(SUM(CASE WHEN stock_quantity <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock')
+            ->selectRaw('COALESCE(SUM(CASE WHEN stock_quantity > 0 AND stock_quantity <= ? THEN 1 ELSE 0 END), 0) as low_stock', [Item::LOW_STOCK_THRESHOLD])
             ->first();
 
         $query = (clone $base)
@@ -219,6 +221,7 @@ class ReportsService
                 'total_items' => (int) $summary->items,
                 'units_in_stock' => (int) $summary->units,
                 'out_of_stock_items' => (int) $summary->out_of_stock,
+                'low_stock_items' => (int) $summary->low_stock,
             ],
             'filters' => [],
         ];

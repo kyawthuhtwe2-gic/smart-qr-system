@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['shop_id', 'category_id', 'name', 'description', 'price', 'image_path', 'is_available', 'is_featured', 'sort_order'])]
 class Item extends Model
 {
+    public const LOW_STOCK_THRESHOLD = 5;
+
     /** @use HasFactory<ItemFactory> */
     use BelongsToCurrentShop, HasFactory, SoftDeletes;
 

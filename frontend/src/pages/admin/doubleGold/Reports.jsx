@@ -36,7 +36,13 @@ const SEARCH_HINTS = {
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
 };
-const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
+const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'low_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
+const STOCK_SUMMARY_LABELS = {
+  total_items: 'Total items',
+  units_in_stock: 'Units in stock',
+  out_of_stock_items: 'Out of stock items',
+  low_stock_items: 'Low stock items',
+};
 
 const DEFAULT_PERIODS = {
   dashboard: 'today',
@@ -440,18 +446,6 @@ export default function Reports({ embedded = false }) {
 
       {loading ? <LoadingBlock /> : filtersDisabled ? null : (
         <>
-          {summary && (
-            <section className="reports-summary" aria-label="Report summary">
-              {(report === 'dashboard' ? DASHBOARD_CARDS : report === 'profit' ? PROFIT_CARDS : Object.entries(summary).map(([key]) => [key, key.replaceAll('_', ' '), (key.includes('sales') && key !== 'sales_revenue') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money']))
-                .map(([key, label, kind]) => (
-                  <article className="card reports-stat" key={key}>
-                    <span>{label}</span>
-                    <strong className={key === 'profit' && report === 'profit' ? toneOf(summary[key]) : undefined}>{formatted(summary[key], kind)}</strong>
-                  </article>
-                ))}
-            </section>
-          )}
-
           {report === 'profit' && summary && (
             <div className="reports-note card">
               <span>
@@ -573,6 +567,22 @@ export default function Reports({ embedded = false }) {
             </section>
           )}
 
+          {summary && (
+            <section className="reports-summary" aria-label="Report summary">
+              {(report === 'dashboard' ? DASHBOARD_CARDS : report === 'profit' ? PROFIT_CARDS : Object.entries(summary).map(([key]) => [
+                key,
+                report === 'stock' ? STOCK_SUMMARY_LABELS[key] : key.replaceAll('_', ' '),
+                (key.includes('sales') && key !== 'sales_revenue') || key.endsWith('_invoices') || COUNT_KEYS.includes(key) ? 'count' : 'money',
+              ]))
+                .map(([key, label, kind]) => (
+                  <article className="card reports-stat" key={key}>
+                    <span>{label}</span>
+                    <strong className={key === 'profit' && report === 'profit' ? toneOf(summary[key]) : undefined}>{formatted(summary[key], kind)}</strong>
+                  </article>
+                ))}
+            </section>
+          )}
+
           {report === 'monthly' && payload?.comparison && (
             <section className="reports-summary" aria-label="Monthly comparison">
               {[
@@ -672,7 +682,8 @@ export default function Reports({ embedded = false }) {
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]} className={report === 'profit' && key !== 'period' ? `text-end${key === 'profit' ? ` fw-semibold ${toneOf(row[key])}` : ''}` : undefined}>
                             {key === 'id' && report === 'sales'
                               ? <Link to={rolePath(`/sales_history/${row.id}`)}>#{row.id}</Link>
-                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'purchases', 'expenses', 'profit'].includes(key)
+                              : report === 'stock' && key === 'status' ? ({ in_stock: 'In stock', low_stock: 'Low stock', out_of_stock: 'Out of stock' }[row.status] || row.status)
+                                : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'purchases', 'expenses', 'profit'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>

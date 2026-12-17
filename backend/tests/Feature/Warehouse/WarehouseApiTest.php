@@ -66,6 +66,8 @@ class WarehouseApiTest extends TestCase
     {
         Item::factory()->create(['stock_quantity' => 0]);
         Item::factory()->create(['stock_quantity' => 7]);
+        Item::factory()->create(['stock_quantity' => 5]);
+        Item::factory()->create(['stock_quantity' => 6]);
         $supplier = Supplier::factory()->create(['name' => 'Fresh Foods']);
         $item = Item::factory()->create(['stock_quantity' => 0]);
         $this->postJson('/api/v1/warehouse/purchases', [
@@ -76,9 +78,14 @@ class WarehouseApiTest extends TestCase
         ])->assertCreated();
 
         $this->getJson('/api/v1/reports/stock')->assertOk()
-            ->assertJsonPath('summary.total_items', 3)
-            ->assertJsonPath('summary.units_in_stock', 11)
-            ->assertJsonPath('summary.out_of_stock_items', 1);
+            ->assertJsonPath('summary.total_items', 5)
+            ->assertJsonPath('summary.units_in_stock', 22)
+            ->assertJsonPath('summary.out_of_stock_items', 1)
+            ->assertJsonPath('summary.low_stock_items', 2)
+            ->assertJsonFragment(['stock_quantity' => 0, 'status' => 'out_of_stock'])
+            ->assertJsonFragment(['stock_quantity' => 4, 'status' => 'low_stock'])
+            ->assertJsonFragment(['stock_quantity' => 5, 'status' => 'low_stock'])
+            ->assertJsonFragment(['stock_quantity' => 6, 'status' => 'in_stock']);
 
         $this->getJson('/api/v1/reports/purchases?period=today')->assertOk()
             ->assertJsonPath('summary.purchase_count', 1)

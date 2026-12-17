@@ -407,6 +407,7 @@ class ReportExportService
                 ['label' => 'Items', 'value' => (string) count($rows), 'type' => 'number'],
                 $countTotal('Units in stock', 'stock_quantity'),
                 ['label' => 'Out of stock items', 'value' => (string) count(array_filter($rows, fn (array $row): bool => (int) ($row['stock_quantity'] ?? 0) <= 0)), 'type' => 'number'],
+                ['label' => 'Low stock items', 'value' => (string) count(array_filter($rows, fn (array $row): bool => ($row['status'] ?? null) === 'low_stock')), 'type' => 'number'],
             ];
         }
 
