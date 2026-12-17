@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, PanelLeftClose, UserRound, Users, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, UserRound, Users, X } from 'lucide-react';
 import { useMainAdminAuth } from '../context/MainAdminAuthContext';
 import ThemeToggle from '../components/common/ThemeToggle';
 import MainAdminLogo from '../components/common/MainAdminLogo';
@@ -20,6 +20,7 @@ const readCollapsed = () => {
 const NAV = [
   { to: '/main-admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/main-admin/shops', label: 'Account', icon: Users },
+  { to: '/main-admin/packages', label: 'Package', icon: Package },
 ];
 
 /** Same shell (sidebar, topbar, theme, logout) as the shop admin layout, with Main Admin navigation. */

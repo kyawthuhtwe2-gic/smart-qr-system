@@ -37,6 +37,10 @@ class ShopPackageController extends Controller
                 Shop::PACKAGE_SILVER => PackageFeatures::forPackage(Shop::PACKAGE_SILVER),
                 Shop::PACKAGE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
             ],
+            'pricing' => [
+                Shop::PACKAGE_SILVER => $this->pricing(Shop::PACKAGE_SILVER),
+                Shop::PACKAGE_GOLD => $this->pricing(Shop::PACKAGE_GOLD),
+            ],
         ], 'Shop packages retrieved');
     }
 
@@ -106,6 +110,19 @@ class ShopPackageController extends Controller
         return $request->user();
     }
 
+    /** @return array{amount: float|null, currency: string, period: string} */
+    private function pricing(string $package): array
+    {
+        $config = (array) config("shop.pricing.{$package}", []);
+        $amount = $config['amount'] ?? null;
+
+        return [
+            'amount' => is_numeric($amount) ? (float) $amount : null,
+            'currency' => strtoupper((string) ($config['currency'] ?? 'USD')),
+            'period' => (string) ($config['period'] ?? ''),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private function payload(Shop $shop): array
     {
@@ -120,4 +137,5 @@ class ShopPackageController extends Controller
             'is_expired' => $shop->isPackageExpired(),
         ];
     }
+
 }
