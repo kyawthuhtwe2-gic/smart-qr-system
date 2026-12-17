@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom';
+import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, CircleCheck, KeyRound, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { deleteEmployee, listEmployees, updateEmployee } from '../../../api/employees';
@@ -35,7 +36,8 @@ export default function Employees({ embedded = false }) {
   const canUpdate = permissions?.can(['employees_update']);
   const canDelete = permissions?.can(['employees_delete']);
   // null = closed, 'new' = add dialog, otherwise the id being edited.
-  const [dialog, setDialog] = useState(null);
+  const openNew = useNewParam(canInsert);
+  const [dialog, setDialog] = useState(openNew ? 'new' : null);
   const [permissionsFor, setPermissionsFor] = useState(null);
   const [passwordFor, setPasswordFor] = useState(null);
   const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });

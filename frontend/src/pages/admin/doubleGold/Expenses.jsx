@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom';
+import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Pencil, Plus, Scale, Tags, Trash2, Wallet } from 'lucide-react';
 import expenseCategories from '../../../data/expenseCategories.json';
@@ -36,7 +37,8 @@ export default function Expenses() {
   const canDelete = permissions?.can(['expenses_delete']);
   const currency = useCurrency();
   // null = closed, 'new' = add dialog, otherwise the expense being edited.
-  const [dialog, setDialog] = useState(null);
+  const openNew = useNewParam(canInsert);
+  const [dialog, setDialog] = useState(openNew ? 'new' : null);
   const [filters, setFilters] = useState({ search: '', type: '', category: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);

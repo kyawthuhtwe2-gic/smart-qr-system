@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom';
+import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
 import { listPurchases, listSuppliers } from '../../../api/warehouse';
@@ -98,7 +99,8 @@ export default function PurchaseHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState(null);
-  const [formOpen, setFormOpen] = useState(false);
+  const openNew = useNewParam(canInsert);
+  const [formOpen, setFormOpen] = useState(openNew);
   const debouncedSearch = useDebounce(filters.search);
   const { supplier_id: supplierId, sort } = filters;
 

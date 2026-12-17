@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom';
+import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
 import { deleteSupplier, listSuppliers, updateSupplier } from '../../../api/warehouse';
@@ -34,7 +35,8 @@ export default function Suppliers() {
   const canUpdate = permissions?.can(['warehouse_update']);
   const canDelete = permissions?.can(['warehouse_delete']);
   // null = closed, 'new' = add dialog, otherwise the id being edited.
-  const [dialog, setDialog] = useState(null);
+  const openNew = useNewParam(canInsert);
+  const [dialog, setDialog] = useState(openNew ? 'new' : null);
   const [filters, setFilters] = useState({ search: '', is_active: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ data: [], meta: null });

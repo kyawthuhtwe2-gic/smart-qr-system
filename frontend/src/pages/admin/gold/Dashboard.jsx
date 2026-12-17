@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import LogoImage from '../../../components/common/LogoImage';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, ShoppingCart, Star, Tags, Package, Zap } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, ShoppingCart, Star, Store, Truck, Users, Wallet, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../../api/dashboard';
 import { listCategories } from '../../../api/categories';
 import { listItems } from '../../../api/items';
@@ -25,6 +25,10 @@ const formatUpdated = (value) =>
 
 const QUICK_ACTIONS = [
   { to: '/sales', label: 'Add sale', icon: ShoppingCart, tone: 'primary', permissions: ['sales_insert'], doubleGoldOnly: true },
+  { to: '/warehouse/purchases?new=1', label: 'Add purchase', icon: Truck, tone: 'info', permissions: ['warehouse_insert'], doubleGoldOnly: true },
+  { to: '/suppliers?new=1', label: 'Add supplier', icon: Store, tone: 'success', permissions: ['warehouse_insert'], doubleGoldOnly: true },
+  { to: '/expenses?new=1', label: 'Add expense', icon: Wallet, tone: 'info', permissions: ['expenses_insert'], doubleGoldOnly: true },
+  { to: '/settings?tab=employees&new=1', label: 'Add employee', icon: Users, tone: 'primary', permissions: ['employees_insert'], doubleGoldOnly: true },
   { to: '/goods?tab=items&new=1', label: 'Add item', icon: Plus, tone: 'primary', permissions: ['items_insert'] },
   { to: '/goods?tab=categories&new=1', label: 'Add category', icon: Tags, tone: 'info', permissions: ['categories_insert'] },
   { to: '/settings?tab=tables&new=1', label: 'Add QR code', icon: QrCode, tone: 'success', permissions: ['qr_codes_insert'] },
