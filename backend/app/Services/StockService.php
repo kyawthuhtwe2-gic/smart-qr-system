@@ -30,7 +30,7 @@ class StockService
         $before = (int) $item->stock_quantity;
         $item->forceFill(['stock_quantity' => $after]);
 
-        // Double gold keeps the menu in step with stock: empty hides the item,
+        // Gold keeps the menu in step with stock: empty hides the item,
         // restocking from empty shows it again. Items an admin hid by hand while
         // stock was above zero are left alone because only these two transitions act.
         if (PackageFeatures::allows(CurrentShop::packageKey(), 'warehouse')) {

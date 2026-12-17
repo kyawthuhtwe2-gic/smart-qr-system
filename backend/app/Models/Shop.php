@@ -17,9 +17,9 @@ use LogicException;
 #[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'package_key', 'tax_rate', 'low_stock_threshold'])]
 class Shop extends Model
 {
-    public const PACKAGE_GOLD = 'gold';
+    public const PACKAGE_SILVER = 'silver';
 
-    public const PACKAGE_DOUBLE_GOLD = 'double_gold';
+    public const PACKAGE_GOLD = 'gold';
 
     public const PACKAGE_STATUS_ACTIVE = 'active';
 
@@ -107,16 +107,16 @@ class Shop extends Model
     }
 
     /**
-     * The package whose features are enforced. A suspended or expired Double Gold
-     * shop falls back to Gold; Gold features are never revoked.
+     * The package whose features are enforced. A suspended or expired Gold
+     * shop falls back to Silver; Silver features are never revoked.
      */
     public function effectivePackage(): string
     {
-        if ($this->package_key === self::PACKAGE_DOUBLE_GOLD && $this->isPackageInForce()) {
-            return self::PACKAGE_DOUBLE_GOLD;
+        if ($this->package_key === self::PACKAGE_GOLD && $this->isPackageInForce()) {
+            return self::PACKAGE_GOLD;
         }
 
-        return self::PACKAGE_GOLD;
+        return self::PACKAGE_SILVER;
     }
 
     public static function current(): ?self

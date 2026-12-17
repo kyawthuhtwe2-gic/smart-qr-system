@@ -1,4 +1,4 @@
-const PACKAGE_KEYS = ['gold', 'double_gold'];
+const PACKAGE_KEYS = ['silver', 'gold'];
 
 export function resolvePackageKey(serverPackageKey) {
   if (PACKAGE_KEYS.includes(serverPackageKey)) {
@@ -9,5 +9,5 @@ export function resolvePackageKey(serverPackageKey) {
     return null;
   }
 
-  return 'gold';
+  return 'silver';
 }

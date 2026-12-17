@@ -463,7 +463,7 @@ body {
   background: rgb(var(--app-primary-rgb) / 14%);
 }
 
-/* Package tier icon: round gradient chip (Gold = amber, Double Gold = violet). */
+/* Package tier icon: round gradient chip (Silver = amber, Gold = violet). */
 .pkg-icon {
   display: inline-grid;
   flex: 0 0 auto;
@@ -476,13 +476,13 @@ body {
   cursor: default;
 }
 
-.pkg-icon-gold {
+.pkg-icon-silver {
   --pkg-ring: #f59e0b;
   --pkg-glow: rgb(245 158 11 / 55%);
   background: linear-gradient(135deg, #fcd34d, #d97706);
 }
 
-.pkg-icon-double_gold {
+.pkg-icon-gold {
   --pkg-ring: #8b5cf6;
   --pkg-glow: rgb(139 92 246 / 55%);
   background: linear-gradient(135deg, #a78bfa, #6d28d9);
@@ -1195,13 +1195,13 @@ button.app-badge:hover {
   min-width: 0;
 }
 
-.double-gold-menu {
+.gold-menu {
   position: relative;
   flex: 0 0 auto;
   margin-left: auto;
 }
 
-.double-gold-menu-trigger {
+.gold-menu-trigger {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -1210,7 +1210,7 @@ button.app-badge:hover {
   padding: 0 0.6rem;
 }
 
-.double-gold-menu-label {
+.gold-menu-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1230,12 +1230,12 @@ button.app-badge:hover {
   height: 34px;
 }
 
-.double-gold-inline-nav {
+.gold-inline-nav {
   display: none;
 }
 
 @media (min-width: 992px) {
-  .double-gold-inline-nav {
+  .gold-inline-nav {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -1244,12 +1244,12 @@ button.app-badge:hover {
     flex-wrap: nowrap;
   }
 
-  .double-gold-menu {
+  .gold-menu {
     display: none;
   }
 }
 
-.double-gold-menu-list {
+.gold-menu-list {
   position: absolute;
   z-index: 1045;
   top: calc(100% + 0.4rem);
@@ -1263,7 +1263,7 @@ button.app-badge:hover {
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 14%);
 }
 
-.double-gold-top-link {
+.gold-top-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -1279,12 +1279,12 @@ button.app-badge:hover {
     color var(--app-ease);
 }
 
-.double-gold-top-link:hover {
+.gold-top-link:hover {
   background: var(--app-surface-2);
   color: var(--app-text);
 }
 
-.double-gold-top-link.active {
+.gold-top-link.active {
   background: rgb(var(--app-primary-rgb) / 13%);
   color: var(--app-primary);
 }
@@ -1331,17 +1331,17 @@ body.nav-open {
 
 @media (max-width: 991.98px) {
   /* App name beside the menu button; it yields space (ellipsis) to the search and Quick menu. */
-  .app-topbar-double-gold .topbar-main {
+  .app-topbar-gold .topbar-main {
     flex: 0 1 auto;
     min-width: 0;
   }
 
-  .app-topbar-double-gold .topbar-brand {
+  .app-topbar-gold .topbar-brand {
     min-width: 0;
     white-space: nowrap;
   }
 
-  .app-topbar.app-topbar-double-gold {
+  .app-topbar.app-topbar-gold {
     height: auto;
     min-height: 56px;
     flex-wrap: nowrap;
@@ -1349,11 +1349,11 @@ body.nav-open {
     padding: 0.5rem 0.75rem;
   }
 
-  .app-topbar-double-gold .double-gold-menu {
+  .app-topbar-gold .gold-menu {
     margin-left: 0;
   }
 
-  .app-topbar-double-gold .double-gold-menu-trigger {
+  .app-topbar-gold .gold-menu-trigger {
     height: 34px;
   }
 }
@@ -1398,7 +1398,7 @@ body.nav-open {
   }
 
   /* Line the header up with the page content, which is centred at max-width 1280px. */
-  .app-topbar.app-topbar-double-gold {
+  .app-topbar.app-topbar-gold {
     padding-inline: calc(max(0px, (100% - 1280px) / 2) + 2rem);
   }
 }
@@ -1841,18 +1841,18 @@ body.nav-open {
     gap: 0.5rem;
   }
 
-  .app-topbar.app-topbar-double-gold {
+  .app-topbar.app-topbar-gold {
     height: 56px;
     min-height: 56px;
     padding: 0 0.75rem;
   }
 
-  .app-topbar-double-gold .topbar-main {
+  .app-topbar-gold .topbar-main {
     flex: 0 1 auto;
     min-width: 0;
   }
 
-  .app-topbar-double-gold .double-gold-top-link {
+  .app-topbar-gold .gold-top-link {
     min-height: 44px;
     min-width: 0;
     gap: 0.4rem;
@@ -2030,15 +2030,15 @@ body.nav-open {
     font-size: 1.15rem;
   }
 
-  .app-content-double-gold {
+  .app-content-gold {
     padding-bottom: calc(3rem + env(safe-area-inset-bottom));
   }
 
-  .admin-dashboard-double-gold .dashboard-actions .btn {
+  .admin-dashboard-gold .dashboard-actions .btn {
     min-height: 44px;
   }
 
-  .admin-dashboard-double-gold .dash-mobile-hint {
+  .admin-dashboard-gold .dash-mobile-hint {
     flex: 0 0 100%;
     margin-top: -0.25rem;
     padding-left: calc(32px + 0.65rem);
@@ -2046,7 +2046,7 @@ body.nav-open {
     font-size: 0.75rem;
   }
 
-  .admin-dashboard-double-gold .dash-stats-wrap .stat-card .stat-label {
+  .admin-dashboard-gold .dash-stats-wrap .stat-card .stat-label {
     color: var(--app-text);
     font-size: 0.8rem;
     letter-spacing: 0;
@@ -2543,7 +2543,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
     display: none;
   }
 
-  .app-topbar.app-topbar-double-gold {
+  .app-topbar.app-topbar-gold {
     display: flex;
   }
 

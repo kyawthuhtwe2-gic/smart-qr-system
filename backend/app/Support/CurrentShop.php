@@ -26,6 +26,6 @@ class CurrentShop
 
     public static function packageKey(): string
     {
-        return static::get()?->effectivePackage() ?? Shop::PACKAGE_GOLD;
+        return static::get()?->effectivePackage() ?? Shop::PACKAGE_SILVER;
     }
 }

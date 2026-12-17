@@ -1,24 +1,24 @@
 import { Navigate, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import AdminOnlyRoute from './routes/AdminOnlyRoute';
-import DoubleGoldRoute from './routes/DoubleGoldRoute';
+import GoldRoute from './routes/GoldRoute';
 import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import Login from './pages/auth/Login';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
-import Dashboard from './pages/admin/gold/Dashboard';
-import Goods from './pages/admin/gold/goods/Goods';
-import Settings from './pages/admin/gold/settings/Settings';
+import Dashboard from './pages/admin/silver/Dashboard';
+import Goods from './pages/admin/silver/goods/Goods';
+import Settings from './pages/admin/silver/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
-import Sales from './pages/admin/doubleGold/Sales';
-import SalesHistory from './pages/admin/doubleGold/SalesHistory';
-import SaleDetails from './pages/admin/doubleGold/SaleDetails';
-import Suppliers from './pages/admin/doubleGold/Suppliers';
-import WarehouseHistory from './pages/admin/doubleGold/WarehouseHistory';
-import Expenses from './pages/admin/doubleGold/Expenses';
-import Warehouse from './pages/admin/doubleGold/Warehouse';
-import Reports from './pages/admin/doubleGold/Reports';
+import Sales from './pages/admin/gold/Sales';
+import SalesHistory from './pages/admin/gold/SalesHistory';
+import SaleDetails from './pages/admin/gold/SaleDetails';
+import Suppliers from './pages/admin/gold/Suppliers';
+import WarehouseHistory from './pages/admin/gold/WarehouseHistory';
+import Expenses from './pages/admin/gold/Expenses';
+import Warehouse from './pages/admin/gold/Warehouse';
+import Reports from './pages/admin/gold/Reports';
 import MainAdminApp from './routes/MainAdminApp';
 import { LoadingBlock } from './components/common/Spinner';
 import { appendRolePath, ROLE_PREFIXES, rolePrefixFor } from './utils/rolePaths';
@@ -96,7 +96,7 @@ function AdminLanding({ prefix }) {
   }
 
   if (role === 'admin') {
-    return <Navigate to={appendRolePath(prefix, packageKey === 'double_gold' ? '/sales' : '/dashboard')} replace />;
+    return <Navigate to={appendRolePath(prefix, packageKey === 'gold' ? '/sales' : '/dashboard')} replace />;
   }
 
   const target = LANDING.find(([permission]) => can([permission]));
@@ -133,18 +133,18 @@ export default function App() {
               <Route path="package" element={<AdminOnlyRoute permissions={PACKAGE}><SettingsTabRedirect prefix={prefix} tab="package" /></AdminOnlyRoute>} />
               <Route path="customize" element={<Navigate to={appendRolePath(prefix, '/settings')} replace />} />
               <Route path="settings" element={<AdminOnlyRoute permissions={SETTINGS}><Settings /></AdminOnlyRoute>} />
-              <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><DoubleGoldRoute><Sales /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="sales_history" element={<AdminOnlyRoute permissions={SALES_HISTORY}><DoubleGoldRoute><SalesHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="sales_history/:saleId" element={<AdminOnlyRoute permissions={SALES_HISTORY}><DoubleGoldRoute><SaleDetails /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><GoldRoute><Sales /></GoldRoute></AdminOnlyRoute>} />
+              <Route path="sales_history" element={<AdminOnlyRoute permissions={SALES_HISTORY}><GoldRoute><SalesHistory /></GoldRoute></AdminOnlyRoute>} />
+              <Route path="sales_history/:saleId" element={<AdminOnlyRoute permissions={SALES_HISTORY}><GoldRoute><SaleDetails /></GoldRoute></AdminOnlyRoute>} />
               <Route path="invoices" element={<Navigate to={appendRolePath(prefix, '/sales_history')} replace />} />
               <Route path="invoices/:invoiceId" element={<Navigate to={appendRolePath(prefix, '/sales_history')} replace />} />
-              <Route path="employees" element={<AdminOnlyRoute permissions={EMPLOYEES}><DoubleGoldRoute><SettingsTabRedirect prefix={prefix} tab="employees" /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="suppliers" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="expenses" element={<AdminOnlyRoute permissions={EXPENSES}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="warehouse" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="warehouse/history" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><WarehouseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="employees" element={<AdminOnlyRoute permissions={EMPLOYEES}><GoldRoute><SettingsTabRedirect prefix={prefix} tab="employees" /></GoldRoute></AdminOnlyRoute>} />
+              <Route path="suppliers" element={<AdminOnlyRoute permissions={WAREHOUSE}><GoldRoute><Suppliers /></GoldRoute></AdminOnlyRoute>} />
+              <Route path="expenses" element={<AdminOnlyRoute permissions={EXPENSES}><GoldRoute><Expenses /></GoldRoute></AdminOnlyRoute>} />
+              <Route path="warehouse" element={<AdminOnlyRoute permissions={WAREHOUSE}><GoldRoute><Warehouse /></GoldRoute></AdminOnlyRoute>} />
+              <Route path="warehouse/history" element={<AdminOnlyRoute permissions={WAREHOUSE}><GoldRoute><WarehouseHistory /></GoldRoute></AdminOnlyRoute>} />
               <Route path="warehouse/purchases" element={<Navigate to={appendRolePath(prefix, '/warehouse/history')} replace />} />
-              <Route path="reports" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><Reports /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="reports" element={<AdminOnlyRoute permissions={REPORTS}><GoldRoute><Reports /></GoldRoute></AdminOnlyRoute>} />
               <Route path="reports/*" element={<Navigate to={appendRolePath(prefix, '/reports')} replace />} />
               <Route path="*" element={<Navigate to={prefix} replace />} />
             </Route>

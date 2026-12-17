@@ -23,13 +23,13 @@ class ExpenseApiTest extends TestCase
     {
         parent::setUp();
 
-        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_GOLD]);
         Sanctum::actingAs(User::factory()->create());
     }
 
-    public function test_gold_package_is_denied_expense_routes(): void
+    public function test_silver_package_is_denied_expense_routes(): void
     {
-        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_SILVER]);
 
         $this->getJson('/api/v1/warehouse/expenses')->assertForbidden();
         $this->getJson('/api/v1/reports/profit')->assertForbidden();

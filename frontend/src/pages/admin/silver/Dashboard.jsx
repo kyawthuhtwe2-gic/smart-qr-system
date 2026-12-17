@@ -25,10 +25,10 @@ const formatUpdated = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const QUICK_ACTIONS = [
-  { to: '/warehouse', label: 'Add purchase', icon: Truck, tone: 'info', permissions: ['warehouse_insert'], doubleGoldOnly: true },
-  { to: '/suppliers?new=1', label: 'Add supplier', icon: Store, tone: 'success', permissions: ['warehouse_insert'], doubleGoldOnly: true },
-  { to: '/expenses?new=1', label: 'Add expense', icon: Wallet, tone: 'info', permissions: ['expenses_insert'], doubleGoldOnly: true },
-  { to: '/settings?tab=employees&new=1', label: 'Add employee', icon: Users, tone: 'primary', permissions: ['employees_insert'], doubleGoldOnly: true },
+  { to: '/warehouse', label: 'Add purchase', icon: Truck, tone: 'info', permissions: ['warehouse_insert'], goldOnly: true },
+  { to: '/suppliers?new=1', label: 'Add supplier', icon: Store, tone: 'success', permissions: ['warehouse_insert'], goldOnly: true },
+  { to: '/expenses?new=1', label: 'Add expense', icon: Wallet, tone: 'info', permissions: ['expenses_insert'], goldOnly: true },
+  { to: '/settings?tab=employees&new=1', label: 'Add employee', icon: Users, tone: 'primary', permissions: ['employees_insert'], goldOnly: true },
   { to: '/goods?tab=items&new=1', label: 'Add item', icon: Plus, tone: 'primary', permissions: ['items_insert'] },
   { to: '/goods?tab=categories&new=1', label: 'Add category', icon: Tags, tone: 'info', permissions: ['categories_insert'] },
   { to: '/settings?tab=tables&new=1', label: 'Add QR code', icon: QrCode, tone: 'success', permissions: ['qr_codes_insert'] },
@@ -50,7 +50,7 @@ const STATS = {
 function QuickActionsMenu() {
   const { can, packageKey } = useOutletContext();
   const rolePath = useRolePath();
-  const actions = QUICK_ACTIONS.filter((a) => can(a.permissions) && (!a.doubleGoldOnly || packageKey === 'double_gold'));
+  const actions = QUICK_ACTIONS.filter((a) => can(a.permissions) && (!a.goldOnly || packageKey === 'gold'));
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -100,7 +100,7 @@ const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) |
 function ShopOverview() {
   const { packageKey } = useOutletContext();
   const rolePath = useRolePath();
-  const isDoubleGold = packageKey === 'double_gold';
+  const isGold = packageKey === 'gold';
   const [page, setPage] = useState(1);
   const [openStat, setOpenStat] = useState(null);
   const closeStat = useCallback(() => setOpenStat(null), []);
@@ -157,7 +157,7 @@ function ShopOverview() {
   const recent = recentResult?.data ?? [];
 
   return (
-    <div className={`shop-admin-dashboard${isDoubleGold ? ' admin-dashboard-double-gold' : ''}`}>
+    <div className={`shop-admin-dashboard${isGold ? ' admin-dashboard-gold' : ''}`}>
       <div className="dash-top">
         <div className="dash-stats-wrap">
           <div className="card dash-card">
@@ -277,8 +277,8 @@ function ShopOverview() {
   );
 }
 
-const SalesReport = lazy(() => import('../doubleGold/SalesDashboard'));
-const StockAlerts = lazy(() => import('../doubleGold/StockAlerts'));
+const SalesReport = lazy(() => import('../gold/SalesDashboard'));
+const StockAlerts = lazy(() => import('../gold/StockAlerts'));
 
 const SALES_TABS = ['sales', 'out_of_stock', 'low_stock'];
 
@@ -307,7 +307,7 @@ export default function Dashboard() {
   const { packageKey, can, role } = useOutletContext();
   const branding = useBranding();
   const rolePath = useRolePath();
-  const hasSales = packageKey === 'double_gold' && can(['reports']);
+  const hasSales = packageKey === 'gold' && can(['reports']);
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
   const tab = hasSales && SALES_TABS.includes(requested) ? requested : 'overview';
@@ -337,7 +337,7 @@ export default function Dashboard() {
       className="shop-dashboard-header"
       actions={
         <div className="dashboard-actions d-flex flex-wrap gap-2">
-          {packageKey === 'double_gold' && can(['sales_insert']) && (
+          {packageKey === 'gold' && can(['sales_insert']) && (
             <Link to={rolePath('/sales')} className="btn btn-success btn-ic" aria-label="Sale" title="Sale">
               <ShoppingCart size={16} aria-hidden="true" />
               <span className="d-none d-sm-inline">New Sale</span>

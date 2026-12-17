@@ -23,13 +23,13 @@ class WarehouseApiTest extends TestCase
     {
         parent::setUp();
 
-        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_GOLD]);
         Sanctum::actingAs(User::factory()->create());
     }
 
-    public function test_gold_package_is_denied_supplier_and_warehouse_routes(): void
+    public function test_silver_package_is_denied_supplier_and_warehouse_routes(): void
     {
-        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_SILVER]);
 
         $this->getJson('/api/v1/suppliers')->assertForbidden();
         $this->getJson('/api/v1/warehouse/stock')->assertForbidden();
@@ -93,7 +93,7 @@ class WarehouseApiTest extends TestCase
             ->assertJsonPath('summary.total_cost', '10.00')
             ->assertJsonPath('data.0.supplier_name', 'Fresh Foods');
 
-        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_SILVER]);
         $this->getJson('/api/v1/reports/stock')->assertForbidden();
     }
 
@@ -113,7 +113,7 @@ class WarehouseApiTest extends TestCase
             ->assertJsonPath('data.0.stock_quantity', 2);
     }
 
-    public function test_menu_availability_follows_stock_on_double_gold(): void
+    public function test_menu_availability_follows_stock_on_gold(): void
     {
         $item = Item::factory()->create(['stock_quantity' => 3, 'is_available' => true]);
 
@@ -148,8 +148,8 @@ class WarehouseApiTest extends TestCase
     public function test_package_and_sync_endpoints(): void
     {
         $this->getJson('/api/v1/settings/package')->assertOk()
-            ->assertJsonPath('data.package', 'double_gold')
-            ->assertJsonCount(7, 'data.packages.gold')
+            ->assertJsonPath('data.package', 'gold')
+            ->assertJsonCount(7, 'data.packages.silver')
             ->assertJsonFragment(['warehouse']);
 
         $empty = Item::factory()->create(['stock_quantity' => 0, 'is_available' => true]);
@@ -157,7 +157,7 @@ class WarehouseApiTest extends TestCase
         $this->assertFalse($empty->fresh()->is_available);
         $this->getJson('/api/v1/settings/sync/summary')->assertOk()->assertJsonPath('data.out_of_stock', 1);
 
-        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_SILVER]);
         $this->assertNotContains('warehouse', $this->getJson('/api/v1/settings/package')->assertOk()->json('data.features'));
         $this->postJson('/api/v1/settings/sync/availability')->assertForbidden();
     }

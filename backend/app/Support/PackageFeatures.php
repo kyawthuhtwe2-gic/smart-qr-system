@@ -7,22 +7,22 @@ use App\Models\Shop;
 class PackageFeatures
 {
     private const FEATURE_PACKAGES = [
-        'dashboard' => Shop::PACKAGE_GOLD,
-        'categories' => Shop::PACKAGE_GOLD,
-        'items' => Shop::PACKAGE_GOLD,
-        'qr_codes' => Shop::PACKAGE_GOLD,
-        'shop_settings' => Shop::PACKAGE_GOLD,
-        'menu_customization' => Shop::PACKAGE_GOLD,
-        'business_card' => Shop::PACKAGE_GOLD,
-        'sales' => Shop::PACKAGE_DOUBLE_GOLD,
-        'invoices' => Shop::PACKAGE_DOUBLE_GOLD,
-        'invoice_issue' => Shop::PACKAGE_DOUBLE_GOLD,
-        'reports' => Shop::PACKAGE_DOUBLE_GOLD,
-        'suppliers' => Shop::PACKAGE_DOUBLE_GOLD,
-        'warehouse' => Shop::PACKAGE_DOUBLE_GOLD,
-        'expenses' => Shop::PACKAGE_DOUBLE_GOLD,
-        'employees' => Shop::PACKAGE_DOUBLE_GOLD,
-        'sync' => Shop::PACKAGE_DOUBLE_GOLD,
+        'dashboard' => Shop::PACKAGE_SILVER,
+        'categories' => Shop::PACKAGE_SILVER,
+        'items' => Shop::PACKAGE_SILVER,
+        'qr_codes' => Shop::PACKAGE_SILVER,
+        'shop_settings' => Shop::PACKAGE_SILVER,
+        'menu_customization' => Shop::PACKAGE_SILVER,
+        'business_card' => Shop::PACKAGE_SILVER,
+        'sales' => Shop::PACKAGE_GOLD,
+        'invoices' => Shop::PACKAGE_GOLD,
+        'invoice_issue' => Shop::PACKAGE_GOLD,
+        'reports' => Shop::PACKAGE_GOLD,
+        'suppliers' => Shop::PACKAGE_GOLD,
+        'warehouse' => Shop::PACKAGE_GOLD,
+        'expenses' => Shop::PACKAGE_GOLD,
+        'employees' => Shop::PACKAGE_GOLD,
+        'sync' => Shop::PACKAGE_GOLD,
     ];
 
     /**
@@ -105,10 +105,10 @@ class PackageFeatures
             return false;
         }
 
-        if ($package === Shop::PACKAGE_DOUBLE_GOLD) {
+        if ($package === Shop::PACKAGE_GOLD) {
             return true;
         }
 
-        return $package === Shop::PACKAGE_GOLD && $requiredPackage === Shop::PACKAGE_GOLD;
+        return $package === Shop::PACKAGE_SILVER && $requiredPackage === Shop::PACKAGE_SILVER;
     }
 }

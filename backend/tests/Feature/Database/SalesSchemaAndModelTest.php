@@ -21,7 +21,7 @@ class SalesSchemaAndModelTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_shop_defaults_to_zero_tax_without_changing_existing_gold_data(): void
+    public function test_shop_defaults_to_zero_tax_without_changing_existing_silver_data(): void
     {
         $shop = Shop::factory()->create(['name' => 'Existing Shop']);
         $category = Category::factory()->create(['name' => 'Existing Category']);

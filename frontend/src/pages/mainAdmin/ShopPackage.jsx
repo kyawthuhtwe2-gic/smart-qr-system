@@ -10,7 +10,7 @@ import EmptyState from '../../components/common/EmptyState';
 import { LoadingBlock } from '../../components/common/Spinner';
 import Pagination from '../../components/common/Pagination';
 
-export const LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
+export const LABELS = { silver: 'Silver', gold: 'Gold' };
 
 export const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : 'Never');
 const toIso = (dateStr) => new Date(`${dateStr}T23:59:59`).toISOString();
@@ -82,7 +82,7 @@ export function PackageDialog({ mode, shop, onClose, onSaved }) {
         <span className="fw-semibold text-break text-end">{shop.name}</span>
       </div>
       {mode === 'package' ? (
-        <FormField label="Package" name="package" as="select" value={packageKey} onChange={(e) => setPackageKey(e.target.value)} errors={errors} help="Downgrading to Gold removes access to Double Gold features immediately.">
+        <FormField label="Package" name="package" as="select" value={packageKey} onChange={(e) => setPackageKey(e.target.value)} errors={errors} help="Downgrading to Silver removes access to Gold features immediately.">
           {Object.keys(LABELS).map((key) => (
             <option key={key} value={key}>{LABELS[key]}</option>
           ))}
@@ -172,8 +172,8 @@ export function PackageHistoryPage({ shop, onBack }) {
             {shop.name}
           </span>
           {shop.package_key && (
-            <span className={`app-badge d-inline-flex align-items-center gap-1 ${shop.package_key === 'double_gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
-              {shop.package_key === 'double_gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}
+            <span className={`app-badge d-inline-flex align-items-center gap-1 ${shop.package_key === 'gold' ? 'app-badge-primary' : 'app-badge-warning'}`}>
+              {shop.package_key === 'gold' ? <Gem size={14} aria-hidden="true" /> : <Crown size={14} aria-hidden="true" />}
               Current plan: {LABELS[shop.package_key]}
             </span>
           )}

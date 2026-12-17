@@ -10,8 +10,8 @@ const CARD_DETAILS = {
   total_shops: { title: 'Total accounts', filter: () => true },
   active_shops: { title: 'Active accounts', filter: (shop) => shop.is_active },
   inactive_shops: { title: 'Inactive accounts', filter: (shop) => !shop.is_active },
+  silver_shops: { title: 'Silver accounts', filter: (shop) => shop.package_key === 'silver' },
   gold_shops: { title: 'Gold accounts', filter: (shop) => shop.package_key === 'gold' },
-  double_gold_shops: { title: 'Double Gold accounts', filter: (shop) => shop.package_key === 'double_gold' },
   package_alerts: { filter: (shop, expiringDays) => getWarnings(shop, expiringDays).length > 0 },
 };
 

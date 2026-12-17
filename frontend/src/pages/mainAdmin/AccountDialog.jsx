@@ -67,7 +67,7 @@ export default function AccountDialog({ mode, row, onClose, onSaved }) {
         onChange={handleChange}
         errors={errors}
         autoComplete="new-password"
-        help={mode === 'password' ? `Sets a new password for ${row.email} and signs them out everywhere. At least 8 characters.` : 'At least 8 characters. A shop is created automatically with the Gold package.'}
+        help={mode === 'password' ? `Sets a new password for ${row.email} and signs them out everywhere. At least 8 characters.` : 'At least 8 characters. A shop is created automatically with the Silver package.'}
         required
       />}
     </FormDialog>

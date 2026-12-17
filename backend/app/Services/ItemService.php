@@ -119,7 +119,7 @@ class ItemService
     }
 
     /**
-     * On the double gold package an item with no stock cannot be available.
+     * On the gold package an item with no stock cannot be available.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\DB;
 /** Main Admin package changes. Every change is recorded in shop_package_histories. */
 class ShopPackageService
 {
-    /** Assign Gold or Double Gold. */
+    /** Assign Silver or Gold. */
     public function assign(Shop $shop, string $package, User $by): Shop
     {
         return $this->apply($shop, $by, function (Shop $shop) use ($package): string {
-            $order = [Shop::PACKAGE_GOLD => 1, Shop::PACKAGE_DOUBLE_GOLD => 2];
+            $order = [Shop::PACKAGE_SILVER => 1, Shop::PACKAGE_GOLD => 2];
             $action = ($order[$package] <=> $order[$shop->package_key]) > 0 ? 'upgraded'
                 : (($order[$package] <=> $order[$shop->package_key]) < 0 ? 'downgraded' : 'assigned');
 

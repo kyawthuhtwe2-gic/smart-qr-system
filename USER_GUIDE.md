@@ -7,7 +7,7 @@ For shop owners and staff. No technical knowledge needed.
 - [How it works](#how-it-works)
 - [Log in](#log-in)
 - [Dashboard](#dashboard)
-- [Double Gold reports](#double-gold-reports)
+- [Gold reports](#gold-reports)
 - [Categories](#categories)
 - [Items](#items)
 - [QR Codes](#qr-codes)
@@ -46,9 +46,9 @@ The first page after login. It shows:
 
 Click a total card to see the full list. Click **Refresh** to reload the numbers.
 
-### Double Gold reports
+### Gold reports
 
-Double Gold shops see a **Reports** page in the sidebar. Gold shops do not see or have access to Double Gold pages.
+Gold shops see a **Reports** page in the sidebar. Silver shops do not see or have access to Gold pages.
 
 Choose an overview, sales transactions, daily/weekly/monthly sales, product or category performance, cash summary, invoice status, or refund history. Use the date-range selector to filter results, including a custom start and end date. Sales, invoice, and refund lists support search and pagination.
 

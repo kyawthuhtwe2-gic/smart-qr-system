@@ -21,14 +21,14 @@ const readCollapsed = () => {
   }
 };
 
-// Sidebar order. `doubleGoldOnly` links show only on the Double Gold package.
+// Sidebar order. `goldOnly` links show only on the Gold package.
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permissions: ['dashboard'] },
-  { to: '/sales', label: 'Sales', icon: Store, permissions: ['sales'], doubleGoldOnly: true },
+  { to: '/sales', label: 'Sales', icon: Store, permissions: ['sales'], goldOnly: true },
   { to: '/goods', label: 'Goods', icon: Boxes, permissions: ['categories', 'items'] },
-  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'], doubleGoldOnly: true },
-  { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'], doubleGoldOnly: true },
-  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true },
+  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'], goldOnly: true },
+  { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'], goldOnly: true },
+  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], goldOnly: true },
   { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes', 'package'] },
 ];
 
@@ -44,11 +44,11 @@ export default function AdminLayout() {
   const [accountPopup, setAccountPopup] = useState(null);
   const accountButtonRef = useRef(null);
   const accountPopupRef = useRef(null);
-  const isDoubleGold = branding.packageKey === 'double_gold';
+  const isGold = branding.packageKey === 'gold';
   const role = user?.role;
   const prefix = rolePrefixFor(role);
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
-  const sidebarLinks = withPrefix(NAV.filter(({ permissions, doubleGoldOnly }) => (!doubleGoldOnly || isDoubleGold) && hasAnyPermission(user, permissions)));
+  const sidebarLinks = withPrefix(NAV.filter(({ permissions, goldOnly }) => (!goldOnly || isGold) && hasAnyPermission(user, permissions)));
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
@@ -229,7 +229,7 @@ export default function AdminLayout() {
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
       <div className="app-main">
-        <header className={`app-topbar d-lg-none${isDoubleGold ? ' app-topbar-double-gold' : ''}`}>
+        <header className={`app-topbar d-lg-none${isGold ? ' app-topbar-gold' : ''}`}>
           <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton
               icon={Menu}
@@ -241,10 +241,10 @@ export default function AdminLayout() {
             />
             <span className="topbar-brand">{branding.name}</span>
           </div>
-          {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
+          {isGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
         </header>
 
-        <main className={`app-content${isDoubleGold ? ' app-content-double-gold' : ''}`}>
+        <main className={`app-content${isGold ? ' app-content-gold' : ''}`}>
           <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, role: user?.role, can: (keys) => hasAnyPermission(user, keys) }} />
         </main>
       </div>

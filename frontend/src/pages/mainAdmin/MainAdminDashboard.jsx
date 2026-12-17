@@ -17,13 +17,13 @@ const CARDS = [
   { key: 'total_shops', label: 'Total accounts', icon: Store },
   { key: 'active_shops', label: 'Active accounts', icon: CircleCheck, tone: 'success' },
   { key: 'inactive_shops', label: 'Inactive accounts', icon: CircleX, tone: 'danger' },
-  { key: 'gold_shops', label: 'Gold accounts', icon: Crown, tone: 'warning' },
-  { key: 'double_gold_shops', label: 'Double Gold accounts', icon: Gem },
+  { key: 'silver_shops', label: 'Silver accounts', icon: Crown, tone: 'warning' },
+  { key: 'gold_shops', label: 'Gold accounts', icon: Gem },
   { key: 'package_alerts', label: 'Package alerts', icon: TriangleAlert, tone: 'danger' },
 ];
 
 const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
-const PACKAGE_LABELS = { gold: 'Gold', double_gold: 'Double Gold' };
+const PACKAGE_LABELS = { silver: 'Silver', gold: 'Gold' };
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '-');
 
 const QUICK_ACTIONS = [
@@ -114,8 +114,8 @@ export default function MainAdminDashboard() {
     return data[key];
   };
   const packages = [
-    { name: 'Gold', value: data.gold_shops, cls: 'viz-s1' },
-    { name: 'Double Gold', value: data.double_gold_shops, cls: 'viz-s2' },
+    { name: 'Silver', value: data.silver_shops, cls: 'viz-s1' },
+    { name: 'Gold', value: data.gold_shops, cls: 'viz-s2' },
   ];
 
   return (

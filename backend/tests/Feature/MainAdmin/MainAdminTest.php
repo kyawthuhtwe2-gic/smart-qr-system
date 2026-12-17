@@ -101,15 +101,15 @@ class MainAdminTest extends TestCase
 
     public function test_dashboard_counts_shops(): void
     {
-        Shop::factory()->create(['is_active' => true, 'package_key' => Shop::PACKAGE_GOLD]);
+        Shop::factory()->create(['is_active' => true, 'package_key' => Shop::PACKAGE_SILVER]);
         $token = $this->token($this->mainAdmin());
 
         $this->withToken($token)->getJson('/api/v1/main-admin/dashboard')
             ->assertOk()
             ->assertJsonPath('data.total_shops', 1)
             ->assertJsonPath('data.active_shops', 1)
-            ->assertJsonPath('data.gold_shops', 1)
-            ->assertJsonPath('data.double_gold_shops', 0)
+            ->assertJsonPath('data.silver_shops', 1)
+            ->assertJsonPath('data.gold_shops', 0)
             ->assertJsonCount(6, 'data.monthly')
             ->assertJsonPath('data.monthly.5.new_shops', 1)
             ->assertJsonPath('data.monthly.5.total_shops', 1)

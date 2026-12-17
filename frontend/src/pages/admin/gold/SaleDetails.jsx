@@ -285,7 +285,7 @@ export default function SaleDetails() {
             </table>
           </div>
         )}
-        <p className="dg-list-note mb-0">Refunds are retained with their original payment and are available in Double Gold refund history.</p>
+        <p className="dg-list-note mb-0">Refunds are retained with their original payment and are available in Gold refund history.</p>
       </section>
 
       {payOpen && (

@@ -34,15 +34,15 @@ class ShopPackageController extends Controller
         return ApiResponse::success([
             'shops' => $shops->map(fn (Shop $s) => $this->payload($s))->all(),
             'packages' => [
+                Shop::PACKAGE_SILVER => PackageFeatures::forPackage(Shop::PACKAGE_SILVER),
                 Shop::PACKAGE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
-                Shop::PACKAGE_DOUBLE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_DOUBLE_GOLD),
             ],
         ], 'Shop packages retrieved');
     }
 
     public function assign(Request $request, Shop $shop): JsonResponse
     {
-        $data = $request->validate(['package_key' => ['required', Rule::in([Shop::PACKAGE_GOLD, Shop::PACKAGE_DOUBLE_GOLD])]]);
+        $data = $request->validate(['package_key' => ['required', Rule::in([Shop::PACKAGE_SILVER, Shop::PACKAGE_GOLD])]]);
 
         return $this->respond($this->packages->assign($shop, $data['package_key'], $this->actor($request)), 'Package updated');
     }

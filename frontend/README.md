@@ -9,7 +9,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build
 npm run lint       # Oxlint
-npm test           # focused Double Gold POS and reports validation tests
+npm test           # focused Gold POS and reports validation tests
 ```
 
 Or use `run.bat frontend` from the repo root.
@@ -48,7 +48,7 @@ src/
 ├── pages/
 │   ├── admin/    dashboard, categories, menu (items), tables (QR codes),
 │   │             settings (tabs: Profile, Business card, Customize),
-│   │             businessCard, customize, doubleGold (POS, sales, invoices, reports)
+│   │             businessCard, customize, gold (POS, sales, invoices, reports)
 │   ├── auth/     login, forgot and reset password
 │   └── public/   customer menu (/menu/:token)
 ├── routes/       ProtectedRoute
@@ -70,13 +70,13 @@ Convention: Page → Component → Service (`src/api`) → Backend API.
 | `/admin/tables` | QR Codes |
 | `/admin/settings` | Settings (Profile, Business card, Customize) |
 | `/admin/customize` | Redirects to `/admin/settings` |
-| `/admin/sales` | Double Gold cash sales (POS) |
-| `/admin/sales_history` | Double Gold sales history and details |
-| `/admin/invoices` | Double Gold invoice history, details and printing |
-| `/admin/reports` | Double Gold date-filtered reporting and exports |
+| `/admin/sales` | Gold cash sales (POS) |
+| `/admin/sales_history` | Gold sales history and details |
+| `/admin/invoices` | Gold invoice history, details and printing |
+| `/admin/reports` | Gold date-filtered reporting and exports |
 
-Double Gold routes and sidebar links are shown only when the authenticated shop's
-server-provided package is `double_gold`. The backend remains authoritative for
+Gold routes and sidebar links are shown only when the authenticated shop's
+server-provided package is `gold`. The backend remains authoritative for
 feature access.
 
 ## Notes

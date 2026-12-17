@@ -7,8 +7,8 @@ import { LoadingBlock } from '../../../../components/common/Spinner';
 import '../../../../styles/package.css';
 
 const PACKAGES = [
-  { key: 'gold', label: 'Gold', blurb: 'Digital menu with QR codes.' },
-  { key: 'double_gold', label: 'Double Gold', blurb: 'Everything in Gold plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.' },
+  { key: 'silver', label: 'Silver', blurb: 'Digital menu with QR codes.' },
+  { key: 'gold', label: 'Gold', blurb: 'Everything in Silver plus sales, invoices, reports, warehouse, expenses and employees with per-employee permissions.' },
 ];
 
 /** Price from the API (`pricing` in the package response). Null when no amount is configured, so no price block is shown. */

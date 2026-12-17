@@ -34,15 +34,15 @@ class SalesApiTest extends TestCase
             'address' => '10 Original Street',
             'phone' => '555-0100',
             'currency' => 'USD',
-            'package_key' => Shop::PACKAGE_DOUBLE_GOLD,
+            'package_key' => Shop::PACKAGE_GOLD,
             'tax_rate' => 8,
         ]);
         Sanctum::actingAs(User::factory()->create());
     }
 
-    public function test_gold_is_denied_double_gold_routes_but_retains_gold_access(): void
+    public function test_silver_is_denied_gold_routes_but_retains_silver_access(): void
     {
-        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_SILVER]);
 
         $this->getJson('/api/v1/sales')->assertForbidden()
             ->assertJsonPath('success', false);
@@ -51,11 +51,11 @@ class SalesApiTest extends TestCase
         $this->postJson('/api/v1/sales/1/invoice')->assertForbidden();
         $this->postJson('/api/v1/sales/1/refunds', [])->assertForbidden();
         $this->getJson('/api/v1/categories')->assertOk();
-        $this->assertFalse(PackageFeatures::allows(Shop::PACKAGE_GOLD, 'reports'));
-        $this->assertTrue(PackageFeatures::allows(Shop::PACKAGE_DOUBLE_GOLD, 'reports'));
+        $this->assertFalse(PackageFeatures::allows(Shop::PACKAGE_SILVER, 'reports'));
+        $this->assertTrue(PackageFeatures::allows(Shop::PACKAGE_GOLD, 'reports'));
     }
 
-    public function test_double_gold_can_access_sales_and_invoice_modules(): void
+    public function test_gold_can_access_sales_and_invoice_modules(): void
     {
         $this->getJson('/api/v1/sales/config')->assertOk()->assertJsonPath('data.tax_rate', '8');
         $this->getJson('/api/v1/sales')->assertOk();

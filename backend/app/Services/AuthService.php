@@ -27,9 +27,9 @@ class AuthService
             return null;
         }
 
-        // Employee accounts are a Double Gold feature.
+        // Employee accounts are a Gold feature.
         $shop = $user->shop_id ? Shop::query()->find($user->shop_id) : Shop::current();
-        if (! $user->isAdmin() && $shop?->effectivePackage() !== Shop::PACKAGE_DOUBLE_GOLD) {
+        if (! $user->isAdmin() && $shop?->effectivePackage() !== Shop::PACKAGE_GOLD) {
             return null;
         }
 

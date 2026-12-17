@@ -30,12 +30,12 @@ class ShopAdminManagementTest extends TestCase
             ->assertCreated()->json('data');
     }
 
-    public function test_create_makes_admin_with_own_gold_shop(): void
+    public function test_create_makes_admin_with_own_silver_shop(): void
     {
         $data = $this->create();
 
         $this->assertSame('owner@example.com', $data['email']);
-        $this->assertSame(Shop::PACKAGE_GOLD, $data['shop']['package_key']);
+        $this->assertSame(Shop::PACKAGE_SILVER, $data['shop']['package_key']);
         $user = User::where('email', 'owner@example.com')->first();
         $this->assertSame(User::ROLE_ADMIN, $user->role);
         $this->assertSame($data['shop']['id'], $user->shop_id);

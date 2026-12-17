@@ -68,12 +68,12 @@ class PackageSyncController extends Controller
             'package' => $package,
             'features' => PackageFeatures::forPackage($package),
             'packages' => [
+                Shop::PACKAGE_SILVER => PackageFeatures::forPackage(Shop::PACKAGE_SILVER),
                 Shop::PACKAGE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_GOLD),
-                Shop::PACKAGE_DOUBLE_GOLD => PackageFeatures::forPackage(Shop::PACKAGE_DOUBLE_GOLD),
             ],
             'pricing' => [
+                Shop::PACKAGE_SILVER => $this->pricing(Shop::PACKAGE_SILVER),
                 Shop::PACKAGE_GOLD => $this->pricing(Shop::PACKAGE_GOLD),
-                Shop::PACKAGE_DOUBLE_GOLD => $this->pricing(Shop::PACKAGE_DOUBLE_GOLD),
             ],
         ];
     }

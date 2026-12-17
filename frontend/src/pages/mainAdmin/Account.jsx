@@ -27,8 +27,8 @@ const FILTERS = [
     type: 'select',
     options: [
       { value: '', label: 'Any plan' },
+      { value: 'silver', label: 'Silver' },
       { value: 'gold', label: 'Gold' },
-      { value: 'double_gold', label: 'Double Gold' },
     ],
   },
   {
@@ -322,7 +322,7 @@ export default function Account() {
                             })()}
                             {shop?.package_key && (
                               <span className={`pkg-icon pkg-icon-${shop.package_key} align-self-center`} title={LABELS[shop.package_key]} aria-label={LABELS[shop.package_key]} role="img">
-                                {shop.package_key === 'double_gold' ? <Gem size={15} aria-hidden="true" /> : <Crown size={15} aria-hidden="true" />}
+                                {shop.package_key === 'gold' ? <Gem size={15} aria-hidden="true" /> : <Crown size={15} aria-hidden="true" />}
                               </span>
                             )}
                             {shop && <IconButton icon={HistoryIcon} label={`Package history for ${shop.name}`} variant="outline-primary" onClick={() => setDialog({ kind: 'history', shop: { ...shop, admin_email: row.email } })} />}

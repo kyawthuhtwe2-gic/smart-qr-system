@@ -33,10 +33,10 @@ A QR-code for shops. Every table gets its own QR code. Customers scan it and bro
 - Secure login, password reset.
 - Responsive admin UI for phone, tablet and desktop.
 
-**Double Gold**
-- Gold features plus sales/POS, payment and refund history, invoices, and date-filtered reports.
+**Gold**
+- Silver features plus sales/POS, payment and refund history, invoices, and date-filtered reports.
 - Reporting includes sales and cash summaries, invoice payment status, product/category performance, and PDF/Excel exports.
-- Double Gold routes and API features are package-restricted; Gold shops retain the existing Gold interface.
+- Gold routes and API features are package-restricted; Silver shops retain the existing Silver interface.
 
 ## Tech stack
 
@@ -143,7 +143,7 @@ MAIN_ADMIN_PASSWORD=choose_a_strong_password
 ```
 
 `MAIN_ADMIN_PASSWORD` is required. If blank, the seeder does not create the Main Admin. An existing Main Admin is never changed.
-Packages (Gold / Double Gold) are assigned by the Main Admin. The sales tax rate is set per shop in Settings > Profile.
+Packages (Silver / Gold) are assigned by the Main Admin. The sales tax rate is set per shop in Settings > Profile.
 
 **`frontend/.env`**
 
@@ -225,7 +225,7 @@ Base path: `/api/v1`
 | GET | `/tables/{table}/qr/download` | Download QR |
 | POST | `/tables/{table}/qr/regenerate` | New QR token |
 
-**Double Gold** (Sanctum token and Double Gold shop package required)
+**Gold** (Sanctum token and Gold shop package required)
 
 | Method | Path | Purpose |
 |---|---|---|

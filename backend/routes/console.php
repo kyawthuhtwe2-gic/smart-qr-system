@@ -11,8 +11,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('stock:sync-availability', function () {
-    if (! PackageFeatures::allows((string) (Shop::current()?->package_key ?? Shop::PACKAGE_GOLD), 'warehouse')) {
-        $this->error('Warehouse is only available on the double_gold package.');
+    if (! PackageFeatures::allows((string) (Shop::current()?->package_key ?? Shop::PACKAGE_SILVER), 'warehouse')) {
+        $this->error('Warehouse is only available on the gold package.');
 
         return 1;
     }
@@ -25,4 +25,4 @@ Artisan::command('stock:sync-availability', function () {
     if ($shown > 0) {
         $this->line("{$shown} hidden item(s) have stock; left unchanged (admin may have hidden them).");
     }
-})->purpose('Hide menu items that have no stock (double_gold only)');
+})->purpose('Hide menu items that have no stock (gold only)');

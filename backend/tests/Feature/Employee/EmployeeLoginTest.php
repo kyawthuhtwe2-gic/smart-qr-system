@@ -19,7 +19,7 @@ class EmployeeLoginTest extends TestCase
     {
         parent::setUp();
 
-        Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        Shop::factory()->create(['package_key' => Shop::PACKAGE_GOLD]);
     }
 
     private function employeeWithLogin(string $name = 'Moe'): Employee
@@ -130,9 +130,9 @@ class EmployeeLoginTest extends TestCase
         $this->assertSame(0, $employee->user->tokens()->count());
     }
 
-    public function test_gold_package_blocks_employee_sales(): void
+    public function test_silver_package_blocks_employee_sales(): void
     {
-        Shop::query()->update(['package_key' => Shop::PACKAGE_GOLD]);
+        Shop::query()->update(['package_key' => Shop::PACKAGE_SILVER]);
         $employee = $this->employeeWithLogin();
         Sanctum::actingAs($employee->user);
 

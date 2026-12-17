@@ -59,11 +59,11 @@ class ShopPackageManagementTest extends TestCase
 
         $res = $this->asMainAdmin()->getJson('/api/v1/main-admin/packages')->assertOk();
         $res->assertJsonCount(2, 'data.shops')
-            ->assertJsonPath('data.shops.0.package_key', 'gold')
+            ->assertJsonPath('data.shops.0.package_key', 'silver')
             ->assertJsonPath('data.shops.0.package_status', 'active')
             ->assertJsonPath('data.shops.0.admin_email', 'a@example.com');
-        $this->assertContains('sales', $res->json('data.packages.double_gold'));
-        $this->assertNotContains('sales', $res->json('data.packages.gold'));
+        $this->assertContains('sales', $res->json('data.packages.gold'));
+        $this->assertNotContains('sales', $res->json('data.packages.silver'));
 
         $this->asMainAdmin()->getJson('/api/v1/main-admin/packages?search=B@EX')->assertJsonCount(1, 'data.shops');
     }
@@ -73,17 +73,17 @@ class ShopPackageManagementTest extends TestCase
         $s = $this->newShop();
         $url = "/api/v1/main-admin/shops/{$s['shop']}/package";
 
-        $this->asMainAdmin()->putJson($url, ['package_key' => 'double_gold'])->assertOk()->assertJsonPath('data.effective_package', 'double_gold');
-        $this->assertSame('double_gold', Shop::find($s['shop'])->package_key);
+        $this->asMainAdmin()->putJson($url, ['package_key' => 'gold'])->assertOk()->assertJsonPath('data.effective_package', 'gold');
+        $this->assertSame('gold', Shop::find($s['shop'])->package_key);
 
-        $this->asMainAdmin()->putJson($url, ['package_key' => 'gold'])->assertOk()->assertJsonPath('data.package_key', 'gold');
+        $this->asMainAdmin()->putJson($url, ['package_key' => 'silver'])->assertOk()->assertJsonPath('data.package_key', 'silver');
 
         $this->asMainAdmin()->putJson($url, ['package_key' => 'platinum'])->assertStatus(422);
 
         $history = $this->asMainAdmin()->getJson("/api/v1/main-admin/shops/{$s['shop']}/package-history")->assertOk()->json('data');
         $this->assertSame(['downgraded', 'upgraded'], array_column($history, 'action'));
-        $this->assertSame('double_gold', $history[0]['from_package']);
-        $this->assertSame('gold', $history[0]['to_package']);
+        $this->assertSame('gold', $history[0]['from_package']);
+        $this->assertSame('silver', $history[0]['to_package']);
         $this->assertNotNull($history[0]['performed_by']);
     }
 
@@ -118,7 +118,7 @@ class ShopPackageManagementTest extends TestCase
         $this->assertSame(['suspended', 'activated'], ShopPackageHistory::where('shop_id', $s['shop'])->orderBy('id')->pluck('action')->all());
     }
 
-    public function test_gold_shop_cannot_use_double_gold_apis_and_upgrade_unlocks_them(): void
+    public function test_silver_shop_cannot_use_gold_apis_and_upgrade_unlocks_them(): void
     {
         $s = $this->newShop();
         $token = $this->shopAdminToken();
@@ -128,21 +128,21 @@ class ShopPackageManagementTest extends TestCase
         $this->as($token)->getJson('/api/v1/invoices')->assertStatus(403);
         $this->as($token)->getJson('/api/v1/categories')->assertOk();
 
-        $this->asMainAdmin()->putJson("/api/v1/main-admin/shops/{$s['shop']}/package", ['package_key' => 'double_gold'])->assertOk();
+        $this->asMainAdmin()->putJson("/api/v1/main-admin/shops/{$s['shop']}/package", ['package_key' => 'gold'])->assertOk();
 
         $this->as($token)->getJson('/api/v1/sales')->assertOk();
         $this->as($token)->getJson('/api/v1/invoices')->assertOk();
     }
 
-    public function test_suspended_or_expired_double_gold_falls_back_to_gold(): void
+    public function test_suspended_or_expired_gold_falls_back_to_silver(): void
     {
         $s = $this->newShop();
         $base = "/api/v1/main-admin/shops/{$s['shop']}";
-        $this->asMainAdmin()->putJson("$base/package", ['package_key' => 'double_gold'])->assertOk();
+        $this->asMainAdmin()->putJson("$base/package", ['package_key' => 'gold'])->assertOk();
         $token = $this->shopAdminToken();
         $this->as($token)->getJson('/api/v1/sales')->assertOk();
 
-        $this->asMainAdmin()->patchJson("$base/package/status", ['status' => 'suspended'])->assertOk()->assertJsonPath('data.effective_package', 'gold');
+        $this->asMainAdmin()->patchJson("$base/package/status", ['status' => 'suspended'])->assertOk()->assertJsonPath('data.effective_package', 'silver');
         $this->as($token)->getJson('/api/v1/sales')->assertStatus(403);
         $this->as($token)->getJson('/api/v1/items')->assertOk();
 
@@ -160,10 +160,10 @@ class ShopPackageManagementTest extends TestCase
     {
         $a = $this->newShop('a@example.com');
         $this->newShop('b@example.com');
-        $this->asMainAdmin()->putJson("/api/v1/main-admin/shops/{$a['shop']}/package", ['package_key' => 'double_gold'])->assertOk();
+        $this->asMainAdmin()->putJson("/api/v1/main-admin/shops/{$a['shop']}/package", ['package_key' => 'gold'])->assertOk();
 
-        $this->as($this->shopAdminToken('a@example.com'))->getJson('/api/v1/settings/package')->assertJsonPath('data.package', 'double_gold');
-        $this->as($this->shopAdminToken('b@example.com'))->getJson('/api/v1/settings/package')->assertJsonPath('data.package', 'gold');
+        $this->as($this->shopAdminToken('a@example.com'))->getJson('/api/v1/settings/package')->assertJsonPath('data.package', 'gold');
+        $this->as($this->shopAdminToken('b@example.com'))->getJson('/api/v1/settings/package')->assertJsonPath('data.package', 'silver');
     }
 
     public function test_endpoints_are_main_admin_only_and_unknown_shop_is_404(): void
@@ -173,9 +173,9 @@ class ShopPackageManagementTest extends TestCase
 
         $token = $this->shopAdminToken();
         $this->as($token)->getJson('/api/v1/main-admin/packages')->assertStatus(403);
-        $this->as($token)->putJson("/api/v1/main-admin/shops/{$s['shop']}/package", ['package_key' => 'double_gold'])->assertStatus(403);
+        $this->as($token)->putJson("/api/v1/main-admin/shops/{$s['shop']}/package", ['package_key' => 'gold'])->assertStatus(403);
         $this->as($token)->getJson("/api/v1/main-admin/shops/{$s['shop']}/package-history")->assertStatus(403);
 
-        $this->asMainAdmin()->putJson('/api/v1/main-admin/shops/9999/package', ['package_key' => 'gold'])->assertStatus(404);
+        $this->asMainAdmin()->putJson('/api/v1/main-admin/shops/9999/package', ['package_key' => 'silver'])->assertStatus(404);
     }
 }

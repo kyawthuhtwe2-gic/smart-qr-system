@@ -20,13 +20,13 @@ class EmployeeApiTest extends TestCase
     {
         parent::setUp();
 
-        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        $this->shop = Shop::factory()->create(['package_key' => Shop::PACKAGE_GOLD]);
         Sanctum::actingAs(User::factory()->create());
     }
 
-    public function test_gold_package_is_denied_employee_routes(): void
+    public function test_silver_package_is_denied_employee_routes(): void
     {
-        $this->shop->update(['package_key' => Shop::PACKAGE_GOLD]);
+        $this->shop->update(['package_key' => Shop::PACKAGE_SILVER]);
 
         $this->getJson('/api/v1/employees')->assertForbidden();
         $this->postJson('/api/v1/employees', ['name' => 'Aye'])->assertForbidden();

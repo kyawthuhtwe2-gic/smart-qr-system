@@ -48,7 +48,7 @@ class ShopAdminController extends Controller
                 'tax_rate' => 5,
                 'low_stock_threshold' => 5,
                 'is_active' => true,
-                'package_key' => Shop::PACKAGE_GOLD,
+                'package_key' => Shop::PACKAGE_SILVER,
             ]);
 
             $user = new User(['name' => $accountName !== '' ? $accountName : Str::limit($local, 100, ''), 'email' => $email, 'password' => $request->validated('password')]);

@@ -15,8 +15,8 @@ class DashboardController extends Controller
         return ApiResponse::success([
             'total_shops' => Shop::query()->count(),
             'active_shops' => Shop::query()->where('is_active', true)->count(),
+            'silver_shops' => Shop::query()->where('package_key', Shop::PACKAGE_SILVER)->count(),
             'gold_shops' => Shop::query()->where('package_key', Shop::PACKAGE_GOLD)->count(),
-            'double_gold_shops' => Shop::query()->where('package_key', Shop::PACKAGE_DOUBLE_GOLD)->count(),
             'monthly' => $this->monthly(self::MONTHS),
             'package_warnings' => $this->packageWarnings(),
         ], 'Dashboard retrieved');

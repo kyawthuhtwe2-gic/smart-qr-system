@@ -18,7 +18,7 @@ const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
 const PackageTab = lazy(() => import('./PackageTab'));
 const TableList = lazy(() => import('../tables/TableList'));
-const Employees = lazy(() => import('../../doubleGold/Employees'));
+const Employees = lazy(() => import('../../gold/Employees'));
 
 // `permissions`: the employee permissions that show the tab (admins see all).
 const TABS = [
@@ -26,7 +26,7 @@ const TABS = [
   { id: 'tables', label: 'QR Codes', icon: QrCode, permissions: ['qr_codes'], subtitle: 'Each table, counter or shelf has its own QR code. Inactive QR codes reject scans.' },
   { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'], subtitle: 'Design the business card customers see and share.' },
   { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'], subtitle: 'Colors, theme and look of the customer page.' },
-  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], doubleGoldOnly: true, subtitle: 'Manage employees and what each one can access.' },
+  { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], goldOnly: true, subtitle: 'Manage employees and what each one can access.' },
   { id: 'package', label: 'Package', icon: Package, permissions: ['package'], subtitle: 'Your current package and available plans.' },
 ];
 
@@ -60,8 +60,8 @@ function Section({ icon: Icon, title, children }) {
 export default function Settings() {
   const toast = useToast();
   const { can, packageKey } = useOutletContext();
-  const isDoubleGold = packageKey === 'double_gold';
-  const tabs = TABS.filter((t) => can(t.permissions) && (!t.doubleGoldOnly || isDoubleGold));
+  const isGold = packageKey === 'gold';
+  const tabs = TABS.filter((t) => can(t.permissions) && (!t.goldOnly || isGold));
   // View-only employees may look at Profile, Business card and Customize but not change them.
   const viewOnly = !can(['shop_settings_update']);
   const cardReadOnly = !can(['business_card_update']);

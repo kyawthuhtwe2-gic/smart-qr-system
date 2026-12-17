@@ -19,7 +19,7 @@ class RoleAccessTest extends TestCase
     {
         parent::setUp();
 
-        Shop::factory()->create(['package_key' => Shop::PACKAGE_DOUBLE_GOLD]);
+        Shop::factory()->create(['package_key' => Shop::PACKAGE_GOLD]);
     }
 
     /**
