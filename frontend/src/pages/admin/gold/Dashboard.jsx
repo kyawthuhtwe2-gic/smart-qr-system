@@ -24,7 +24,6 @@ const formatUpdated = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const QUICK_ACTIONS = [
-  { to: '/sales', label: 'Add sale', icon: ShoppingCart, tone: 'primary', permissions: ['sales_insert'], doubleGoldOnly: true },
   { to: '/warehouse/purchases?new=1', label: 'Add purchase', icon: Truck, tone: 'info', permissions: ['warehouse_insert'], doubleGoldOnly: true },
   { to: '/suppliers?new=1', label: 'Add supplier', icon: Store, tone: 'success', permissions: ['warehouse_insert'], doubleGoldOnly: true },
   { to: '/expenses?new=1', label: 'Add expense', icon: Wallet, tone: 'info', permissions: ['expenses_insert'], doubleGoldOnly: true },
@@ -282,6 +281,7 @@ const SalesReport = lazy(() => import('../doubleGold/SalesDashboard'));
 export default function Dashboard() {
   const { packageKey, can, role } = useOutletContext();
   const branding = useBranding();
+  const rolePath = useRolePath();
   const hasSales = packageKey === 'double_gold' && can(['reports']);
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
@@ -296,6 +296,12 @@ export default function Dashboard() {
       className="shop-dashboard-header"
       actions={
         <div className="dashboard-actions d-flex flex-wrap gap-2">
+          {packageKey === 'double_gold' && can(['sales_insert']) && (
+            <Link to={rolePath('/sales')} className="btn btn-success btn-ic" aria-label="Sale" title="Sale">
+              <ShoppingCart size={16} aria-hidden="true" />
+              <span className="d-none d-sm-inline">Sale</span>
+            </Link>
+          )}
           <QuickActionsMenu />
           <button type="button" className="btn btn-outline-secondary btn-ic" aria-label="Refresh" title="Refresh" onClick={() => setRefreshKey((k) => k + 1)}>
             <RefreshCw size={16} aria-hidden="true" />
