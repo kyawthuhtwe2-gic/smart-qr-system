@@ -130,7 +130,7 @@ export default function SalesDashboard() {
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
       {data && stockState.summary && (
-        <section className="reports-summary" aria-label="Key sales and stock metrics">
+        <section className="reports-summary sd-key-metrics" aria-label="Key sales and stock metrics">
           <article className="card reports-stat">
             <span>Net revenue</span>
             <strong>{money(revenueTotal)}</strong>
