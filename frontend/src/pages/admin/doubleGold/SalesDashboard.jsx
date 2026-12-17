@@ -84,7 +84,7 @@ export default function SalesDashboard() {
   const [shareTab, setShareTab] = useState('products');
   const [productMode, setProductMode] = useState('pie');
   const [categoryMode, setCategoryMode] = useState('pie');
-  const [revenueMode, setRevenueMode] = useState('line');
+  const [revenueMode, setRevenueMode] = useState('bar');
   const [profitMode, setProfitMode] = useState('bar');
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
@@ -175,7 +175,7 @@ export default function SalesDashboard() {
               title="Net revenue"
               note="Sales minus refunds, by day"
               highlight={['Total', money(revenueTotal)]}
-              tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
+              tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
             >
               <TrendChart
                 mode={revenueMode}
@@ -190,7 +190,7 @@ export default function SalesDashboard() {
               title="Profit"
               note="Net sales minus cost of goods sold and expenses, by day"
               highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
-              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
+              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
             >
               <TrendChart
                 mode={profitMode}
