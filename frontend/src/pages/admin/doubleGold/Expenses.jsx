@@ -181,7 +181,9 @@ export default function Expenses() {
                   <th className="col-no">No</th>
                   <th>Date</th>
                   <th>Category</th>
-                  <th className="text-end">Amount</th>
+                  <th className="text-end">Debit</th>
+                  <th className="text-end">Credit</th>
+                  <th>Note</th>
                   <th className="col-actions text-end">Actions</th>
                 </tr>
               </thead>
@@ -191,7 +193,9 @@ export default function Expenses() {
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Date">{expense.expense_date}</td>
                     <td data-label="Category"><span className="fw-semibold">{expense.category || '—'}</span></td>
-                    <td data-label="Amount" className="text-end">{expense.type === 'credit' ? '+' : '−'}{formatPrice(expense.amount, currency)}</td>
+                    <td data-label="Debit" className="text-end">{expense.type === 'debit' ? formatPrice(expense.amount, currency) : '—'}</td>
+                    <td data-label="Credit" className="text-end">{expense.type === 'credit' ? formatPrice(expense.amount, currency) : '—'}</td>
+                    <td data-label="Note">{expense.notes || '—'}</td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex gap-2">
                         {canUpdate && <IconButton icon={Pencil} label={`Edit ${expense.category}`} onClick={() => setDialog(expense)} variant="outline-primary" />}
