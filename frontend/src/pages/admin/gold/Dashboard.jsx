@@ -14,6 +14,8 @@ import EmptyState from '../../../components/common/EmptyState';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import Pagination from '../../../components/common/Pagination';
 import PageHeader from '../../../components/common/PageHeader';
+import ExpiryCountdown from '../../../components/common/ExpiryCountdown';
+import useBranding from '../../../hooks/useBranding';
 import StatCard from '../../../components/common/StatCard';
 import StatusBadge from '../../../components/common/StatusBadge';
 import useRolePath from '../../../hooks/useRolePath';
@@ -282,15 +284,18 @@ function ShopOverview() {
 const SalesReport = lazy(() => import('../doubleGold/Reports'));
 
 export default function Dashboard() {
-  const { packageKey, can } = useOutletContext();
+  const { packageKey, can, role } = useOutletContext();
+  const branding = useBranding();
   const hasSales = packageKey === 'double_gold' && can(['reports']);
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
   const tab = hasSales && requested !== 'overview' ? 'sales' : 'overview';
   const [visited, setVisited] = useState({ [tab]: true });
 
+  const expiry = branding.loaded && role === 'admin' ? <div className="mb-3"><ExpiryCountdown expiresAt={branding.expiresAt} /></div> : null;
+
   if (!hasSales) {
-    return <ShopOverview />;
+    return <>{expiry}<ShopOverview /></>;
   }
 
   const tabs = [
@@ -300,6 +305,7 @@ export default function Dashboard() {
 
   return (
     <div>
+      {expiry}
       <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
         {tabs.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item">
