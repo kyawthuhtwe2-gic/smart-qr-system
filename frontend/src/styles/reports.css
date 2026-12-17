@@ -696,9 +696,20 @@
   color: #fff;
 }
 
+.sd-overview-head {
+  flex-wrap: wrap;
+}
+
+.sd-range.sd-range-inline {
+  margin: 0 0 0 auto;
+  padding: 3px 6px;
+  box-shadow: none;
+}
+
 @media (max-width: 575.98px) {
-  .sd-range {
+  .sd-range.sd-range-inline {
     width: 100%;
+    margin: 0.25rem 0 0;
     border-radius: 18px;
   }
 }

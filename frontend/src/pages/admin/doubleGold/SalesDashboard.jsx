@@ -118,24 +118,23 @@ export default function SalesDashboard() {
 
   return (
     <div className="dg-page reports-page">
-      <div className="sd-range card" role="group" aria-label="Date range">
-        <div className="sd-range-pills">
-          {PERIODS.map(([id, label]) => (
-            <button key={id} type="button" className={`sd-pill${period === id ? ' active' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
-          ))}
-        </div>
-      </div>
-
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
       {loading && !data && <LoadingBlock />}
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
-      {data && stockState.summary && (
-        <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales and stock metrics">
-          <div className="card-header dash-card-head">
-            <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
-            <h2 className="dash-card-title">Overview</h2>
+      <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales and stock metrics">
+        <div className="card-header dash-card-head sd-overview-head">
+          <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
+          <h2 className="dash-card-title">Sales report</h2>
+          <div className="sd-range sd-range-inline" role="group" aria-label="Date range">
+            <div className="sd-range-pills">
+              {PERIODS.map(([id, label]) => (
+                <button key={id} type="button" className={`sd-pill${period === id ? ' active' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
+              ))}
+            </div>
           </div>
+        </div>
+        {data && stockState.summary && (
           <div className="dash-stats-wrap">
             <div className="dash-stats">
               <div className="dash-stat">
@@ -152,8 +151,8 @@ export default function SalesDashboard() {
               </div>
             </div>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {stockState.error && (
         <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => loadStock(new AbortController().signal)}>Retry</button>}>
@@ -206,7 +205,11 @@ export default function SalesDashboard() {
               <p className="text-secondary small p-3 mb-0">No stock items found.</p>
             )}
           </section>
-          <Pagination meta={stockState.meta} onPage={setStockPage} />
+          {stockState.meta?.last_page > 1 && (
+            <div className="mb-4">
+              <Pagination meta={stockState.meta} onPage={setStockPage} />
+            </div>
+          )}
         </>
       )}
 
