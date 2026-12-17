@@ -11,6 +11,8 @@ import '../../../styles/reports.css';
 
 const PAGE_SIZE = 10;
 
+const money = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 const VARIANTS = {
   out_of_stock: { title: 'Out of stock', empty: 'No items are out of stock.', badge: 'app-badge-danger' },
   low_stock: { title: 'Low stock (5 or fewer)', empty: 'No items are low on stock.', badge: 'app-badge-warning' },
@@ -67,13 +69,21 @@ export default function StockAlerts({ status, onTotal }) {
                 <table className="table app-table item-table align-middle mb-0">
                   <thead>
                     <tr>
+                      <th className="col-no">No</th>
                       <th className="col-thumb"><span className="visually-hidden">Image</span></th>
                       <th>Name</th>
+                      <th>Category</th>
+                      <th className="text-end">Price</th>
+                      <th className="text-end">In stock</th>
+                      <th>Last supplier</th>
+                      <th className="text-end">Last cost</th>
+                      <th>Last restocked</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((item) => (
+                    {rows.map((item, index) => (
                       <tr key={item.id}>
+                        <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                         <td data-label="">
                           <LogoImage
                             src={item.image_url}
@@ -82,6 +92,12 @@ export default function StockAlerts({ status, onTotal }) {
                           />
                         </td>
                         <td data-label="Name"><span className="item-name" title={item.item_name}>{item.item_name}</span></td>
+                        <td data-label="Category">{item.category_name || 'Uncategorized'}</td>
+                        <td data-label="Price" className="text-end">{money(item.price)}</td>
+                        <td data-label="In stock" className="text-end"><span className={`app-badge ${variant.badge}`}>{Number(item.stock_quantity).toLocaleString()}</span></td>
+                        <td data-label="Last supplier">{item.last_supplier || '—'}</td>
+                        <td data-label="Last cost" className="text-end">{item.last_unit_cost == null ? '—' : money(item.last_unit_cost)}</td>
+                        <td data-label="Last restocked">{item.last_restocked_at ? String(item.last_restocked_at).slice(0, 10) : 'Never'}</td>
                       </tr>
                     ))}
                   </tbody>

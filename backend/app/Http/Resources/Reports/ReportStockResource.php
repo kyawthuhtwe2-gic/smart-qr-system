@@ -21,6 +21,10 @@ class ReportStockResource extends JsonResource
             'item_name' => $this->item_name,
             'image_url' => app(ImageService::class)->url($this->image_path),
             'category_name' => $this->category_name,
+            'price' => $this->price,
+            'last_supplier' => $this->last_supplier,
+            'last_unit_cost' => $this->last_unit_cost,
+            'last_restocked_at' => $this->last_restocked_at,
             'stock_quantity' => $quantity,
             'status' => $quantity <= 0
                 ? 'out_of_stock'

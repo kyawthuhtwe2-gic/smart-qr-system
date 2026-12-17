@@ -205,9 +205,21 @@ class ReportsService
             ->selectRaw('COALESCE(SUM(CASE WHEN stock_quantity > 0 AND stock_quantity <= ? THEN 1 ELSE 0 END), 0) as low_stock', [Item::LOW_STOCK_THRESHOLD])
             ->first();
 
+        $lastPurchase = fn (string $column) => DB::table('purchase_items')
+            ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')
+            ->whereColumn('purchase_items.item_id', 'items.id')
+            ->orderByDesc('purchases.purchased_at')
+            ->orderByDesc('purchases.id')
+            ->limit(1)
+            ->select($column);
+
         $query = (clone $base)
             ->leftJoin('categories', 'categories.id', '=', 'items.category_id')
-            ->select('items.id', 'items.name as item_name', 'items.image_path', 'categories.name as category_name', 'items.stock_quantity')
+            ->select('items.id', 'items.name as item_name', 'items.image_path', 'items.price', 'categories.name as category_name', 'items.stock_quantity')
+            ->selectSub($lastPurchase('suppliers.name'), 'last_supplier')
+            ->selectSub($lastPurchase('purchase_items.unit_cost'), 'last_unit_cost')
+            ->selectSub($lastPurchase('purchases.purchased_at'), 'last_restocked_at')
             ->orderBy('items.stock_quantity')
             ->orderBy('items.name');
 
