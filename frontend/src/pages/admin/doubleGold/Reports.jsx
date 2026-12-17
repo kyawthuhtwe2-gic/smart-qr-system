@@ -549,7 +549,9 @@ export default function Reports({ embedded = false }) {
                   </div>
                 </div>
                 <div className="reports-chart-highlights">
-                  <div><span>{chartConfig.paged ? 'Page total' : 'Period total'}</span><strong className={report === 'profit' ? toneOf(chartTotal) : undefined}>{formatted(chartTotal, chartKind)}</strong></div>
+                  {!chartConfig.item && (
+                    <div><span>{chartConfig.paged ? 'Page total' : 'Period total'}</span><strong className={report === 'profit' ? toneOf(chartTotal) : undefined}>{formatted(chartTotal, chartKind)}</strong></div>
+                  )}
                   <div><span>Highest</span><strong>{chartPeak.fullLabel || '—'}{chartPeak.fullLabel && ` · ${formatted(chartPeak.value, chartKind)}`}</strong></div>
                 </div>
               </header>
@@ -680,7 +682,6 @@ export default function Reports({ embedded = false }) {
 
           {report === 'products' || report === 'categories' ? (
             <div className="reports-note card">
-              Total gross item sales: <strong>{formatted(summary?.gross_item_sales, 'money')}</strong>
               <span>Sales are attributed using the product and category names saved with each transaction.</span>
             </div>
           ) : null}
