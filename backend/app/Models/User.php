@@ -56,7 +56,10 @@ class User extends Authenticatable
 
     private function activeEmployee(): ?Employee
     {
-        $employee = $this->isEmployee() ? $this->employee : null;
+        // Login runs before a current shop is resolved, so bypass the shop scope; the link is by user_id.
+        $employee = $this->isEmployee()
+            ? $this->employee()->withoutGlobalScope('current_shop')->first()
+            : null;
 
         return $employee?->is_active ? $employee : null;
     }
