@@ -21,17 +21,15 @@ const readCollapsed = () => {
   }
 };
 
+// Sidebar order. `doubleGoldOnly` links show only on the Double Gold package.
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permissions: ['dashboard'] },
+  { to: '/sales', label: 'Sales', icon: Store, permissions: ['sales'], doubleGoldOnly: true },
   { to: '/goods', label: 'Goods', icon: Boxes, permissions: ['categories', 'items'] },
+  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'], doubleGoldOnly: true },
+  { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'], doubleGoldOnly: true },
+  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], doubleGoldOnly: true },
   { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes', 'package'] },
-];
-
-const OPERATION_LINKS = [
-  { to: '/sales', label: 'Sales', icon: Store, permissions: ['sales'] },
-  { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'] },
-  { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'] },
-  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'] },
 ];
 
 export default function AdminLayout() {
@@ -50,9 +48,7 @@ export default function AdminLayout() {
   const role = user?.role;
   const prefix = rolePrefixFor(role);
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
-  const operationLinks = isDoubleGold ? withPrefix(OPERATION_LINKS.filter(({ permissions }) => hasAnyPermission(user, permissions))) : [];
-  const mainLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
-  const sidebarLinks = [...mainLinks.slice(0, 1), ...operationLinks, ...mainLinks.slice(1)];
+  const sidebarLinks = withPrefix(NAV.filter(({ permissions, doubleGoldOnly }) => (!doubleGoldOnly || isDoubleGold) && hasAnyPermission(user, permissions)));
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
