@@ -843,6 +843,7 @@
 /* ---- Bar / Line / List view tabs: segmented control ---- */
 .reports-view-tabs {
   display: flex;
+  justify-content: flex-end;
   margin-bottom: 0.75rem;
 }
 
