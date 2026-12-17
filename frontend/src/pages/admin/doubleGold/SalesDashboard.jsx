@@ -4,6 +4,7 @@ import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
+import Spinner from '../../../components/common/Spinner';
 import StatCard from '../../../components/common/StatCard';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import { buildReportParams } from '../../../utils/reportFilters';
@@ -203,7 +204,16 @@ export default function SalesDashboard() {
 
   return (
     <div className="dg-page reports-page">
+      {loading && data && (
+        <div className="sd-loading-backdrop" aria-live="polite" aria-busy="true">
+          <div className="sd-loading-popup">
+            <Spinner />
+            <span>Updating report…</span>
+          </div>
+        </div>
+      )}
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
+      {loading && !data && <div className="mb-3"><Spinner label="Loading sales report" /></div>}
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
         <div className="card-header dash-card-head sd-overview-head">

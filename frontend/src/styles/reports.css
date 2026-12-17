@@ -701,6 +701,28 @@
   border-radius: 12px;
 }
 
+.sd-loading-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 24%);
+}
+
+.sd-loading-popup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-lg);
+  color: var(--app-text);
+}
+
 .sd-overview-head {
   flex-wrap: wrap;
 }
