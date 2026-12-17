@@ -8,6 +8,7 @@ import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
 import LogoImage from '../components/common/LogoImage';
 import ConfirmModal from '../components/common/ConfirmModal';
+import ExpiryCountdown from '../components/common/ExpiryCountdown';
 import { rolePrefixFor } from '../utils/rolePaths';
 import { hasAnyPermission } from '../utils/permissions';
 
@@ -172,6 +173,12 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-footer">
+          {branding.loaded && role === 'admin' && (
+            <div className="sidebar-expiry">
+              <ExpiryCountdown expiresAt={branding.expiresAt} compact />
+            </div>
+          )}
+
           <div className="sidebar-theme">
             <span className="sidebar-theme-label">Theme</span>
             <span className="sidebar-theme-full"><ThemeToggle /></span>

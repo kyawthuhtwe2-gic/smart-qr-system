@@ -3023,6 +3023,7 @@ body.sidebar-collapsed .user-avatar-btn:hover {
 
 /* Expiry box inside the sidebar: stacked, full width, hidden on the collapsed rail */
 .sidebar-expiry {
+  width: 100%;
   margin-bottom: 0.75rem;
 }
 .expiry-box-side {

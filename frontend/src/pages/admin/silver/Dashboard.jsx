@@ -15,7 +15,6 @@ import EmptyState from '../../../components/common/EmptyState';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import Pagination from '../../../components/common/Pagination';
 import PageHeader from '../../../components/common/PageHeader';
-import ExpiryCountdown from '../../../components/common/ExpiryCountdown';
 import useBranding from '../../../hooks/useBranding';
 import StatCard from '../../../components/common/StatCard';
 import StatusBadge from '../../../components/common/StatusBadge';
@@ -304,7 +303,7 @@ function TabCardSkeleton({ title }) {
 }
 
 export default function Dashboard() {
-  const { packageKey, can, role } = useOutletContext();
+  const { packageKey, can } = useOutletContext();
   const branding = useBranding();
   const rolePath = useRolePath();
   const hasSales = packageKey === 'gold' && can(['reports']);
@@ -353,10 +352,8 @@ export default function Dashboard() {
     />
   );
 
-  const expiry = branding.loaded && role === 'admin' ? <div className="mb-3"><ExpiryCountdown expiresAt={branding.expiresAt} /></div> : null;
-
   if (!hasSales) {
-    return <>{header}{expiry}<ShopOverview key={refreshKey} /></>;
+    return <>{header}<ShopOverview key={refreshKey} /></>;
   }
 
   const tabs = [
@@ -369,7 +366,6 @@ export default function Dashboard() {
   return (
     <div>
       {header}
-      {expiry}
       <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
         {tabs.map(({ id, label, icon: Icon }) => (
           <li key={id} className="nav-item">
