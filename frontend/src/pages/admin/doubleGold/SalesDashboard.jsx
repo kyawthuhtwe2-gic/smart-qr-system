@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
-import { ChartNoAxesCombined, LayoutDashboard, Wallet } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, LayoutDashboard, Tags, Wallet } from 'lucide-react';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -41,9 +41,44 @@ function ChartCard({ title, note, highlight, tools, children }) {
   );
 }
 
+/** A group of charts behind a tab header, styled like the dashboard's main tabs. Falsy tabs are skipped. */
+function TabbedCharts({ name, tabs, active, onChange }) {
+  const available = tabs.filter(Boolean);
+  if (available.length === 0) return null;
+  const current = available.find((t) => t.id === active) || available[0];
+
+  return (
+    <div className="mb-3">
+      <ul className="nav settings-tabs settings-page-tabs mb-3" role="tablist">
+        {available.map(({ id, label, icon: Icon }) => (
+          <li key={id} className="nav-item">
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${name}-${id}`}
+              aria-selected={current.id === id}
+              aria-controls={`panel-${name}`}
+              className={`nav-link btn-ic d-flex ${current.id === id ? 'active' : ''}`}
+              onClick={() => onChange(id)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span className="settings-tab-label">{label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div id={`panel-${name}`} role="tabpanel" aria-labelledby={`tab-${name}-${current.id}`}>
+        {current.content}
+      </div>
+    </div>
+  );
+}
+
 /** Dashboard sales view: sales charts with current inventory alerts. */
 export default function SalesDashboard() {
   const [period, setPeriod] = useState('last_7_days');
+  const [shareTab, setShareTab] = useState('products');
+  const [trendTab, setTrendTab] = useState('revenue');
   const [revenueMode, setRevenueMode] = useState('line');
   const [profitMode, setProfitMode] = useState('bar');
   const [state, setState] = useState({ loading: true, error: '', data: null });
@@ -119,59 +154,83 @@ export default function SalesDashboard() {
         )}
       </section>
 
-      {data && !empty && (productRows.length > 0 || categoryRows.length > 0) && (
-        <div className="row g-3 mb-3">
-          {productRows.length > 0 && (
-            <div className="col-12 col-xl-6">
-              <ChartCard title="Top products" note="Share of item sales">
-                <PieChart centerLabel="Item sales" format={money} slices={productRows.map((r) => ({ label: r.product_name, value: Number(r.gross_item_sales || 0) }))} />
-              </ChartCard>
-            </div>
-          )}
-          {categoryRows.length > 0 && (
-            <div className="col-12 col-xl-6">
-              <ChartCard title="Sales by category" note="Share of item sales">
-                <PieChart centerLabel="Item sales" format={money} slices={categoryRows.map((r) => ({ label: r.category_name || r.category_name_snapshot || 'Uncategorized', value: Number(r.gross_item_sales || 0) }))} />
-              </ChartCard>
-            </div>
-          )}
-        </div>
-      )}
-
       {data && !empty && (
         <>
-          {trend.length > 0 && (
-            <ChartCard
-              title="Net revenue"
-              note="Sales minus refunds, by day"
-              highlight={['Total', money(revenueTotal)]}
-              tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
-            >
-              <TrendChart
-                mode={revenueMode}
-                ariaLabel="Net revenue by day"
-                format={money}
-                data={trend.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.net_revenue || 0) }))}
-              />
-            </ChartCard>
-          )}
+          <TabbedCharts
+            name="share"
+            active={shareTab}
+            onChange={setShareTab}
+            tabs={[
+              productRows.length > 0 && {
+                id: 'products',
+                label: 'Top products',
+                icon: Boxes,
+                content: (
+                  <ChartCard title="Top products" note="Share of item sales">
+                    <PieChart centerLabel="Item sales" format={money} slices={productRows.map((r) => ({ label: r.product_name, value: Number(r.gross_item_sales || 0) }))} />
+                  </ChartCard>
+                ),
+              },
+              categoryRows.length > 0 && {
+                id: 'categories',
+                label: 'Sales by category',
+                icon: Tags,
+                content: (
+                  <ChartCard title="Sales by category" note="Share of item sales">
+                    <PieChart centerLabel="Item sales" format={money} slices={categoryRows.map((r) => ({ label: r.category_name || r.category_name_snapshot || 'Uncategorized', value: Number(r.gross_item_sales || 0) }))} />
+                  </ChartCard>
+                ),
+              },
+            ]}
+          />
 
-          {profitRows.length > 0 && (
-            <ChartCard
-              title="Profit"
-              note="Net sales minus cost of goods sold and expenses, by day"
-              highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
-              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
-            >
-              <TrendChart
-                mode={profitMode}
-                ariaLabel="Profit by day"
-                format={money}
-                data={profitRows.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.profit || 0) }))}
-              />
-            </ChartCard>
-          )}
-
+          <TabbedCharts
+            name="trend"
+            active={trendTab}
+            onChange={setTrendTab}
+            tabs={[
+              trend.length > 0 && {
+                id: 'revenue',
+                label: 'Net revenue',
+                icon: Wallet,
+                content: (
+                  <ChartCard
+                    title="Net revenue"
+                    note="Sales minus refunds, by day"
+                    highlight={['Total', money(revenueTotal)]}
+                    tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
+                  >
+                    <TrendChart
+                      mode={revenueMode}
+                      ariaLabel="Net revenue by day"
+                      format={money}
+                      data={trend.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.net_revenue || 0) }))}
+                    />
+                  </ChartCard>
+                ),
+              },
+              profitRows.length > 0 && {
+                id: 'profit',
+                label: 'Profit',
+                icon: ChartNoAxesCombined,
+                content: (
+                  <ChartCard
+                    title="Profit"
+                    note="Net sales minus cost of goods sold and expenses, by day"
+                    highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
+                    tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
+                  >
+                    <TrendChart
+                      mode={profitMode}
+                      ariaLabel="Profit by day"
+                      format={money}
+                      data={profitRows.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.profit || 0) }))}
+                    />
+                  </ChartCard>
+                ),
+              },
+            ]}
+          />
         </>
       )}
 
