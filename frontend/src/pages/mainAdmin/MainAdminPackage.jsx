@@ -100,7 +100,7 @@ export default function MainAdminPackage() {
           );
 
           return (
-            <section key={key} className={`card pkg-card${key === 'gold' ? '' : ''}`} aria-label={`${label} package`}>
+            <section key={key} className="card pkg-card" aria-label={`${label} package`}>
               <div className="card-body d-flex flex-column">
                 <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
                   <h2 className="h5 mb-0">{label}</h2>
