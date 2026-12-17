@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import LogoImage from '../../../components/common/LogoImage';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, Tags, Package, Zap } from 'lucide-react';
+import { ChartNoAxesCombined, ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, ShoppingCart, Star, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../../api/dashboard';
 import { listCategories } from '../../../api/categories';
 import { listItems } from '../../../api/items';
@@ -24,9 +24,10 @@ const formatUpdated = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const QUICK_ACTIONS = [
-  { to: '/items?new=1', label: 'Add item', icon: Plus, tone: 'primary' },
-  { to: '/goods?tab=categories&new=1', label: 'Add category', icon: Tags, tone: 'info' },
-  { to: '/settings?tab=tables&new=1', label: 'Add QR code', icon: QrCode, tone: 'success' },
+  { to: '/sales', label: 'Add sale', icon: ShoppingCart, tone: 'primary', permissions: ['sales_insert'], doubleGoldOnly: true },
+  { to: '/goods?tab=items&new=1', label: 'Add item', icon: Plus, tone: 'primary', permissions: ['items_insert'] },
+  { to: '/goods?tab=categories&new=1', label: 'Add category', icon: Tags, tone: 'info', permissions: ['categories_insert'] },
+  { to: '/settings?tab=tables&new=1', label: 'Add QR code', icon: QrCode, tone: 'success', permissions: ['qr_codes_insert'] },
 ];
 
 const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_available, labels: ['Available', 'Unavailable'] });
@@ -43,7 +44,9 @@ const STATS = {
 
 /** "Quick actions" button that opens a popup list of shortcuts. Closes on outside click, Escape or choosing one. */
 function QuickActionsMenu() {
+  const { can, packageKey } = useOutletContext();
   const rolePath = useRolePath();
+  const actions = QUICK_ACTIONS.filter((a) => can(a.permissions) && (!a.doubleGoldOnly || packageKey === 'double_gold'));
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -61,6 +64,10 @@ function QuickActionsMenu() {
     };
   }, [open]);
 
+  if (actions.length === 0) {
+    return null;
+  }
+
   return (
     <div className="dash-menu" ref={ref}>
       <button type="button" className="btn btn-primary btn-ic" aria-label="Quick actions" title="Quick actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -69,7 +76,7 @@ function QuickActionsMenu() {
       </button>
       {open && (
         <div className="dash-menu-list" role="menu">
-          {QUICK_ACTIONS.map(({ to, label, icon: Icon, tone }) => (
+          {actions.map(({ to, label, icon: Icon, tone }) => (
             <Link key={to} to={rolePath(to)} role="menuitem" className="dash-action" onClick={() => setOpen(false)}>
               <span className={`dash-action-icon tone-${tone}`}>
                 <Icon size={18} aria-hidden="true" />
