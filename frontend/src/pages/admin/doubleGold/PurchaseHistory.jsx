@@ -1,7 +1,7 @@
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, Eye, Plus, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Eye, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
 import { listAdjustments, listPurchases, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import useCurrency from '../../../hooks/useCurrency';
@@ -95,7 +95,6 @@ function PurchaseDetails({ purchase, currency, onClose }) {
 }
 
 export default function PurchaseHistory() {
-  const canInsert = useOutletContext()?.can(['warehouse_insert']);
   const currency = useCurrency();
   const [activeTab, setActiveTab] = useState('purchases');
   const [purchaseFilters, setPurchaseFilters] = useState({ search: '', supplier_id: '', sort: DEFAULT_SORT });
@@ -185,16 +184,8 @@ export default function PurchaseHistory() {
         Back to warehouse
       </Link>
       <PageHeader
-        title="Purchase history"
+        title="Warehouse history"
         subtitle={WAREHOUSE_SUBTITLES.purchase}
-        actions={
-          canInsert && (
-          <Link to={rolePath('/warehouse')} className="btn btn-primary btn-ic" aria-label="Add purchase" title="Add purchase">
-            <Plus size={17} aria-hidden="true" />
-            <span className="d-none d-sm-inline">Add purchase</span>
-          </Link>
-          )
-        }
       />
 
       <ul className="nav settings-tabs settings-page-tabs mb-3" role="tablist" aria-label="Warehouse history">
