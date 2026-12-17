@@ -285,7 +285,7 @@ export default function Dashboard() {
   const hasSales = packageKey === 'double_gold' && can(['reports']);
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
-  const tab = hasSales && requested !== 'overview' ? 'sales' : 'overview';
+  const tab = hasSales && requested === 'sales' ? 'sales' : 'overview';
   const [visited, setVisited] = useState({ [tab]: true });
 
   const [refreshKey, setRefreshKey] = useState(0);
@@ -319,8 +319,8 @@ export default function Dashboard() {
   }
 
   const tabs = [
-    { id: 'sales', label: 'Sales report', icon: ChartNoAxesCombined },
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'sales', label: 'Sales report', icon: ChartNoAxesCombined },
   ];
 
   return (
@@ -339,7 +339,7 @@ export default function Dashboard() {
               className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
               onClick={() => {
                 // Report filters live in the URL too, so start each tab clean.
-                setSearchParams(id === 'sales' ? {} : { tab: id }, { replace: true });
+                setSearchParams(id === 'overview' ? {} : { tab: id }, { replace: true });
                 setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
               }}
             >
@@ -349,16 +349,16 @@ export default function Dashboard() {
           </li>
         ))}
       </ul>
+      {visited.overview && (
+        <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" hidden={tab !== 'overview'}>
+          <ShopOverview key={refreshKey} />
+        </div>
+      )}
       {visited.sales && (
         <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
           <Suspense fallback={<LoadingBlock />}>
             <SalesReport key={refreshKey} />
           </Suspense>
-        </div>
-      )}
-      {visited.overview && (
-        <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" hidden={tab !== 'overview'}>
-          <ShopOverview key={refreshKey} />
         </div>
       )}
     </div>
