@@ -34,7 +34,6 @@ const SEARCH_HINTS = {
   refunds: 'Search refund, sale or reason',
   stock: 'Search item name',
   purchases: 'Search supplier or reference',
-  expenses: 'Search category',
 };
 const COUNT_KEYS = ['total_items', 'units_in_stock', 'out_of_stock_items', 'purchase_count', 'units_purchased', 'expense_count'];
 
@@ -143,18 +142,11 @@ const COLUMNS = {
     ['units', 'Units'],
     ['total_cost', 'Total cost'],
   ],
-  expenses: [
-    ['expense_date', 'Date'],
-    ['type', 'Type'],
-    ['category', 'Category'],
-    ['amount', 'Amount'],
-  ],
   profit: [
     ['period', 'Date'],
     ['revenue', 'Net sales'],
     ['cogs', 'Cost of goods sold'],
-    ['credits', 'Other credits'],
-    ['expenses', 'Debits'],
+    ['expenses', 'Expenses'],
     ['profit', 'Profit'],
   ],
 };
@@ -162,20 +154,12 @@ const COLUMNS = {
 const PROFIT_CARDS = [
   ['revenue', 'Net sales', 'money'],
   ['cogs', 'Cost of goods sold', 'money'],
-  ['credits', 'Other credits', 'money'],
-  ['expenses', 'Debits', 'money'],
+  ['expenses', 'Expenses', 'money'],
   ['profit', 'Profit', 'money'],
 ];
 
 const toneOf = (value) => (Number(value) < 0 ? 'text-danger' : '');
 
-
-const ENTRY_COLUMNS = [
-  ['expense_date', 'Date'],
-  ['type', 'Type'],
-  ['category', 'Category'],
-  ['amount', 'Amount'],
-];
 
 const DASHBOARD_CARDS = [
   ['completed_sales', 'Completed sales', 'count'],
@@ -258,8 +242,6 @@ export default function Reports({ embedded = false }) {
   const [page, setPage] = useState(1);
   const [payload, setPayload] = useState(null);
   const [meta, setMeta] = useState(null);
-  // Profit also lists the debit & credit entries behind the numbers.
-  const [entries, setEntries] = useState({ rows: [], meta: null, summary: null });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState('');
   const [error, setError] = useState('');
@@ -273,20 +255,13 @@ export default function Reports({ embedded = false }) {
       setLoading(false);
       setPayload(null);
       setMeta(null);
-      setEntries({ rows: [], meta: null, summary: null });
       return;
     }
 
     setLoading(true);
     setError('');
     try {
-      const [response, entryResponse] = await Promise.all([
-        getReport(report, filters, signal),
-        report === 'profit' ? getReport('expenses', filters, signal) : Promise.resolve(null),
-      ]);
-      setEntries(entryResponse
-        ? { rows: entryResponse.data || [], meta: entryResponse.meta || null, summary: entryResponse.summary || null }
-        : { rows: [], meta: null, summary: null });
+      const response = await getReport(report, filters, signal);
       setPayload(Array.isArray(response.data)
         ? { data: response.data, summary: response.summary, filters: response.filters }
         : {
@@ -383,7 +358,7 @@ export default function Reports({ embedded = false }) {
     },
   ];
 
-  if (['sales', 'refunds', 'stock', 'purchases', 'expenses'].includes(report)) {
+  if (['sales', 'refunds', 'stock', 'purchases'].includes(report)) {
     reportFilters.push({
       key: 'search',
       label: 'Search',
@@ -540,7 +515,7 @@ export default function Reports({ embedded = false }) {
                     <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
                     <div>
                       <h2>Profit by day</h2>
-                      <p>Net sales minus cost of goods sold and debits, plus other credits</p>
+                      <p>Net sales minus cost of goods sold and expenses</p>
                     </div>
                   </div>
                   <div className="reports-chart-highlights">
@@ -717,7 +692,7 @@ export default function Reports({ embedded = false }) {
                           <td key={key} data-label={columns.find(([columnKey]) => columnKey === key)?.[1]} className={report === 'profit' && key !== 'period' ? `text-end${key === 'profit' ? ` fw-semibold ${toneOf(row[key])}` : ''}` : undefined}>
                             {key === 'id' && report === 'sales'
                               ? <Link to={rolePath(`/sales_history/${row.id}`)}>#{row.id}</Link>
-                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'credits', 'purchases', 'expenses', 'profit'].includes(key)
+                              : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'purchases', 'expenses', 'profit'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>
@@ -739,35 +714,7 @@ export default function Reports({ embedded = false }) {
               </div>
             )}
           </section>
-          {report === 'profit' && (
-            <section className="card reports-table-card" aria-label="Debit and credit entries">
-              <h2 className="h6 px-3 pt-3 mb-0">Debit &amp; credit entries</h2>
-              <p className="small text-secondary px-3 mb-2">
-                Sales {formatted(entries.summary?.sales_revenue, 'money')} · Other credits {formatted(entries.summary?.other_credit, 'money')} · Debits {formatted(entries.summary?.total_debit, 'money')}
-              </p>
-              {entries.rows.length === 0 ? (
-                <EmptyState title="No entries found">Try a different date range or search term.</EmptyState>
-              ) : (
-                <div className="table-responsive">
-                  <table className="table app-table responsive-table align-middle mb-0">
-                    <thead><tr>{ENTRY_COLUMNS.map(([key, label]) => <th key={key} className={key === 'amount' ? 'text-end' : undefined}>{label}</th>)}</tr></thead>
-                    <tbody>
-                      {entries.rows.map((row, rowIndex) => (
-                        <tr key={`${row.id ?? 'sales'}-${row.expense_date}-${rowIndex}`}>
-                          {ENTRY_COLUMNS.map(([key, label]) => (
-                            <td key={key} data-label={label} className={key === 'amount' ? `text-end ${row.type === 'Credit' ? 'text-success' : 'text-danger'}` : undefined}>
-                              {key === 'amount' ? `${row.type === 'Credit' ? '+' : '−'}${formatted(row.amount, 'money')}` : formatted(row[key])}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-          <Pagination meta={report === 'profit' ? entries.meta : meta} onPage={setPage} />
+          <Pagination meta={meta} onPage={setPage} />
         </>
       )}
       {report === 'dashboard' && !loading && !error && rows.length === 0 && (

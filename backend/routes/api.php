@@ -170,8 +170,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('refunds', [ReportsController::class, 'refunds']);
             Route::get('stock', [ReportsController::class, 'stock'])->middleware('package.feature:warehouse');
             Route::get('purchases', [ReportsController::class, 'purchases'])->middleware('package.feature:warehouse');
-            Route::get('expenses', [ReportsController::class, 'expenses'])->middleware('package.feature:warehouse');
-            Route::get('profit', [ReportsController::class, 'profit'])->middleware('package.feature:warehouse');
+                Route::get('profit', [ReportsController::class, 'profit'])->middleware('package.feature:warehouse');
             Route::get('export', [ReportsController::class, 'export'])->middleware(['can.edit:reports_update', 'throttle:heavy']);
         });
     });

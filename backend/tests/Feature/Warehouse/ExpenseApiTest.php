@@ -79,18 +79,16 @@ class ExpenseApiTest extends TestCase
         SaleItem::factory()->create(['sale_id' => $sale->id, 'item_id' => $item->id, 'quantity' => 2, 'unit_price_snapshot' => '10.00', 'line_total' => '20.00']);
 
         Expense::factory()->create(['amount' => '4.00']);
-        Expense::factory()->create(['amount' => '5.00', 'type' => Expense::TYPE_CREDIT]);
 
-        // 20.00 sales - 6.00 cost of 2 units + 5.00 credit - 4.00 debit = 15.00
+        // 20.00 sales - 6.00 cost of 2 units - 4.00 expense = 10.00
         $this->getJson('/api/v1/reports/profit?period=today')
             ->assertOk()
             ->assertJsonPath('summary.revenue', '20.00')
             ->assertJsonPath('summary.cogs', '6.00')
-            ->assertJsonPath('summary.credits', '5.00')
             ->assertJsonPath('summary.expenses', '4.00')
             ->assertJsonPath('summary.stock_bought', '30.00')
             ->assertJsonPath('summary.unpriced_items', 0)
-            ->assertJsonPath('summary.profit', '15.00');
+            ->assertJsonPath('summary.profit', '10.00');
     }
 
     public function test_profit_flags_sold_items_that_have_no_purchase_cost(): void
@@ -106,19 +104,11 @@ class ExpenseApiTest extends TestCase
             ->assertJsonPath('summary.profit', '10.00');
     }
 
-    public function test_expense_report_and_exports(): void
+    public function test_profit_report_exports(): void
     {
         Expense::factory()->create(['amount' => '15.00']);
-        Expense::factory()->create(['amount' => '5.00', 'type' => Expense::TYPE_CREDIT]);
 
-        $this->getJson('/api/v1/reports/expenses?period=today')
-            ->assertOk()
-            ->assertJsonPath('summary.total_debit', '15.00')
-            ->assertJsonPath('summary.sales_revenue', '0.00')
-            ->assertJsonPath('summary.other_credit', '5.00')
-            ->assertJsonPath('summary.total_credit', '5.00');
-
-        foreach (['profit', 'expenses'] as $report) {
+        foreach (['profit'] as $report) {
             foreach (['xlsx', 'pdf'] as $format) {
                 $this->get("/api/v1/reports/export?report={$report}&format={$format}&period=today")->assertOk();
             }

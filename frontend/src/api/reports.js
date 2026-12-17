@@ -11,7 +11,6 @@ const REPORT_PATHS = {
   refunds: 'refunds',
   stock: 'stock',
   purchases: 'purchases',
-  expenses: 'expenses',
   profit: 'profit',
 };
 

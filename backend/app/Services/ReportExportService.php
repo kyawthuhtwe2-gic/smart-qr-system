@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Http\Resources\Reports\ReportExpenseResource;
 use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportPurchaseResource;
 use App\Http\Resources\Reports\ReportRefundResource;
@@ -276,30 +275,13 @@ class ReportExportService
             ];
         }
 
-        if ($report === 'expenses') {
-            return [
-                'columns' => $this->columns([
-                    'expense_date' => ['Date', 'text'],
-                    'type' => ['Type', 'text'],
-                    'category' => ['Category', 'text'],
-                    'amount' => ['Amount ('.$shop->currency.')', 'number'],
-                ]),
-                'rows' => $this->allPages(
-                    fn (array $pageFilters): LengthAwarePaginator => $this->reports->expenses($shop, $pageFilters)['paginator'],
-                    $filters,
-                    fn ($record): array => (new ReportExpenseResource($record))->resolve(request()),
-                ),
-            ];
-        }
-
         if ($report === 'profit') {
             return [
                 'columns' => $this->columns([
                     'period' => ['Date', 'text'],
                     'revenue' => ['Net sales ('.$shop->currency.')', 'number'],
                     'cogs' => ['Cost of goods sold ('.$shop->currency.')', 'number'],
-                    'credits' => ['Other credits ('.$shop->currency.')', 'number'],
-                    'expenses' => ['Debits ('.$shop->currency.')', 'number'],
+                    'expenses' => ['Expenses ('.$shop->currency.')', 'number'],
                     'profit' => ['Profit ('.$shop->currency.')', 'number'],
                 ]),
                 'rows' => $this->reports->profit($shop, $filters)['data'],
@@ -436,28 +418,11 @@ class ReportExportService
             ];
         }
 
-        if ($report === 'expenses') {
-            return [
-                ['label' => 'Expenses', 'value' => (string) count($rows), 'type' => 'number'],
-                [
-                    'label' => 'Total debit ('.$currency.')',
-                    'value' => array_reduce($rows, fn (string $carry, array $row): string => ($row['type'] ?? '') === 'Debit' ? Money::add($carry, (string) $row['amount']) : $carry, '0.00'),
-                    'type' => 'number',
-                ],
-                [
-                    'label' => 'Total credit ('.$currency.')',
-                    'value' => array_reduce($rows, fn (string $carry, array $row): string => ($row['type'] ?? '') === 'Credit' ? Money::add($carry, (string) $row['amount']) : $carry, '0.00'),
-                    'type' => 'number',
-                ],
-            ];
-        }
-
         if ($report === 'profit') {
             return [
                 $moneyTotal('Net sales', 'revenue'),
                 $moneyTotal('Cost of goods sold', 'cogs'),
-                $moneyTotal('Other credits', 'credits'),
-                $moneyTotal('Debits', 'expenses'),
+                $moneyTotal('Expenses', 'expenses'),
                 $moneyTotal('Profit', 'profit'),
             ];
         }

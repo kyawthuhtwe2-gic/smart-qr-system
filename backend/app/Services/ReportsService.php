@@ -732,85 +732,7 @@ class ReportsService
     }
 
     /**
-     * Expense records within the date range.
-     *
-     * @param  array<string, mixed>  $filters
-     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, mixed>, filters: array<string, mixed>}
-     */
-    public function expenses(Shop $shop, array $filters): array
-    {
-        $range = $this->resolveRange($filters);
-        $base = DB::table('expenses')
-            ->whereBetween('expense_date', [$range['start']->toDateString(), $range['end']->toDateString()]);
-
-        $totals = (clone $base)
-            ->selectRaw('COUNT(*) as expense_count')
-            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'debit' THEN amount ELSE 0 END), 0) as total_debit")
-            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'credit' THEN amount ELSE 0 END), 0) as total_credit")
-            ->first();
-
-        $query = (clone $base)->select('id', 'expense_date', 'type', 'category', 'amount');
-
-        $search = filled($filters['search'] ?? null) ? trim((string) $filters['search']) : null;
-        if ($search !== null) {
-            $term = '%'.addcslashes($search, '%_').'%';
-            $query->whereLike('category', $term);
-        }
-
-        $rows = $query->get()->map(fn (object $row): object => (object) [
-            'id' => $row->id,
-            'expense_date' => $row->expense_date,
-            'type' => $row->type,
-            'category' => $row->category,
-            'amount' => $row->amount,
-        ]);
-
-        // Sales revenue (net of refunds) is an automatic daily credit.
-        $salesRevenue = '0.00';
-        $salesRows = collect($this->periods($shop, $filters, 'day')['data'])
-            ->filter(fn (array $day): bool => bccomp($day['net_revenue'], '0.00', 2) !== 0)
-            ->map(function (array $day) use (&$salesRevenue): object {
-                $salesRevenue = Money::add($salesRevenue, $day['net_revenue']);
-
-                return (object) [
-                    'id' => null,
-                    'expense_date' => $day['period'],
-                    'type' => 'credit',
-                    'category' => 'Sales (auto)',
-                    'amount' => $day['net_revenue'],
-                ];
-            });
-
-        if ($search === null || stripos('sales revenue sales (auto)', $search) !== false) {
-            $rows = $rows->concat($salesRows);
-        }
-
-        $rows = $rows->sort(fn (object $a, object $b): int => [$b->expense_date, (int) $b->id] <=> [$a->expense_date, (int) $a->id])->values();
-
-        $perPage = (int) ($filters['per_page'] ?? 15);
-        $page = (int) ($filters['page'] ?? 1);
-        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
-            $rows->forPage($page, $perPage)->values(),
-            $rows->count(),
-            $perPage,
-            $page,
-        );
-
-        return [
-            'paginator' => $paginator,
-            'summary' => [
-                'expense_count' => (int) $totals->expense_count,
-                'sales_revenue' => $salesRevenue,
-                'total_debit' => $this->money($totals->total_debit),
-                'other_credit' => $this->money($totals->total_credit),
-                'total_credit' => Money::add($this->money($totals->total_credit), $salesRevenue),
-            ],
-            'filters' => $this->rangeMetadata($range),
-        ];
-    }
-
-    /**
-     * Profit = net sales (sales minus refunds) - cost of goods sold + other credits - debits.
+     * Profit = net sales (sales minus refunds) - cost of goods sold - expenses.
      *
      * Buying stock is not a cost until the goods are sold, so purchases are reported as
      * information only. The cost of a sold unit is the item's average purchase cost as of
@@ -854,19 +776,19 @@ class ReportsService
             ->sum('total_cost'));
 
         $entries = DB::table('expenses')
+            ->where('type', 'debit')
             ->whereBetween('expense_date', [$startDate, $endDate])
-            ->selectRaw('DATE(expense_date) AS bucket, type, COALESCE(SUM(amount), 0) AS total')
-            ->groupByRaw('DATE(expense_date), type')
+            ->selectRaw('DATE(expense_date) AS bucket, COALESCE(SUM(amount), 0) AS total')
+            ->groupByRaw('DATE(expense_date)')
             ->get();
         foreach ($entries as $row) {
             $key = (string) $row->bucket;
             $rows[$key] ??= $this->emptyProfitRow($key);
-            $field = $row->type === 'credit' ? 'credits' : 'expenses';
-            $rows[$key][$field] = $this->money($row->total);
+            $rows[$key]['expenses'] = $this->money($row->total);
         }
 
         ksort($rows);
-        $totals = ['revenue' => '0.00', 'cogs' => '0.00', 'credits' => '0.00', 'expenses' => '0.00'];
+        $totals = ['revenue' => '0.00', 'cogs' => '0.00', 'expenses' => '0.00'];
         foreach ($rows as &$row) {
             $row['profit'] = $this->profitOf($row);
             foreach (array_keys($totals) as $field) {
@@ -879,7 +801,6 @@ class ReportsService
             'summary' => [
                 'revenue' => $totals['revenue'],
                 'cogs' => $totals['cogs'],
-                'credits' => $totals['credits'],
                 'expenses' => $totals['expenses'],
                 'profit' => $this->profitOf($totals),
                 'stock_bought' => $stockBought,
@@ -895,7 +816,7 @@ class ReportsService
      */
     private function emptyProfitRow(string $period): array
     {
-        return ['period' => $period, 'revenue' => '0.00', 'cogs' => '0.00', 'credits' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
+        return ['period' => $period, 'revenue' => '0.00', 'cogs' => '0.00', 'expenses' => '0.00', 'profit' => '0.00'];
     }
 
     /**
@@ -905,9 +826,7 @@ class ReportsService
      */
     private function profitOf(array $amounts): string
     {
-        $income = Money::add(Money::subtract($amounts['revenue'], $amounts['cogs']), $amounts['credits']);
-
-        return Money::subtract($income, $amounts['expenses']);
+        return Money::subtract(Money::subtract($amounts['revenue'], $amounts['cogs']), $amounts['expenses']);
     }
 
     private function averagePurchaseCostForSaleSql(): string
