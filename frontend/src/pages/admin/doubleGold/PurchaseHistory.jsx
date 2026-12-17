@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
 import { listPurchases, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import useCurrency from '../../../hooks/useCurrency';
@@ -14,7 +14,7 @@ import IconButton from '../../../components/common/IconButton';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'purchased_at:desc';
@@ -137,8 +137,12 @@ export default function PurchaseHistory() {
 
   return (
     <div className="dg-page">
+      <Link to={rolePath('/warehouse')} className="back-link">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to warehouse
+      </Link>
       <PageHeader
-        title="Warehouse"
+        title="Purchase history"
         subtitle={WAREHOUSE_SUBTITLES.purchase}
         actions={
           canInsert && (
@@ -149,7 +153,6 @@ export default function PurchaseHistory() {
           )
         }
       />
-      <WarehouseTabs />
 
       <FilterBar
         filters={[
