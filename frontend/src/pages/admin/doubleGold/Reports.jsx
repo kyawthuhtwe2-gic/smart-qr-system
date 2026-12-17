@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChartNoAxesCombined, Download, FileSpreadsheet, FileText, FilterX } from 'lucide-react';
+import { CalendarDays, ChartColumn, ChartLine, ChartNoAxesCombined, ChartPie, Download, FileSpreadsheet, FileText, FilterX, List } from 'lucide-react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { downloadReport, getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
@@ -51,6 +51,36 @@ const STOCK_SUMMARY_LABELS = {
   out_of_stock_items: 'Out of stock items',
   low_stock_items: 'Low stock items',
 };
+
+/**
+ * What each report plots in its Bar / Line view. `paged` reports only chart the rows on the
+ * current page; `newestFirst` rows are reversed so time runs left to right.
+ */
+const CHARTS = {
+  dashboard: { labelOf: (r) => r.period, valueKey: 'gross_sales', title: 'Sales revenue by day', date: true },
+  cash: { labelOf: (r) => r.period, valueKey: 'cash_applied', title: 'Cash collected by day', date: true },
+  daily: { labelOf: (r) => r.period, valueKey: 'net_revenue', title: 'Net revenue by day', date: true },
+  monthly: { labelOf: (r) => r.period, valueKey: 'net_revenue', title: 'Net revenue by month', date: true },
+  profit: { labelOf: (r) => r.period, valueKey: 'profit', title: 'Profit by day', date: true },
+  products: { labelOf: (r) => r.product_name, valueKey: 'gross_item_sales', title: 'Product revenue', paged: true, item: true },
+  categories: { labelOf: (r) => r.category_name || r.category_name_snapshot || 'Uncategorized', valueKey: 'gross_item_sales', title: 'Category revenue', paged: true, item: true },
+  sales: { labelOf: (r) => `#${r.id}`, valueKey: 'grand_total', title: 'Sale totals', paged: true, newestFirst: true },
+  refunds: { labelOf: (r) => `#${r.id}`, valueKey: 'amount', title: 'Refund amounts', paged: true, newestFirst: true },
+  stock: { labelOf: (r) => r.item_name, valueKey: 'stock_quantity', title: 'Units in stock', kind: 'count', paged: true },
+  purchases: { labelOf: (r) => r.purchased_on, valueKey: 'total_cost', title: 'Purchase cost', paged: true, newestFirst: true, date: true },
+  expenses: { labelOf: (r) => r.expense_date, valueKey: 'debit', title: 'Debit by entry', paged: true, newestFirst: true, date: true },
+};
+
+const VIEW_TABS = {
+  bar: ['Bar', ChartColumn],
+  line: ['Line', ChartLine],
+  pie: ['Pie', ChartPie],
+  list: ['List', List],
+};
+
+// Time-based reports open on a chart; record lists open on the table.
+const LIST_FIRST = ['sales', 'refunds', 'stock', 'purchases', 'expenses'];
+const defaultView = (report) => (LIST_FIRST.includes(report) ? 'list' : 'bar');
 
 const DEFAULT_PERIODS = {
   dashboard: 'today',
@@ -265,8 +295,10 @@ export default function Reports({ embedded = false }) {
   const [page, setPage] = useState(1);
   const [payload, setPayload] = useState(null);
   const [meta, setMeta] = useState(null);
-  const [trendMode, setTrendMode] = useState('bar');
-  const [itemMode, setItemMode] = useState('list');
+  // The chosen view belongs to one report; switching report falls back to that report's default.
+  const [viewChoice, setViewChoice] = useState({ report: '', view: '' });
+  const view = viewChoice.report === report ? viewChoice.view : defaultView(report);
+  const setView = (next) => setViewChoice({ report, view: next });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState('');
   const [error, setError] = useState('');
@@ -340,20 +372,26 @@ export default function Reports({ embedded = false }) {
     }
   };
 
-  const trend = report === 'dashboard' || report === 'cash' ? payload?.trend || [] : report === 'daily' || report === 'monthly' ? rows : [];
-  const trendMetric = report === 'cash' ? 'cash_applied' : report === 'daily' || report === 'monthly' ? 'net_revenue' : 'gross_sales';
-  const trendValues = trend.map((item) => ({
-    ...item,
-    amount: Number(item[trendMetric] || 0),
-  }));
-  const trendTotal = trendValues.reduce((total, { amount }) => total + amount, 0);
-  const trendPeak = trendValues.reduce((peak, item) => item.amount > peak.amount ? item : peak, { amount: 0, period: '' });
-  const itemComparisons = ['products', 'categories'].includes(report)
+  const chartConfig = CHARTS[report];
+  const chartKind = chartConfig?.kind || 'money';
+  const chartSource = chartConfig ? (chartConfig.newestFirst ? [...rows].reverse() : rows) : [];
+  const chartPoints = chartSource.map((item) => {
+    const raw = String(chartConfig.labelOf(item) ?? '');
+    const [, month, day] = raw.split('-');
+    return {
+      label: chartConfig.date && month && day ? `${month}/${day}` : raw,
+      fullLabel: raw,
+      value: Number(item[chartConfig.valueKey] || 0),
+    };
+  });
+  const chartTotal = chartPoints.reduce((total, { value }) => total + value, 0);
+  const chartPeak = chartPoints.reduce((peak, point) => (point.value > peak.value ? point : peak), { value: 0, fullLabel: '' });
+  const hasChart = chartPoints.length > 0;
+  const viewOptions = chartConfig?.item ? ['bar', 'line', 'pie', 'list'] : ['bar', 'line', 'list'];
+  const itemComparisons = chartConfig?.item
     ? rows.map((item) => ({
       ...item,
-      chartLabel: report === 'products'
-        ? item.product_name
-        : item.category_name || item.category_name_snapshot || 'Uncategorized',
+      chartLabel: chartConfig.labelOf(item),
       chartValue: Number(item.gross_item_sales || 0),
     }))
     : [];
