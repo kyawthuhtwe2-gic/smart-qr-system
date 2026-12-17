@@ -4,7 +4,7 @@ import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
-import Spinner from '../../../components/common/Spinner';
+import Spinner, { LoadingBlock } from '../../../components/common/Spinner';
 import StatCard from '../../../components/common/StatCard';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import { buildReportParams } from '../../../utils/reportFilters';
@@ -217,7 +217,6 @@ export default function SalesDashboard() {
         </div>
       )}
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
-      {loading && !data && <div className="mb-3"><Spinner label="Loading sales report" /></div>}
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
         <div className="card-header dash-card-head sd-overview-head">
@@ -249,6 +248,8 @@ export default function SalesDashboard() {
           </div>
         </div>
       </section>
+
+      {loading && !data && !error && <LoadingBlock />}
 
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
