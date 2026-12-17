@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChartNoAxesCombined } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -7,6 +8,7 @@ import EmptyState from '../../../components/common/EmptyState';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import Pagination from '../../../components/common/Pagination';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
+import useRolePath from '../../../hooks/useRolePath';
 import { buildReportParams } from '../../../utils/reportFilters';
 import '../../../styles/reports.css';
 
@@ -44,6 +46,7 @@ function ChartCard({ title, note, highlight, tools, children }) {
 
 /** Dashboard sales view: sales charts with current inventory alerts. */
 export default function SalesDashboard() {
+  const rolePath = useRolePath();
   const [period, setPeriod] = useState('last_7_days');
   const [revenueMode, setRevenueMode] = useState('line');
   const [profitMode, setProfitMode] = useState('bar');
@@ -153,14 +156,21 @@ export default function SalesDashboard() {
 
       {stockState.data && (
         <>
-          <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title" aria-busy={stockState.loading}>
-            <div className="mb-3">
-              <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
-              <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
+          <section className="card dash-card mb-3" aria-labelledby="sales-dashboard-stock-title" aria-busy={stockState.loading}>
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon"><Boxes size={18} aria-hidden="true" /></span>
+              <div>
+                <h2 id="sales-dashboard-stock-title" className="dash-card-title">Stock status</h2>
+                <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
+              </div>
+              <Link to={rolePath('/warehouse')} className="dash-view-all">
+                View all
+                <ChevronRight size={16} aria-hidden="true" />
+              </Link>
             </div>
             {stockRows.length > 0 ? (
               <div className="table-responsive">
-                <table className="table app-table responsive-table item-table align-middle mb-0">
+                <table className="table app-table dash-table responsive-table align-middle mb-0">
                   <thead>
                     <tr>
                       <th>Item</th>
@@ -177,7 +187,7 @@ export default function SalesDashboard() {
                           : ['In stock', 'app-badge-success'];
                       return (
                         <tr key={item.id}>
-                          <td data-label="Item"><span className="item-name">{item.item_name}</span></td>
+                          <td data-label="Item"><span className="dash-item-name">{item.item_name}</span></td>
                           <td data-label="Status"><span className={`app-badge ${badge}`}>{label}</span></td>
                           <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>
                         </tr>
@@ -187,7 +197,7 @@ export default function SalesDashboard() {
                 </table>
               </div>
             ) : (
-              <p className="text-secondary small mb-0">No stock items found.</p>
+              <p className="text-secondary small p-3 mb-0">No stock items found.</p>
             )}
           </section>
           <Pagination meta={stockState.meta} onPage={setStockPage} />
