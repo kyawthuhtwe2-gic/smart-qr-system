@@ -2021,7 +2021,7 @@ body.nav-open {
   text-decoration: underline;
 }
 
-/* Quick actions popup (opens under the header button) */
+/* quick popup (opens under the header button) */
 .dash-menu {
   position: relative;
 }

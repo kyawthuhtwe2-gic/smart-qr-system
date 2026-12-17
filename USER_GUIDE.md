@@ -41,7 +41,7 @@ Use **Log out** in the sidebar when you finish, especially on a shared device.
 The first page after login. It shows:
 
 - Totals for categories, items and QR codes.
-- Quick actions such as **Add QR code**.
+- quick such as **Add QR code**.
 - Recently updated items.
 
 Click a total card to see the full list. Click **Refresh** to reload the numbers.

@@ -30,7 +30,7 @@ const QUICK_ACTIONS = [
   { to: '/main-admin/shops', label: 'Manage accounts', icon: Plus, tone: 'primary' },
 ];
 
-/** "Quick actions" button that opens a popup list of shortcuts (same control as the shop dashboard). */
+/** "quick" button that opens a popup list of shortcuts (same control as the shop dashboard). */
 function QuickActionsMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -51,9 +51,9 @@ function QuickActionsMenu() {
 
   return (
     <div className="dash-menu" ref={ref}>
-      <button type="button" className="btn btn-primary btn-ic" aria-label="Quick actions" title="Quick actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn btn-primary btn-ic" aria-label="quick" title="quick" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Zap size={16} aria-hidden="true" />
-        <span className="d-none d-sm-inline">Quick actions</span>
+        <span className="d-none d-sm-inline">quick</span>
       </button>
       {open && (
         <div className="dash-menu-list" role="menu">

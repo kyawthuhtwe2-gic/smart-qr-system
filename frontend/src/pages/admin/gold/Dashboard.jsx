@@ -45,7 +45,7 @@ const STATS = {
   inactiveQrCodes: { title: 'Inactive QR codes', nameLabel: 'QR Code', nameWidth: '22%', icon: QrCode, to: '/settings?tab=tables', fetch: (p) => listTables({ ...p, is_active: 0 }), row: tableRow },
 };
 
-/** "Quick actions" button that opens a popup list of shortcuts. Closes on outside click, Escape or choosing one. */
+/** "quick" button that opens a popup list of shortcuts. Closes on outside click, Escape or choosing one. */
 function QuickActionsMenu() {
   const { can, packageKey } = useOutletContext();
   const rolePath = useRolePath();
@@ -73,9 +73,9 @@ function QuickActionsMenu() {
 
   return (
     <div className="dash-menu" ref={ref}>
-      <button type="button" className="btn btn-primary btn-ic" aria-label="Quick actions" title="Quick actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn btn-primary btn-ic" aria-label="quick" title="quick" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Zap size={16} aria-hidden="true" />
-        <span className="d-none d-sm-inline">Quick actions</span>
+        <span className="d-none d-sm-inline">quick</span>
       </button>
       {open && (
         <div className="dash-menu-list" role="menu">
