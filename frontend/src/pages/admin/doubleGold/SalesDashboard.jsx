@@ -152,44 +152,46 @@ export default function SalesDashboard() {
       )}
 
       {stockState.data && (
-        <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title" aria-busy={stockState.loading}>
-          <div className="mb-3">
-            <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
-            <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
-          </div>
-          {stockRows.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table app-table responsive-table item-table align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th className="col-status">Status</th>
-                    <th className="col-count text-end">Units remaining</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stockRows.map((item) => {
-                    const [label, badge] = item.status === 'out_of_stock'
-                      ? ['Out of stock', 'app-badge-danger']
-                      : item.status === 'low_stock'
-                        ? ['Low stock', 'app-badge-warning']
-                        : ['In stock', 'app-badge-success'];
-                    return (
-                      <tr key={item.id}>
-                          <td data-label="Item"><span className="item-name">{item.item_name}</span></td>
-                        <td data-label="Status"><span className={`app-badge ${badge}`}>{label}</span></td>
-                          <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+        <>
+          <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title" aria-busy={stockState.loading}>
+            <div className="mb-3">
+              <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
+              <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
             </div>
-          ) : (
-            <p className="text-secondary small mb-0">No stock items found.</p>
-          )}
+            {stockRows.length > 0 ? (
+              <div className="table-responsive">
+                <table className="table app-table responsive-table item-table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th className="col-status">Status</th>
+                      <th className="col-count text-end">Units remaining</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stockRows.map((item) => {
+                      const [label, badge] = item.status === 'out_of_stock'
+                        ? ['Out of stock', 'app-badge-danger']
+                        : item.status === 'low_stock'
+                          ? ['Low stock', 'app-badge-warning']
+                          : ['In stock', 'app-badge-success'];
+                      return (
+                        <tr key={item.id}>
+                          <td data-label="Item"><span className="item-name">{item.item_name}</span></td>
+                          <td data-label="Status"><span className={`app-badge ${badge}`}>{label}</span></td>
+                          <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-secondary small mb-0">No stock items found.</p>
+            )}
+          </section>
           <Pagination meta={stockState.meta} onPage={setStockPage} />
-        </section>
+        </>
       )}
 
       {data && !empty && (
