@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import LogoImage from '../../../components/common/LogoImage';
-import { Link, useOutletContext } from 'react-router-dom';
-import { ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, Tags, Package, Zap } from 'lucide-react';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
+import { ChartNoAxesCombined, ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, Star, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../../api/dashboard';
 import { listCategories } from '../../../api/categories';
 import { listItems } from '../../../api/items';
@@ -84,7 +84,7 @@ function QuickActionsMenu() {
 
 const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_DASHBOARD_PAGE_SIZE, 10) || 6;
 
-export default function Dashboard() {
+function ShopOverview() {
   const { packageKey } = useOutletContext();
   const rolePath = useRolePath();
   const isDoubleGold = packageKey === 'double_gold';
@@ -275,6 +275,65 @@ export default function Dashboard() {
       </div>
 
       {openStat && <StatDialog stat={openStat} onClose={closeStat} />}
+    </div>
+  );
+}
+
+const SalesReport = lazy(() => import('../doubleGold/Reports'));
+
+export default function Dashboard() {
+  const { packageKey, can } = useOutletContext();
+  const hasSales = packageKey === 'double_gold' && can(['reports']);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get('tab');
+  const tab = hasSales && requested !== 'overview' ? 'sales' : 'overview';
+  const [visited, setVisited] = useState({ [tab]: true });
+
+  if (!hasSales) {
+    return <ShopOverview />;
+  }
+
+  const tabs = [
+    { id: 'sales', label: 'Sales report', icon: ChartNoAxesCombined },
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  ];
+
+  return (
+    <div>
+      <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <li key={id} className="nav-item">
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`panel-${id}`}
+              className={`nav-link btn-ic d-flex ${tab === id ? 'active' : ''}`}
+              onClick={() => {
+                // Report filters live in the URL too, so start each tab clean.
+                setSearchParams(id === 'sales' ? {} : { tab: id }, { replace: true });
+                setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
+              }}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span className="settings-tab-label">{label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {visited.sales && (
+        <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
+          <Suspense fallback={<LoadingBlock />}>
+            <SalesReport embedded />
+          </Suspense>
+        </div>
+      )}
+      {visited.overview && (
+        <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" hidden={tab !== 'overview'}>
+          <ShopOverview />
+        </div>
+      )}
     </div>
   );
 }
