@@ -15,7 +15,7 @@ const money = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionD
 
 const VARIANTS = {
   out_of_stock: { title: 'Out of stock', empty: 'No items are out of stock.', badge: 'app-badge-danger' },
-  low_stock: { title: 'Low stock (5 or fewer)', empty: 'No items are low on stock.', badge: 'app-badge-warning' },
+  low_stock: { title: 'Low stock', empty: 'No items are low on stock.', badge: 'app-badge-warning' },
 };
 
 /** Dashboard tab listing items that are out of stock or running low. */

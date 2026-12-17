@@ -15,6 +15,7 @@ class ReportStockResource extends JsonResource
     public function toArray(Request $request): array
     {
         $quantity = (int) $this->stock_quantity;
+        $lowStockThreshold = (int) ($this->low_stock_threshold ?? Item::LOW_STOCK_THRESHOLD);
 
         return [
             'id' => $this->id,
@@ -28,7 +29,7 @@ class ReportStockResource extends JsonResource
             'stock_quantity' => $quantity,
             'status' => $quantity <= 0
                 ? 'out_of_stock'
-                : ($quantity <= Item::LOW_STOCK_THRESHOLD ? 'low_stock' : 'in_stock'),
+                : ($quantity <= $lowStockThreshold ? 'low_stock' : 'in_stock'),
         ];
     }
 }

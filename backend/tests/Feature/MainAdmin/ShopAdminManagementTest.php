@@ -40,7 +40,10 @@ class ShopAdminManagementTest extends TestCase
         $this->assertSame(User::ROLE_ADMIN, $user->role);
         $this->assertSame($data['shop']['id'], $user->shop_id);
         $this->assertTrue($user->is_active);
-        $this->assertTrue(Shop::find($user->shop_id)->is_active);
+        $shop = Shop::find($user->shop_id);
+        $this->assertTrue($shop->is_active);
+        $this->assertSame(5, $shop->tax_rate);
+        $this->assertSame(5, $shop->low_stock_threshold);
     }
 
     public function test_multiple_shop_admins_each_get_their_own_shop(): void

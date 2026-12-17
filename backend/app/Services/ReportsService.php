@@ -199,10 +199,11 @@ class ReportsService
      */
     public function stock(Shop $shop, array $filters): array
     {
+        $lowStockThreshold = $shop->low_stock_threshold;
         $base = DB::table('items')->whereNull('items.deleted_at');
         $summary = (clone $base)
             ->selectRaw('COUNT(*) as items, COALESCE(SUM(stock_quantity), 0) as units, COALESCE(SUM(CASE WHEN stock_quantity <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock')
-            ->selectRaw('COALESCE(SUM(CASE WHEN stock_quantity > 0 AND stock_quantity <= ? THEN 1 ELSE 0 END), 0) as low_stock', [Item::LOW_STOCK_THRESHOLD])
+            ->selectRaw('COALESCE(SUM(CASE WHEN stock_quantity > 0 AND stock_quantity <= ? THEN 1 ELSE 0 END), 0) as low_stock', [$lowStockThreshold])
             ->first();
 
         $lastPurchase = fn (string $column) => DB::table('purchase_items')
@@ -217,6 +218,7 @@ class ReportsService
         $query = (clone $base)
             ->leftJoin('categories', 'categories.id', '=', 'items.category_id')
             ->select('items.id', 'items.name as item_name', 'items.image_path', 'items.price', 'categories.name as category_name', 'items.stock_quantity')
+            ->selectRaw('? as low_stock_threshold', [$lowStockThreshold])
             ->selectSub($lastPurchase('suppliers.name'), 'last_supplier')
             ->selectSub($lastPurchase('purchase_items.unit_cost'), 'last_unit_cost')
             ->selectSub($lastPurchase('purchases.purchased_at'), 'last_restocked_at')
@@ -230,7 +232,7 @@ class ReportsService
         if (($filters['stock_status'] ?? null) === 'out_of_stock') {
             $query->where('items.stock_quantity', '<=', 0);
         } elseif (($filters['stock_status'] ?? null) === 'low_stock') {
-            $query->where('items.stock_quantity', '>', 0)->where('items.stock_quantity', '<=', Item::LOW_STOCK_THRESHOLD);
+            $query->where('items.stock_quantity', '>', 0)->where('items.stock_quantity', '<=', $lowStockThreshold);
         }
 
         return [

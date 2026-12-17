@@ -39,10 +39,11 @@ const toForm = (shop) => ({
   phone: shop.phone || '',
   currency: shop.currency ?? '',
   tax_rate: String(shop.tax_rate ?? 0),
+  low_stock_threshold: String(shop.low_stock_threshold ?? 5),
   is_active: Boolean(shop.is_active),
 });
 
-const EMPTY = { name: '', description: '', address: '', phone: '', currency: '', tax_rate: '0', is_active: true };
+const EMPTY = { name: '', description: '', address: '', phone: '', currency: '', tax_rate: '0', low_stock_threshold: '5', is_active: true };
 
 function Section({ icon: Icon, title, children }) {
   return (
@@ -268,6 +269,23 @@ export default function Settings() {
               errors={errors}
               style={{ maxWidth: 160 }}
               help="Whole number from 0 to 100, applied to every sale."
+              required
+            />
+          </Section>
+
+          <Section icon={Package} title="Stock alerts">
+            <FormField
+              label="Low stock threshold"
+              name="low_stock_threshold"
+              type="number"
+              min="0"
+              max="2147483647"
+              step="1"
+              value={form.low_stock_threshold}
+              onChange={handleChange}
+              errors={errors}
+              style={{ maxWidth: 160 }}
+              help="Items with a positive stock quantity at or below this number are marked low stock."
               required
             />
           </Section>

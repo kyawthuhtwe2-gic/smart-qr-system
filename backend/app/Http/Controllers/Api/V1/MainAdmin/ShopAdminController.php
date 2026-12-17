@@ -45,6 +45,8 @@ class ShopAdminController extends Controller
             $shop = Shop::createForAccount([
                 'name' => Str::limit($local, 100, '').' Shop',
                 'currency' => 'USD',
+                'tax_rate' => 5,
+                'low_stock_threshold' => 5,
                 'is_active' => true,
                 'package_key' => Shop::PACKAGE_GOLD,
             ]);

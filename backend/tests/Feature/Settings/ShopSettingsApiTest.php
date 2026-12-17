@@ -41,6 +41,7 @@ class ShopSettingsApiTest extends TestCase
             'phone' => '+1 (555) 010-0100',
             'currency' => 'USD',
             'tax_rate' => 0,
+            'low_stock_threshold' => 5,
         ], $overrides);
     }
 
@@ -121,6 +122,24 @@ class ShopSettingsApiTest extends TestCase
             $this->putJson('/api/v1/settings/shop', $this->payload(['tax_rate' => $bad]))->assertStatus(422)->assertJsonValidationErrors(['tax_rate'], 'errors');
         }
         $this->assertSame(12, Shop::first()->tax_rate);
+    }
+
+    public function test_low_stock_threshold_is_saved_returned_and_validated(): void
+    {
+        $this->actingAsAdmin();
+        Shop::factory()->create();
+
+        $this->putJson('/api/v1/settings/shop', $this->payload(['low_stock_threshold' => 12]))->assertOk()
+            ->assertJsonPath('data.shop.low_stock_threshold', 12);
+        $this->assertSame(12, Shop::first()->low_stock_threshold);
+        $this->getJson('/api/v1/settings/shop')->assertJsonPath('data.shop.low_stock_threshold', 12);
+
+        foreach ([-1, '1.5', 'abc', ''] as $bad) {
+            $this->putJson('/api/v1/settings/shop', $this->payload(['low_stock_threshold' => $bad]))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['low_stock_threshold'], 'errors');
+        }
+        $this->assertSame(12, Shop::first()->low_stock_threshold);
     }
 
     public function test_validation(): void

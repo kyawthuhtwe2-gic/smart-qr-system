@@ -14,7 +14,7 @@ use LogicException;
  * Shop records are provisioned by Main Admin accounts; ordinary shop settings
  * setup may create the initial shop only.
  */
-#[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'package_key', 'tax_rate'])]
+#[Fillable(['name', 'logo', 'description', 'address', 'phone', 'currency', 'is_active', 'package_key', 'tax_rate', 'low_stock_threshold'])]
 class Shop extends Model
 {
     public const PACKAGE_GOLD = 'gold';
@@ -65,6 +65,7 @@ class Shop extends Model
             'is_active' => 'boolean',
             'package_expires_at' => 'datetime',
             'tax_rate' => 'integer',
+            'low_stock_threshold' => 'integer',
         ];
     }
 

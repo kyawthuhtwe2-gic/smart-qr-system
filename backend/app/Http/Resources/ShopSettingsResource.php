@@ -24,6 +24,7 @@ class ShopSettingsResource extends JsonResource
             'phone' => $this->phone,
             'currency' => $this->currency,
             'tax_rate' => (int) $this->tax_rate,
+            'low_stock_threshold' => (int) $this->low_stock_threshold,
             'is_active' => $this->is_active,
             'package_key' => $this->package_key,
             'package_status' => $this->package_status,

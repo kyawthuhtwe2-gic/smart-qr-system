@@ -97,6 +97,22 @@ class WarehouseApiTest extends TestCase
         $this->getJson('/api/v1/reports/stock')->assertForbidden();
     }
 
+    public function test_stock_reports_use_the_shop_low_stock_threshold(): void
+    {
+        $this->shop->update(['low_stock_threshold' => 2]);
+        Item::factory()->create(['stock_quantity' => 2]);
+        Item::factory()->create(['stock_quantity' => 3]);
+
+        $this->getJson('/api/v1/reports/stock')->assertOk()
+            ->assertJsonPath('summary.low_stock_items', 1)
+            ->assertJsonFragment(['stock_quantity' => 2, 'status' => 'low_stock'])
+            ->assertJsonFragment(['stock_quantity' => 3, 'status' => 'in_stock']);
+
+        $this->getJson('/api/v1/reports/stock?stock_status=low_stock')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.stock_quantity', 2);
+    }
+
     public function test_menu_availability_follows_stock_on_double_gold(): void
     {
         $item = Item::factory()->create(['stock_quantity' => 3, 'is_available' => true]);
