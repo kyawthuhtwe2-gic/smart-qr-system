@@ -556,9 +556,11 @@ export default function Sales() {
                 <div className="dg-view-toggle btn-group" role="group" aria-label="Product layout">
                   <button type="button" className={`btn btn-ic fb-trigger ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
                     <LayoutGrid size={18} aria-hidden="true" />
+                    <span className="d-none d-sm-inline">Grid</span>
                   </button>
                   <button type="button" className={`btn btn-ic fb-trigger ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
                     <List size={18} aria-hidden="true" />
+                    <span className="d-none d-sm-inline">List</span>
                   </button>
                 </div>
                 {canViewHistory && (
