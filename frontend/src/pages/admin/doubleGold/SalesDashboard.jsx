@@ -41,10 +41,48 @@ function ChartCard({ title, note, highlight, tools, children }) {
   );
 }
 
+/** Share of item sales, as ranked bars or a pie (same toggle as the Reports page). */
+function ShareChart({ title, rows, mode, onMode, detailOf, labelOf }) {
+  const items = rows.map((r) => ({ ...r, label: labelOf(r), value: Number(r.gross_item_sales || 0) }));
+  const max = Math.max(1, ...items.map((i) => i.value));
+
+  return (
+    <ChartCard
+      title={title}
+      note="Share of item sales"
+      tools={<ChartTypeToggle value={mode} onChange={onMode} options={[['list', 'Bars'], ['pie', 'Pie']]} />}
+    >
+      {mode === 'pie' ? (
+        <PieChart centerLabel="Item sales" format={money} slices={items.map((i) => ({ label: i.label, value: i.value }))} />
+      ) : (
+        <div className="reports-item-comparisons" role="list">
+          {items.map((item) => (
+            <div className="reports-item-comparison" key={`${item.label}-${detailOf(item)}`} role="listitem" aria-label={`${item.label}, ${money(item.value)}, ${Number(item.quantity_sold || 0).toLocaleString()} units sold`}>
+              <div className="reports-item-label">
+                <strong title={item.label}>{item.label}</strong>
+                <small>{detailOf(item)}</small>
+              </div>
+              <div className="reports-item-track" aria-hidden="true">
+                <span style={{ width: `${item.value > 0 ? (item.value / max) * 100 : 0}%` }} />
+              </div>
+              <div className="reports-item-value">
+                <strong>{money(item.value)}</strong>
+                <small>{Number(item.quantity_sold || 0).toLocaleString()} sold</small>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </ChartCard>
+  );
+}
+
 /** Dashboard sales view: sales charts with current inventory alerts. */
 export default function SalesDashboard() {
   const [period, setPeriod] = useState('last_7_days');
   const [shareTab, setShareTab] = useState('products');
+  const [productMode, setProductMode] = useState('pie');
+  const [categoryMode, setCategoryMode] = useState('pie');
   const [revenueMode, setRevenueMode] = useState('line');
   const [profitMode, setProfitMode] = useState('bar');
   const [state, setState] = useState({ loading: true, error: '', data: null });
@@ -86,9 +124,14 @@ export default function SalesDashboard() {
                 label: 'Top products',
                 icon: Boxes,
                 content: (
-                  <ChartCard title="Top products" note="Share of item sales">
-                    <PieChart centerLabel="Item sales" format={money} slices={productRows.map((r) => ({ label: r.product_name, value: Number(r.gross_item_sales || 0) }))} />
-                  </ChartCard>
+                  <ShareChart
+                    title="Top products"
+                    rows={productRows}
+                    mode={productMode}
+                    onMode={setProductMode}
+                    labelOf={(r) => r.product_name}
+                    detailOf={(r) => r.category_name || r.category_name_snapshot || 'Uncategorized'}
+                  />
                 ),
               },
               categoryRows.length > 0 && {
@@ -96,9 +139,14 @@ export default function SalesDashboard() {
                 label: 'Sales by category',
                 icon: Tags,
                 content: (
-                  <ChartCard title="Sales by category" note="Share of item sales">
-                    <PieChart centerLabel="Item sales" format={money} slices={categoryRows.map((r) => ({ label: r.category_name || r.category_name_snapshot || 'Uncategorized', value: Number(r.gross_item_sales || 0) }))} />
-                  </ChartCard>
+                  <ShareChart
+                    title="Sales by category"
+                    rows={categoryRows}
+                    mode={categoryMode}
+                    onMode={setCategoryMode}
+                    labelOf={(r) => r.category_name || r.category_name_snapshot || 'Uncategorized'}
+                    detailOf={(r) => `${Number(r.products_sold || 0).toLocaleString()} products`}
+                  />
                 ),
               },
               (trend.length > 0 || profitRows.length > 0) && {
