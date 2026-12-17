@@ -5,6 +5,7 @@ import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import { LoadingBlock } from '../../../components/common/Spinner';
+import Pagination from '../../../components/common/Pagination';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import { buildReportParams } from '../../../utils/reportFilters';
 import '../../../styles/reports.css';
@@ -47,23 +48,44 @@ export default function SalesDashboard() {
   const [revenueMode, setRevenueMode] = useState('line');
   const [profitMode, setProfitMode] = useState('bar');
   const [state, setState] = useState({ loading: true, error: '', data: null });
+  const [stockPage, setStockPage] = useState(1);
+  const [stockState, setStockState] = useState({ loading: true, error: '', data: null, summary: null, meta: null });
 
   const load = useCallback(async (signal) => {
     setState((s) => ({ ...s, loading: true, error: '' }));
     const params = buildReportParams({ period, page: 1 });
     try {
-      const [overview, profit, products, categories, stock] = await Promise.all([
+      const [overview, profit, products, categories] = await Promise.all([
         getReport('dashboard', params, signal),
         getReport('profit', params, signal),
         getReport('products', params, signal),
         getReport('categories', params, signal),
-        getReport('stock', { page: 1, per_page: 5 }, signal),
       ]);
-      setState({ loading: false, error: '', data: { overview, profit, products, categories, stock } });
+      setState({ loading: false, error: '', data: { overview, profit, products, categories } });
     } catch (err) {
       if (!signal.aborted) setState({ loading: false, error: parseApiError(err).message, data: null });
     }
   }, [period]);
+
+  const loadStock = useCallback(async (signal) => {
+    setStockState((current) => ({ ...current, loading: true, error: '' }));
+    try {
+      const response = await getReport('stock', { page: stockPage, per_page: 5 }, signal);
+      if (!signal.aborted) {
+        setStockState({
+          loading: false,
+          error: '',
+          data: response.data,
+          summary: response.summary,
+          meta: response.meta,
+        });
+      }
+    } catch (err) {
+      if (!signal.aborted) {
+        setStockState((current) => ({ ...current, loading: false, error: parseApiError(err).message }));
+      }
+    }
+  }, [stockPage]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,13 +93,19 @@ export default function SalesDashboard() {
     return () => controller.abort();
   }, [load]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    loadStock(controller.signal);
+    return () => controller.abort();
+  }, [loadStock]);
+
   const { loading, error, data } = state;
   const trend = data?.overview?.data?.trend || data?.overview?.trend || [];
   const profitRows = Array.isArray(data?.profit?.data) ? data.profit.data : [];
   const productRows = Array.isArray(data?.products?.data) ? data.products.data : [];
   const categoryRows = Array.isArray(data?.categories?.data) ? data.categories.data : [];
-  const stockRows = Array.isArray(data?.stock?.data) ? data.stock.data.filter((item) => item.status !== 'in_stock') : [];
-  const stockSummary = data?.stock?.summary || {};
+  const stockRows = Array.isArray(stockState.data) ? stockState.data : [];
+  const stockSummary = stockState.summary || {};
   const revenueTotal = trend.reduce((sum, d) => sum + Number(d.net_revenue || 0), 0);
   const profitTotal = data?.profit?.summary?.profit;
   const empty = !loading && !error && data && trend.length === 0 && productRows.length === 0;
@@ -96,7 +124,7 @@ export default function SalesDashboard() {
       {loading && !data && <LoadingBlock />}
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
-      {data && (
+      {data && stockState.summary && (
         <section className="reports-summary" aria-label="Key sales and stock metrics">
           <article className="card reports-stat">
             <span>Net revenue</span>
@@ -108,17 +136,23 @@ export default function SalesDashboard() {
           </article>
           <article className="card reports-stat">
             <span>Out of stock</span>
-            <strong className="text-danger">{Number(stockSummary.out_of_stock_items || 0).toLocaleString()}</strong>
+            <strong className="text-danger">{stockState.summary ? Number(stockSummary.out_of_stock_items || 0).toLocaleString() : '—'}</strong>
           </article>
           <article className="card reports-stat">
             <span>Low stock (5 or fewer)</span>
-            <strong className="text-warning-emphasis">{Number(stockSummary.low_stock_items || 0).toLocaleString()}</strong>
+            <strong className="text-warning-emphasis">{stockState.summary ? Number(stockSummary.low_stock_items || 0).toLocaleString() : '—'}</strong>
           </article>
         </section>
       )}
 
-      {data?.stock && (
-        <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title">
+      {stockState.error && (
+        <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => loadStock(new AbortController().signal)}>Retry</button>}>
+          {stockState.error}
+        </Alert>
+      )}
+
+      {stockState.data && (
+        <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title" aria-busy={stockState.loading}>
           <div className="mb-3">
             <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
             <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
@@ -128,23 +162,27 @@ export default function SalesDashboard() {
               <table className="table app-table responsive-table align-middle mb-0">
                 <thead><tr><th>Item</th><th>Status</th><th>Units remaining</th></tr></thead>
                 <tbody>
-                  {stockRows.map((item) => (
-                    <tr key={item.id}>
-                      <td data-label="Item">{item.item_name}</td>
-                      <td data-label="Status">
-                        <span className={`app-badge ${item.status === 'out_of_stock' ? 'app-badge-danger' : 'app-badge-warning'}`}>
-                          {item.status === 'out_of_stock' ? 'Out of stock' : 'Low stock'}
-                        </span>
-                      </td>
-                      <td data-label="Units remaining">{Number(item.stock_quantity).toLocaleString()}</td>
-                    </tr>
-                  ))}
+                  {stockRows.map((item) => {
+                    const [label, badge] = item.status === 'out_of_stock'
+                      ? ['Out of stock', 'app-badge-danger']
+                      : item.status === 'low_stock'
+                        ? ['Low stock', 'app-badge-warning']
+                        : ['In stock', 'app-badge-success'];
+                    return (
+                      <tr key={item.id}>
+                        <td data-label="Item">{item.item_name}</td>
+                        <td data-label="Status"><span className={`app-badge ${badge}`}>{label}</span></td>
+                        <td data-label="Units remaining">{Number(item.stock_quantity).toLocaleString()}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           ) : (
-            <p className="text-secondary small mb-0">No low-stock or out-of-stock items.</p>
+            <p className="text-secondary small mb-0">No stock items found.</p>
           )}
+          <Pagination meta={stockState.meta} onPage={setStockPage} />
         </section>
       )}
 
