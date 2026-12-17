@@ -499,15 +499,15 @@ export default function Warehouse() {
         ) : (
           <div className="card" aria-busy={loading}>
             <div className="table-responsive">
-              <table className="table app-table responsive-table align-middle mb-0">
+              <table className="table app-table wh-table responsive-table align-middle mb-0">
                 <thead>
                   <tr>
                     <th className="col-no">No</th>
                     <th className="col-thumb"><span className="visually-hidden">Image</span></th>
                     <th>Name</th>
-                    <th>Category</th>
-                    <th className="col-count text-end">In stock</th>
-                    <th className="col-actions text-end">Actions</th>
+                    <th className="wh-col-category">Category</th>
+                    <th className="wh-col-stock text-end">In stock</th>
+                    <th className="wh-col-actions text-end">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
