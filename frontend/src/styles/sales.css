@@ -135,11 +135,23 @@
   flex: 0 0 auto;
 }
 
+.dg-view-toggle,
 .dg-view-toggle .btn,
 .dg-history-btn {
   height: 40px;
   min-height: 40px;
   box-sizing: border-box;
+}
+
+.dg-view-toggle .btn,
+.dg-history-btn {
+  padding-block: 0;
+  line-height: 1;
+  font-size: 0.95rem;
+}
+
+.dg-view-toggle {
+  align-items: stretch;
 }
 
 .dg-view-toggle .btn {

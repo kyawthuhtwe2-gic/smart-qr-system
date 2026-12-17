@@ -566,7 +566,7 @@ export default function Sales() {
                 {canViewHistory && (
                   <Link to={rolePath('/sales_history')} className="btn btn-ic btn-outline-secondary fb-trigger dg-history-btn" aria-label="Sales history" title="Sales history">
                     <History size={18} aria-hidden="true" />
-                    <span className="d-none d-sm-inline">Sales history</span>
+                    <span className="d-none d-sm-inline">History</span>
                   </Link>
                 )}
             </div>
