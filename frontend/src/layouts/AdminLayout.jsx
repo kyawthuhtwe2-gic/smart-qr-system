@@ -173,12 +173,6 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          {branding.loaded && role === 'admin' && (
-            <div className="sidebar-expiry">
-              <ExpiryCountdown expiresAt={branding.expiresAt} compact />
-            </div>
-          )}
-
           <div className="sidebar-theme">
             <span className="sidebar-theme-label">Theme</span>
             <span className="sidebar-theme-full"><ThemeToggle /></span>
@@ -236,7 +230,7 @@ export default function AdminLayout() {
 
       {open && <div className="app-overlay d-lg-none" onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      <div className="app-main">
+      <div className={`app-main${branding.loaded && role === 'admin' ? ' app-main-expiry' : ''}`}>
         <header className={`app-topbar d-lg-none${isGold ? ' app-topbar-gold' : ''}`}>
           <div className="topbar-main d-flex align-items-center gap-2 min-w-0">
             <IconButton
@@ -255,6 +249,11 @@ export default function AdminLayout() {
         <main className={`app-content${isGold ? ' app-content-gold' : ''}`}>
           <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, role: user?.role, can: (keys) => hasAnyPermission(user, keys) }} />
         </main>
+        {branding.loaded && role === 'admin' && (
+          <div className="app-expiry-bar">
+            <ExpiryCountdown expiresAt={branding.expiresAt} compact />
+          </div>
+        )}
       </div>
 
       {confirmLogout && (
