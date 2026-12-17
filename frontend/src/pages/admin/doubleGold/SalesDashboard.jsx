@@ -1,12 +1,11 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ChartNoAxesCombined, Tags, Wallet } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, Tags } from 'lucide-react';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import StatCard from '../../../components/common/StatCard';
-import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
+import { ChartTypeToggle, PieChart } from '../../../components/common/ReportCharts';
 import { buildReportParams } from '../../../utils/reportFilters';
 import '../../../styles/reports.css';
 
@@ -18,10 +17,6 @@ const PERIODS = [
 ];
 
 const money = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dayLabel = (period) => {
-  const [, month, day] = String(period).split('-');
-  return month && day ? `${month}/${day}` : period;
-};
 
 function ChartCard({ title, note, highlight, tools, children }) {
   return (
@@ -84,21 +79,17 @@ export default function SalesDashboard() {
   const [shareTab, setShareTab] = useState('products');
   const [productMode, setProductMode] = useState('pie');
   const [categoryMode, setCategoryMode] = useState('pie');
-  const [revenueMode, setRevenueMode] = useState('bar');
-  const [profitMode, setProfitMode] = useState('bar');
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
   const load = useCallback(async (signal) => {
     setState((s) => ({ ...s, loading: true, error: '' }));
     const params = buildReportParams({ period, page: 1 });
     try {
-      const [overview, profit, products, categories] = await Promise.all([
-        getReport('dashboard', params, signal),
-        getReport('profit', params, signal),
+      const [products, categories] = await Promise.all([
         getReport('products', params, signal),
         getReport('categories', params, signal),
       ]);
-      setState({ loading: false, error: '', data: { overview, profit, products, categories } });
+      setState({ loading: false, error: '', data: { products, categories } });
     } catch (err) {
       if (!signal.aborted) setState({ loading: false, error: parseApiError(err).message, data: null });
     }
@@ -111,15 +102,9 @@ export default function SalesDashboard() {
   }, [load]);
 
   const { loading, error, data } = state;
-  const trend = data?.overview?.data?.trend || data?.overview?.trend || [];
-  const profitRows = Array.isArray(data?.profit?.data) ? data.profit.data : [];
   const productRows = Array.isArray(data?.products?.data) ? data.products.data : [];
   const categoryRows = Array.isArray(data?.categories?.data) ? data.categories.data : [];
-  const revenueTotal = trend.reduce((sum, d) => sum + Number(d.net_revenue || 0), 0);
-  const profitTotal = data?.profit?.summary?.profit;
   const empty = !loading && !error && data
-    && trend.length === 0
-    && profitRows.length === 0
     && productRows.length === 0
     && categoryRows.length === 0;
 
@@ -153,55 +138,6 @@ export default function SalesDashboard() {
           detailOf={(r) => `${Number(r.products_sold || 0).toLocaleString()} products`}
         />
       ) : <EmptyState title="No category sales in this period">Choose a wider date range to see sales by category.</EmptyState>,
-    },
-    {
-      id: 'revenue-profit',
-      label: 'Net revenue & profit',
-      icon: Wallet,
-      content: (
-        <>
-          <div className="dash-stats-wrap sd-stat-tiles mb-3">
-            <div className="dash-stats">
-              <div className="dash-stat">
-                <StatCard label="Net revenue" value={money(revenueTotal)} icon={Wallet} />
-              </div>
-              <div className="dash-stat">
-                <StatCard label="Profit" value={money(profitTotal)} icon={ChartNoAxesCombined} tone={Number(profitTotal) < 0 ? 'danger' : 'success'} />
-              </div>
-            </div>
-          </div>
-          {trend.length > 0 && (
-            <ChartCard
-              title="Net revenue"
-              note="Sales minus refunds, by day"
-              highlight={['Total', money(revenueTotal)]}
-              tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
-            >
-              <TrendChart
-                mode={revenueMode}
-                ariaLabel="Net revenue by day"
-                format={money}
-                data={trend.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.net_revenue || 0) }))}
-              />
-            </ChartCard>
-          )}
-          {profitRows.length > 0 && (
-            <ChartCard
-              title="Profit"
-              note="Net sales minus cost of goods sold and expenses, by day"
-              highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
-              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
-            >
-              <TrendChart
-                mode={profitMode}
-                ariaLabel="Profit by day"
-                format={money}
-                data={profitRows.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.profit || 0) }))}
-              />
-            </ChartCard>
-          )}
-        </>
-      ),
     },
   ];
   const chartCurrent = chartTabs.find((t) => t.id === shareTab) || chartTabs[0];
