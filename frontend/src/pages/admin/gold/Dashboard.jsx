@@ -361,7 +361,7 @@ export default function Dashboard() {
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'sales', label: 'Sales report', icon: ChartNoAxesCombined },
+    { id: 'sales', label: 'Sales breakdown', icon: ChartNoAxesCombined },
     { id: 'out_of_stock', label: 'Out of stock', icon: CircleX },
     { id: 'low_stock', label: 'Low stock', icon: Package },
   ];
@@ -402,7 +402,7 @@ export default function Dashboard() {
       )}
       {visited.sales && (
         <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
-          <Suspense fallback={<TabCardSkeleton title="Sales report" />}>
+          <Suspense fallback={<TabCardSkeleton title="Sales breakdown" />}>
             <SalesReport key={refreshKey} />
           </Suspense>
         </div>

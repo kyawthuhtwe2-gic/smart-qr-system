@@ -148,8 +148,8 @@ export default function SalesDashboard() {
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Sales breakdown">
         <div className="card-header dash-card-head sd-overview-head">
-          <h2 className="dash-card-title visually-hidden">Sales report</h2>
-          <ul className="nav settings-tabs settings-page-tabs sd-head-tabs" role="tablist" aria-label="Sales report">
+          <h2 className="dash-card-title visually-hidden">Sales breakdown</h2>
+          <ul className="nav settings-tabs settings-page-tabs sd-head-tabs" role="tablist" aria-label="Sales breakdown">
             {chartTabs.map(({ id, label, icon: Icon }) => (
               <li key={id} className="nav-item">
                 <button
