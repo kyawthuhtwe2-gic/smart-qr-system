@@ -281,7 +281,7 @@ function ShopOverview() {
   );
 }
 
-const SalesReport = lazy(() => import('../doubleGold/Reports'));
+const SalesReport = lazy(() => import('../doubleGold/SalesDashboard'));
 
 export default function Dashboard() {
   const { packageKey, can, role } = useOutletContext();
@@ -331,7 +331,7 @@ export default function Dashboard() {
       {visited.sales && (
         <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
           <Suspense fallback={<LoadingBlock />}>
-            <SalesReport embedded />
+            <SalesReport />
           </Suspense>
         </div>
       )}
