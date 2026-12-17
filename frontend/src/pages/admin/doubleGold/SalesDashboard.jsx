@@ -19,6 +19,8 @@ const PERIODS = [
   ['this_month', 'This month'],
 ];
 
+const STOCK_PAGE_SIZE = 5;
+
 const money = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dayLabel = (period) => {
   const [, month, day] = String(period).split('-');
@@ -73,7 +75,7 @@ export default function SalesDashboard() {
   const loadStock = useCallback(async (signal) => {
     setStockState((current) => ({ ...current, loading: true, error: '' }));
     try {
-      const response = await getReport('stock', { page: stockPage, per_page: 5 }, signal);
+      const response = await getReport('stock', { page: stockPage, per_page: STOCK_PAGE_SIZE }, signal);
       if (!signal.aborted) {
         setStockState({
           loading: false,
@@ -159,10 +161,7 @@ export default function SalesDashboard() {
           <section className="card dash-card mb-3" aria-labelledby="sales-dashboard-stock-title" aria-busy={stockState.loading}>
             <div className="card-header dash-card-head">
               <span className="dash-card-icon"><Boxes size={18} aria-hidden="true" /></span>
-              <div>
-                <h2 id="sales-dashboard-stock-title" className="dash-card-title">Stock status</h2>
-                <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
-              </div>
+              <h2 id="sales-dashboard-stock-title" className="dash-card-title">Stock status</h2>
               <Link to={rolePath('/warehouse')} className="dash-view-all">
                 View all
                 <ChevronRight size={16} aria-hidden="true" />
@@ -173,6 +172,7 @@ export default function SalesDashboard() {
                 <table className="table app-table dash-table responsive-table align-middle mb-0">
                   <thead>
                     <tr>
+                      <th className="col-no">No</th>
                       <th>Item</th>
                       <th className="col-status">Status</th>
                       <th className="col-count text-end">Units remaining</th>
@@ -187,6 +187,7 @@ export default function SalesDashboard() {
                           : ['In stock', 'app-badge-success'];
                       return (
                         <tr key={item.id}>
+                          <td data-label="No">{(stockPage - 1) * STOCK_PAGE_SIZE + index + 1}</td>
                           <td data-label="Item"><span className="dash-item-name">{item.item_name}</span></td>
                           <td data-label="Status"><span className={`app-badge ${badge}`}>{label}</span></td>
                           <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>
