@@ -224,7 +224,6 @@ const DASHBOARD_CARDS = [
   ['cash_applied', 'Cash applied', 'money'],
   ['net_cash_retained', 'Net cash retained', 'money'],
   ['total_invoices', 'Invoices', 'count'],
-  ['partially_paid_invoices', 'Part-paid invoices', 'count'],
 ];
 
 function formatted(value, kind) {
