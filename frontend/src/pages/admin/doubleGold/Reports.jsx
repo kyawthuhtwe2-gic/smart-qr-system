@@ -160,9 +160,9 @@ const COLUMNS = {
   expenses: [
     ['id', 'Entry #'],
     ['expense_date', 'Date'],
-    ['type', 'Type'],
     ['category', 'Category'],
-    ['amount', 'Amount'],
+    ['debit', 'Debit'],
+    ['credit', 'Credit'],
     ['notes', 'Notes'],
   ],
   profit: [
@@ -701,8 +701,7 @@ export default function Reports({ embedded = false }) {
                             {key === 'id' && report === 'sales'
                               ? <Link to={rolePath(`/sales_history/${row.id}`)}>#{row.id}</Link>
                               : report === 'stock' && key === 'status' ? ({ in_stock: 'In stock', low_stock: 'Low stock', out_of_stock: 'Out of stock' }[row.status] || row.status)
-                                : report === 'expenses' && key === 'type' ? ({ debit: 'Debit', credit: 'Credit' }[row.type] || row.type)
-                                : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'purchases', 'expenses', 'profit'].includes(key)
+                                : key === 'revenue_contribution_percent' ? `${formatted(row[key])}%` : ['subtotal', 'discount_amount', 'tax_amount', 'grand_total', 'cash_applied', 'cash_tendered', 'change_returned', 'refund_amount', 'gross_sales', 'total_discounts', 'tax_collected', 'refunds', 'net_revenue', 'net_cash_retained', 'gross_item_sales', 'average_selling_price', 'payment_amount', 'amount', 'total_cost', 'revenue', 'cogs', 'purchases', 'expenses', 'profit', 'debit', 'credit'].includes(key)
                                 ? formatted(row[key], 'money')
                                 : key.endsWith('_at') ? formatted(row[key], 'date') : formatted(row[key])}
                           </td>

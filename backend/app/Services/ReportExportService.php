@@ -294,9 +294,9 @@ class ReportExportService
                 'columns' => $this->columns([
                     'id' => ['Entry #', 'number'],
                     'expense_date' => ['Date', 'text'],
-                    'type' => ['Type', 'text'],
                     'category' => ['Category', 'text'],
-                    'amount' => ['Amount ('.$shop->currency.')', 'number'],
+                    'debit' => ['Debit ('.$shop->currency.')', 'number'],
+                    'credit' => ['Credit ('.$shop->currency.')', 'number'],
                     'notes' => ['Notes', 'text'],
                 ]),
                 'rows' => $this->allPages(
@@ -431,16 +431,10 @@ class ReportExportService
         }
 
         if ($report === 'expenses') {
-            $sumOf = fn (string $type): string => array_reduce(
-                array_filter($rows, fn (array $row): bool => ($row['type'] ?? null) === $type),
-                fn (string $carry, array $row): string => Money::add($carry, (string) $row['amount']),
-                '0.00',
-            );
-
             return [
                 ['label' => 'Entries', 'value' => (string) count($rows), 'type' => 'number'],
-                ['label' => 'Total debit', 'value' => $sumOf('debit'), 'type' => 'money'],
-                ['label' => 'Total credit', 'value' => $sumOf('credit'), 'type' => 'money'],
+                $moneyTotal('Total debit', 'debit'),
+                $moneyTotal('Total credit', 'credit'),
             ];
         }
 
