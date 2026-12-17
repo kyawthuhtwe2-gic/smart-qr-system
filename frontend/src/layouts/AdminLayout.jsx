@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Boxes, ChartNoAxesCombined, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings, Store, UserRound, Wallet, Warehouse, X } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, Settings, Store, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -29,7 +29,8 @@ const NAV = [
   { to: '/warehouse', label: 'Warehouse', icon: Warehouse, permissions: ['warehouse'], goldOnly: true },
   { to: '/expenses', label: 'Expenses', icon: Wallet, permissions: ['expenses'], goldOnly: true },
   { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permissions: ['reports'], goldOnly: true },
-  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes', 'package'] },
+  { to: '/package', label: 'Package', icon: Package, permissions: ['package'] },
+  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes'] },
 ];
 
 export default function AdminLayout() {

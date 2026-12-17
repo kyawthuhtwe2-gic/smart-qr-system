@@ -10,6 +10,7 @@ import ResetPassword from './pages/auth/ResetPassword';
 import Dashboard from './pages/admin/silver/Dashboard';
 import Goods from './pages/admin/silver/goods/Goods';
 import Settings from './pages/admin/silver/settings/Settings';
+import PackageTab from './pages/admin/silver/settings/PackageTab';
 import PublicMenu from './pages/public/PublicMenu';
 import Sales from './pages/admin/gold/Sales';
 import SalesHistory from './pages/admin/gold/SalesHistory';
@@ -28,7 +29,7 @@ const CATEGORIES = ['categories'];
 const ITEMS = ['items'];
 const QR_CODES = ['qr_codes'];
 const GOODS = ['categories', 'items'];
-const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes', 'package'];
+const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes'];
 const PACKAGE = ['package'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
@@ -52,7 +53,7 @@ const LANDING = [
   ['customize', '/settings'],
   ['employees', '/settings?tab=employees'],
   ['reports', '/reports'],
-  ['package', '/settings?tab=package'],
+  ['package', '/package'],
 ];
 
 function RolePrefixRoute({ prefix }) {
@@ -130,7 +131,7 @@ export default function App() {
               <Route path="categories" element={<AdminOnlyRoute permissions={CATEGORIES}><GoodsTabRedirect prefix={prefix} tab="categories" /></AdminOnlyRoute>} />
               <Route path="items" element={<AdminOnlyRoute permissions={ITEMS}><GoodsTabRedirect prefix={prefix} tab="items" /></AdminOnlyRoute>} />
               <Route path="tables" element={<AdminOnlyRoute permissions={QR_CODES}><SettingsTabRedirect prefix={prefix} tab="tables" /></AdminOnlyRoute>} />
-              <Route path="package" element={<AdminOnlyRoute permissions={PACKAGE}><SettingsTabRedirect prefix={prefix} tab="package" /></AdminOnlyRoute>} />
+              <Route path="package" element={<AdminOnlyRoute permissions={PACKAGE}><PackageTab /></AdminOnlyRoute>} />
               <Route path="customize" element={<Navigate to={appendRolePath(prefix, '/settings')} replace />} />
               <Route path="settings" element={<AdminOnlyRoute permissions={SETTINGS}><Settings /></AdminOnlyRoute>} />
               <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><GoldRoute><Sales /></GoldRoute></AdminOnlyRoute>} />

@@ -16,7 +16,6 @@ import { notifyBrandingUpdated } from '../../../../hooks/useBranding';
 // Heavy tabs load on first visit only.
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
-const PackageTab = lazy(() => import('./PackageTab'));
 const TableList = lazy(() => import('../tables/TableList'));
 const Employees = lazy(() => import('../../gold/Employees'));
 
@@ -27,7 +26,6 @@ const TABS = [
   { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'], subtitle: 'Design the business card customers see and share.' },
   { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'], subtitle: 'Colors, theme and look of the customer page.' },
   { id: 'employees', label: 'Employees', icon: Users, permissions: ['employees'], goldOnly: true, subtitle: 'Manage employees and what each one can access.' },
-  { id: 'package', label: 'Package', icon: Package, permissions: ['package'], subtitle: 'Your current package and available plans.' },
 ];
 
 
@@ -342,13 +340,6 @@ export default function Settings() {
         </div>
       )}
 
-      {visited.package && (
-        <div id="panel-package" role="tabpanel" aria-labelledby="tab-package" hidden={tab !== 'package'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <PackageTab />
-          </Suspense>
-        </div>
-      )}
       {visited.tables && (
         <div id="panel-tables" role="tabpanel" aria-labelledby="tab-tables" hidden={tab !== 'tables'}>
           <Suspense fallback={<LoadingBlock />}>
