@@ -840,19 +840,20 @@
   }
 }
 
-/* ---- Bar / Line / List view tabs: segmented control ---- */
+/* ---- Bar / Line / List view tabs: underline style, right aligned ---- */
 .reports-view-tabs {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .reports-view-tabs .settings-tabs {
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  background: var(--app-surface);
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .reports-view-tabs .nav-item + .nav-item {
@@ -860,28 +861,39 @@
 }
 
 .reports-view-tabs .nav-link {
+  position: relative;
   justify-content: center;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 1rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
   font-size: 0.875rem;
 }
 
-.reports-view-tabs .nav-link::after,
+.reports-view-tabs .nav-link:hover {
+  background: transparent;
+}
+
 .reports-view-tabs .nav-link::before {
   content: none;
 }
 
 .reports-view-tabs .nav-link.active {
-  background: var(--bs-primary);
-  color: #fff;
+  background: transparent;
+  color: var(--app-primary);
   box-shadow: none;
 }
 
-.reports-view-tabs .nav-link.active svg {
-  color: #fff;
+.reports-view-tabs .nav-link.active::after {
+  position: absolute;
+  right: 0.5rem;
+  bottom: -1px;
+  left: 0.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--app-primary);
+  content: '';
 }
 
 /* Keep every tab label visible: there are only three or four of them. */
@@ -901,5 +913,10 @@
   .reports-view-tabs .nav-link {
     width: 100%;
     padding: 0 0.5rem;
+  }
+
+  .reports-view-tabs .nav-link.active::after {
+    right: 0;
+    left: 0;
   }
 }
