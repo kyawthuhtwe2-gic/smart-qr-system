@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Stock\AdjustStockRequest;
+use App\Http\Requests\Stock\IndexAdjustmentRequest;
 use App\Http\Requests\Stock\IndexStockRequest;
 use App\Http\Resources\ItemResource;
+use App\Http\Resources\StockAdjustmentResource;
 use App\Http\Resources\StockMovementResource;
 use App\Models\Item;
 use App\Models\StockMovement;
@@ -59,6 +61,35 @@ class StockController extends Controller
         });
 
         return ApiResponse::success(new StockMovementResource($movement), 'Stock adjusted successfully', 201);
+    }
+
+    /**
+     * Every manual stock adjustment across items, newest first.
+     */
+    public function adjustments(IndexAdjustmentRequest $request): JsonResponse
+    {
+        $filters = $request->validated();
+        $query = StockMovement::query()
+            ->with(['item', 'creator'])
+            ->where('type', StockMovement::TYPE_ADJUSTMENT);
+
+        if (filled($filters['search'] ?? null)) {
+            $term = '%'.addcslashes(trim($filters['search']), '%_\\').'%';
+            $query->where(function ($q) use ($term): void {
+                $q->whereLike('note', $term)
+                    ->orWhereHas('item', fn ($item) => $item->withTrashed()->whereLike('name', $term));
+            });
+        }
+
+        if (($filters['direction'] ?? null) === 'increase') {
+            $query->where('quantity_change', '>', 0);
+        } elseif (($filters['direction'] ?? null) === 'decrease') {
+            $query->where('quantity_change', '<', 0);
+        }
+
+        $query->orderBy($filters['sort_by'] ?? 'created_at', $filters['sort_dir'] ?? 'desc')->orderByDesc('id');
+
+        return ApiResponse::paginated($query->paginate($filters['per_page'] ?? 15), StockAdjustmentResource::class, 'Stock adjustments retrieved successfully');
     }
 
     public function movements(int $item): JsonResponse

@@ -13,6 +13,7 @@ export const listStockMovements = (itemId, params) => client.get(`/warehouse/sto
 export const listPurchases = (params) => client.get('/warehouse/purchases', { params }).then((r) => r.data);
 export const getPurchase = (id) => client.get(`/warehouse/purchases/${id}`).then((r) => r.data.data);
 export const createPurchase = (payload) => client.post('/warehouse/purchases', payload).then((r) => r.data.data);
+export const listAdjustments = (params) => client.get('/warehouse/adjustments', { params }).then((r) => r.data);
 
 export const listExpenses = (params) => client.get('/warehouse/expenses', { params }).then((r) => r.data);
 export const listExpenseCategories = () => client.get('/warehouse/expenses/categories').then((r) => r.data.data);

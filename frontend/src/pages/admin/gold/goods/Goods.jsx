@@ -9,8 +9,8 @@ const ItemList = lazy(() => import('../menu/ItemList'));
 
 // `permissions`: the employee permissions that show the tab (admins see all).
 const TABS = [
-  { id: 'categories', label: 'Categories', icon: Tags, permissions: ['categories'], subtitle: 'Group your items. Inactive categories are hidden from customers.' },
   { id: 'items', label: 'Items', icon: Package, permissions: ['items'], subtitle: 'Items, prices and availability. Changes appear to customers immediately.' },
+  { id: 'categories', label: 'Categories', icon: Tags, permissions: ['categories'], subtitle: 'Group your items. Inactive categories are hidden from customers.' },
 ];
 
 export default function Goods() {
@@ -58,13 +58,7 @@ export default function Goods() {
         ))}
       </ul>
 
-      {visited.categories && (
-        <div id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" hidden={tab !== 'categories'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <CategoryList embedded />
-          </Suspense>
-        </div>
-      )}
+
       {visited.items && (
         <div id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden={tab !== 'items'}>
           <Suspense fallback={<LoadingBlock />}>
@@ -72,6 +66,15 @@ export default function Goods() {
           </Suspense>
         </div>
       )}
+      
+      {visited.categories && (
+        <div id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" hidden={tab !== 'categories'}>
+          <Suspense fallback={<LoadingBlock />}>
+            <CategoryList embedded />
+          </Suspense>
+        </div>
+      )}
+      
     </div>
   );
 }

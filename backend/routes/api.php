@@ -154,6 +154,7 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
             Route::get('stock', [StockController::class, 'index']);
             Route::post('stock/{item}/adjust', [StockController::class, 'adjust'])->middleware('can.edit:warehouse_update');
             Route::get('stock/{item}/movements', [StockController::class, 'movements']);
+            Route::get('adjustments', [StockController::class, 'adjustments']);
             Route::get('purchases', [PurchaseController::class, 'index']);
             Route::post('purchases', [PurchaseController::class, 'store'])->middleware('can.edit:warehouse_insert');
             Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);

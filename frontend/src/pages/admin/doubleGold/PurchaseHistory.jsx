@@ -1,8 +1,8 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, Eye, Plus, ShoppingCart, Truck } from 'lucide-react';
-import { listPurchases, listSuppliers } from '../../../api/warehouse';
+import { ArrowLeft, ArrowUpDown, Eye, Plus, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
+import { listAdjustments, listPurchases, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
@@ -23,6 +23,12 @@ const SORTS = [
   { value: 'purchased_at:asc', label: 'Oldest first' },
   { value: 'total_cost:desc', label: 'Cost high–low' },
   { value: 'total_cost:asc', label: 'Cost low–high' },
+];
+const ADJUSTMENT_SORTS = [
+  { value: 'created_at:desc', label: 'Newest first' },
+  { value: 'created_at:asc', label: 'Oldest first' },
+  { value: 'quantity_change:desc', label: 'Change high–low' },
+  { value: 'quantity_change:asc', label: 'Change low–high' },
 ];
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) || 10;
 
@@ -91,16 +97,28 @@ function PurchaseDetails({ purchase, currency, onClose }) {
 export default function PurchaseHistory() {
   const canInsert = useOutletContext()?.can(['warehouse_insert']);
   const currency = useCurrency();
-  const [filters, setFilters] = useState({ search: '', supplier_id: '', sort: DEFAULT_SORT });
-  const [page, setPage] = useState(1);
+  const [activeTab, setActiveTab] = useState('purchases');
+  const [purchaseFilters, setPurchaseFilters] = useState({ search: '', supplier_id: '', sort: DEFAULT_SORT });
+  const [adjustmentFilters, setAdjustmentFilters] = useState({
+    search: '',
+    direction: '',
+    sort: 'created_at:desc',
+  });
+  const [purchasePage, setPurchasePage] = useState(1);
+  const [adjustmentPage, setAdjustmentPage] = useState(1);
   const [suppliers, setSuppliers] = useState([]);
-  const [result, setResult] = useState({ data: [], meta: null });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [purchaseResult, setPurchaseResult] = useState({ data: [], meta: null });
+  const [adjustmentResult, setAdjustmentResult] = useState({ data: [], meta: null });
+  const [purchaseLoading, setPurchaseLoading] = useState(true);
+  const [adjustmentLoading, setAdjustmentLoading] = useState(true);
+  const [purchaseError, setPurchaseError] = useState('');
+  const [adjustmentError, setAdjustmentError] = useState('');
   const [viewing, setViewing] = useState(null);
   const rolePath = useRolePath();
-  const debouncedSearch = useDebounce(filters.search);
-  const { supplier_id: supplierId, sort } = filters;
+  const debouncedPurchaseSearch = useDebounce(purchaseFilters.search);
+  const debouncedAdjustmentSearch = useDebounce(adjustmentFilters.search);
+  const { supplier_id: supplierId, sort: purchaseSort } = purchaseFilters;
+  const { direction, sort: adjustmentSort } = adjustmentFilters;
 
   useEffect(() => {
     listSuppliers({ per_page: 100, sort_by: 'name' })
@@ -108,32 +126,57 @@ export default function PurchaseHistory() {
       .catch(() => {});
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadPurchases = useCallback(async () => {
+    setPurchaseLoading(true);
+    setPurchaseError('');
     try {
-      const [sort_by, sort_dir] = sort.split(':');
-      const params = { page, per_page: PAGE_SIZE, sort_by, sort_dir };
-      if (debouncedSearch.trim()) {
-        params.search = debouncedSearch.trim();
+      const [sort_by, sort_dir] = purchaseSort.split(':');
+      const params = { page: purchasePage, per_page: PAGE_SIZE, sort_by, sort_dir };
+      if (debouncedPurchaseSearch.trim()) {
+        params.search = debouncedPurchaseSearch.trim();
       }
       if (supplierId) {
         params.supplier_id = supplierId;
       }
-      setResult(await listPurchases(params));
+      setPurchaseResult(await listPurchases(params));
     } catch (err) {
-      setError(parseApiError(err).message);
+      setPurchaseError(parseApiError(err).message);
     } finally {
-      setLoading(false);
+      setPurchaseLoading(false);
     }
-  }, [page, debouncedSearch, supplierId, sort]);
+  }, [purchasePage, debouncedPurchaseSearch, supplierId, purchaseSort]);
+
+  const loadAdjustments = useCallback(async () => {
+    setAdjustmentLoading(true);
+    setAdjustmentError('');
+    try {
+      const [sort_by, sort_dir] = adjustmentSort.split(':');
+      const params = { page: adjustmentPage, per_page: PAGE_SIZE, sort_by, sort_dir };
+      if (debouncedAdjustmentSearch.trim()) {
+        params.search = debouncedAdjustmentSearch.trim();
+      }
+      if (direction) {
+        params.direction = direction;
+      }
+      setAdjustmentResult(await listAdjustments(params));
+    } catch (err) {
+      setAdjustmentError(parseApiError(err).message);
+    } finally {
+      setAdjustmentLoading(false);
+    }
+  }, [adjustmentPage, debouncedAdjustmentSearch, direction, adjustmentSort]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    loadPurchases();
+  }, [loadPurchases]);
+
+  useEffect(() => {
+    loadAdjustments();
+  }, [loadAdjustments]);
 
   const closeDetails = useCallback(() => setViewing(null), []);
-  const filtered = Boolean(debouncedSearch.trim() || supplierId);
+  const purchaseFiltered = Boolean(debouncedPurchaseSearch.trim() || supplierId);
+  const adjustmentFiltered = Boolean(debouncedAdjustmentSearch.trim() || direction);
 
   return (
     <div className="dg-page">
@@ -154,69 +197,172 @@ export default function PurchaseHistory() {
         }
       />
 
-      <FilterBar
-        filters={[
-          { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search supplier or reference' },
-          {
-            key: 'supplier_id',
-            label: 'Supplier',
-            icon: Truck,
-            type: 'select',
-            options: [{ value: '', label: 'All suppliers' }, ...suppliers.map((s) => ({ value: String(s.id), label: s.name }))],
-          },
-          { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
-        ]}
-        values={filters}
-        onChange={(key, v) => {
-          setFilters((f) => ({ ...f, [key]: v }));
-          setPage(1);
-        }}
-      />
+      <ul className="nav settings-tabs settings-page-tabs mb-3" role="tablist" aria-label="Warehouse history">
+        <li className="nav-item">
+          <button
+            type="button"
+            role="tab"
+            id="tab-purchases"
+            aria-selected={activeTab === 'purchases'}
+            aria-controls="panel-purchases"
+            className={`nav-link btn-ic d-flex ${activeTab === 'purchases' ? 'active' : ''}`}
+            onClick={() => setActiveTab('purchases')}
+          >
+            <ShoppingCart size={16} aria-hidden="true" />
+            <span className="settings-tab-label">Purchases</span>
+          </button>
+        </li>
+        <li className="nav-item">
+          <button
+            type="button"
+            role="tab"
+            id="tab-adjustments"
+            aria-selected={activeTab === 'adjustments'}
+            aria-controls="panel-adjustments"
+            className={`nav-link btn-ic d-flex ${activeTab === 'adjustments' ? 'active' : ''}`}
+            onClick={() => setActiveTab('adjustments')}
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            <span className="settings-tab-label">Adjustments</span>
+          </button>
+        </li>
+      </ul>
 
-      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={load}>Retry</button>}>{error}</Alert>}
+      <div id="panel-purchases" role="tabpanel" aria-labelledby="tab-purchases" hidden={activeTab !== 'purchases'}>
+        <FilterBar
+          filters={[
+            { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search supplier or reference' },
+            {
+              key: 'supplier_id',
+              label: 'Supplier',
+              icon: Truck,
+              type: 'select',
+              options: [{ value: '', label: 'All suppliers' }, ...suppliers.map((s) => ({ value: String(s.id), label: s.name }))],
+            },
+            { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: DEFAULT_SORT, options: SORTS },
+          ]}
+          values={purchaseFilters}
+          onChange={(key, v) => {
+            setPurchaseFilters((f) => ({ ...f, [key]: v }));
+            setPurchasePage(1);
+          }}
+        />
 
-      <div className="card">
-        {loading ? (
-          <LoadingBlock />
-        ) : result.data.length === 0 ? (
-          <EmptyState icon={ShoppingCart} title={filtered ? 'No matching purchases' : 'No purchases yet'}>
-            {filtered ? 'Try changing or clearing the filters.' : 'Record a purchase from the Warehouse page and it will show here.'}
-          </EmptyState>
-        ) : (
-          <div className="table-responsive">
-            <table className="table app-table responsive-table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th className="col-no">No</th>
-                  <th>Date</th>
-                  <th>Supplier</th>
-                  <th>Reference</th>
-                  <th className="col-count text-end">Items</th>
-                  <th className="text-end">Total cost</th>
-                  <th className="col-actions text-end">Details</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.data.map((purchase, index) => (
-                  <tr key={purchase.id}>
-                    <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td data-label="Date">{purchase.purchased_at}</td>
-                    <td data-label="Supplier"><span className="fw-semibold">{purchase.supplier_name || '—'}</span></td>
-                    <td data-label="Reference">{purchase.reference || '—'}</td>
-                    <td data-label="Items" className="text-end">{purchase.items_count}</td>
-                    <td data-label="Total cost" className="text-end">{formatPrice(purchase.total_cost, currency)}</td>
-                    <td data-label="" className="text-end cell-actions">
-                      <IconButton icon={Eye} label={`View purchase ${purchase.id}`} onClick={() => setViewing(purchase)} variant="outline-primary" />
-                    </td>
+        {purchaseError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadPurchases}>Retry</button>}>{purchaseError}</Alert>}
+
+        <div className="card">
+          {purchaseLoading ? (
+            <LoadingBlock />
+          ) : purchaseResult.data.length === 0 ? (
+            <EmptyState icon={ShoppingCart} title={purchaseFiltered ? 'No matching purchases' : 'No purchases yet'}>
+              {purchaseFiltered ? 'Try changing or clearing the filters.' : 'Record a purchase from the Warehouse page and it will show here.'}
+            </EmptyState>
+          ) : (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th className="col-no">No</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Reference</th>
+                    <th className="col-count text-end">Items</th>
+                    <th className="text-end">Total cost</th>
+                    <th className="col-actions text-end">Details</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {purchaseResult.data.map((purchase, index) => (
+                    <tr key={purchase.id}>
+                      <td data-label="No">{(purchasePage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td data-label="Date">{purchase.purchased_at}</td>
+                      <td data-label="Supplier"><span className="fw-semibold">{purchase.supplier_name || '—'}</span></td>
+                      <td data-label="Reference">{purchase.reference || '—'}</td>
+                      <td data-label="Items" className="text-end">{purchase.items_count}</td>
+                      <td data-label="Total cost" className="text-end">{formatPrice(purchase.total_cost, currency)}</td>
+                      <td data-label="" className="text-end cell-actions">
+                        <IconButton icon={Eye} label={`View purchase ${purchase.id}`} onClick={() => setViewing(purchase)} variant="outline-primary" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        <Pagination meta={purchaseResult.meta} onPage={setPurchasePage} />
       </div>
 
-      <Pagination meta={result.meta} onPage={setPage} />
+      <div id="panel-adjustments" role="tabpanel" aria-labelledby="tab-adjustments" hidden={activeTab !== 'adjustments'}>
+        <FilterBar
+          filters={[
+            { key: 'search', label: 'Search', type: 'text', pinned: true, placeholder: 'Search item or reason' },
+            {
+              key: 'direction',
+              label: 'Direction',
+              icon: SlidersHorizontal,
+              type: 'select',
+              options: [
+                { value: '', label: 'All adjustments' },
+                { value: 'increase', label: 'Increase' },
+                { value: 'decrease', label: 'Decrease' },
+              ],
+            },
+            { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: 'created_at:desc', options: ADJUSTMENT_SORTS },
+          ]}
+          values={adjustmentFilters}
+          onChange={(key, v) => {
+            setAdjustmentFilters((f) => ({ ...f, [key]: v }));
+            setAdjustmentPage(1);
+          }}
+        />
+
+        {adjustmentError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={loadAdjustments}>Retry</button>}>{adjustmentError}</Alert>}
+
+        <div className="card">
+          {adjustmentLoading ? (
+            <LoadingBlock />
+          ) : adjustmentResult.data.length === 0 ? (
+            <EmptyState icon={SlidersHorizontal} title={adjustmentFiltered ? 'No matching adjustments' : 'No adjustments yet'}>
+              {adjustmentFiltered ? 'Try changing or clearing the filters.' : 'Stock adjustments from the Warehouse page will show here.'}
+            </EmptyState>
+          ) : (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th className="col-no">No</th>
+                    <th>Date</th>
+                    <th>Item</th>
+                    <th className="text-end">Change</th>
+                    <th className="text-end">Stock after</th>
+                    <th>Reason</th>
+                    <th>Adjusted by</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {adjustmentResult.data.map((adjustment, index) => (
+                    <tr key={adjustment.id}>
+                      <td data-label="No">{(adjustmentPage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td data-label="Date">{adjustment.created_at}</td>
+                      <td data-label="Item"><span className="fw-semibold">{adjustment.item_name || '—'}</span></td>
+                      <td data-label="Change" className="text-end">
+                        <span className={adjustment.quantity_change > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold'}>
+                          {adjustment.quantity_change > 0 ? '+' : ''}{adjustment.quantity_change}
+                        </span>
+                      </td>
+                      <td data-label="Stock after" className="text-end">{adjustment.quantity_after}</td>
+                      <td data-label="Reason">{adjustment.note || '—'}</td>
+                      <td data-label="Adjusted by">{adjustment.created_by_name || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        <Pagination meta={adjustmentResult.meta} onPage={setAdjustmentPage} />
+      </div>
 
       {viewing && <PurchaseDetails purchase={viewing} currency={currency} onClose={closeDetails} />}
     </div>

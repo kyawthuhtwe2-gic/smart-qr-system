@@ -271,6 +271,33 @@ class WarehouseApiTest extends TestCase
         $this->getJson("/api/v1/warehouse/stock/{$item->id}/movements")->assertOk()->assertJsonCount(1, 'data');
     }
 
+    public function test_adjustment_history_lists_and_filters_manual_adjustments(): void
+    {
+        $item = Item::factory()->create(['name' => 'Iced Coffee', 'stock_quantity' => 5]);
+
+        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", [
+            'quantity_change' => 3,
+            'note' => 'Found in storeroom',
+        ])->assertCreated();
+
+        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", [
+            'quantity_change' => -2,
+            'note' => 'Damaged cups',
+        ])->assertCreated();
+
+        $this->getJson('/api/v1/warehouse/adjustments')->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.item_name', 'Iced Coffee');
+
+        $this->getJson('/api/v1/warehouse/adjustments?direction=increase')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.quantity_change', 3);
+
+        $this->getJson('/api/v1/warehouse/adjustments?direction=decrease&search=damaged')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.quantity_change', -2);
+    }
+
     public function test_stock_list_filters_by_status(): void
     {
         Item::factory()->create(['name' => 'Has Stock', 'stock_quantity' => 4]);

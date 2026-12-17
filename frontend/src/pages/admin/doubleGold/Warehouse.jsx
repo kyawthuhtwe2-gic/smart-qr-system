@@ -319,14 +319,8 @@ export default function Warehouse() {
   };
   const lineCount = isAdjust ? adjustCart.length : cart.length;
 
-  const onFeatureChange = (e) => {
-    const { value } = e.target;
-    if (value === '__adjust') {
-      setMode('adjust');
-      return;
-    }
-    setMode('purchase');
-    changeForm(e);
+  const onCartModeChange = (nextMode) => {
+    setMode(nextMode);
   };
 
   const cartPanel = (
@@ -349,38 +343,63 @@ export default function Warehouse() {
         )}
       </div>
 
-      <h3 className="dg-cart-section-subtitle">Supplier</h3>
-      <div className="d-flex align-items-stretch gap-2 mb-2">
-        <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-body-tertiary flex-grow-1 min-w-0">
-          {isAdjust ? <SlidersHorizontal size={16} className="text-secondary flex-shrink-0" aria-hidden="true" /> : <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />}
-          <select
-            className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${!isAdjust && errors.supplier_id ? ' is-invalid' : ''}`}
-            name="supplier_id"
-            aria-label="Supplier or adjust stock"
-            value={isAdjust ? '__adjust' : form.supplier_id}
-            onChange={onFeatureChange}
-          >
-            {canInsert && (
-              <optgroup label="Purchase from supplier">
+      {canInsert && canAdjust ? (
+        <fieldset className="dg-cart-mode mb-3">
+          <legend className="dg-cart-section-subtitle">Cart type</legend>
+          <div className="dg-cart-mode-options">
+            <label className={`dg-cart-mode-option${mode === 'purchase' ? ' is-active' : ''}`}>
+              <input
+                type="radio"
+                name="cart_mode"
+                value="purchase"
+                className="form-check-input"
+                checked={mode === 'purchase'}
+                onChange={() => onCartModeChange('purchase')}
+              />
+              <Truck size={16} aria-hidden="true" />
+              <span>Supplier purchase</span>
+            </label>
+            <label className={`dg-cart-mode-option${mode === 'adjust' ? ' is-active' : ''}`}>
+              <input
+                type="radio"
+                name="cart_mode"
+                value="adjust"
+                className="form-check-input"
+                checked={mode === 'adjust'}
+                onChange={() => onCartModeChange('adjust')}
+              />
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              <span>Adjust stock</span>
+            </label>
+          </div>
+        </fieldset>
+      ) : null}
+
+      {!isAdjust ? (
+        <>
+          <h3 className="dg-cart-section-subtitle">Supplier</h3>
+          <div className="d-flex align-items-stretch gap-2 mb-2">
+            <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-body-tertiary flex-grow-1 min-w-0">
+              <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />
+              <select
+                className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${errors.supplier_id ? ' is-invalid' : ''}`}
+                name="supplier_id"
+                aria-label="Supplier"
+                value={form.supplier_id}
+                onChange={changeForm}
+              >
                 <option value="">Select a supplier</option>
                 {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </optgroup>
-            )}
-            {canAdjust && (
-              <optgroup label="Stock">
-                <option value="__adjust">Adjust stock</option>
-              </optgroup>
-            )}
-          </select>
-        </div>
-        {canInsert && (
-          <Link to={rolePath('/suppliers')} className="btn btn-outline-secondary btn-ic flex-shrink-0" aria-label="Manage suppliers" title="Manage suppliers">
-            <Truck size={16} aria-hidden="true" />
-            Supplier
-          </Link>
-        )}
-      </div>
-      {!isAdjust && errors.supplier_id && <div className="text-danger small mb-2">{errors.supplier_id[0]}</div>}
+              </select>
+            </div>
+            <Link to={rolePath('/suppliers')} className="btn btn-outline-secondary btn-ic flex-shrink-0" aria-label="Manage suppliers" title="Manage suppliers">
+              <Truck size={16} aria-hidden="true" />
+              Supplier
+            </Link>
+          </div>
+          {errors.supplier_id && <div className="text-danger small mb-2">{errors.supplier_id[0]}</div>}
+        </>
+      ) : null}
 
       {isAdjust ? (
         <>
