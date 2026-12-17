@@ -159,32 +159,24 @@ function ShopOverview() {
     <div className={`shop-admin-dashboard${isDoubleGold ? ' admin-dashboard-double-gold' : ''}`}>
       <div className="dash-top">
         <div className="dash-stats-wrap">
-          <div className="card dash-card">
-            <div className="card-header dash-card-head">
-              <span className="dash-card-icon">
-                <LayoutDashboard size={18} aria-hidden="true" />
-              </span>
-              <h2 className="dash-card-title">Overview</h2>
+          <div className="dash-stats">
+            <div className="dash-stat">
+              <StatCard onClick={() => setOpenStat({ ...STATS.categories, to: rolePath(STATS.categories.to) })} label="Categories" value={stats.total_categories} icon={Tags} />
             </div>
-            <div className="dash-stats">
-              <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat({ ...STATS.categories, to: rolePath(STATS.categories.to) })} label="Categories" value={stats.total_categories} icon={Tags} />
-              </div>
-              <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat({ ...STATS.items, to: rolePath(STATS.items.to) })} label="Items" value={stats.total_items} icon={Package} />
-              </div>
-              <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat({ ...STATS.unavailable, to: rolePath(STATS.unavailable.to) })} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
-              </div>
-              <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat({ ...STATS.featured, to: rolePath(STATS.featured.to) })} label="Recommended" value={stats.featured_items} icon={Star} tone="warning" />
-              </div>
-              <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat({ ...STATS.tables, to: rolePath(STATS.tables.to) })} label="QR Codes" value={stats.total_tables} icon={QrCode} />
-              </div>
-              <div className="dash-stat">
-                <StatCard onClick={() => setOpenStat({ ...STATS.inactiveQrCodes, to: rolePath(STATS.inactiveQrCodes.to) })} label="Inactive QR codes" value={stats.inactive_qr_codes} icon={QrCode} tone="danger" />
-              </div>
+            <div className="dash-stat">
+              <StatCard onClick={() => setOpenStat({ ...STATS.items, to: rolePath(STATS.items.to) })} label="Items" value={stats.total_items} icon={Package} />
+            </div>
+            <div className="dash-stat">
+              <StatCard onClick={() => setOpenStat({ ...STATS.unavailable, to: rolePath(STATS.unavailable.to) })} label="Unavailable" value={stats.unavailable_items} icon={CircleX} tone="danger" />
+            </div>
+            <div className="dash-stat">
+              <StatCard onClick={() => setOpenStat({ ...STATS.featured, to: rolePath(STATS.featured.to) })} label="Recommended" value={stats.featured_items} icon={Star} tone="warning" />
+            </div>
+            <div className="dash-stat">
+              <StatCard onClick={() => setOpenStat({ ...STATS.tables, to: rolePath(STATS.tables.to) })} label="QR Codes" value={stats.total_tables} icon={QrCode} />
+            </div>
+            <div className="dash-stat">
+              <StatCard onClick={() => setOpenStat({ ...STATS.inactiveQrCodes, to: rolePath(STATS.inactiveQrCodes.to) })} label="Inactive QR codes" value={stats.inactive_qr_codes} icon={QrCode} tone="danger" />
             </div>
           </div>
         </div>
