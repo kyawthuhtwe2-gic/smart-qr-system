@@ -335,7 +335,7 @@ export default function WarehouseHistory() {
                   <tr>
                     <th className="col-no">No</th>
                     <th>Date</th>
-                    <th>Item</th>
+                    <th>Name</th>
                     <th className="text-end">Change</th>
                     <th className="text-end">Stock after</th>
                     <th>Reason</th>
@@ -346,7 +346,7 @@ export default function WarehouseHistory() {
                     <tr key={adjustment.id}>
                       <td data-label="No">{(adjustmentPage - 1) * PAGE_SIZE + index + 1}</td>
                       <td data-label="Date">{adjustment.created_at}</td>
-                      <td data-label="Item"><span className="fw-semibold">{adjustment.item_name || '—'}</span></td>
+                      <td data-label="Name"><span className="fw-semibold">{adjustment.item_name || '—'}</span></td>
                       <td data-label="Change" className="text-end">
                         <span className={adjustment.quantity_change > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold'}>
                           {adjustment.quantity_change > 0 ? '+' : ''}{adjustment.quantity_change}
