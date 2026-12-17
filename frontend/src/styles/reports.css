@@ -840,43 +840,65 @@
   }
 }
 
-/* ---- Bar / Line / List view tabs ---- */
+/* ---- Bar / Line / List view tabs: segmented control ---- */
 .reports-view-tabs {
+  display: flex;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid var(--app-border);
 }
 
 .reports-view-tabs .settings-tabs {
-  margin: 0;
-  padding: 0;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface);
+}
+
+.reports-view-tabs .nav-item + .nav-item {
   border: 0;
-  background: transparent;
 }
 
 .reports-view-tabs .nav-link {
-  position: relative;
-  border-radius: 0;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 1rem;
+  border-radius: 999px;
   background: transparent;
   box-shadow: none;
+  font-size: 0.875rem;
+}
+
+.reports-view-tabs .nav-link::after,
+.reports-view-tabs .nav-link::before {
+  content: none;
 }
 
 .reports-view-tabs .nav-link.active {
-  background: transparent;
-  color: var(--app-primary);
+  background: var(--bs-primary);
+  color: #fff;
+  box-shadow: none;
 }
 
-.reports-view-tabs .nav-link.active::after {
-  position: absolute;
-  right: 0.75rem;
-  bottom: -1px;
-  left: 0.75rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--app-primary);
-  content: '';
+.reports-view-tabs .nav-link.active svg {
+  color: #fff;
 }
 
 /* Keep every tab label visible: there are only three or four of them. */
 .reports-view-tabs .settings-page-tabs .nav-link:not(.active) .settings-tab-label {
   display: inline;
+}
+
+@media (max-width: 575.98px) {
+  .reports-view-tabs .settings-tabs {
+    width: 100%;
+  }
+
+  .reports-view-tabs .nav-item {
+    flex: 1 1 0;
+  }
+
+  .reports-view-tabs .nav-link {
+    width: 100%;
+    padding: 0 0.5rem;
+  }
 }
