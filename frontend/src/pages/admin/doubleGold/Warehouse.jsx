@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useOutletContext } from 'react-router-dom';
-import { ArrowUpDown, Boxes, Image as ImageIcon, LayoutGrid, List, Minus, Package, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { ArrowUpDown, Boxes, History, Image as ImageIcon, LayoutGrid, List, Minus, Package, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import LogoImage from '../../../components/common/LogoImage';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
@@ -9,6 +9,7 @@ import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
 import useDebounce from '../../../hooks/useDebounce';
+import useRolePath from '../../../hooks/useRolePath';
 import { formatPrice } from '../../../utils/format';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
@@ -52,6 +53,7 @@ const toCents = (value) => {
 export default function Warehouse() {
   const toast = useToast();
   const currency = useCurrency();
+  const rolePath = useRolePath();
   const canUpdate = useOutletContext()?.can(['warehouse_update']);
   const canInsert = useOutletContext()?.can(['warehouse_insert']);
 
@@ -411,15 +413,21 @@ export default function Warehouse() {
           title="Warehouse"
           subtitle={WAREHOUSE_SUBTITLES.stock}
           actions={(
-            <div className="dg-view-toggle btn-group" role="group" aria-label="Item layout">
-              <button type="button" className={`btn btn-ic fb-trigger ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
-                <LayoutGrid size={18} aria-hidden="true" />
-                <span className="d-none d-sm-inline">Grid</span>
-              </button>
-              <button type="button" className={`btn btn-ic fb-trigger ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
-                <List size={18} aria-hidden="true" />
-                <span className="d-none d-sm-inline">List</span>
-              </button>
+            <div className="d-flex align-items-center gap-2">
+              <div className="dg-view-toggle btn-group" role="group" aria-label="Item layout">
+                <button type="button" className={`btn btn-ic fb-trigger ${view === 'grid' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'grid'} aria-label="Grid view" title="Grid view" onClick={() => changeView('grid')}>
+                  <LayoutGrid size={18} aria-hidden="true" />
+                  <span className="d-none d-sm-inline">Grid</span>
+                </button>
+                <button type="button" className={`btn btn-ic fb-trigger ${view === 'list' ? 'btn-primary' : 'btn-outline-secondary'}`} aria-pressed={view === 'list'} aria-label="List view" title="List view" onClick={() => changeView('list')}>
+                  <List size={18} aria-hidden="true" />
+                  <span className="d-none d-sm-inline">List</span>
+                </button>
+              </div>
+              <Link to={rolePath('/warehouse/purchases')} className="btn btn-ic btn-outline-secondary fb-trigger dg-history-btn" aria-label="Purchase history" title="Purchase history">
+                <History size={18} aria-hidden="true" />
+                <span className="d-none d-sm-inline">History</span>
+              </Link>
             </div>
           )}
         />

@@ -1,10 +1,9 @@
 import { NavLink } from 'react-router-dom';
-import { Boxes, ReceiptText, Truck } from 'lucide-react';
+import { Boxes, Truck } from 'lucide-react';
 import useRolePath from '../../../hooks/useRolePath';
 
 const TABS = [
   { to: '/warehouse', label: 'Stock', icon: Boxes, end: true },
-  { to: '/warehouse/purchases', label: 'Purchase', icon: ReceiptText },
   { to: '/suppliers', label: 'Supplier', icon: Truck },
 ];
 
