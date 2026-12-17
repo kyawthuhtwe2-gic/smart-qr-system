@@ -667,6 +667,8 @@ export default function Reports({ embedded = false }) {
             </div>
           ) : null}
 
+          {/* Overview shows its own empty state below, so skip the table card when it has no rows. */}
+          {!(report === 'dashboard' && rows.length === 0) && (
           <section className={`card reports-table-card${report === 'profit' ? ' mb-3' : ''}`}>
             {report === 'profit' && <h2 className="h6 px-3 pt-3 mb-2">Daily breakdown</h2>}
             {rows.length === 0 ? (
@@ -705,6 +707,7 @@ export default function Reports({ embedded = false }) {
               </div>
             )}
           </section>
+          )}
           <Pagination meta={meta} onPage={setPage} />
         </>
       )}
