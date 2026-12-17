@@ -83,12 +83,11 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/v1/settings/package')->assertForbidden();
     }
 
-    public function test_package_permission_controls_visibility(): void
+    public function test_package_is_admin_only(): void
     {
         $this->actAsEmployee(['package']);
 
-        $this->getJson('/api/v1/settings/package')->assertOk();
-        $this->postJson('/api/v1/settings/package/activate', ['product_key' => 'x'])->assertStatus(404);
+        $this->getJson('/api/v1/settings/package')->assertForbidden();
     }
 
     public function test_view_permissions_are_read_only(): void
