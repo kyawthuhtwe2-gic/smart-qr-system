@@ -204,7 +204,6 @@ export default function SalesDashboard() {
   return (
     <div className="dg-page reports-page">
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
-      {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
         <div className="card-header dash-card-head sd-overview-head">
@@ -236,6 +235,8 @@ export default function SalesDashboard() {
           </div>
         </div>
       </section>
+
+      {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
       {chartCurrent && (
         <div id="panel-charts" role="tabpanel" aria-labelledby={`tab-charts-${chartCurrent.id}`} className="mb-3">
