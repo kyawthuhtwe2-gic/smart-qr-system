@@ -62,7 +62,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
   };
 
   return (
-    <FormDialog title={`Permissions: ${employee.name}`} submitLabel="Apply" showSubmitIcon={false} size="lg" submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title="Employee permissions" subtitle={employee.name} submitLabel="Apply" showSubmitIcon={false} size="lg" submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
       <div className="table-responsive">
         <table className="table app-table responsive-table employee-permissions-table align-middle mb-0">

@@ -6,7 +6,7 @@ import { LoadingBlock } from './Spinner';
  * Modal dialog wrapping a form. Footer has Cancel + Save.
  * Escape closes it (not while submitting). Backdrop click does not, so typed data is not lost.
  */
-export default function FormDialog({ title, submitLabel = 'Save', showSubmitIcon = true, size = '', loading = false, submitting = false, onSubmit, onClose, children }) {
+export default function FormDialog({ title, subtitle, submitLabel = 'Save', showSubmitIcon = true, size = '', loading = false, submitting = false, onSubmit, onClose, children }) {
   const titleId = useId();
 
   useEffect(() => {
@@ -25,9 +25,12 @@ export default function FormDialog({ title, submitLabel = 'Save', showSubmitIcon
         <div className={`modal-dialog modal-dialog-centered modal-dialog-scrollable${size ? ` modal-${size}` : ''}`}>
           <form className="modal-content" onSubmit={onSubmit} noValidate>
             <div className="modal-header">
-              <h2 className="modal-title h5" id={titleId}>
-                {title}
-              </h2>
+              <div>
+                <h2 className="modal-title h5" id={titleId}>
+                  {title}
+                </h2>
+                {subtitle && <p className="mb-0 mt-1 small text-secondary">{subtitle}</p>}
+              </div>
               <button type="button" className="btn-close" aria-label="Close" onClick={onClose} disabled={submitting} />
             </div>
             <div className="modal-body">{loading ? <LoadingBlock /> : children}</div>
