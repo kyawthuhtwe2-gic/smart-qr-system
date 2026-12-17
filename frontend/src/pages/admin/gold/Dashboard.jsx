@@ -147,21 +147,6 @@ function ShopOverview() {
 
   return (
     <div className={`shop-admin-dashboard${isDoubleGold ? ' admin-dashboard-double-gold' : ''}`}>
-      <PageHeader
-        title="Dashboard"
-        subtitle={shop.name ? `Overview of ${shop.name}` : 'Overview of your shop'}
-        className="shop-dashboard-header"
-        actions={
-          <div className="dashboard-actions d-flex flex-wrap gap-2">
-            <QuickActionsMenu />
-            <button type="button" className="btn btn-outline-secondary btn-ic" aria-label="Refresh" title="Refresh" onClick={load}>
-              <RefreshCw size={16} aria-hidden="true" />
-              <span className="d-none d-sm-inline">Refresh</span>
-            </button>
-          </div>
-        }
-      />
-
       <div className="dash-top">
         <div className="dash-stats-wrap">
           <div className="card dash-card">
@@ -292,10 +277,28 @@ export default function Dashboard() {
   const tab = hasSales && requested !== 'overview' ? 'sales' : 'overview';
   const [visited, setVisited] = useState({ [tab]: true });
 
+  const [refreshKey, setRefreshKey] = useState(0);
+  const header = (
+    <PageHeader
+      title="Dashboard"
+      subtitle={branding.name ? `Overview of ${branding.name}` : 'Overview of your shop'}
+      className="shop-dashboard-header"
+      actions={
+        <div className="dashboard-actions d-flex flex-wrap gap-2">
+          <QuickActionsMenu />
+          <button type="button" className="btn btn-outline-secondary btn-ic" aria-label="Refresh" title="Refresh" onClick={() => setRefreshKey((k) => k + 1)}>
+            <RefreshCw size={16} aria-hidden="true" />
+            <span className="d-none d-sm-inline">Refresh</span>
+          </button>
+        </div>
+      }
+    />
+  );
+
   const expiry = branding.loaded && role === 'admin' ? <div className="mb-3"><ExpiryCountdown expiresAt={branding.expiresAt} /></div> : null;
 
   if (!hasSales) {
-    return <>{expiry}<ShopOverview /></>;
+    return <>{header}{expiry}<ShopOverview key={refreshKey} /></>;
   }
 
   const tabs = [
@@ -305,6 +308,7 @@ export default function Dashboard() {
 
   return (
     <div>
+      {header}
       {expiry}
       <ul className="nav settings-tabs settings-page-tabs mb-4" role="tablist">
         {tabs.map(({ id, label, icon: Icon }) => (
@@ -331,13 +335,13 @@ export default function Dashboard() {
       {visited.sales && (
         <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
           <Suspense fallback={<LoadingBlock />}>
-            <SalesReport />
+            <SalesReport key={refreshKey} />
           </Suspense>
         </div>
       )}
       {visited.overview && (
         <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" hidden={tab !== 'overview'}>
-          <ShopOverview />
+          <ShopOverview key={refreshKey} />
         </div>
       )}
     </div>
