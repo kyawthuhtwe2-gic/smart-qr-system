@@ -4,7 +4,7 @@ import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
-import Spinner, { LoadingBlock } from '../../../components/common/Spinner';
+import { LoadingBlock } from '../../../components/common/Spinner';
 import StatCard from '../../../components/common/StatCard';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import { buildReportParams } from '../../../utils/reportFilters';
@@ -190,7 +190,7 @@ export default function SalesDashboard() {
               title="Profit"
               note="Net sales minus cost of goods sold and expenses, by day"
               highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
-              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
+              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
             >
               <TrendChart
                 mode={profitMode}
@@ -208,14 +208,6 @@ export default function SalesDashboard() {
 
   return (
     <div className="dg-page reports-page">
-      {loading && data && (
-        <div className="sd-loading-backdrop" aria-live="polite" aria-busy="true">
-          <div className="sd-loading-popup">
-            <Spinner />
-            <span>Updating report…</span>
-          </div>
-        </div>
-      )}
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
@@ -249,11 +241,11 @@ export default function SalesDashboard() {
         </div>
       </section>
 
-      {loading && !data && !error && <LoadingBlock />}
+      {loading && !error && <LoadingBlock />}
 
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
-      {chartCurrent && data && !empty && (
+      {chartCurrent && data && !empty && !loading && (
         <div id="panel-charts" role="tabpanel" aria-labelledby={`tab-charts-${chartCurrent.id}`} className="mb-3">
           {chartCurrent.content}
         </div>
