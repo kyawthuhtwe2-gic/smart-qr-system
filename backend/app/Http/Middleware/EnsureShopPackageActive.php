@@ -8,7 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Blocks the shop API while the shop's package is suspended or expired. Login state endpoints stay open. */
+/** Suspended shops are blocked; expired shops retain read-only API access. */
 class EnsureShopPackageActive
 {
     public function handle(Request $request, Closure $next): Response
@@ -18,6 +18,16 @@ class EnsureShopPackageActive
         }
 
         $reason = CurrentShop::get()?->packageBlockReason();
+
+        if ($reason === 'expired' && $request->isMethodSafe()) {
+            return $next($request);
+        }
+
+        if ($reason === 'expired') {
+            return ApiResponse::error('This shop package has expired. The account is read-only.', 403, [
+                'read_only' => ['expired'],
+            ]);
+        }
 
         if ($reason) {
             return ApiResponse::error('This shop is '.$reason.'. Please contact the service provider.', 403, [

@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Invoice;
 use App\Models\Sale;
 use App\Models\Shop;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -161,6 +162,42 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/v1/reports/export')->assertForbidden();
         $this->getJson('/api/v1/warehouse/stock')->assertOk();
         $this->getJson('/api/v1/warehouse/expenses')->assertOk();
+    }
+
+    public function test_expired_package_keeps_admin_and_employee_reads_but_blocks_writes(): void
+    {
+        $this->shop->update(['package_expires_at' => now()->subMinute()]);
+        $category = Category::factory()->create(['name' => 'Existing']);
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->getJson('/api/v1/categories')->assertOk()->assertJsonPath('data.0.name', 'Existing');
+        $this->getJson('/api/v1/sales')->assertOk();
+        $this->postJson('/api/v1/categories', ['name' => 'Admin insert'])
+            ->assertForbidden()
+            ->assertJsonPath('errors.read_only.0', 'expired');
+
+        $employee = Employee::factory()->withLogin()->withPermissions([
+            'categories',
+            'categories_insert',
+            'categories_update',
+            'categories_delete',
+            'sales',
+        ])->create();
+        Sanctum::actingAs($employee->user()->firstOrFail());
+
+        $this->getJson('/api/v1/categories')->assertOk()->assertJsonPath('data.0.name', 'Existing');
+        $this->getJson('/api/v1/sales')->assertOk();
+        $this->postJson('/api/v1/categories', ['name' => 'Employee insert'])
+            ->assertForbidden()
+            ->assertJsonPath('errors.read_only.0', 'expired');
+        $this->putJson("/api/v1/categories/{$category->id}", ['name' => 'Changed'])
+            ->assertForbidden()
+            ->assertJsonPath('errors.read_only.0', 'expired');
+        $this->deleteJson("/api/v1/categories/{$category->id}")
+            ->assertForbidden()
+            ->assertJsonPath('errors.read_only.0', 'expired');
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Existing']);
     }
 
     public function test_edit_permissions_open_write_routes(): void

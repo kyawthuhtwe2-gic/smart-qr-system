@@ -14,8 +14,11 @@ class EnsurePackageFeature
     public function handle(Request $request, Closure $next, string $feature): Response
     {
         $shop = CurrentShop::get();
+        $package = $shop && $shop->isPackageExpired() && $request->isMethodSafe()
+            ? $shop->package_key
+            : $shop?->effectivePackage();
 
-        if (! $request->user()?->canUse($feature) || ! $shop || ! PackageFeatures::allows($shop->effectivePackage(), $feature)) {
+        if (! $request->user()?->canUse($feature) || ! $shop || ! PackageFeatures::allows($package, $feature)) {
             return ApiResponse::error('This feature is not available for the current package.', 403, [
                 'feature' => [$feature],
             ]);

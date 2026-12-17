@@ -40,6 +40,7 @@ export default function AdminLayout() {
   const branding = useBranding();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [packageClock, setPackageClock] = useState(Date.now());
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [accountPopup, setAccountPopup] = useState(null);
@@ -47,9 +48,23 @@ export default function AdminLayout() {
   const accountPopupRef = useRef(null);
   const isGold = branding.packageKey === 'gold';
   const role = user?.role;
+  const expiresAt = branding.expiresAt ? Date.parse(branding.expiresAt) : NaN;
+  const packageExpired = Number.isFinite(expiresAt) && expiresAt <= packageClock;
   const prefix = rolePrefixFor(role);
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
   const sidebarLinks = withPrefix(NAV.filter(({ permissions, goldOnly }) => (!goldOnly || isGold) && hasAnyPermission(user, permissions)));
+  const can = (keys) => {
+    const writePermission = keys.some((key) => ['_insert', '_update', '_delete'].some((suffix) => key.endsWith(suffix)));
+    return !(packageExpired && writePermission) && hasAnyPermission(user, keys);
+  };
+
+  useEffect(() => {
+    if (!Number.isFinite(expiresAt) || expiresAt <= packageClock) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setPackageClock(Date.now()), Math.min(expiresAt - packageClock, 2147483647));
+    return () => window.clearTimeout(timer);
+  }, [expiresAt, packageClock]);
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
@@ -246,7 +261,12 @@ export default function AdminLayout() {
         </header>
 
         <main className={`app-content${isGold ? ' app-content-gold' : ''}`}>
-          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, expiresAt: branding.expiresAt, role: user?.role, can: (keys) => hasAnyPermission(user, keys) }} />
+          {packageExpired && (
+            <div className="alert alert-warning" role="status">
+              The package has expired. Existing data is available in read-only mode; creating, updating, and deleting are disabled.
+            </div>
+          )}
+          <Outlet context={{ packageKey: branding.packageKey, packageLoaded: branding.loaded, packageExpired, expiresAt: branding.expiresAt, role: user?.role, can }} />
         </main>
       </div>
 
