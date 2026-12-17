@@ -227,7 +227,13 @@ export default function Warehouse() {
 
   // ---- Stock adjustment cart ----
   const addToAdjust = (item) => {
-    setAdjustCart((current) => (current.some((l) => l.item.id === item.id) ? current : [...current, { item, change: '' }]));
+    setAdjustCart((current) => {
+      const existing = current.find((l) => l.item.id === item.id);
+      if (existing) {
+        return current.map((l) => (l.item.id === item.id ? { ...l, change: String((Number.parseInt(l.change, 10) || 0) + 1) } : l));
+      }
+      return [...current, { item, change: '1' }];
+    });
   };
 
   const changeAdjustLine = (itemId, change) => {
@@ -617,7 +623,7 @@ export default function Warehouse() {
                     <th>Name</th>
                     <th className="wh-col-category">Category</th>
                     <th className="wh-col-stock text-end">In stock</th>
-                    <th className="wh-col-actions text-end">Actions</th>
+                    <th className="wh-col-actions text-end">Add</th>
                   </tr>
                 </thead>
                 <tbody>
