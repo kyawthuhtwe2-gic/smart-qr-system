@@ -277,6 +277,9 @@ function ShopOverview() {
 }
 
 const SalesReport = lazy(() => import('../doubleGold/SalesDashboard'));
+const StockAlerts = lazy(() => import('../doubleGold/StockAlerts'));
+
+const SALES_TABS = ['sales', 'out_of_stock', 'low_stock'];
 
 export default function Dashboard() {
   const { packageKey, can, role } = useOutletContext();
@@ -285,7 +288,7 @@ export default function Dashboard() {
   const hasSales = packageKey === 'double_gold' && can(['reports']);
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
-  const tab = hasSales && requested === 'sales' ? 'sales' : 'overview';
+  const tab = hasSales && SALES_TABS.includes(requested) ? requested : 'overview';
   const [visited, setVisited] = useState({ [tab]: true });
 
   const [refreshKey, setRefreshKey] = useState(0);
@@ -321,6 +324,8 @@ export default function Dashboard() {
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'sales', label: 'Sales report', icon: ChartNoAxesCombined },
+    { id: 'out_of_stock', label: 'Out of stock', icon: CircleX },
+    { id: 'low_stock', label: 'Low stock', icon: Package },
   ];
 
   return (
@@ -361,6 +366,13 @@ export default function Dashboard() {
           </Suspense>
         </div>
       )}
+      {['out_of_stock', 'low_stock'].map((id) => visited[id] && (
+        <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={tab !== id}>
+          <Suspense fallback={<LoadingBlock />}>
+            <StockAlerts key={refreshKey} status={id} />
+          </Suspense>
+        </div>
+      ))}
     </div>
   );
 }

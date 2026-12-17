@@ -215,6 +215,12 @@ class ReportsService
             $query->whereLike('items.name', '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%');
         }
 
+        if (($filters['stock_status'] ?? null) === 'out_of_stock') {
+            $query->where('items.stock_quantity', '<=', 0);
+        } elseif (($filters['stock_status'] ?? null) === 'low_stock') {
+            $query->where('items.stock_quantity', '>', 0)->where('items.stock_quantity', '<=', Item::LOW_STOCK_THRESHOLD);
+        }
+
         return [
             'paginator' => $query->paginate($filters['per_page'] ?? 15),
             'summary' => [
