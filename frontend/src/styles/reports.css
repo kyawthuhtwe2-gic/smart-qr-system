@@ -661,12 +661,6 @@
   box-shadow: var(--app-shadow);
 }
 
-.sd-range-icon {
-  display: inline-flex;
-  height: 18px;
-  color: var(--bs-secondary-color);
-}
-
 .sd-range-pills {
   display: flex;
   flex-wrap: wrap;

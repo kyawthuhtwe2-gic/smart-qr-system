@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, ChartNoAxesCombined } from 'lucide-react';
+import { ChartNoAxesCombined } from 'lucide-react';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -85,7 +85,6 @@ export default function SalesDashboard() {
   return (
     <div className="dg-page reports-page">
       <div className="sd-range card" role="group" aria-label="Date range">
-        <span className="sd-range-icon" aria-hidden="true"><CalendarDays size={18} /></span>
         <div className="sd-range-pills">
           {PERIODS.map(([id, label]) => (
             <button key={id} type="button" className={`sd-pill${period === id ? ' active' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
