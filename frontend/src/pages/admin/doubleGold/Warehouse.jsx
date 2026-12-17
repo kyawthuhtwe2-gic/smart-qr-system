@@ -1,7 +1,7 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpDown, Boxes, History, Image as ImageIcon, LayoutGrid, List, Minus, Package, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import LogoImage from '../../../components/common/LogoImage';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
@@ -14,8 +14,6 @@ import { formatPrice } from '../../../utils/format';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import FilterBar from '../../../components/common/FilterBar';
-import FormDialog from '../../../components/common/FormDialog';
-import IconButton from '../../../components/common/IconButton';
 import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
@@ -26,9 +24,9 @@ import '../../../styles/sales.css';
 
 const DEFAULT_SORT = 'name:asc';
 const SORTS = [
-  { value: 'name:asc', label: 'Name Aâ€“Z' },
-  { value: 'stock_quantity:asc', label: 'Stock lowâ€“high' },
-  { value: 'stock_quantity:desc', label: 'Stock highâ€“low' },
+  { value: 'name:asc', label: 'Name A–Z' },
+  { value: 'stock_quantity:asc', label: 'Stock low–high' },
+  { value: 'stock_quantity:desc', label: 'Stock high–low' },
   { value: 'updated_at:desc', label: 'Recently updated' },
 ];
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) || 10;
@@ -80,8 +78,9 @@ export default function Warehouse() {
   const [busy, setBusy] = useState(false);
   const requestKey = useRef(newIdempotencyKey());
 
-  const [adjusting, setAdjusting] = useState(null);
-  const [adjustChange, setAdjustChange] = useState('');
+  const canAdjust = canUpdate;
+  const [mode, setMode] = useState(canInsert ? 'purchase' : 'adjust');
+  const [adjustCart, setAdjustCart] = useState([]);
   const [adjustNote, setAdjustNote] = useState('');
   const [adjustErrors, setAdjustErrors] = useState({});
   const [adjustError, setAdjustError] = useState('');
@@ -226,81 +225,118 @@ export default function Warehouse() {
     }
   };
 
-  // ---- Stock adjustment ----
-  const openAdjust = (item) => {
-    setAdjusting(item);
-    setAdjustChange('');
-    setAdjustNote('');
+  // ---- Stock adjustment cart ----
+  const addToAdjust = (item) => {
+    setAdjustCart((current) => (current.some((l) => l.item.id === item.id) ? current : [...current, { item, change: '' }]));
+  };
+
+  const changeAdjustLine = (itemId, change) => {
+    setAdjustCart((current) => current.map((l) => (l.item.id === itemId ? { ...l, change } : l)));
+  };
+
+  const stepAdjustLine = (itemId, delta) => {
+    setAdjustCart((current) => current.map((l) => (l.item.id === itemId ? { ...l, change: String((Number.parseInt(l.change, 10) || 0) + delta) } : l)));
+  };
+
+  const removeAdjustLine = (itemId) => {
+    setAdjustCart((current) => current.filter((l) => l.item.id !== itemId));
+  };
+
+  const submitAdjustments = async () => {
+    setAdjustError('');
     setAdjustErrors({});
-    setAdjustError('');
-  };
-
-  const stepAdjust = (delta) => {
-    setAdjustChange(String((Number.parseInt(adjustChange, 10) || 0) + delta));
-    setAdjustErrors((c) => ({ ...c, quantity_change: undefined }));
-  };
-
-  const submitAdjust = async () => {
-    const change = Number(adjustChange);
-    const adjustFieldErrors = {};
-    if (adjustChange.trim() === '' || !Number.isInteger(change) || change === 0) {
-      adjustFieldErrors.quantity_change = ['Enter a whole number, not zero. Negative removes stock.'];
-    } else if (adjusting.stock_quantity + change < 0) {
-      adjustFieldErrors.quantity_change = [`Only ${adjusting.stock_quantity} in stock.`];
-    }
-    if (!adjustNote.trim()) {
-      adjustFieldErrors.note = ['Enter the reason for the adjustment.'];
-    }
-    setAdjustErrors(adjustFieldErrors);
-    setAdjustError('');
-    if (Object.keys(adjustFieldErrors).length > 0) {
+    if (adjustCart.length === 0) {
+      setAdjustError('Add at least one item.');
       return;
     }
-    setAdjustBusy(true);
-    try {
-      await adjustStock(adjusting.id, { quantity_change: change, note: adjustNote.trim() });
-      toast.success(`Stock updated for ${adjusting.name}.`);
-      setAdjusting(null);
-      await load();
-    } catch (err) {
-      const parsed = parseApiError(err);
-      setAdjustErrors(parsed.errors);
-      setAdjustError(parsed.errors.items?.[0] || (Object.keys(parsed.errors).length > 0 ? '' : parsed.message));
-    } finally {
-      setAdjustBusy(false);
+    const invalid = adjustCart.find((l) => {
+      const change = Number(l.change);
+      return l.change.trim() === '' || !Number.isInteger(change) || change === 0;
+    });
+    if (invalid) {
+      setAdjustError(`Enter a whole number, not zero, for ${invalid.item.name}. Negative removes stock.`);
+      return;
     }
+    const tooLow = adjustCart.find((l) => l.item.stock_quantity + Number(l.change) < 0);
+    if (tooLow) {
+      setAdjustError(`Only ${tooLow.item.stock_quantity} of ${tooLow.item.name} in stock.`);
+      return;
+    }
+    if (!adjustNote.trim()) {
+      setAdjustErrors({ note: ['Enter the reason for the adjustment.'] });
+      return;
+    }
+
+    setAdjustBusy(true);
+    const failed = [];
+    for (const line of adjustCart) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await adjustStock(line.item.id, { quantity_change: Number(line.change), note: adjustNote.trim() });
+      } catch (err) {
+        failed.push({ line, message: parseApiError(err).message });
+      }
+    }
+    setAdjustBusy(false);
+    if (failed.length === 0) {
+      toast.success('Stock updated.');
+      setAdjustCart([]);
+      setAdjustNote('');
+      setCartOpen(false);
+    } else {
+      setAdjustCart(failed.map((f) => f.line));
+      setAdjustError(`${failed[0].line.item.name}: ${failed[0].message}`);
+      toast.error(`${failed.length} adjustment${failed.length === 1 ? '' : 's'} failed.`);
+    }
+    await load();
   };
 
+  const addItem = (item) => (mode === 'purchase' ? addToCart(item) : addToAdjust(item));
   const filtered = Boolean(debouncedSearch.trim() || categoryIds.length > 0 || stockStatus);
-  const showCart = canInsert;
+  const showCart = canInsert || canAdjust;
 
-  const rowActions = (item) => (
-    <div className="d-inline-flex align-items-center gap-2">
-      {canInsert && (
-        <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to purchase`} title="Add to purchase" onClick={() => addToCart(item)}>
-          <Plus size={18} aria-hidden="true" />
-        </button>
-      )}
-      {canUpdate && (
-        <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
-      )}
-    </div>
+  const canAdd = canInsert || canAdjust;
+  const rowActions = (item) => canAdd && (
+    <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to ${mode === 'purchase' ? 'purchase' : 'adjustment'}`} title={mode === 'purchase' ? 'Add to purchase' : 'Add to adjustment'} onClick={() => addItem(item)}>
+      <Plus size={18} aria-hidden="true" />
+    </button>
   );
+  const isAdjust = mode === 'adjust';
+  const adjustUnits = adjustCart.reduce((sum, l) => sum + (Number.parseInt(l.change, 10) || 0), 0);
+  const clearCart = () => {
+    if (isAdjust) {
+      setAdjustCart([]);
+    } else {
+      touch();
+      setCart([]);
+    }
+  };
+  const lineCount = isAdjust ? adjustCart.length : cart.length;
+
+  const onFeatureChange = (e) => {
+    const { value } = e.target;
+    if (value === '__adjust') {
+      setMode('adjust');
+      return;
+    }
+    setMode('purchase');
+    changeForm(e);
+  };
 
   const cartPanel = (
     <aside
       id="purchase-cart-panel"
       className={`dg-cart card${compactLayout ? ' dg-cart-popover' : ''}`}
       role={compactLayout ? 'dialog' : undefined}
-      aria-label="Purchase cart"
+      aria-label={isAdjust ? 'Stock adjustment cart' : 'Purchase cart'}
     >
       <div className="dg-cart-heading">
         <div>
-          <h2><ShoppingBasket size={19} aria-hidden="true" /> Purchase</h2>
-          <p>{cart.length} product{cart.length === 1 ? '' : 's'}</p>
+          <h2>{isAdjust ? <SlidersHorizontal size={19} aria-hidden="true" /> : <ShoppingBasket size={19} aria-hidden="true" />} {isAdjust ? 'Adjust stock' : 'Purchase'}</h2>
+          <p>{lineCount} product{lineCount === 1 ? '' : 's'}</p>
         </div>
-        {cart.length > 0 && (
-          <button type="button" className="btn btn-sm btn-outline-secondary btn-ic" aria-label="Clear cart" title="Clear cart" onClick={() => { touch(); setCart([]); }}>
+        {lineCount > 0 && (
+          <button type="button" className="btn btn-sm btn-outline-secondary btn-ic" aria-label="Clear cart" title="Clear cart" onClick={clearCart}>
             <Trash2 size={14} aria-hidden="true" />
             <span>Clear</span>
           </button>
@@ -310,102 +346,173 @@ export default function Warehouse() {
       <h3 className="dg-cart-section-subtitle">Supplier</h3>
       <div className="d-flex align-items-stretch gap-2 mb-2">
         <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-body-tertiary flex-grow-1 min-w-0">
-          <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />
+          {isAdjust ? <SlidersHorizontal size={16} className="text-secondary flex-shrink-0" aria-hidden="true" /> : <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />}
           <select
-            className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${errors.supplier_id ? ' is-invalid' : ''}`}
+            className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${!isAdjust && errors.supplier_id ? ' is-invalid' : ''}`}
             name="supplier_id"
-            aria-label="Supplier"
-            value={form.supplier_id}
-            onChange={changeForm}
+            aria-label="Supplier or adjust stock"
+            value={isAdjust ? '__adjust' : form.supplier_id}
+            onChange={onFeatureChange}
           >
-            <option value="">Select a supplier</option>
-            {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {canInsert && (
+              <optgroup label="Purchase from supplier">
+                <option value="">Select a supplier</option>
+                {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </optgroup>
+            )}
+            {canAdjust && (
+              <optgroup label="Stock">
+                <option value="__adjust">Adjust stock</option>
+              </optgroup>
+            )}
           </select>
         </div>
-        <Link to={rolePath('/suppliers')} className="btn btn-outline-secondary btn-ic flex-shrink-0" aria-label="Manage suppliers" title="Manage suppliers">
-          <Truck size={16} aria-hidden="true" />
-          Supplier
-        </Link>
+        {canInsert && (
+          <Link to={rolePath('/suppliers')} className="btn btn-outline-secondary btn-ic flex-shrink-0" aria-label="Manage suppliers" title="Manage suppliers">
+            <Truck size={16} aria-hidden="true" />
+            Supplier
+          </Link>
+        )}
       </div>
-      {errors.supplier_id && <div className="text-danger small mb-2">{errors.supplier_id[0]}</div>}
-      <div className="row g-2 mb-3">
-        <div className="col-6">
-          <FormField label="Date" name="purchased_at" type="date" max={today()} value={form.purchased_at} onChange={changeForm} errors={errors} />
-        </div>
-        <div className="col-6">
-          <FormField label="Reference" name="reference" value={form.reference} onChange={changeForm} errors={errors} placeholder="Invoice no." />
-        </div>
-      </div>
+      {!isAdjust && errors.supplier_id && <div className="text-danger small mb-2">{errors.supplier_id[0]}</div>}
 
-      {cart.length === 0 ? (
-        <EmptyState icon={ShoppingBasket} title="Cart is empty">Press + on an item to restock it.</EmptyState>
+      {isAdjust ? (
+        <>
+          {adjustCart.length === 0 ? (
+            <EmptyState icon={SlidersHorizontal} title="Cart is empty">Press + on an item to change its stock.</EmptyState>
+          ) : (
+            <>
+              <h3 className="dg-cart-section-subtitle">Adjust Items</h3>
+              <div className="dg-cart-items">
+                {adjustCart.map((line) => {
+                  const change = Number(line.change);
+                  const valid = line.change.trim() !== '' && Number.isInteger(change) && change !== 0;
+                  return (
+                    <div className="dg-cart-line" key={line.item.id}>
+                      <div className="dg-cart-line-info">
+                        <strong>{line.item.name}</strong>
+                        <span>{line.item.stock_quantity} in stock{valid && <> → <strong className="text-body">{line.item.stock_quantity + change}</strong></>}</span>
+                      </div>
+                      <div className="dg-quantity-controls">
+                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove 1 from ${line.item.name}`} onClick={() => stepAdjustLine(line.item.id, -1)}><Minus size={14} /></button>
+                        <input
+                          type="number"
+                          step="1"
+                          placeholder="0"
+                          className="form-control form-control-sm text-center"
+                          style={{ width: 64 }}
+                          aria-label={`Quantity change for ${line.item.name}`}
+                          value={line.change}
+                          onChange={(e) => changeAdjustLine(line.item.id, e.target.value)}
+                        />
+                        <button type="button" className="btn btn-sm btn-outline-success" aria-label={`Add 1 to ${line.item.name}`} onClick={() => stepAdjustLine(line.item.id, 1)}><Plus size={14} /></button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => removeAdjustLine(line.item.id)}><Trash2 size={14} /></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="dg-server-totals" aria-label="Adjustment totals">
+                <h3 className="dg-cart-section-subtitle">Adjustment Summary</h3>
+                <div className="dg-total-row"><span>Items</span><strong>{adjustCart.length}</strong></div>
+                <div className="dg-total-row grand"><span>Net change</span><strong>{adjustUnits > 0 ? `+${adjustUnits}` : adjustUnits}</strong></div>
+                <div className="form-text">Use + to add stock, − to remove.</div>
+              </div>
+
+              <div className="dg-cash-entry">
+                <FormField as="textarea" label="Reason" name="note" rows="2" placeholder="Why is the stock changing?" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
+                {adjustError && <Alert>{adjustError}</Alert>}
+                <div className="dg-cart-summary">
+                  <button type="button" className="btn btn-primary w-100" disabled={adjustBusy} onClick={submitAdjustments}>
+                    {adjustBusy ? 'Saving…' : 'Save adjustment'}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </>
       ) : (
         <>
-          <h3 className="dg-cart-section-subtitle">Purchase Items</h3>
-          <div className="dg-cart-items">
-            {cart.map((line) => {
-              const cost = toCents(line.unit_cost);
-              return (
-                <div className="dg-cart-line" key={line.item.id}>
-                  <div className="dg-cart-line-info">
-                    <strong>{line.item.name}</strong>
-                    <span>{line.item.stock_quantity} in stock</span>
-                    <input
-                      className="form-control form-control-sm"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="Unit cost"
-                      aria-label={`Unit cost for ${line.item.name}`}
-                      value={line.unit_cost}
-                      onChange={(e) => changeLine(line.item.id, { unit_cost: e.target.value })}
-                    />
-                    {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * line.quantity) / 100).toFixed(2), currency)}</span>}
-                  </div>
-                  <div className="dg-quantity-controls">
-                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: line.quantity - 1 })}><Minus size={14} /></button>
-                    <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
-                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: line.quantity + 1 })}><Plus size={14} /></button>
-                    <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: 0 })}><Trash2 size={14} /></button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="dg-server-totals" aria-label="Purchase totals">
-            <h3 className="dg-cart-section-subtitle">Purchase Summary</h3>
-            <div className="dg-total-row"><span>Units</span><strong>{cartQuantity}</strong></div>
-            <div className="dg-total-row grand"><span>Total cost</span><strong>{formatPrice((totalCents / 100).toFixed(2), currency)}</strong></div>
-          </div>
-
-          <div className="dg-cash-entry">
-            <FormField as="textarea" label="Notes" name="notes" rows="2" value={form.notes} onChange={changeForm} errors={errors} />
-            {checkoutError && <Alert>{checkoutError}</Alert>}
-            <div className="dg-cart-summary">
-              <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={submitPurchase}>
-                {busy ? 'Savingâ€¦' : 'Save purchase'}
-              </button>
+          <div className="row g-2 mb-3">
+            <div className="col-6">
+              <FormField label="Date" name="purchased_at" type="date" max={today()} value={form.purchased_at} onChange={changeForm} errors={errors} />
+            </div>
+            <div className="col-6">
+              <FormField label="Reference" name="reference" value={form.reference} onChange={changeForm} errors={errors} placeholder="Invoice no." />
             </div>
           </div>
+
+          {cart.length === 0 ? (
+            <EmptyState icon={ShoppingBasket} title="Cart is empty">Press + on an item to restock it.</EmptyState>
+          ) : (
+            <>
+              <h3 className="dg-cart-section-subtitle">Purchase Items</h3>
+              <div className="dg-cart-items">
+                {cart.map((line) => {
+                  const cost = toCents(line.unit_cost);
+                  return (
+                    <div className="dg-cart-line" key={line.item.id}>
+                      <div className="dg-cart-line-info">
+                        <strong>{line.item.name}</strong>
+                        <span>{line.item.stock_quantity} in stock</span>
+                        <input
+                          className="form-control form-control-sm"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          placeholder="Unit cost"
+                          aria-label={`Unit cost for ${line.item.name}`}
+                          value={line.unit_cost}
+                          onChange={(e) => changeLine(line.item.id, { unit_cost: e.target.value })}
+                        />
+                        {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * line.quantity) / 100).toFixed(2), currency)}</span>}
+                      </div>
+                      <div className="dg-quantity-controls">
+                        <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: line.quantity - 1 })}><Minus size={14} /></button>
+                        <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
+                        <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: line.quantity + 1 })}><Plus size={14} /></button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: 0 })}><Trash2 size={14} /></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="dg-server-totals" aria-label="Purchase totals">
+                <h3 className="dg-cart-section-subtitle">Purchase Summary</h3>
+                <div className="dg-total-row"><span>Units</span><strong>{cartQuantity}</strong></div>
+                <div className="dg-total-row grand"><span>Total cost</span><strong>{formatPrice((totalCents / 100).toFixed(2), currency)}</strong></div>
+              </div>
+
+              <div className="dg-cash-entry">
+                <FormField as="textarea" label="Notes" name="notes" rows="2" value={form.notes} onChange={changeForm} errors={errors} />
+                {checkoutError && <Alert>{checkoutError}</Alert>}
+                <div className="dg-cart-summary">
+                  <button type="button" className="btn btn-primary w-100" disabled={busy} onClick={submitPurchase}>
+                    {busy ? 'Saving…' : 'Save purchase'}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
     </aside>
   );
-
   const cartMenu = (
     <div className="dg-cart-menu" ref={cartPopupRef}>
       <button
         type="button"
         className="btn btn-outline-secondary dg-cart-trigger"
-        aria-label={`Open purchase cart with ${cartQuantity} unit${cartQuantity === 1 ? '' : 's'}`}
+        aria-label={`Open cart with ${lineCount} product${lineCount === 1 ? '' : 's'}`}
         aria-haspopup="dialog"
         aria-expanded={cartOpen}
         aria-controls="purchase-cart-panel"
         onClick={() => setCartOpen((c) => !c)}
       >
         <ShoppingBasket size={19} aria-hidden="true" />
-        {cartQuantity > 0 && <span className="dg-cart-count">{cartQuantity}</span>}
+        {lineCount > 0 && <span className="dg-cart-count">{lineCount}</span>}
       </button>
       {cartOpen && cartPanel}
     </div>
@@ -482,8 +589,8 @@ export default function Warehouse() {
               <article className="dg-product-card card" key={item.id}>
                 <div className="dg-product-media">
                   <LogoImage src={item.image_url} className="dg-product-image" fallback={<div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>} />
-                  {canInsert && (
-                    <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to purchase`} onClick={() => addToCart(item)}>
+                  {canAdd && (
+                    <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addItem(item)}>
                       <Plus size={18} aria-hidden="true" />
                     </button>
                   )}
@@ -493,9 +600,8 @@ export default function Warehouse() {
                   <h2 className="dg-product-name">{item.name}</h2>
                   <div className="dg-product-footer">
                     <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity > 0 ? `${item.stock_quantity} in stock` : 'Out of stock'}</span>
-                    {canUpdate && <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />}
                   </div>
-                  {inCart(item) > 0 && <div className="text-secondary small mt-1">{inCart(item)} in purchase</div>}
+                  {mode === 'purchase' && inCart(item) > 0 && <div className="text-secondary small mt-1">{inCart(item)} in purchase</div>}
                 </div>
               </article>
             ))}
@@ -542,63 +648,7 @@ export default function Warehouse() {
 
       {showCart && !compactLayout && cartPanel}
 
-      {adjusting && (
-        <FormDialog
-          title="Adjust stock"
-          submitting={adjustBusy}
-          onSubmit={(e) => { e.preventDefault(); submitAdjust(); }}
-          onClose={() => !adjustBusy && setAdjusting(null)}
-        >
-          {adjustError && <Alert>{adjustError}</Alert>}
-          <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-2 bg-body-tertiary">
-            <span className="d-inline-flex align-items-center gap-2 text-secondary small">
-              <Package size={16} aria-hidden="true" />
-              Item
-            </span>
-            <span className="fw-semibold text-break text-end">{adjusting.name}</span>
-          </div>
-          <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-3 bg-body-tertiary">
-            <span className="d-inline-flex align-items-center gap-2 text-secondary small">
-              <Boxes size={16} aria-hidden="true" />
-              Current stock
-            </span>
-            <span className="fw-semibold text-end">{adjusting.stock_quantity} <span className="text-secondary fw-normal">Units</span></span>
-          </div>
-          <label className="form-label fw-semibold mb-1" htmlFor="quantity_change">Quantity adjustment</label>
-          <div className="d-flex align-items-center gap-2">
-            <button type="button" className="btn btn-outline-danger d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }} aria-label="Decrease quantity" onClick={() => stepAdjust(-1)}>
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <input
-              id="quantity_change"
-              name="quantity_change"
-              type="number"
-              step="1"
-              placeholder="0"
-              className={`form-control text-center flex-grow-1${adjustErrors.quantity_change ? ' is-invalid' : ''}`}
-              value={adjustChange}
-              onChange={(e) => { setAdjustChange(e.target.value); setAdjustErrors((c) => ({ ...c, quantity_change: undefined })); }}
-              required
-            />
-            <button type="button" className="btn btn-outline-success d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }} aria-label="Increase quantity" onClick={() => stepAdjust(1)}>
-              <Plus size={18} aria-hidden="true" />
-            </button>
-          </div>
-          {adjustErrors.quantity_change ? (
-            <div className="text-danger small mt-1">{adjustErrors.quantity_change[0]}</div>
-          ) : (
-            <div className="small text-secondary mt-1">
-              Use + to add stock, âˆ’ to remove.
-              {Number.isInteger(Number(adjustChange)) && adjustChange.trim() !== '' && Number(adjustChange) !== 0 && (
-                <> New stock: <strong className="text-body">{adjusting.stock_quantity + Number(adjustChange)}</strong></>
-              )}
-            </div>
-          )}
-          <div className="mt-3">
-            <FormField as="textarea" label="Reason" name="note" rows="2" placeholder="Why is the stock changing?" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
-          </div>
-        </FormDialog>
-      )}
+
     </div>
   );
 }
