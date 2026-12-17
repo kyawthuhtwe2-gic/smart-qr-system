@@ -160,6 +160,12 @@ function ShopOverview() {
       <div className="dash-top">
         <div className="dash-stats-wrap">
           <div className="card dash-card">
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon">
+                <LayoutDashboard size={18} aria-hidden="true" />
+              </span>
+              <h2 className="dash-card-title">Overview</h2>
+            </div>
             <div className="dash-stats">
               <div className="dash-stat">
                 <StatCard onClick={() => setOpenStat({ ...STATS.categories, to: rolePath(STATS.categories.to) })} label="Categories" value={stats.total_categories} icon={Tags} />
