@@ -117,89 +117,93 @@ export default function SalesDashboard() {
   const categoryRows = Array.isArray(data?.categories?.data) ? data.categories.data : [];
   const revenueTotal = trend.reduce((sum, d) => sum + Number(d.net_revenue || 0), 0);
   const profitTotal = data?.profit?.summary?.profit;
-  const empty = !loading && !error && data && trend.length === 0 && productRows.length === 0;
+  const empty = !loading && !error && data
+    && trend.length === 0
+    && profitRows.length === 0
+    && productRows.length === 0
+    && categoryRows.length === 0;
 
-  const chartTabs = (data && !empty ? [
-              productRows.length > 0 && {
-                id: 'products',
-                label: 'Top products',
-                icon: Boxes,
-                content: (
-                  <ShareChart
-                    title="Top products"
-                    rows={productRows}
-                    mode={productMode}
-                    onMode={setProductMode}
-                    labelOf={(r) => r.product_name}
-                    detailOf={(r) => r.category_name || r.category_name_snapshot || 'Uncategorized'}
-                  />
-                ),
-              },
-              categoryRows.length > 0 && {
-                id: 'categories',
-                label: 'Sales by category',
-                icon: Tags,
-                content: (
-                  <ShareChart
-                    title="Sales by category"
-                    rows={categoryRows}
-                    mode={categoryMode}
-                    onMode={setCategoryMode}
-                    labelOf={(r) => r.category_name || r.category_name_snapshot || 'Uncategorized'}
-                    detailOf={(r) => `${Number(r.products_sold || 0).toLocaleString()} products`}
-                  />
-                ),
-              },
-              (trend.length > 0 || profitRows.length > 0) && {
-                id: 'revenue-profit',
-                label: 'Net revenue & profit',
-                icon: Wallet,
-                content: (
-                  <>
-                    <div className="dash-stats-wrap sd-stat-tiles mb-3">
-                      <div className="dash-stats">
-                        <div className="dash-stat">
-                          <StatCard label="Net revenue" value={money(revenueTotal)} icon={Wallet} />
-                        </div>
-                        <div className="dash-stat">
-                          <StatCard label="Profit" value={money(profitTotal)} icon={ChartNoAxesCombined} tone={Number(profitTotal) < 0 ? 'danger' : 'success'} />
-                        </div>
-                      </div>
-                    </div>
-                    {trend.length > 0 && (
-                      <ChartCard
-                        title="Net revenue"
-                        note="Sales minus refunds, by day"
-                        highlight={['Total', money(revenueTotal)]}
-                        tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
-                      >
-                        <TrendChart
-                          mode={revenueMode}
-                          ariaLabel="Net revenue by day"
-                          format={money}
-                          data={trend.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.net_revenue || 0) }))}
-                        />
-                      </ChartCard>
-                    )}
-                    {profitRows.length > 0 && (
-                      <ChartCard
-                        title="Profit"
-                        note="Net sales minus cost of goods sold and expenses, by day"
-                        highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
-                        tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
-                      >
-                        <TrendChart
-                          mode={profitMode}
-                          ariaLabel="Profit by day"
-                          format={money}
-                          data={profitRows.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.profit || 0) }))}
-                        />
-                      </ChartCard>
-                    )}
-                  </>
-                ),
-              },
-  ] : []).filter(Boolean);
+  const chartTabs = [
+    {
+      id: 'products',
+      label: 'Top products',
+      icon: Boxes,
+      content: productRows.length > 0 ? (
+        <ShareChart
+          title="Top products"
+          rows={productRows}
+          mode={productMode}
+          onMode={setProductMode}
+          labelOf={(r) => r.product_name}
+          detailOf={(r) => r.category_name || r.category_name_snapshot || 'Uncategorized'}
+        />
+      ) : <EmptyState title="No product sales in this period">Choose a wider date range to see top products.</EmptyState>,
+    },
+    {
+      id: 'categories',
+      label: 'Sales by category',
+      icon: Tags,
+      content: categoryRows.length > 0 ? (
+        <ShareChart
+          title="Sales by category"
+          rows={categoryRows}
+          mode={categoryMode}
+          onMode={setCategoryMode}
+          labelOf={(r) => r.category_name || r.category_name_snapshot || 'Uncategorized'}
+          detailOf={(r) => `${Number(r.products_sold || 0).toLocaleString()} products`}
+        />
+      ) : <EmptyState title="No category sales in this period">Choose a wider date range to see sales by category.</EmptyState>,
+    },
+    {
+      id: 'revenue-profit',
+      label: 'Net revenue & profit',
+      icon: Wallet,
+      content: (
+        <>
+          <div className="dash-stats-wrap sd-stat-tiles mb-3">
+            <div className="dash-stats">
+              <div className="dash-stat">
+                <StatCard label="Net revenue" value={money(revenueTotal)} icon={Wallet} />
+              </div>
+              <div className="dash-stat">
+                <StatCard label="Profit" value={money(profitTotal)} icon={ChartNoAxesCombined} tone={Number(profitTotal) < 0 ? 'danger' : 'success'} />
+              </div>
+            </div>
+          </div>
+          {trend.length > 0 && (
+            <ChartCard
+              title="Net revenue"
+              note="Sales minus refunds, by day"
+              highlight={['Total', money(revenueTotal)]}
+              tools={<ChartTypeToggle value={revenueMode} onChange={setRevenueMode} options={[['line', 'Line'], ['bar', 'Bar']]} />}
+            >
+              <TrendChart
+                mode={revenueMode}
+                ariaLabel="Net revenue by day"
+                format={money}
+                data={trend.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.net_revenue || 0) }))}
+              />
+            </ChartCard>
+          )}
+          {profitRows.length > 0 && (
+            <ChartCard
+              title="Profit"
+              note="Net sales minus cost of goods sold and expenses, by day"
+              highlight={['Total', money(profitTotal), Number(profitTotal) < 0 ? 'text-danger' : undefined]}
+              tools={<ChartTypeToggle value={profitMode} onChange={setProfitMode} options={[['bar', 'Bar'], ['line', 'Line']]} />}
+            >
+              <TrendChart
+                mode={profitMode}
+                ariaLabel="Profit by day"
+                format={money}
+                data={profitRows.map((d) => ({ label: dayLabel(d.period), fullLabel: d.period, value: Number(d.profit || 0) }))}
+              />
+            </ChartCard>
+          )}
+        </>
+      ),
+    },
+  ];
   const chartCurrent = chartTabs.find((t) => t.id === shareTab) || chartTabs[0];
 
   return (
@@ -248,7 +252,7 @@ export default function SalesDashboard() {
 
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
-      {chartCurrent && (
+      {chartCurrent && data && !empty && (
         <div id="panel-charts" role="tabpanel" aria-labelledby={`tab-charts-${chartCurrent.id}`} className="mb-3">
           {chartCurrent.content}
         </div>

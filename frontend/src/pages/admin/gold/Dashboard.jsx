@@ -340,7 +340,7 @@ export default function Dashboard() {
           {packageKey === 'double_gold' && can(['sales_insert']) && (
             <Link to={rolePath('/sales')} className="btn btn-success btn-ic" aria-label="Sale" title="Sale">
               <ShoppingCart size={16} aria-hidden="true" />
-              <span className="d-none d-sm-inline">Sale</span>
+              <span className="d-none d-sm-inline">New Sale</span>
             </Link>
           )}
           <QuickActionsMenu />
