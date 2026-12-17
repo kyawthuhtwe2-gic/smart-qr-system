@@ -4,7 +4,6 @@ import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
-import { LoadingBlock } from '../../../components/common/Spinner';
 import StatCard from '../../../components/common/StatCard';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import { buildReportParams } from '../../../utils/reportFilters';
@@ -83,7 +82,6 @@ export default function SalesDashboard() {
   return (
     <div className="dg-page reports-page">
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
-      {loading && !data && <LoadingBlock />}
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
@@ -98,6 +96,15 @@ export default function SalesDashboard() {
             </div>
           </div>
         </div>
+        {loading && !data && !error && (
+          <div className="dash-stats-wrap" aria-busy="true">
+            <div className="dash-stats">
+              {[0, 1].map((i) => (
+                <div key={i} className="dash-stat"><span className="sidebar-skel sd-stat-skel" /></div>
+              ))}
+            </div>
+          </div>
+        )}
         {data && (
           <div className="dash-stats-wrap">
             <div className="dash-stats">

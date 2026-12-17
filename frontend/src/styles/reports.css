@@ -696,6 +696,11 @@
   color: #fff;
 }
 
+.sd-stat-skel {
+  height: 64px;
+  border-radius: 12px;
+}
+
 .sd-overview-head {
   flex-wrap: wrap;
 }

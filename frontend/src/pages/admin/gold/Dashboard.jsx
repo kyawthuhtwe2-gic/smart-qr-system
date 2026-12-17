@@ -3,6 +3,7 @@ import LogoImage from '../../../components/common/LogoImage';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { ChartNoAxesCombined, ChevronRight, LayoutDashboard, CircleX, Image as ImageIcon, ListChecks, Plus, QrCode, RefreshCw, ShoppingCart, Star, Store, Truck, Users, Wallet, Tags, Package, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../../api/dashboard';
+import { getReport } from '../../../api/reports';
 import { listCategories } from '../../../api/categories';
 import { listItems } from '../../../api/items';
 import { listTables } from '../../../api/tables';
@@ -292,6 +293,18 @@ export default function Dashboard() {
   const [visited, setVisited] = useState({ [tab]: true });
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [stockCounts, setStockCounts] = useState(null);
+
+  // Tab badges: the stock report summary carries both counts, so one tiny request covers them.
+  useEffect(() => {
+    if (!hasSales) return undefined;
+    const controller = new AbortController();
+    getReport('stock', { per_page: 1 }, controller.signal)
+      .then((r) => setStockCounts({ out_of_stock: Number(r.summary?.out_of_stock_items || 0), low_stock: Number(r.summary?.low_stock_items || 0) }))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [hasSales, refreshKey]);
+
   const header = (
     <PageHeader
       title="Dashboard"
@@ -350,6 +363,9 @@ export default function Dashboard() {
             >
               <Icon size={16} aria-hidden="true" />
               <span className="settings-tab-label">{label}</span>
+              {stockCounts && id in stockCounts && stockCounts[id] > 0 && (
+                <span className={`dash-tab-badge ${id === 'out_of_stock' ? 'dash-tab-badge-danger' : 'dash-tab-badge-warning'}`} aria-label={`${stockCounts[id]} items`}>{stockCounts[id].toLocaleString()}</span>
+              )}
             </button>
           </li>
         ))}

@@ -996,6 +996,29 @@ button.app-badge:hover {
   border-radius: 50%;
 }
 
+/* Count badge on dashboard tabs. */
+.dash-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
+.dash-tab-badge-danger {
+  background: var(--bs-danger);
+}
+
+.dash-tab-badge-warning {
+  background: var(--bs-warning);
+  color: #1f1f1f;
+}
+
 /* Sidebar loading placeholders, shown until shop branding has loaded. */
 .sidebar-skel {
   display: block;
