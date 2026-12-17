@@ -615,15 +615,16 @@ export default function Warehouse() {
         ) : (
           <div className="card" aria-busy={loading}>
             <div className="table-responsive">
-              <table className="table app-table wh-table responsive-table align-middle mb-0">
+              <table className="table app-table responsive-table align-middle mb-0">
                 <thead>
                   <tr>
                     <th className="col-no">No</th>
                     <th className="col-thumb"><span className="visually-hidden">Image</span></th>
                     <th>Name</th>
-                    <th className="wh-col-category">Category</th>
-                    <th className="wh-col-stock text-end">In stock</th>
-                    <th className="wh-col-actions text-end">Add</th>
+                    <th>Category</th>
+                    <th className="col-price text-end">Price</th>
+                    <th className="col-count text-end">Stock</th>
+                    <th className="col-actions text-end">Add</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -634,13 +635,12 @@ export default function Warehouse() {
                         <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                       </td>
                       <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
-                      <td data-label="Category">{item.category?.name}</td>
-                      <td data-label="In stock" className="text-end">
-                        <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>
-                          {item.stock_quantity > 0 ? item.stock_quantity : 'Out of stock'}
-                        </span>
+                      <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
+                      <td data-label="Price" className="text-end">{formatPrice(item.price, currency)}</td>
+                      <td data-label="Stock" className="text-end">
+                        <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity}</span>
                       </td>
-                      <td data-label="" className="text-end text-nowrap cell-actions">{rowActions(item)}</td>
+                      <td data-label="" className="text-end cell-actions">{rowActions(item)}</td>
                     </tr>
                   ))}
                 </tbody>

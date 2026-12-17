@@ -9,32 +9,6 @@
   min-width: 0;
 }
 
-/* Warehouse stock table: Name takes the slack, the rest keep compact fixed widths. */
-@media (min-width: 768px) {
-  .wh-table {
-    table-layout: fixed;
-  }
-
-  .wh-table th.col-no { width: 56px; }
-  .wh-table th.col-thumb { width: 76px; }
-  .wh-table th.wh-col-category { width: 150px; }
-  .wh-table th.wh-col-stock { width: 130px; }
-  .wh-table th.wh-col-actions { width: 112px; }
-
-  .wh-table td {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .wh-table td.cell-actions {
-    overflow: visible;
-  }
-
-  .wh-table .cell-actions > div {
-    justify-content: flex-end;
-  }
-}
-
 .dg-sales-sticky-filters {
   position: sticky;
   top: 4rem;
