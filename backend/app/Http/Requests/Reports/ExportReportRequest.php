@@ -23,6 +23,7 @@ class ExportReportRequest extends ReportFiltersRequest
                 'stock',
                 'purchases',
                 'profit',
+                'expenses',
             ])],
             'format' => ['required', Rule::in(['xlsx', 'pdf'])],
         ]);

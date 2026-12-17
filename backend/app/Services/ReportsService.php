@@ -290,6 +290,45 @@ class ReportsService
     }
 
     /**
+     * Expense entries (debits and credits) within the date range.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{paginator: LengthAwarePaginator<int, object>, summary: array<string, mixed>, filters: array<string, mixed>}
+     */
+    public function expenses(Shop $shop, array $filters): array
+    {
+        $range = $this->resolveRange($filters);
+        $base = DB::table('expenses')
+            ->where('shop_id', $shop->id)
+            ->whereBetween('expense_date', [$range['start']->toDateString(), $range['end']->toDateString()]);
+
+        $totals = (clone $base)
+            ->selectRaw("COUNT(*) as entries, COALESCE(SUM(CASE WHEN type = 'debit' THEN amount ELSE 0 END), 0) as debit, COALESCE(SUM(CASE WHEN type = 'credit' THEN amount ELSE 0 END), 0) as credit")
+            ->first();
+
+        $query = (clone $base)
+            ->select('id', 'expense_date', 'type', 'category', 'amount', 'notes')
+            ->orderByDesc('expense_date')
+            ->orderByDesc('id');
+
+        if (filled($filters['search'] ?? null)) {
+            $search = '%'.addcslashes(trim((string) $filters['search']), '%_\\').'%';
+            $query->where(fn ($q) => $q->whereLike('category', $search)->orWhereLike('notes', $search));
+        }
+
+        return [
+            'paginator' => $query->paginate($filters['per_page'] ?? 15),
+            'summary' => [
+                'expense_count' => (int) $totals->entries,
+                'total_debit' => $this->money($totals->debit),
+                'total_credit' => $this->money($totals->credit),
+                'net_expense' => Money::subtract($this->money($totals->debit), $this->money($totals->credit)),
+            ],
+            'filters' => $this->rangeMetadata($range),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @return array{paginator: LengthAwarePaginator<int, Refund>, filters: array<string, mixed>}
      */

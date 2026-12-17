@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Resources\Reports\ReportExpenseResource;
 use App\Http\Resources\Reports\ReportProductResource;
 use App\Http\Resources\Reports\ReportPurchaseResource;
 use App\Http\Resources\Reports\ReportRefundResource;
@@ -288,6 +289,24 @@ class ReportExportService
             ];
         }
 
+        if ($report === 'expenses') {
+            return [
+                'columns' => $this->columns([
+                    'id' => ['Entry #', 'number'],
+                    'expense_date' => ['Date', 'text'],
+                    'type' => ['Type', 'text'],
+                    'category' => ['Category', 'text'],
+                    'amount' => ['Amount ('.$shop->currency.')', 'number'],
+                    'notes' => ['Notes', 'text'],
+                ]),
+                'rows' => $this->allPages(
+                    fn (array $pageFilters): LengthAwarePaginator => $this->reports->expenses($shop, $pageFilters)['paginator'],
+                    $filters,
+                    fn ($record): array => (new ReportExpenseResource($record))->resolve(request()),
+                ),
+            ];
+        }
+
         if ($report === 'purchases') {
             return [
                 'columns' => $this->columns([
@@ -408,6 +427,20 @@ class ReportExportService
                 $countTotal('Units in stock', 'stock_quantity'),
                 ['label' => 'Out of stock items', 'value' => (string) count(array_filter($rows, fn (array $row): bool => (int) ($row['stock_quantity'] ?? 0) <= 0)), 'type' => 'number'],
                 ['label' => 'Low stock items', 'value' => (string) count(array_filter($rows, fn (array $row): bool => ($row['status'] ?? null) === 'low_stock')), 'type' => 'number'],
+            ];
+        }
+
+        if ($report === 'expenses') {
+            $sumOf = fn (string $type): string => array_reduce(
+                array_filter($rows, fn (array $row): bool => ($row['type'] ?? null) === $type),
+                fn (string $carry, array $row): string => Money::add($carry, (string) $row['amount']),
+                '0.00',
+            );
+
+            return [
+                ['label' => 'Entries', 'value' => (string) count($rows), 'type' => 'number'],
+                ['label' => 'Total debit', 'value' => $sumOf('debit'), 'type' => 'money'],
+                ['label' => 'Total credit', 'value' => $sumOf('credit'), 'type' => 'money'],
             ];
         }
 
