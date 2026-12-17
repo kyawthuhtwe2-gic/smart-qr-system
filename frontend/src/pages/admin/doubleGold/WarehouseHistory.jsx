@@ -47,84 +47,52 @@ function PurchaseDetails({ purchase, currency, onClose }) {
 
   return (
     <>
-      <div className="modal d-block dg-purchase-voucher-dialog" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="purchase-details-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-          <div className="modal-content dg-purchase-voucher-content">
+      <div className="modal d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="purchase-details-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+          <div className="modal-content">
             <div className="modal-header">
-              <h2 className="modal-title h5 visually-hidden" id="purchase-details-title">Purchase voucher #{purchase.id}</h2>
+              <h2 className="modal-title h5" id="purchase-details-title">Purchase #{purchase.id}</h2>
               <button type="button" className="btn-close" aria-label="Close" onClick={onClose} />
             </div>
-            <div className="modal-body dg-purchase-voucher-body">
-              <article className="dg-purchase-voucher" aria-label={`Purchase voucher ${purchase.id}`}>
-                <header className="dg-purchase-voucher-header">
-                  <div className="dg-purchase-voucher-brand">
-                    <span className="dg-purchase-voucher-mark"><ShoppingCart size={20} aria-hidden="true" /></span>
-                    <div>
-                      <h3>Purchase Voucher</h3>
-                      <span>Stock receipt</span>
-                    </div>
-                  </div>
-                  <div className="dg-purchase-voucher-number">
-                    <span>VOUCHER NO.</span>
-                    <strong>PV-{String(purchase.id).padStart(5, '0')}</strong>
-                  </div>
-                </header>
-
-                <section className="dg-purchase-voucher-meta">
-                  <div>
-                    <span>Supplier</span>
-                    <strong>{purchase.supplier_name || '—'}</strong>
-                  </div>
-                  <div>
-                    <span>Purchase date</span>
-                    <strong>{purchase.purchased_at}</strong>
-                  </div>
-                  <div>
-                    <span>Reference</span>
-                    <strong>{purchase.reference || '—'}</strong>
+            <div className="modal-body">
+              <div className="dg-detail-grid">
+                <section className="card dg-panel">
+                  <h2>Items</h2>
+                  <div className="table-responsive">
+                    <table className="table app-table align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Item</th>
+                          <th className="text-end">Unit cost</th>
+                          <th className="text-end">Qty</th>
+                          <th className="text-end">Line total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(purchase.items || []).map((line) => (
+                          <tr key={line.id}>
+                            <td>{line.item_name || '—'}</td>
+                            <td className="text-end">{formatPrice(line.unit_cost, currency)}</td>
+                            <td className="text-end">{line.quantity}</td>
+                            <td className="text-end">{formatPrice(line.line_total, currency)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </section>
 
-                <div className="table-responsive dg-purchase-voucher-table">
-                  <table className="table align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th className="text-end">Qty</th>
-                      <th className="text-end">Unit cost</th>
-                      <th className="text-end">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(purchase.items || []).map((line) => (
-                      <tr key={line.id}>
-                        <td>{line.item_name || '—'}</td>
-                        <td className="text-end">{line.quantity}</td>
-                        <td className="text-end">{formatPrice(line.unit_cost, currency)}</td>
-                        <td className="text-end">{formatPrice(line.line_total, currency)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                </div>
-
-                <section className="dg-purchase-voucher-bottom">
-                  <div className="dg-purchase-voucher-notes">
-                    <span>Notes</span>
-                    <p>{purchase.notes || 'No additional notes.'}</p>
-                  </div>
-                  <div className="dg-purchase-voucher-totals">
-                    <div className="dg-purchase-voucher-total-row">
-                      <span>Total units</span>
-                      <strong>{totalUnits}</strong>
-                    </div>
-                    <div className="dg-purchase-voucher-total-row grand">
-                      <span>Total cost</span>
-                      <strong>{formatPrice(purchase.total_cost, currency)}</strong>
-                    </div>
-                  </div>
-                </section>
-              </article>
+                <aside className="card dg-panel">
+                  <h2>Purchase summary</h2>
+                  <div className="dg-total-row"><span>Supplier</span><strong>{purchase.supplier_name || '—'}</strong></div>
+                  <div className="dg-total-row"><span>Purchase date</span><strong>{purchase.purchased_at}</strong></div>
+                  <div className="dg-total-row"><span>Reference</span><strong>{purchase.reference || '—'}</strong></div>
+                  <div className="dg-total-row"><span>Total units</span><strong>{totalUnits}</strong></div>
+                  <div className="dg-total-row grand"><span>Total cost</span><strong>{formatPrice(purchase.total_cost, currency)}</strong></div>
+                  <h3 className="dg-section-title">Notes</h3>
+                  <div>{purchase.notes || 'No additional notes.'}</div>
+                </aside>
+              </div>
             </div>
             <div className="modal-footer">
               <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Close</button>
