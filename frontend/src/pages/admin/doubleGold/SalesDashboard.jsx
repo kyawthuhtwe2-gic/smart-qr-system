@@ -14,7 +14,6 @@ const PERIODS = [
   ['last_7_days', '7 days'],
   ['last_30_days', '30 days'],
   ['this_month', 'This month'],
-  ['custom', 'Custom'],
 ];
 
 const money = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -45,19 +44,13 @@ function ChartCard({ title, note, highlight, tools, children }) {
 /** Dashboard sales view: sales charts with current inventory alerts. */
 export default function SalesDashboard() {
   const [period, setPeriod] = useState('last_7_days');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const customIncomplete = period === 'custom' && (!startDate || !endDate);
   const [revenueMode, setRevenueMode] = useState('line');
   const [profitMode, setProfitMode] = useState('bar');
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
   const load = useCallback(async (signal) => {
-    if (period === 'custom' && (!startDate || !endDate)) {
-      return;
-    }
     setState((s) => ({ ...s, loading: true, error: '' }));
-    const params = buildReportParams({ period, startDate, endDate, page: 1 });
+    const params = buildReportParams({ period, page: 1 });
     try {
       const [overview, profit, products, categories, stock] = await Promise.all([
         getReport('dashboard', params, signal),
@@ -70,7 +63,7 @@ export default function SalesDashboard() {
     } catch (err) {
       if (!signal.aborted) setState({ loading: false, error: parseApiError(err).message, data: null });
     }
-  }, [period, startDate, endDate]);
+  }, [period]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,19 +91,63 @@ export default function SalesDashboard() {
             <button key={id} type="button" className={`sd-pill${period === id ? ' active' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
           ))}
         </div>
-        {period === 'custom' && (
-          <div className="sd-range-dates">
-            <input className="form-control form-control-sm" type="date" aria-label="From date" value={startDate} max={endDate || undefined} onChange={(e) => setStartDate(e.target.value)} />
-            <span aria-hidden="true">to</span>
-            <input className="form-control form-control-sm" type="date" aria-label="To date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} />
-          </div>
-        )}
       </div>
-      {customIncomplete && <p className="form-text mt-0 mb-3">Select both dates to load the charts.</p>}
 
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
-      {loading && !data && !customIncomplete && <LoadingBlock />}
+      {loading && !data && <LoadingBlock />}
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
+
+      {data && (
+        <section className="reports-summary" aria-label="Key sales and stock metrics">
+          <article className="card reports-stat">
+            <span>Net revenue</span>
+            <strong>{money(revenueTotal)}</strong>
+          </article>
+          <article className="card reports-stat">
+            <span>Profit</span>
+            <strong className={Number(profitTotal) < 0 ? 'text-danger' : undefined}>{money(profitTotal)}</strong>
+          </article>
+          <article className="card reports-stat">
+            <span>Out of stock</span>
+            <strong className="text-danger">{Number(stockSummary.out_of_stock_items || 0).toLocaleString()}</strong>
+          </article>
+          <article className="card reports-stat">
+            <span>Low stock (5 or fewer)</span>
+            <strong className="text-warning-emphasis">{Number(stockSummary.low_stock_items || 0).toLocaleString()}</strong>
+          </article>
+        </section>
+      )}
+
+      {data?.stock && (
+        <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title">
+          <div className="mb-3">
+            <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
+            <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
+          </div>
+          {stockRows.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead><tr><th>Item</th><th>Status</th><th>Units remaining</th></tr></thead>
+                <tbody>
+                  {stockRows.map((item) => (
+                    <tr key={item.id}>
+                      <td data-label="Item">{item.item_name}</td>
+                      <td data-label="Status">
+                        <span className={`app-badge ${item.status === 'out_of_stock' ? 'app-badge-danger' : 'app-badge-warning'}`}>
+                          {item.status === 'out_of_stock' ? 'Out of stock' : 'Low stock'}
+                        </span>
+                      </td>
+                      <td data-label="Units remaining">{Number(item.stock_quantity).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-secondary small mb-0">No low-stock or out-of-stock items.</p>
+          )}
+        </section>
+      )}
 
       {data && !empty && (
         <>
@@ -165,46 +202,6 @@ export default function SalesDashboard() {
         </>
       )}
 
-      {data?.stock && (
-        <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title">
-          <div className="mb-3">
-            <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
-            <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
-          </div>
-          <div className="reports-summary">
-            <article className="card reports-stat">
-              <span>Out of stock</span>
-              <strong className="text-danger">{Number(stockSummary.out_of_stock_items || 0).toLocaleString()}</strong>
-            </article>
-            <article className="card reports-stat">
-              <span>Low stock (5 or fewer)</span>
-              <strong className="text-warning-emphasis">{Number(stockSummary.low_stock_items || 0).toLocaleString()}</strong>
-            </article>
-          </div>
-          {stockRows.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table app-table responsive-table align-middle mb-0">
-                <thead><tr><th>Item</th><th>Status</th><th>Units remaining</th></tr></thead>
-                <tbody>
-                  {stockRows.map((item) => (
-                    <tr key={item.id}>
-                      <td data-label="Item">{item.item_name}</td>
-                      <td data-label="Status">
-                        <span className={`app-badge ${item.status === 'out_of_stock' ? 'app-badge-danger' : 'app-badge-warning'}`}>
-                          {item.status === 'out_of_stock' ? 'Out of stock' : 'Low stock'}
-                        </span>
-                      </td>
-                      <td data-label="Units remaining">{Number(item.stock_quantity).toLocaleString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-secondary small mb-0">No low-stock or out-of-stock items.</p>
-          )}
-        </section>
-      )}
     </div>
   );
 }

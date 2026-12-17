@@ -50,10 +50,6 @@
   padding: 18px;
 }
 
-.reports-stock-alerts .reports-summary {
-  margin-bottom: 12px;
-}
-
 .reports-stat {
   display: grid;
   gap: 7px;
@@ -700,32 +696,9 @@
   color: #fff;
 }
 
-.sd-range-dates {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--bs-secondary-color);
-  font-size: 0.85rem;
-}
-
-.sd-range-dates .form-control {
-  width: auto;
-  min-height: 34px;
-  border-radius: 999px;
-}
-
 @media (max-width: 575.98px) {
   .sd-range {
     width: 100%;
     border-radius: 18px;
-  }
-
-  .sd-range-dates {
-    width: 100%;
-  }
-
-  .sd-range-dates .form-control {
-    flex: 1 1 0;
-    min-width: 0;
   }
 }
