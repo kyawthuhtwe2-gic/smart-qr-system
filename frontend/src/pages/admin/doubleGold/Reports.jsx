@@ -567,7 +567,7 @@ export default function Reports({ embedded = false }) {
             </section>
           )}
 
-          {summary && (
+          {summary && !(report === 'dashboard' && Object.values(summary).every((value) => !Number(value))) && (
             <section className="reports-summary" aria-label="Report summary">
               {(report === 'dashboard' ? DASHBOARD_CARDS : report === 'profit' ? PROFIT_CARDS : Object.entries(summary).map(([key]) => [
                 key,
@@ -712,7 +712,9 @@ export default function Reports({ embedded = false }) {
         </>
       )}
       {report === 'dashboard' && !loading && !error && rows.length === 0 && (
-        <EmptyState icon={Download} title="No transactions in this period">Choose a wider date range to see sales activity.</EmptyState>
+        <section className="card reports-table-card">
+          <EmptyState icon={Download} title="No transactions in this period">Choose a wider date range to see sales activity.</EmptyState>
+        </section>
       )}
     </div>
   );
