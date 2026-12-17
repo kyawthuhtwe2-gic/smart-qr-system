@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LogoImage from '../../../components/common/LogoImage';
-import { ArrowUpDown, Bell, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
+import { ArrowUpDown, Bell, Image as ImageIcon, History, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { useOutletContext } from 'react-router-dom';
+import useRolePath from '../../../hooks/useRolePath';
+import { Link, useOutletContext } from 'react-router-dom';
 import { listCategories } from '../../../api/categories';
 import { parseApiError } from '../../../api/client';
 import { createSale, getSalesConfig, issueInvoice, recordCashPayment } from '../../../api/sales';
@@ -59,6 +60,8 @@ export default function Sales() {
   const toast = useToast();
   const { user } = useAuth();
   const canInsert = useOutletContext()?.can(['sales_insert']);
+  const canViewHistory = useOutletContext()?.can(['sales_history']);
+  const rolePath = useRolePath();
   const currency = useCurrency();
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [categories, setCategories] = useState([]);
@@ -558,6 +561,12 @@ export default function Sales() {
                     <List size={18} aria-hidden="true" />
                   </button>
                 </div>
+                {canViewHistory && (
+                  <Link to={rolePath('/sales_history')} className="btn btn-ic btn-outline-secondary fb-trigger" aria-label="Sales history" title="Sales history">
+                    <History size={18} aria-hidden="true" />
+                    <span className="d-none d-sm-inline">Sales history</span>
+                  </Link>
+                )}
             </div>
           )}
         />

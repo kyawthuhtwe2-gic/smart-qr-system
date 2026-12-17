@@ -8,7 +8,6 @@ import Login from './pages/auth/Login';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import Dashboard from './pages/admin/gold/Dashboard';
-import PackagePage from './pages/admin/gold/settings/PackagePage';
 import Settings from './pages/admin/gold/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
 import Sales from './pages/admin/doubleGold/Sales';
@@ -27,7 +26,7 @@ const DASHBOARD = ['dashboard'];
 const CATEGORIES = ['categories'];
 const ITEMS = ['items'];
 const QR_CODES = ['qr_codes'];
-const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'categories', 'items', 'qr_codes'];
+const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'categories', 'items', 'qr_codes', 'package'];
 const PACKAGE = ['package'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
@@ -51,7 +50,7 @@ const LANDING = [
   ['customize', '/settings'],
   ['employees', '/settings?tab=employees'],
   ['reports', '/reports'],
-  ['package', '/package'],
+  ['package', '/settings?tab=package'],
 ];
 
 function RolePrefixRoute({ prefix }) {
@@ -74,9 +73,6 @@ function RolePrefixRoute({ prefix }) {
 function SettingsTabRedirect({ prefix, tab }) {
   const location = useLocation();
   const search = new URLSearchParams(location.search);
-  if (tab === 'package') {
-    return <Navigate to={appendRolePath(prefix, '/package')} replace />;
-  }
   search.set('tab', tab);
 
   return <Navigate to={`${appendRolePath(prefix, '/settings')}?${search.toString()}`} replace />;
@@ -123,7 +119,7 @@ export default function App() {
               <Route path="categories" element={<AdminOnlyRoute permissions={CATEGORIES}><SettingsTabRedirect prefix={prefix} tab="categories" /></AdminOnlyRoute>} />
               <Route path="items" element={<AdminOnlyRoute permissions={ITEMS}><SettingsTabRedirect prefix={prefix} tab="items" /></AdminOnlyRoute>} />
               <Route path="tables" element={<AdminOnlyRoute permissions={QR_CODES}><SettingsTabRedirect prefix={prefix} tab="tables" /></AdminOnlyRoute>} />
-              <Route path="package" element={<AdminOnlyRoute permissions={PACKAGE}><PackagePage /></AdminOnlyRoute>} />
+              <Route path="package" element={<AdminOnlyRoute permissions={PACKAGE}><SettingsTabRedirect prefix={prefix} tab="package" /></AdminOnlyRoute>} />
               <Route path="customize" element={<Navigate to={appendRolePath(prefix, '/settings')} replace />} />
               <Route path="settings" element={<AdminOnlyRoute permissions={SETTINGS}><Settings /></AdminOnlyRoute>} />
               <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><DoubleGoldRoute><Sales /></DoubleGoldRoute></AdminOnlyRoute>} />
