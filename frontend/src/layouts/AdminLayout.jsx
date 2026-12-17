@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, ChevronDown, History, LayoutDashboard, LogOut, Menu, MoreHorizontal, Package, PanelLeftClose, QrCode, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
+import { ChartNoAxesCombined, History, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, QrCode, Settings, Store, Tags, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -47,51 +47,21 @@ export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [featureMenuOpen, setFeatureMenuOpen] = useState(false);
   const [accountPopup, setAccountPopup] = useState(null);
   const accountButtonRef = useRef(null);
   const accountPopupRef = useRef(null);
-  const featureMenuRef = useRef(null);
   const isDoubleGold = branding.packageKey === 'double_gold';
   const role = user?.role;
   const prefix = rolePrefixFor(role);
   const withPrefix = (links) => links.map(({ to, ...link }) => ({ ...link, to: `${prefix}${to}` }));
-  const operationLinks = withPrefix(OPERATION_LINKS.filter(({ permissions }) => hasAnyPermission(user, permissions)));
-  const inlineLinks = operationLinks;
-  const quickLinks = operationLinks;
-  const sidebarLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
-  const currentFeature =
-    operationLinks.find(({ to }) => location.pathname === to || location.pathname.startsWith(`${to}/`)) ||
-    { label: 'Quick', icon: MoreHorizontal };
+  const operationLinks = isDoubleGold ? withPrefix(OPERATION_LINKS.filter(({ permissions }) => hasAnyPermission(user, permissions))) : [];
+  const mainLinks = withPrefix(NAV.filter(({ permissions }) => hasAnyPermission(user, permissions)));
+  const sidebarLinks = [...mainLinks.slice(0, 1), ...operationLinks, ...mainLinks.slice(1)];
 
   // Close the drawer after navigating, and lock page scroll while it is open.
   useEffect(() => {
     setOpen(false);
-    setFeatureMenuOpen(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (!featureMenuOpen) {
-      return undefined;
-    }
-
-    const onPointerDown = (event) => {
-      if (!featureMenuRef.current?.contains(event.target)) {
-        setFeatureMenuOpen(false);
-      }
-    };
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setFeatureMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [featureMenuOpen]);
 
   // Collapsed rail: the account avatar opens a popup with the full account details.
   useEffect(() => {
@@ -285,48 +255,6 @@ export default function AdminLayout() {
             <span className={`topbar-brand${isDoubleGold ? ' d-lg-none' : ''}`}>{branding.name}</span>
           </div>
           {isDoubleGold && <div id="topbar-cart-slot" className="topbar-cart-slot" />}
-          {isDoubleGold && inlineLinks.length > 0 && (
-            <nav className="double-gold-inline-nav" aria-label="Quick">
-              {inlineLinks.map(({ to, label, icon: Icon }) => (
-                <NavLink key={to} to={to} className="double-gold-top-link" aria-label={label} title={label}>
-                  <Icon size={18} aria-hidden="true" />
-                  <span className="double-gold-top-link-label">{label}</span>
-                </NavLink>
-              ))}
-            </nav>
-          )}
-          {isDoubleGold && quickLinks.length > 0 && (
-            <div className="double-gold-menu" ref={featureMenuRef}>
-              <button
-                type="button"
-                className="btn btn-outline-secondary double-gold-menu-trigger"
-                aria-label={`Quick, current: ${currentFeature.label}`}
-                aria-haspopup="menu"
-                aria-expanded={featureMenuOpen}
-                onClick={() => setFeatureMenuOpen((current) => !current)}
-              >
-                <currentFeature.icon size={17} aria-hidden="true" />
-                <span className="double-gold-menu-label">{currentFeature.label}</span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-              {featureMenuOpen && (
-                <nav className="double-gold-menu-list" role="menu" aria-label="Quick">
-                  {quickLinks.map(({ to, label, icon: Icon }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      role="menuitem"
-                      className="double-gold-top-link"
-                      onClick={() => setFeatureMenuOpen(false)}
-                    >
-                      <Icon size={18} aria-hidden="true" />
-                      {label}
-                    </NavLink>
-                  ))}
-                </nav>
-              )}
-            </div>
-          )}
         </header>
 
         <main className={`app-content${isDoubleGold ? ' app-content-double-gold' : ''}`}>
