@@ -41,39 +41,6 @@ function ChartCard({ title, note, highlight, tools, children }) {
   );
 }
 
-/** A group of charts behind a tab header, styled like the dashboard's main tabs. Falsy tabs are skipped. */
-function TabbedCharts({ name, tabs, active, onChange }) {
-  const available = tabs.filter(Boolean);
-  if (available.length === 0) return null;
-  const current = available.find((t) => t.id === active) || available[0];
-
-  return (
-    <div className="mb-3">
-      <ul className="nav settings-tabs settings-page-tabs mb-3" role="tablist">
-        {available.map(({ id, label, icon: Icon }) => (
-          <li key={id} className="nav-item">
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${name}-${id}`}
-              aria-selected={current.id === id}
-              aria-controls={`panel-${name}`}
-              className={`nav-link btn-ic d-flex ${current.id === id ? 'active' : ''}`}
-              onClick={() => onChange(id)}
-            >
-              <Icon size={16} aria-hidden="true" />
-              <span className="settings-tab-label">{label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div id={`panel-${name}`} role="tabpanel" aria-labelledby={`tab-${name}-${current.id}`}>
-        {current.content}
-      </div>
-    </div>
-  );
-}
-
 /** Dashboard sales view: sales charts with current inventory alerts. */
 export default function SalesDashboard() {
   const [period, setPeriod] = useState('last_7_days');
@@ -113,42 +80,7 @@ export default function SalesDashboard() {
   const profitTotal = data?.profit?.summary?.profit;
   const empty = !loading && !error && data && trend.length === 0 && productRows.length === 0;
 
-  return (
-    <div className="dg-page reports-page">
-      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
-      {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
-
-      <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
-        <div className="card-header dash-card-head sd-overview-head">
-          <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
-          <h2 className="dash-card-title">Sales report</h2>
-          <div className="sd-range sd-range-inline" role="group" aria-label="Date range">
-            <div className="sd-range-pills">
-              {PERIODS.map(([id, label]) => (
-                <button key={id} type="button" className={`sd-pill${period === id ? ' active' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {loading && !data && !error && (
-        <div className="dash-stats-wrap mb-3" aria-busy="true">
-          <div className="dash-stats">
-            {[0, 1].map((i) => (
-              <div key={i} className="dash-stat"><span className="sidebar-skel sd-stat-skel" /></div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {data && !empty && (
-        <>
-          <TabbedCharts
-            name="charts"
-            active={shareTab}
-            onChange={setShareTab}
-            tabs={[
+  const chartTabs = (data && !empty ? [
               productRows.length > 0 && {
                 id: 'products',
                 label: 'Top products',
@@ -218,9 +150,60 @@ export default function SalesDashboard() {
                   </>
                 ),
               },
-            ]}
-          />
-        </>
+  ] : []).filter(Boolean);
+  const chartCurrent = chartTabs.find((t) => t.id === shareTab) || chartTabs[0];
+
+  return (
+    <div className="dg-page reports-page">
+      {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
+      {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
+
+      <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
+        <div className="card-header dash-card-head sd-overview-head">
+          <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
+          <h2 className="dash-card-title visually-hidden">Sales report</h2>
+          <ul className="nav settings-tabs settings-page-tabs sd-head-tabs" role="tablist" aria-label="Sales report">
+            {chartTabs.map(({ id, label, icon: Icon }) => (
+              <li key={id} className="nav-item">
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-charts-${id}`}
+                  aria-selected={chartCurrent?.id === id}
+                  aria-controls="panel-charts"
+                  className={`nav-link btn-ic d-flex ${chartCurrent?.id === id ? 'active' : ''}`}
+                  onClick={() => setShareTab(id)}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span className="settings-tab-label">{label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="sd-range sd-range-inline" role="group" aria-label="Date range">
+            <div className="sd-range-pills">
+              {PERIODS.map(([id, label]) => (
+                <button key={id} type="button" className={`sd-pill${period === id ? ' active' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {loading && !data && !error && (
+        <div className="dash-stats-wrap mb-3" aria-busy="true">
+          <div className="dash-stats">
+            {[0, 1].map((i) => (
+              <div key={i} className="dash-stat"><span className="sidebar-skel sd-stat-skel" /></div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {chartCurrent && (
+        <div id="panel-charts" role="tabpanel" aria-labelledby={`tab-charts-${chartCurrent.id}`} className="mb-3">
+          {chartCurrent.content}
+        </div>
       )}
 
     </div>
