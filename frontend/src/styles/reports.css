@@ -46,6 +46,14 @@
   margin-bottom: 18px;
 }
 
+.reports-stock-alerts {
+  padding: 18px;
+}
+
+.reports-stock-alerts .reports-summary {
+  margin-bottom: 12px;
+}
+
 .reports-stat {
   display: grid;
   gap: 7px;

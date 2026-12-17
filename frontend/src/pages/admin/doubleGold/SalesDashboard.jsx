@@ -42,7 +42,7 @@ function ChartCard({ title, note, highlight, tools, children }) {
   );
 }
 
-/** Dashboard sales view: only the charts that matter. Revenue and profit trends, top products and categories. */
+/** Dashboard sales view: sales charts with current inventory alerts. */
 export default function SalesDashboard() {
   const [period, setPeriod] = useState('last_7_days');
   const [startDate, setStartDate] = useState('');
@@ -59,13 +59,14 @@ export default function SalesDashboard() {
     setState((s) => ({ ...s, loading: true, error: '' }));
     const params = buildReportParams({ period, startDate, endDate, page: 1 });
     try {
-      const [overview, profit, products, categories] = await Promise.all([
+      const [overview, profit, products, categories, stock] = await Promise.all([
         getReport('dashboard', params, signal),
         getReport('profit', params, signal),
         getReport('products', params, signal),
         getReport('categories', params, signal),
+        getReport('stock', { page: 1, per_page: 5 }, signal),
       ]);
-      setState({ loading: false, error: '', data: { overview, profit, products, categories } });
+      setState({ loading: false, error: '', data: { overview, profit, products, categories, stock } });
     } catch (err) {
       if (!signal.aborted) setState({ loading: false, error: parseApiError(err).message, data: null });
     }
@@ -82,6 +83,8 @@ export default function SalesDashboard() {
   const profitRows = Array.isArray(data?.profit?.data) ? data.profit.data : [];
   const productRows = Array.isArray(data?.products?.data) ? data.products.data : [];
   const categoryRows = Array.isArray(data?.categories?.data) ? data.categories.data : [];
+  const stockRows = Array.isArray(data?.stock?.data) ? data.stock.data.filter((item) => item.status !== 'in_stock') : [];
+  const stockSummary = data?.stock?.summary || {};
   const revenueTotal = trend.reduce((sum, d) => sum + Number(d.net_revenue || 0), 0);
   const profitTotal = data?.profit?.summary?.profit;
   const empty = !loading && !error && data && trend.length === 0 && productRows.length === 0;
@@ -160,6 +163,47 @@ export default function SalesDashboard() {
             )}
           </div>
         </>
+      )}
+
+      {data?.stock && (
+        <section className="card reports-stock-alerts mb-3" aria-labelledby="sales-dashboard-stock-title">
+          <div className="mb-3">
+            <h2 id="sales-dashboard-stock-title" className="h6 mb-1">Stock status</h2>
+            <p className="text-secondary small mb-0">Current stock levels, independent of the selected sales period.</p>
+          </div>
+          <div className="reports-summary">
+            <article className="card reports-stat">
+              <span>Out of stock</span>
+              <strong className="text-danger">{Number(stockSummary.out_of_stock_items || 0).toLocaleString()}</strong>
+            </article>
+            <article className="card reports-stat">
+              <span>Low stock (5 or fewer)</span>
+              <strong className="text-warning-emphasis">{Number(stockSummary.low_stock_items || 0).toLocaleString()}</strong>
+            </article>
+          </div>
+          {stockRows.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead><tr><th>Item</th><th>Status</th><th>Units remaining</th></tr></thead>
+                <tbody>
+                  {stockRows.map((item) => (
+                    <tr key={item.id}>
+                      <td data-label="Item">{item.item_name}</td>
+                      <td data-label="Status">
+                        <span className={`app-badge ${item.status === 'out_of_stock' ? 'app-badge-danger' : 'app-badge-warning'}`}>
+                          {item.status === 'out_of_stock' ? 'Out of stock' : 'Low stock'}
+                        </span>
+                      </td>
+                      <td data-label="Units remaining">{Number(item.stock_quantity).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-secondary small mb-0">No low-stock or out-of-stock items.</p>
+          )}
+        </section>
       )}
     </div>
   );
