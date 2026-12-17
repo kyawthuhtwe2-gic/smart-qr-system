@@ -794,6 +794,48 @@
   .sd-range.sd-range-inline {
     width: 100%;
     margin: 0.25rem 0 0;
+    padding: 4px;
     border-radius: 18px;
+  }
+
+  /* All four periods on one row, equal width. */
+  .sd-range-inline .sd-range-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 2px;
+  }
+
+  .sd-range-inline .sd-pill {
+    min-height: 36px;
+    padding: 0 4px;
+    font-size: 0.8rem;
+  }
+
+  /* Two tabs: show both labels, split the row evenly. */
+  .settings-page-tabs.sd-head-tabs {
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .settings-page-tabs.sd-head-tabs .nav-item {
+    flex: 1 1 0;
+  }
+
+  .settings-page-tabs.sd-head-tabs .nav-link {
+    width: 100%;
+    gap: 0.4rem;
+  }
+
+  .settings-page-tabs.sd-head-tabs .nav-link:not(.active) .settings-tab-label {
+    display: inline;
+  }
+
+  .settings-tabs.sd-head-tabs .nav-link.active::after {
+    right: 0;
+    left: 0;
+    bottom: -1px;
   }
 }
