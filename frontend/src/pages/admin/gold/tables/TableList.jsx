@@ -52,7 +52,7 @@ const FILTERS = [
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_TABLES_PAGE_SIZE, 10) || 6;
 
-export default function TableList() {
+export default function TableList({ embedded = false }) {
   const toast = useToast();
   const permissions = useOutletContext();
   const canInsert = permissions?.can(['qr_codes_insert']);
@@ -105,7 +105,9 @@ export default function TableList() {
 
   useEffect(() => {
     if (searchParams.get('new')) {
-      setSearchParams({}, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      next.delete('new');
+      setSearchParams(next, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 
@@ -200,6 +202,7 @@ export default function TableList() {
   return (
     <div>
       <PageHeader
+        embedded={embedded}
         title="QR Codes"
         subtitle="Each table, counter or shelf has its own QR code. Inactive QR codes reject scans."
         actions={

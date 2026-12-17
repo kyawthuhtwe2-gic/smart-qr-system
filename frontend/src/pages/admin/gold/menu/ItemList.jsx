@@ -33,7 +33,7 @@ const DEFAULT_SORT = 'sort_order:asc';
 
 const PAGE_SIZE =Number.parseInt(import.meta.env.VITE_ITEMS_PAGE_SIZE, 10) || 6;
 
-export default function ItemList() {
+export default function ItemList({ embedded = false }) {
   const rolePath = useRolePath();
   const toast = useToast();
   const permissions = useOutletContext();
@@ -158,12 +158,13 @@ export default function ItemList() {
   return (
     <div>
       {categoryIds.length > 0 && (
-        <Link to={rolePath('/categories')} className="back-link">
+        <Link to={rolePath('/settings?tab=categories')} className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
           All categories
         </Link>
       )}
       <PageHeader
+        embedded={embedded}
         title={categories.find((c) => String(c.id) === String(singleCategoryId))?.name || 'Items'}
         subtitle="Items, prices and availability. Changes appear to customers immediately."
         actions={

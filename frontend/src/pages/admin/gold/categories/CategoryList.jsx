@@ -50,7 +50,7 @@ const FILTERS = [
 
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_CATEGORIES_PAGE_SIZE, 10) || 6;
 
-export default function CategoryList() {
+export default function CategoryList({ embedded = false }) {
   const rolePath = useRolePath();
   const toast = useToast();
   const permissions = useOutletContext();
@@ -99,7 +99,9 @@ export default function CategoryList() {
 
   useEffect(() => {
     if (searchParams.get('new')) {
-      setSearchParams({}, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      next.delete('new');
+      setSearchParams(next, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 
@@ -159,6 +161,7 @@ export default function CategoryList() {
   return (
     <div>
       <PageHeader
+        embedded={embedded}
         title="Categories"
         subtitle="Group your items. Inactive categories are hidden from customers."
         actions={
@@ -222,7 +225,7 @@ export default function CategoryList() {
                   <tr key={category.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <Link to={rolePath(`/items?category_id=${category.id}`)} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
+                      <Link to={rolePath(`/settings?tab=items&category_id=${category.id}`)} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
                         {category.name}
                       </Link>
                     </td>

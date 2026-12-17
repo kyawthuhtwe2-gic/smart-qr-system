@@ -8,9 +8,7 @@ import Login from './pages/auth/Login';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import Dashboard from './pages/admin/gold/Dashboard';
-import CategoryList from './pages/admin/gold/categories/CategoryList';
-import ItemList from './pages/admin/gold/menu/ItemList';
-import TableList from './pages/admin/gold/tables/TableList';
+import PackagePage from './pages/admin/gold/settings/PackagePage';
 import Settings from './pages/admin/gold/settings/Settings';
 import PublicMenu from './pages/public/PublicMenu';
 import Sales from './pages/admin/doubleGold/Sales';
@@ -29,7 +27,8 @@ const DASHBOARD = ['dashboard'];
 const CATEGORIES = ['categories'];
 const ITEMS = ['items'];
 const QR_CODES = ['qr_codes'];
-const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'package'];
+const SETTINGS = ['shop_settings', 'business_card', 'customize', 'employees', 'categories', 'items', 'qr_codes'];
+const PACKAGE = ['package'];
 const SALES = ['sales'];
 const SALES_HISTORY = ['sales_history'];
 const WAREHOUSE = ['warehouse'];
@@ -44,15 +43,15 @@ const LANDING = [
   ['warehouse', '/warehouse'],
   ['expenses', '/expenses'],
   ['dashboard', '/dashboard'],
-  ['categories', '/categories'],
-  ['items', '/items'],
-  ['qr_codes', '/tables'],
+  ['categories', '/settings?tab=categories'],
+  ['items', '/settings?tab=items'],
+  ['qr_codes', '/settings?tab=tables'],
   ['shop_settings', '/settings'],
   ['business_card', '/settings'],
   ['customize', '/settings'],
   ['employees', '/settings?tab=employees'],
   ['reports', '/reports'],
-  ['package', '/settings?tab=package'],
+  ['package', '/package'],
 ];
 
 function RolePrefixRoute({ prefix }) {
@@ -75,6 +74,9 @@ function RolePrefixRoute({ prefix }) {
 function SettingsTabRedirect({ prefix, tab }) {
   const location = useLocation();
   const search = new URLSearchParams(location.search);
+  if (tab === 'package') {
+    return <Navigate to={appendRolePath(prefix, '/package')} replace />;
+  }
   search.set('tab', tab);
 
   return <Navigate to={`${appendRolePath(prefix, '/settings')}?${search.toString()}`} replace />;
@@ -118,9 +120,10 @@ export default function App() {
             <Route key={prefix} path={prefix} element={<RolePrefixRoute prefix={prefix} />}>
               <Route index element={<AdminLanding prefix={prefix} />} />
               <Route path="dashboard" element={<AdminOnlyRoute permissions={DASHBOARD}><Dashboard /></AdminOnlyRoute>} />
-              <Route path="categories" element={<AdminOnlyRoute permissions={CATEGORIES}><CategoryList /></AdminOnlyRoute>} />
-              <Route path="items" element={<AdminOnlyRoute permissions={ITEMS}><ItemList /></AdminOnlyRoute>} />
-              <Route path="tables" element={<AdminOnlyRoute permissions={QR_CODES}><TableList /></AdminOnlyRoute>} />
+              <Route path="categories" element={<AdminOnlyRoute permissions={CATEGORIES}><SettingsTabRedirect prefix={prefix} tab="categories" /></AdminOnlyRoute>} />
+              <Route path="items" element={<AdminOnlyRoute permissions={ITEMS}><SettingsTabRedirect prefix={prefix} tab="items" /></AdminOnlyRoute>} />
+              <Route path="tables" element={<AdminOnlyRoute permissions={QR_CODES}><SettingsTabRedirect prefix={prefix} tab="tables" /></AdminOnlyRoute>} />
+              <Route path="package" element={<AdminOnlyRoute permissions={PACKAGE}><PackagePage /></AdminOnlyRoute>} />
               <Route path="customize" element={<Navigate to={appendRolePath(prefix, '/settings')} replace />} />
               <Route path="settings" element={<AdminOnlyRoute permissions={SETTINGS}><Settings /></AdminOnlyRoute>} />
               <Route path="sales" element={<AdminOnlyRoute permissions={SALES}><DoubleGoldRoute><Sales /></DoubleGoldRoute></AdminOnlyRoute>} />
