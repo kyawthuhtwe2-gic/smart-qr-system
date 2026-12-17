@@ -21,7 +21,6 @@ class StockAdjustmentResource extends JsonResource
             'quantity_change' => $this->quantity_change,
             'quantity_after' => $this->quantity_after,
             'note' => $this->note,
-            'created_by_name' => $this->creator?->name,
             'created_at' => $this->created_at?->format('Y-m-d H:i'),
         ];
     }

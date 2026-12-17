@@ -70,7 +70,7 @@ class StockController extends Controller
     {
         $filters = $request->validated();
         $query = StockMovement::query()
-            ->with(['item', 'creator'])
+            ->with('item')
             ->where('type', StockMovement::TYPE_ADJUSTMENT);
 
         if (filled($filters['search'] ?? null)) {

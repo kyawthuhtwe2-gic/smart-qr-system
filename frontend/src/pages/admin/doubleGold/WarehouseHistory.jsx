@@ -328,7 +328,6 @@ export default function WarehouseHistory() {
                     <th className="text-end">Change</th>
                     <th className="text-end">Stock after</th>
                     <th>Reason</th>
-                    <th>Adjusted by</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -344,7 +343,6 @@ export default function WarehouseHistory() {
                       </td>
                       <td data-label="Stock after" className="text-end">{adjustment.quantity_after}</td>
                       <td data-label="Reason">{adjustment.note || '—'}</td>
-                      <td data-label="Adjusted by">{adjustment.created_by_name || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
