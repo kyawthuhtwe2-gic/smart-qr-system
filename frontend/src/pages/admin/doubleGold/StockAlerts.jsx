@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
-import { LoadingBlock } from '../../../components/common/Spinner';
 import Pagination from '../../../components/common/Pagination';
 import useRolePath from '../../../hooks/useRolePath';
 import '../../../styles/reports.css';
@@ -17,7 +16,7 @@ const VARIANTS = {
 };
 
 /** Dashboard tab listing items that are out of stock or running low. */
-export default function StockAlerts({ status }) {
+export default function StockAlerts({ status, onTotal }) {
   const rolePath = useRolePath();
   const variant = VARIANTS[status];
   const [page, setPage] = useState(1);
@@ -29,11 +28,12 @@ export default function StockAlerts({ status }) {
       const response = await getReport('stock', { stock_status: status, page, per_page: PAGE_SIZE }, signal);
       if (!signal.aborted) {
         setState({ loading: false, error: '', rows: Array.isArray(response.data) ? response.data : [], meta: response.meta || null });
+        if (response.meta?.total !== undefined) onTotal?.(status, Number(response.meta.total));
       }
     } catch (err) {
       if (!signal.aborted) setState((s) => ({ ...s, loading: false, error: parseApiError(err).message }));
     }
-  }, [status, page]);
+  }, [status, page, onTotal]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,9 +46,7 @@ export default function StockAlerts({ status }) {
   return (
     <div className="dg-page reports-page">
       {error && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={() => load(new AbortController().signal)}>Retry</button>}>{error}</Alert>}
-      {loading && rows.length === 0 && !error && <LoadingBlock />}
-
-      {!error && (!loading || rows.length > 0) && (
+      {!error && (
         <>
           <section className="card dash-card mb-3" aria-label={variant.title} aria-busy={loading}>
             <div className="card-header dash-card-head">
@@ -59,7 +57,11 @@ export default function StockAlerts({ status }) {
                 <ChevronRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            {rows.length > 0 ? (
+            {loading && rows.length === 0 ? (
+              <div className="p-3 d-flex flex-column gap-2" aria-hidden="true">
+                {[0, 1, 2, 3].map((i) => <span key={i} className="sidebar-skel sidebar-skel-link" />)}
+              </div>
+            ) : rows.length > 0 ? (
               <div className="table-responsive">
                 <table className="table app-table dash-table responsive-table align-middle mb-0">
                   <thead>

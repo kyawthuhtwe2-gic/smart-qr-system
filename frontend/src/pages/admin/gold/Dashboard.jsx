@@ -282,6 +282,27 @@ const StockAlerts = lazy(() => import('../doubleGold/StockAlerts'));
 
 const SALES_TABS = ['sales', 'out_of_stock', 'low_stock'];
 
+/** Card-shaped placeholder shown while a lazy tab's code loads, so the layout does not jump. */
+function TabCardSkeleton({ title }) {
+  return (
+    <div className="dg-page reports-page" aria-busy="true">
+      <section className="card dash-card mb-3">
+        <div className="card-header dash-card-head">
+          <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
+          <h2 className="dash-card-title">{title}</h2>
+        </div>
+        <div className="dash-stats-wrap">
+          <div className="dash-stats">
+            {[0, 1].map((i) => (
+              <div key={i} className="dash-stat"><span className="sidebar-skel sd-stat-skel" /></div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { packageKey, can, role } = useOutletContext();
   const branding = useBranding();
@@ -301,9 +322,13 @@ export default function Dashboard() {
     const controller = new AbortController();
     getReport('stock', { per_page: 1 }, controller.signal)
       .then((r) => setStockCounts({ out_of_stock: Number(r.summary?.out_of_stock_items || 0), low_stock: Number(r.summary?.low_stock_items || 0) }))
-      .catch(() => {});
+      .catch((err) => {
+        if (!controller.signal.aborted) console.warn('Stock tab counts failed to load', err);
+      });
     return () => controller.abort();
   }, [hasSales, refreshKey]);
+
+  const updateStockCount = useCallback((id, total) => setStockCounts((c) => ({ out_of_stock: 0, low_stock: 0, ...c, [id]: total })), []);
 
   const header = (
     <PageHeader
@@ -377,15 +402,15 @@ export default function Dashboard() {
       )}
       {visited.sales && (
         <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
-          <Suspense fallback={<LoadingBlock />}>
+          <Suspense fallback={<TabCardSkeleton title="Sales report" />}>
             <SalesReport key={refreshKey} />
           </Suspense>
         </div>
       )}
       {['out_of_stock', 'low_stock'].map((id) => visited[id] && (
         <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={tab !== id}>
-          <Suspense fallback={<LoadingBlock />}>
-            <StockAlerts key={refreshKey} status={id} />
+          <Suspense fallback={<TabCardSkeleton title={id === 'out_of_stock' ? 'Out of stock' : 'Low stock (5 or fewer)'} />}>
+            <StockAlerts key={refreshKey} status={id} onTotal={updateStockCount} />
           </Suspense>
         </div>
       ))}
