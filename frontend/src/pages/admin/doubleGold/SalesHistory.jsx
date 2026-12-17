@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpDown, Eye } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Eye } from 'lucide-react';
 import IconButton from '../../../components/common/IconButton';
 import { listSales } from '../../../api/sales';
 import { parseApiError } from '../../../api/client';
@@ -68,6 +68,10 @@ export default function SalesHistory() {
 
   return (
     <div className="dg-page">
+      <Link to={rolePath('/sales')} className="back-link">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to sales
+      </Link>
       <PageHeader title="Sales history" subtitle="Paid sales, their payments and invoices." />
 
       <div className="dg-sales-history-filters">

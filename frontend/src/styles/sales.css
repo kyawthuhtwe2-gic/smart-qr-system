@@ -134,6 +134,13 @@
   flex: 0 0 auto;
 }
 
+.dg-view-toggle .btn,
+.dg-history-btn {
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
 .dg-view-toggle .btn {
   min-width: 40px;
   padding-inline: 0.7rem;
