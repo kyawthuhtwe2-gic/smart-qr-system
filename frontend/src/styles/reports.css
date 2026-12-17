@@ -840,10 +840,10 @@
   }
 }
 
-/* ---- Bar / Line / List view tabs: underline style, right aligned ---- */
+/* ---- Bar / Line / List view tabs: underline style, left aligned ---- */
 .reports-view-tabs {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--app-border);
 }
