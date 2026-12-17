@@ -15,7 +15,7 @@ import Sales from './pages/admin/doubleGold/Sales';
 import SalesHistory from './pages/admin/doubleGold/SalesHistory';
 import SaleDetails from './pages/admin/doubleGold/SaleDetails';
 import Suppliers from './pages/admin/doubleGold/Suppliers';
-import PurchaseHistory from './pages/admin/doubleGold/PurchaseHistory';
+import WarehouseHistory from './pages/admin/doubleGold/WarehouseHistory';
 import Expenses from './pages/admin/doubleGold/Expenses';
 import Warehouse from './pages/admin/doubleGold/Warehouse';
 import Reports from './pages/admin/doubleGold/Reports';
@@ -142,7 +142,8 @@ export default function App() {
               <Route path="suppliers" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Suppliers /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="expenses" element={<AdminOnlyRoute permissions={EXPENSES}><DoubleGoldRoute><Expenses /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="warehouse" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><Warehouse /></DoubleGoldRoute></AdminOnlyRoute>} />
-              <Route path="warehouse/purchases" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><PurchaseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="warehouse/history" element={<AdminOnlyRoute permissions={WAREHOUSE}><DoubleGoldRoute><WarehouseHistory /></DoubleGoldRoute></AdminOnlyRoute>} />
+              <Route path="warehouse/purchases" element={<Navigate to={appendRolePath(prefix, '/warehouse/history')} replace />} />
               <Route path="reports" element={<AdminOnlyRoute permissions={REPORTS}><DoubleGoldRoute><Reports /></DoubleGoldRoute></AdminOnlyRoute>} />
               <Route path="reports/*" element={<Navigate to={appendRolePath(prefix, '/reports')} replace />} />
               <Route path="*" element={<Navigate to={prefix} replace />} />

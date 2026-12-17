@@ -94,7 +94,7 @@ function PurchaseDetails({ purchase, currency, onClose }) {
   );
 }
 
-export default function PurchaseHistory() {
+export default function WarehouseHistory() {
   const currency = useCurrency();
   const [activeTab, setActiveTab] = useState('purchases');
   const [purchaseFilters, setPurchaseFilters] = useState({ search: '', supplier_id: '', sort: DEFAULT_SORT });

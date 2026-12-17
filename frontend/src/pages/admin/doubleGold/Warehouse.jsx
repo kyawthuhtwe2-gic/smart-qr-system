@@ -562,7 +562,7 @@ export default function Warehouse() {
                   <span className="d-none d-sm-inline">List</span>
                 </button>
               </div>
-              <Link to={rolePath('/warehouse/purchases')} className="btn btn-ic btn-outline-secondary fb-trigger dg-history-btn" aria-label="Purchase history" title="Purchase history">
+              <Link to={rolePath('/warehouse/history')} className="btn btn-ic btn-outline-secondary fb-trigger dg-history-btn" aria-label="Warehouse history" title="Warehouse history">
                 <History size={18} aria-hidden="true" />
                 <span className="d-none d-sm-inline">History</span>
               </Link>
