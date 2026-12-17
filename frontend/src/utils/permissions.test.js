@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hasAnyPermission, normalizePermissions } from './permissions.js';
+import { PERMISSION_OPTIONS, hasAnyPermission, normalizePermissions } from './permissions.js';
 
 test('legacy edit permission expands to available CRUD actions', () => {
   const permissions = normalizePermissions(['items_edit']);
