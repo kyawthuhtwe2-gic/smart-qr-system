@@ -996,6 +996,40 @@ button.app-badge:hover {
   border-radius: 50%;
 }
 
+/* Sidebar loading placeholders, shown until shop branding has loaded. */
+.sidebar-skel {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--app-surface-2) 25%, var(--app-border) 50%, var(--app-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: sidebar-skel-shimmer 1.2s linear infinite;
+}
+
+.sidebar-skel-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.sidebar-skel-name {
+  width: 7.5rem;
+  height: 1.1rem;
+  margin: 0 auto;
+}
+
+.sidebar-skel-link {
+  height: 2.5rem;
+  margin: 0.1rem 0;
+}
+
+@keyframes sidebar-skel-shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-skel { animation: none; }
+}
+
 .sidebar-nav {
   padding: 0.5rem 0.75rem;
   display: flex;

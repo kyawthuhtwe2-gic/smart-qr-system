@@ -143,10 +143,10 @@ export default function AdminLayout() {
             tabIndex={collapsed ? 0 : -1}
             onClick={() => collapsed && setCollapsed(false)}
           >
-            <LogoImage src={branding.logoUrl} fallback={initial} />
+            {branding.loaded ? <LogoImage src={branding.logoUrl} fallback={initial} /> : <span className="sidebar-skel sidebar-skel-logo" />}
           </button>
           <div className="brand-text">
-            <div className="brand-name">{branding.name}</div>
+            {branding.loaded ? <div className="brand-name">{branding.name}</div> : <span className="sidebar-skel sidebar-skel-name" />}
           </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
           <IconButton
@@ -160,8 +160,9 @@ export default function AdminLayout() {
           />
         </div>
 
-        <nav className="sidebar-nav">
-          {sidebarLinks.map(({ to, label, icon: Icon, end }) => (
+        <nav className="sidebar-nav" aria-busy={!branding.loaded}>
+          {!branding.loaded && [0, 1, 2, 3, 4, 5, 6].map((i) => <span key={i} className="sidebar-skel sidebar-skel-link" />)}
+          {branding.loaded && sidebarLinks.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `app-nav-link${isActive || (to === `${prefix}/warehouse` && location.pathname.startsWith(`${prefix}/suppliers`)) ? ' active' : ''}`} title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
               <Icon size={19} aria-hidden="true" />
               <span className="app-nav-label">{label}</span>
