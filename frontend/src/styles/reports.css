@@ -715,6 +715,34 @@
   background: transparent;
 }
 
+.settings-tabs.sd-head-tabs .nav-link {
+  position: relative;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-tabs.sd-head-tabs .nav-link:hover {
+  background: transparent;
+}
+
+.settings-tabs.sd-head-tabs .nav-link.active {
+  background: transparent;
+  color: var(--app-primary);
+  box-shadow: none;
+}
+
+.settings-tabs.sd-head-tabs .nav-link.active::after {
+  position: absolute;
+  right: 1rem;
+  bottom: 0;
+  left: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--app-primary);
+  content: '';
+}
+
 /* Net revenue / Profit tiles: full width, label on one line. */
 .sd-stat-tiles {
   width: 100%;
