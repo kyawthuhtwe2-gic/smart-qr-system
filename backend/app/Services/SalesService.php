@@ -87,7 +87,7 @@ class SalesService
                     'discount_type' => $discountType,
                     'discount_value' => $discountValue,
                     'discount_amount' => $totals['discount_amount'],
-                    'tax_rate' => $taxRate,
+                    'tax_rate' => (int) $taxRate,
                     'tax_amount' => $totals['tax_amount'],
                     'grand_total' => $totals['grand_total'],
                     'customer_name_snapshot' => $data['customer_name'] ?? null,
