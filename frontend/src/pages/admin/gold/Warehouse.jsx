@@ -345,7 +345,7 @@ export default function Warehouse() {
 
       {canInsert && canAdjust ? (
         <fieldset className="dg-cart-mode mb-3">
-          <legend className="dg-cart-section-subtitle">Cart type</legend>
+          <legend className="visually-hidden">Cart type</legend>
           <div className="dg-cart-mode-options">
             <label className={`dg-cart-mode-option${mode === 'purchase' ? ' is-active' : ''}`}>
               <input
@@ -356,7 +356,6 @@ export default function Warehouse() {
                 checked={mode === 'purchase'}
                 onChange={() => onCartModeChange('purchase')}
               />
-              <Truck size={16} aria-hidden="true" />
               <span>Purchase</span>
             </label>
             <label className={`dg-cart-mode-option${mode === 'adjust' ? ' is-active' : ''}`}>
@@ -368,7 +367,6 @@ export default function Warehouse() {
                 checked={mode === 'adjust'}
                 onChange={() => onCartModeChange('adjust')}
               />
-              <SlidersHorizontal size={16} aria-hidden="true" />
               <span>Adjust stock</span>
             </label>
           </div>
