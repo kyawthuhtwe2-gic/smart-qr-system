@@ -513,63 +513,58 @@ export default function Reports({ embedded = false }) {
             </div>
           )}
 
-          {trend.length > 0 && ['dashboard', 'cash', 'daily', 'monthly'].includes(report) && (
-            <section className="card reports-chart" aria-label={report === 'cash' ? 'Cash trend' : 'Sales trend'}>
+          {hasChart && (
+            <nav className="reports-view-tabs" aria-label="Report view">
+              <ul className="nav settings-tabs settings-page-tabs" role="tablist">
+                {viewOptions.map((key) => {
+                  const [text, Icon] = VIEW_TABS[key];
+                  return (
+                    <li key={key} className="nav-item">
+                      <button
+                        type="button"
+                        role="tab"
+                        id={`report-view-${key}`}
+                        aria-selected={view === key}
+                        aria-controls="report-view-panel"
+                        className={`nav-link btn-ic d-flex ${view === key ? 'active' : ''}`}
+                        onClick={() => setView(key)}
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                        <span className="settings-tab-label">{text}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+
+          {hasChart && (view === 'bar' || view === 'line') && (
+            <section id="report-view-panel" role="tabpanel" aria-labelledby={`report-view-${view}`} className="card reports-chart" aria-label={chartConfig.title}>
               <header className="reports-chart-header">
                 <div className="reports-chart-title">
                   <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
                   <div>
-                    <h2>{report === 'cash' ? 'Cash collected by day' : report === 'monthly' ? 'Net revenue by month' : report === 'daily' ? 'Net revenue by day' : 'Sales revenue by day'}</h2>
-                    <p>Performance for the selected date range</p>
+                    <h2>{chartConfig.title}</h2>
+                    <p>{chartConfig.paged ? 'Rows on this page' : 'Performance for the selected date range'}</p>
                   </div>
                 </div>
                 <div className="reports-chart-highlights">
-                  <div><span>Period total</span><strong>{formatted(trendTotal, 'money')}</strong></div>
-                  <div><span>{report === 'monthly' ? 'Best month' : 'Best day'}</span><strong>{trendPeak.period || '—'}{trendPeak.period && ` · ${formatted(trendPeak.amount, 'money')}`}</strong></div>
+                  <div><span>{chartConfig.paged ? 'Page total' : 'Period total'}</span><strong className={report === 'profit' ? toneOf(chartTotal) : undefined}>{formatted(chartTotal, chartKind)}</strong></div>
+                  <div><span>Highest</span><strong>{chartPeak.fullLabel || '—'}{chartPeak.fullLabel && ` · ${formatted(chartPeak.value, chartKind)}`}</strong></div>
                 </div>
-                <div className="rc-chart-tools"><ChartTypeToggle value={trendMode} onChange={setTrendMode} options={[['bar', 'Bar'], ['line', 'Line']]} /></div>
               </header>
               <TrendChart
-                mode={trendMode}
-                ariaLabel="Report values by date"
-                format={(v) => formatted(v, 'money')}
-                data={trendValues.map((item) => {
-                  const [, month, day] = String(item.period).split('-');
-                  return { label: month && day ? `${month}/${day}` : item.period, fullLabel: item.period, value: item.amount };
-                })}
+                mode={view}
+                ariaLabel={chartConfig.title}
+                format={(v) => formatted(v, chartKind)}
+                data={chartPoints}
               />
             </section>
           )}
 
-          {report === 'profit' && rows.length > 0 && (
-            <section className="card reports-chart" aria-label="Profit chart">
-              <header className="reports-chart-header">
-                <div className="reports-chart-title">
-                  <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
-                  <div>
-                    <h2>Profit by day</h2>
-                    <p>Net sales minus cost of goods sold and expenses</p>
-                  </div>
-                </div>
-                <div className="reports-chart-highlights">
-                  <div><span>Total profit</span><strong className={toneOf(summary?.profit)}>{formatted(summary?.profit, 'money')}</strong></div>
-                </div>
-                <div className="rc-chart-tools"><ChartTypeToggle value={trendMode} onChange={setTrendMode} options={[['bar', 'Bar'], ['line', 'Line']]} /></div>
-              </header>
-              <TrendChart
-                mode={trendMode}
-                ariaLabel="Profit by day"
-                format={(v) => formatted(v, 'money')}
-                data={rows.map((item) => {
-                  const [, month, day] = String(item.period).split('-');
-                  return { label: month && day ? `${month}/${day}` : item.period, fullLabel: item.period, value: Number(item.profit || 0) };
-                })}
-              />
-            </section>
-          )}
-
-          {itemComparisons.length > 0 && (
-            <section className="card reports-item-chart" aria-label={`${report === 'products' ? 'Product' : 'Category'} revenue comparison`}>
+          {hasChart && view === 'pie' && itemComparisons.length > 0 && (
+            <section id="report-view-panel" role="tabpanel" aria-labelledby="report-view-pie" className="card reports-item-chart" aria-label={`${report === 'products' ? 'Product' : 'Category'} revenue share`}>
               <header className="reports-item-chart-header">
                 <div className="reports-chart-title">
                   <span className="reports-chart-icon" aria-hidden="true"><ChartNoAxesCombined size={18} /></span>
@@ -578,46 +573,16 @@ export default function Reports({ embedded = false }) {
                     <p>Revenue comparison for items on this page</p>
                   </div>
                 </div>
-                <div className="rc-chart-tools"><ChartTypeToggle value={itemMode} onChange={setItemMode} options={[['list', 'Bars'], ['pie', 'Pie']]} /></div>
                 <div className="reports-chart-highlights">
                   <div><span>Best performer</span><strong>{bestItemComparison.chartLabel || '—'}</strong></div>
                   <div><span>Revenue</span><strong>{formatted(bestItemComparison.chartValue, 'money')}</strong></div>
                 </div>
               </header>
-              {itemMode === 'pie' && (
-                <PieChart
-                  centerLabel="Revenue"
-                  format={(v) => formatted(v, 'money')}
-                  slices={itemComparisons.map((item) => ({ label: item.chartLabel, value: item.chartValue }))}
-                />
-              )}
-              <div className="reports-item-comparisons" role="list" hidden={itemMode === 'pie'}>
-                {itemComparisons.map((item) => {
-                  const detail = report === 'products'
-                    ? item.category_name || item.category_name_snapshot || 'Uncategorized'
-                    : `${formatted(item.products_sold, 'count')} products`;
-                  return (
-                    <div
-                      className="reports-item-comparison"
-                      key={`${item.chartLabel}-${detail}`}
-                      role="listitem"
-                      aria-label={`${item.chartLabel}, ${formatted(item.chartValue, 'money')}, ${formatted(item.quantity_sold, 'count')} units sold`}
-                    >
-                      <div className="reports-item-label">
-                        <strong title={item.chartLabel}>{item.chartLabel}</strong>
-                        <small>{detail}</small>
-                      </div>
-                      <div className="reports-item-track" aria-hidden="true">
-                        <span style={{ width: `${item.chartValue > 0 ? (item.chartValue / maxItemComparison) * 100 : 0}%` }} />
-                      </div>
-                      <div className="reports-item-value">
-                        <strong>{formatted(item.chartValue, 'money')}</strong>
-                        <small>{formatted(item.quantity_sold, 'count')} sold</small>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <PieChart
+                centerLabel="Revenue"
+                format={(v) => formatted(v, 'money')}
+                slices={itemComparisons.map((item) => ({ label: item.chartLabel, value: item.chartValue }))}
+              />
             </section>
           )}
 
