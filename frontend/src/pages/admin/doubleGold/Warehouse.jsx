@@ -357,7 +357,7 @@ export default function Warehouse() {
                 onChange={() => onCartModeChange('purchase')}
               />
               <Truck size={16} aria-hidden="true" />
-              <span>Supplier purchase</span>
+              <span>Purchase</span>
             </label>
             <label className={`dg-cart-mode-option${mode === 'adjust' ? ' is-active' : ''}`}>
               <input
