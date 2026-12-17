@@ -21,7 +21,7 @@ import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { newIdempotencyKey } from './cash';
-import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 import '../../../styles/sales.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -308,18 +308,24 @@ export default function Warehouse() {
       </div>
 
       <h3 className="dg-cart-section-subtitle">Supplier</h3>
-      <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 mb-2 bg-body-tertiary">
-        <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />
-        <select
-          className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${errors.supplier_id ? ' is-invalid' : ''}`}
-          name="supplier_id"
-          aria-label="Supplier"
-          value={form.supplier_id}
-          onChange={changeForm}
-        >
-          <option value="">Select a supplier</option>
-          {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
+      <div className="d-flex align-items-stretch gap-2 mb-2">
+        <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-body-tertiary flex-grow-1 min-w-0">
+          <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />
+          <select
+            className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${errors.supplier_id ? ' is-invalid' : ''}`}
+            name="supplier_id"
+            aria-label="Supplier"
+            value={form.supplier_id}
+            onChange={changeForm}
+          >
+            <option value="">Select a supplier</option>
+            {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </div>
+        <Link to={rolePath('/suppliers')} className="btn btn-outline-secondary btn-ic flex-shrink-0" aria-label="Manage suppliers" title="Manage suppliers">
+          <Truck size={16} aria-hidden="true" />
+          Supplier
+        </Link>
       </div>
       {errors.supplier_id && <div className="text-danger small mb-2">{errors.supplier_id[0]}</div>}
       <div className="row g-2 mb-3">
@@ -431,8 +437,6 @@ export default function Warehouse() {
             </div>
           )}
         />
-        <WarehouseTabs />
-
         <div className="dg-sales-sticky-filters">
           <FilterBar
             filters={[

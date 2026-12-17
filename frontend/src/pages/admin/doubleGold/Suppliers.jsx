@@ -1,7 +1,7 @@
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import useNewParam from '../../../hooks/useNewParam';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, CircleCheck, Pencil, Plus, Trash2, Truck } from 'lucide-react';
 import { deleteSupplier, listSuppliers, updateSupplier } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
@@ -16,7 +16,8 @@ import Pagination from '../../../components/common/Pagination';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import SupplierForm from './SupplierForm';
-import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import useRolePath from '../../../hooks/useRolePath';
 import '../../../styles/history.css';
 
 const DEFAULT_SORT = 'name:asc';
@@ -30,6 +31,7 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_SUPPLIERS_PAGE_SIZE, 10) 
 
 export default function Suppliers() {
   const toast = useToast();
+  const rolePath = useRolePath();
   const permissions = useOutletContext();
   const canInsert = permissions?.can(['warehouse_insert']);
   const canUpdate = permissions?.can(['warehouse_update']);
@@ -112,8 +114,12 @@ export default function Suppliers() {
 
   return (
     <div className="dg-page">
+      <Link to={rolePath('/warehouse')} className="back-link">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to warehouse
+      </Link>
       <PageHeader
-        title="Warehouse"
+        title="Suppliers"
         subtitle={WAREHOUSE_SUBTITLES.supplier}
         actions={
           canInsert && (
@@ -124,8 +130,6 @@ export default function Suppliers() {
           )
         }
       />
-
-      <WarehouseTabs />
 
       <FilterBar
         filters={[
