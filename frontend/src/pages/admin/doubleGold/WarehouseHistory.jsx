@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, Eye, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Eye, Printer, ShoppingCart, SlidersHorizontal, Truck } from 'lucide-react';
 import { listAdjustments, listPurchases, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import useCurrency from '../../../hooks/useCurrency';
@@ -43,24 +43,50 @@ function PurchaseDetails({ purchase, currency, onClose }) {
     };
   }, [onClose]);
 
+  const totalUnits = (purchase.items || []).reduce((sum, line) => sum + Number(line.quantity || 0), 0);
+
   return (
     <>
-      <div className="modal d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="purchase-details-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal d-block dg-purchase-voucher-dialog" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="purchase-details-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
         <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-          <div className="modal-content">
+          <div className="modal-content dg-purchase-voucher-content">
             <div className="modal-header">
-              <h2 className="modal-title h5" id="purchase-details-title">Purchase #{purchase.id}</h2>
+              <h2 className="modal-title h5 visually-hidden" id="purchase-details-title">Purchase voucher #{purchase.id}</h2>
               <button type="button" className="btn-close" aria-label="Close" onClick={onClose} />
             </div>
-            <div className="modal-body">
-              <div className="row g-3 mb-3">
-                <div className="col-6 col-md-3"><div className="small text-secondary">Supplier</div><strong>{purchase.supplier_name || '—'}</strong></div>
-                <div className="col-6 col-md-3"><div className="small text-secondary">Date</div><strong>{purchase.purchased_at}</strong></div>
-                <div className="col-6 col-md-3"><div className="small text-secondary">Reference</div><strong>{purchase.reference || '—'}</strong></div>
-                <div className="col-6 col-md-3"><div className="small text-secondary">Total cost</div><strong>{formatPrice(purchase.total_cost, currency)}</strong></div>
-              </div>
-              <div className="table-responsive">
-                <table className="table app-table align-middle mb-0">
+            <div className="modal-body dg-purchase-voucher-body">
+              <article className="dg-purchase-voucher" aria-label={`Purchase voucher ${purchase.id}`}>
+                <header className="dg-purchase-voucher-header">
+                  <div className="dg-purchase-voucher-brand">
+                    <span className="dg-purchase-voucher-mark"><ShoppingCart size={20} aria-hidden="true" /></span>
+                    <div>
+                      <h3>Purchase Voucher</h3>
+                      <span>Stock receipt</span>
+                    </div>
+                  </div>
+                  <div className="dg-purchase-voucher-number">
+                    <span>VOUCHER NO.</span>
+                    <strong>PV-{String(purchase.id).padStart(5, '0')}</strong>
+                  </div>
+                </header>
+
+                <section className="dg-purchase-voucher-meta">
+                  <div>
+                    <span>Supplier</span>
+                    <strong>{purchase.supplier_name || '—'}</strong>
+                  </div>
+                  <div>
+                    <span>Purchase date</span>
+                    <strong>{purchase.purchased_at}</strong>
+                  </div>
+                  <div>
+                    <span>Reference</span>
+                    <strong>{purchase.reference || '—'}</strong>
+                  </div>
+                </section>
+
+                <div className="table-responsive dg-purchase-voucher-table">
+                  <table className="table align-middle mb-0">
                   <thead>
                     <tr>
                       <th>Item</th>
@@ -80,11 +106,32 @@ function PurchaseDetails({ purchase, currency, onClose }) {
                     ))}
                   </tbody>
                 </table>
-              </div>
-              {purchase.notes && <p className="small text-secondary mt-3 mb-0">Notes: {purchase.notes}</p>}
+                </div>
+
+                <section className="dg-purchase-voucher-bottom">
+                  <div className="dg-purchase-voucher-notes">
+                    <span>Notes</span>
+                    <p>{purchase.notes || 'No additional notes.'}</p>
+                  </div>
+                  <div className="dg-purchase-voucher-totals">
+                    <div className="dg-purchase-voucher-total-row">
+                      <span>Total units</span>
+                      <strong>{totalUnits}</strong>
+                    </div>
+                    <div className="dg-purchase-voucher-total-row grand">
+                      <span>Total cost</span>
+                      <strong>{formatPrice(purchase.total_cost, currency)}</strong>
+                    </div>
+                  </div>
+                </section>
+              </article>
             </div>
             <div className="modal-footer">
               <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Close</button>
+              <button type="button" className="btn btn-primary btn-ic" onClick={() => window.print()}>
+                <Printer size={16} aria-hidden="true" />
+                Print voucher
+              </button>
             </div>
           </div>
         </div>
