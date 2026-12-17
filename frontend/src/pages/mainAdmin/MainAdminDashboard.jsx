@@ -53,7 +53,7 @@ function QuickActionsMenu() {
     <div className="dash-menu" ref={ref}>
       <button type="button" className="btn btn-primary btn-ic" aria-label="quick" title="quick" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Zap size={16} aria-hidden="true" />
-        <span className="d-none d-sm-inline">quick</span>
+        <span className="d-none d-sm-inline">Quick</span>
       </button>
       {open && (
         <div className="dash-menu-list" role="menu">
