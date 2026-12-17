@@ -679,12 +679,6 @@ export default function Reports({ embedded = false }) {
             </section>
           )}
 
-          {report === 'products' || report === 'categories' ? (
-            <div className="reports-note card">
-              <span>Sales are attributed using the product and category names saved with each transaction.</span>
-            </div>
-          ) : null}
-
           {/* Overview shows its own empty state below, so skip the table card when it has no rows. */}
           {!(report === 'dashboard' && rows.length === 0) && (!hasChart || view === 'list') && (
           <section id={hasChart ? 'report-view-panel' : undefined} role={hasChart ? 'tabpanel' : undefined} aria-labelledby={hasChart ? 'report-view-list' : undefined} className={`card reports-table-card${report === 'profit' ? ' mb-3' : ''}`}>
