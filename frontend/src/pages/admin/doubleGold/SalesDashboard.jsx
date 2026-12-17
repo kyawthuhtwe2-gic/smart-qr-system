@@ -179,7 +179,7 @@ export default function SalesDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {stockRows.map((item) => {
+                    {stockRows.map((item, index) => {
                       const [label, badge] = item.status === 'out_of_stock'
                         ? ['Out of stock', 'app-badge-danger']
                         : item.status === 'low_stock'
