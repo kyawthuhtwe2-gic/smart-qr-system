@@ -15,6 +15,7 @@
   z-index: 1025;
   margin-top: 0;
   padding: 0 0 0.65rem;
+  background: var(--app-bg);
 }
 
 .dg-sales-sticky-filters .toolbar-card {
@@ -470,4 +471,19 @@
 
 .dg-sales-header > div:last-child {
   flex: 0 0 auto;
+}
+
+/* Desktop has no top header: stick to the viewport top, and cover rows scrolling underneath. */
+@media (min-width: 992px) {
+  .dg-sales-sticky-filters {
+    top: 0;
+    padding-top: 0.5rem;
+    margin-top: -0.5rem;
+  }
+
+  .dg-cart-heading {
+    top: 0;
+    margin-top: -0.5rem;
+    padding-top: 1rem;
+  }
 }
