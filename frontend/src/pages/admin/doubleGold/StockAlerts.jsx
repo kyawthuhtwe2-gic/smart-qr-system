@@ -64,33 +64,24 @@ export default function StockAlerts({ status, onTotal }) {
               </div>
             ) : rows.length > 0 ? (
               <div className="table-responsive">
-                <table className="table app-table dash-table responsive-table align-middle mb-0">
+                <table className="table app-table item-table align-middle mb-0">
                   <thead>
                     <tr>
-                      <th className="col-no">No</th>
-                      <th>Item</th>
-                      <th>Category</th>
-                      <th className="col-status">Status</th>
-                      <th className="col-count text-end">Units remaining</th>
+                      <th className="col-thumb"><span className="visually-hidden">Image</span></th>
+                      <th>Name</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((item, index) => (
+                    {rows.map((item) => (
                       <tr key={item.id}>
-                        <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                        <td data-label="Item">
-                          <div className="dash-item">
-                            <LogoImage
-                              src={item.image_url}
-                              className="dash-thumb"
-                              fallback={<span className="dash-thumb dash-thumb-empty" aria-hidden="true"><ImageIcon size={16} /></span>}
-                            />
-                            <span className="dash-item-name" title={item.item_name}>{item.item_name}</span>
-                          </div>
+                        <td data-label="">
+                          <LogoImage
+                            src={item.image_url}
+                            className="thumb"
+                            fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>}
+                          />
                         </td>
-                        <td data-label="Category">{item.category_name || 'Uncategorized'}</td>
-                        <td data-label="Status"><span className={`app-badge ${variant.badge}`}>{variant.title.split(' (')[0]}</span></td>
-                        <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>
+                        <td data-label="Name"><span className="item-name" title={item.item_name}>{item.item_name}</span></td>
                       </tr>
                     ))}
                   </tbody>
