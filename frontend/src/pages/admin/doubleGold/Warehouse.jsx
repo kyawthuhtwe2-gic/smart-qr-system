@@ -1,7 +1,7 @@
 import { useOutletContext } from 'react-router-dom';
 import LogoImage from '../../../components/common/LogoImage';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Plus, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Image as ImageIcon, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Warehouse as WarehouseIcon } from 'lucide-react';
 import { listCategories } from '../../../api/categories';
 import { adjustStock, listStock } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
@@ -16,7 +16,8 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import WarehouseTabs, { WAREHOUSE_SUBTITLES } from './WarehouseTabs';
+import PurchaseForm from './PurchaseForm';
+import WarehouseTabs,{ WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 
 const DEFAULT_SORT = 'name:asc';
 const SORTS = [
@@ -30,6 +31,8 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) 
 export default function Warehouse() {
   const toast = useToast();
   const canUpdate = useOutletContext()?.can(['warehouse_update']);
+  const canInsert = useOutletContext()?.can(['warehouse_insert']);
+  const [purchasingItemId, setPurchasingItemId] = useState(null);
   const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
@@ -172,7 +175,7 @@ export default function Warehouse() {
                 <tr>
                   <th className="col-no">No</th>
                   <th className="col-thumb"><span className="visually-hidden">Image</span></th>
-                  <th>Item</th>
+                  <th>Name</th>
                   <th>Category</th>
                   <th className="col-count text-end">In stock</th>
                   <th className="col-actions text-end">Actions</th>
@@ -185,7 +188,7 @@ export default function Warehouse() {
                     <td data-label="">
                       <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                     </td>
-                    <td data-label="Item"><span className="fw-semibold">{item.name}</span></td>
+                    <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
                     <td data-label="Category">{item.category?.name}</td>
                     <td data-label="In stock" className="text-end">
                       <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>
@@ -193,9 +196,14 @@ export default function Warehouse() {
                       </span>
                     </td>
                     <td data-label="" className="text-end text-nowrap cell-actions">
-                      {canUpdate && (
-                        <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
-                      )}
+                      <div className="d-inline-flex align-items-center gap-2">
+                        {canInsert && (
+                          <IconButton icon={ShoppingBasket} label={`Add Purchase for ${item.name}`} onClick={() => setPurchasingItemId(item.id)} variant="outline-success" />
+                        )}
+                        {canUpdate && (
+                          <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -206,6 +214,17 @@ export default function Warehouse() {
       </div>
 
       <Pagination meta={result.meta} onPage={setPage} />
+
+      {purchasingItemId && (
+        <PurchaseForm
+          initialItemId={purchasingItemId}
+          onClose={() => setPurchasingItemId(null)}
+          onSaved={() => {
+            setPurchasingItemId(null);
+            load();
+          }}
+        />
+      )}
 
       {adjusting && (
         <FormDialog

@@ -20,7 +20,7 @@ const toCents = (value) => {
 };
 
 /** Record a purchase from a supplier. Saving adds each line's quantity to the item's stock. */
-export default function PurchaseForm({ onClose, onSaved }) {
+export default function PurchaseForm({ onClose, onSaved, initialItemId = null }) {
   const toast = useToast();
   const currency = useCurrency();
   const [suppliers, setSuppliers] = useState([]);
@@ -30,7 +30,7 @@ export default function PurchaseForm({ onClose, onSaved }) {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState({ supplier_id: '', reference: '', purchased_at: today(), notes: '' });
-  const [lines, setLines] = useState([emptyLine()]);
+  const [lines, setLines] = useState(() => [initialItemId ? { ...emptyLine(), item_id: String(initialItemId) } : emptyLine()]);
   const [requestKey, setRequestKey] = useState(newIdempotencyKey);
 
   useEffect(() => {
