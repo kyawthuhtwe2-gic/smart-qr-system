@@ -16,7 +16,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import PurchaseForm from './PurchaseForm';
+import useRolePath from '../../../hooks/useRolePath';
 import WarehouseTabs,{ WAREHOUSE_SUBTITLES } from './WarehouseTabs';
 
 const DEFAULT_SORT = 'name:asc';
@@ -32,7 +32,7 @@ export default function Warehouse() {
   const toast = useToast();
   const canUpdate = useOutletContext()?.can(['warehouse_update']);
   const canInsert = useOutletContext()?.can(['warehouse_insert']);
-  const [purchasingItemId, setPurchasingItemId] = useState(null);
+  const rolePath = useRolePath();
   const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
@@ -198,7 +198,7 @@ export default function Warehouse() {
                     <td data-label="" className="text-end text-nowrap cell-actions">
                       <div className="d-inline-flex align-items-center gap-2">
                         {canInsert && (
-                          <IconButton icon={ShoppingBasket} label={`Add Purchase for ${item.name}`} onClick={() => setPurchasingItemId(item.id)} variant="outline-success" />
+                          <IconButton icon={ShoppingBasket} label={`Add Purchase for ${item.name}`} to={`${rolePath('/warehouse/purchases/new')}?item=${item.id}`} variant="outline-success" />
                         )}
                         {canUpdate && (
                           <IconButton icon={SlidersHorizontal} label={`Adjust stock for ${item.name}`} onClick={() => openAdjust(item)} variant="outline-primary" />
@@ -214,17 +214,6 @@ export default function Warehouse() {
       </div>
 
       <Pagination meta={result.meta} onPage={setPage} />
-
-      {purchasingItemId && (
-        <PurchaseForm
-          initialItemId={purchasingItemId}
-          onClose={() => setPurchasingItemId(null)}
-          onSaved={() => {
-            setPurchasingItemId(null);
-            load();
-          }}
-        />
-      )}
 
       {adjusting && (
         <FormDialog
