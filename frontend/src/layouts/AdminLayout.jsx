@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChartNoAxesCombined, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings, Store, UserRound, Wallet, Warehouse, X } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings, Store, UserRound, Wallet, Warehouse, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -24,7 +24,8 @@ const readCollapsed = () => {
 
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permissions: ['dashboard'] },
-  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'categories', 'items', 'qr_codes', 'package'] },
+  { to: '/goods', label: 'Goods', icon: Boxes, permissions: ['categories', 'items'] },
+  { to: '/settings', label: 'Settings', icon: Settings, permissions: ['shop_settings', 'business_card', 'customize', 'employees', 'qr_codes', 'package'] },
 ];
 
 const OPERATION_LINKS = [

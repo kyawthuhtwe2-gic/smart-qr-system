@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { Coins, IdCard, Package, Paintbrush, QrCode, Tags, Eye, LoaderCircle, MapPin, Phone, RotateCcw, Save, SlidersHorizontal, Store, Users } from 'lucide-react';
+import { Coins, IdCard, Package, Paintbrush, QrCode, Eye, LoaderCircle, MapPin, Phone, RotateCcw, Save, SlidersHorizontal, Store, Users } from 'lucide-react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../../../../api/client';
 import { getShopSettings, updateShopSettings } from '../../../../api/settings';
@@ -17,16 +17,12 @@ import { notifyBrandingUpdated } from '../../../../hooks/useBranding';
 const BusinessCard = lazy(() => import('../businessCard/BusinessCard'));
 const Customize = lazy(() => import('../customize/Customize'));
 const PackageTab = lazy(() => import('./PackageTab'));
-const CategoryList = lazy(() => import('../categories/CategoryList'));
-const ItemList = lazy(() => import('../menu/ItemList'));
 const TableList = lazy(() => import('../tables/TableList'));
 const Employees = lazy(() => import('../../doubleGold/Employees'));
 
 // `permissions`: the employee permissions that show the tab (admins see all).
 const TABS = [
   { id: 'general', label: 'Profile', icon: Store, permissions: ['shop_settings'], subtitle: 'Shop name, logo, contact details and currency shown to customers.' },
-  { id: 'categories', label: 'Categories', icon: Tags, permissions: ['categories'], subtitle: 'Group your items. Inactive categories are hidden from customers.' },
-  { id: 'items', label: 'Items', icon: Package, permissions: ['items'], subtitle: 'Items, prices and availability. Changes appear to customers immediately.' },
   { id: 'tables', label: 'QR Codes', icon: QrCode, permissions: ['qr_codes'], subtitle: 'Each table, counter or shelf has its own QR code. Inactive QR codes reject scans.' },
   { id: 'card', label: 'Business card', icon: IdCard, permissions: ['business_card'], subtitle: 'Design the business card customers see and share.' },
   { id: 'customize', label: 'Customize', icon: Paintbrush, permissions: ['customize'], subtitle: 'Colors, theme and look of the customer page.' },
@@ -184,7 +180,6 @@ export default function Settings() {
                 setSearchParams((current) => {
                   const next = new URLSearchParams(current);
                   next.delete('new');
-                  next.delete('category_id');
                   if (id === 'general') {
                     next.delete('tab');
                   } else {
@@ -333,20 +328,6 @@ export default function Settings() {
         <div id="panel-package" role="tabpanel" aria-labelledby="tab-package" hidden={tab !== 'package'}>
           <Suspense fallback={<LoadingBlock />}>
             <PackageTab />
-          </Suspense>
-        </div>
-      )}
-      {visited.categories && (
-        <div id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" hidden={tab !== 'categories'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <CategoryList embedded />
-          </Suspense>
-        </div>
-      )}
-      {visited.items && (
-        <div id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden={tab !== 'items'}>
-          <Suspense fallback={<LoadingBlock />}>
-            <ItemList key={searchParams.get('category_id') || ''} embedded />
           </Suspense>
         </div>
       )}

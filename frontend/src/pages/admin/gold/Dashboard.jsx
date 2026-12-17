@@ -23,7 +23,7 @@ const formatUpdated = (value) =>
 
 const QUICK_ACTIONS = [
   { to: '/items?new=1', label: 'Add item', icon: Plus, tone: 'primary' },
-  { to: '/settings?tab=categories&new=1', label: 'Add category', icon: Tags, tone: 'info' },
+  { to: '/goods?tab=categories&new=1', label: 'Add category', icon: Tags, tone: 'info' },
   { to: '/settings?tab=tables&new=1', label: 'Add QR code', icon: QrCode, tone: 'success' },
 ];
 
@@ -31,10 +31,10 @@ const itemRow = (i) => ({ name: i.name, sub: i.category?.name, on: i.is_availabl
 const tableRow = (t) => ({ name: t.table_number, on: t.is_active });
 
 const STATS = {
-  categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/settings?tab=categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
-  items: { title: 'Items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Package, to: '/settings?tab=items', fetch: listItems, row: itemRow },
-  unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/settings?tab=items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
-  featured: { title: 'Recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/settings?tab=items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
+  categories: { title: 'Categories', nameLabel: 'Category', icon: Tags, to: '/goods?tab=categories', fetch: (p) => listCategories({ ...p, sort_by: 'sort_order' }), row: (c) => ({ name: c.name, on: c.is_active }) },
+  items: { title: 'Items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Package, to: '/goods?tab=items', fetch: listItems, row: itemRow },
+  unavailable: { title: 'Unavailable items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: CircleX, to: '/goods?tab=items', fetch: (p) => listItems({ ...p, is_available: 0 }), row: itemRow },
+  featured: { title: 'Recommended items', nameLabel: 'Item', nameWidth: '45%', hasDetail: true, detailLabel: 'Category', icon: Star, to: '/goods?tab=items', fetch: (p) => listItems({ ...p, is_featured: 1 }), row: itemRow },
   tables: { title: 'QR Codes', nameLabel: 'QR Code', nameWidth: '22%', hasDetail: true, icon: QrCode, to: '/settings?tab=tables', fetch: listTables, row: tableRow },
   inactiveQrCodes: { title: 'Inactive QR codes', nameLabel: 'QR Code', nameWidth: '22%', icon: QrCode, to: '/settings?tab=tables', fetch: (p) => listTables({ ...p, is_active: 0 }), row: tableRow },
 };
@@ -202,7 +202,7 @@ export default function Dashboard() {
                 <ListChecks size={18} aria-hidden="true" />
               </span>
               <h2 className="dash-card-title">Recent item updates</h2>
-              <Link to={rolePath('/settings?tab=items')} className="dash-view-all">
+              <Link to={rolePath('/goods?tab=items')} className="dash-view-all">
                 View all
                 <ChevronRight size={16} aria-hidden="true" />
               </Link>

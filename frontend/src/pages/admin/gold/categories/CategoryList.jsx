@@ -225,7 +225,7 @@ export default function CategoryList({ embedded = false }) {
                   <tr key={category.id}>
                     <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td data-label="Name">
-                      <Link to={rolePath(`/settings?tab=items&category_id=${category.id}`)} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
+                      <Link to={rolePath(`/goods?tab=items&category_id=${category.id}`)} className="plain-link plain-link-underline fw-semibold" title={`View items in ${category.name}`}>
                         {category.name}
                       </Link>
                     </td>

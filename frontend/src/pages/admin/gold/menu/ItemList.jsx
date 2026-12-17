@@ -158,7 +158,7 @@ export default function ItemList({ embedded = false }) {
   return (
     <div>
       {categoryIds.length > 0 && (
-        <Link to={rolePath('/settings?tab=categories')} className="back-link">
+        <Link to={rolePath('/goods?tab=categories')} className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
           All categories
         </Link>
