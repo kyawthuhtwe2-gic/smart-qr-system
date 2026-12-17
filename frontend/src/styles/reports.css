@@ -640,3 +640,79 @@
     width: 100%;
   }
 }
+
+/* ---- Dashboard sales date range ---- */
+.sd-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 1rem;
+  padding: 6px 8px 6px 12px;
+  border-radius: 999px;
+}
+
+.sd-range-icon {
+  display: inline-flex;
+  color: var(--bs-secondary-color);
+}
+
+.sd-range-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sd-pill {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+
+.sd-pill:hover {
+  background: var(--bs-tertiary-bg);
+}
+
+.sd-pill.active {
+  background: var(--bs-primary);
+  color: #fff;
+}
+
+.sd-range-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+}
+
+.sd-range-dates .form-control {
+  width: auto;
+  min-height: 34px;
+  border-radius: 999px;
+}
+
+@media (max-width: 575.98px) {
+  .sd-range {
+    width: 100%;
+    border-radius: 18px;
+  }
+
+  .sd-range-dates {
+    width: 100%;
+  }
+
+  .sd-range-dates .form-control {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
