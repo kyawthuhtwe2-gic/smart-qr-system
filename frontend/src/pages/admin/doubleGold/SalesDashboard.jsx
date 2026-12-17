@@ -119,6 +119,25 @@ export default function SalesDashboard() {
         )}
       </section>
 
+      {data && !empty && (productRows.length > 0 || categoryRows.length > 0) && (
+        <div className="row g-3 mb-3">
+          {productRows.length > 0 && (
+            <div className="col-12 col-xl-6">
+              <ChartCard title="Top products" note="Share of item sales">
+                <PieChart centerLabel="Item sales" format={money} slices={productRows.map((r) => ({ label: r.product_name, value: Number(r.gross_item_sales || 0) }))} />
+              </ChartCard>
+            </div>
+          )}
+          {categoryRows.length > 0 && (
+            <div className="col-12 col-xl-6">
+              <ChartCard title="Sales by category" note="Share of item sales">
+                <PieChart centerLabel="Item sales" format={money} slices={categoryRows.map((r) => ({ label: r.category_name || r.category_name_snapshot || 'Uncategorized', value: Number(r.gross_item_sales || 0) }))} />
+              </ChartCard>
+            </div>
+          )}
+        </div>
+      )}
+
       {data && !empty && (
         <>
           {trend.length > 0 && (
@@ -153,22 +172,6 @@ export default function SalesDashboard() {
             </ChartCard>
           )}
 
-          <div className="row g-3">
-            {productRows.length > 0 && (
-              <div className="col-12 col-xl-6">
-                <ChartCard title="Top products" note="Share of item sales">
-                  <PieChart centerLabel="Item sales" format={money} slices={productRows.map((r) => ({ label: r.product_name, value: Number(r.gross_item_sales || 0) }))} />
-                </ChartCard>
-              </div>
-            )}
-            {categoryRows.length > 0 && (
-              <div className="col-12 col-xl-6">
-                <ChartCard title="Sales by category" note="Share of item sales">
-                  <PieChart centerLabel="Item sales" format={money} slices={categoryRows.map((r) => ({ label: r.category_name || r.category_name_snapshot || 'Uncategorized', value: Number(r.gross_item_sales || 0) }))} />
-                </ChartCard>
-              </div>
-            )}
-          </div>
         </>
       )}
 
