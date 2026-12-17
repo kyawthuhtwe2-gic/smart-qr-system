@@ -6,12 +6,12 @@ import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
 import Pagination from '../../../components/common/Pagination';
+import useCurrency from '../../../hooks/useCurrency';
 import useRolePath from '../../../hooks/useRolePath';
+import { formatPrice } from '../../../utils/format';
 import '../../../styles/reports.css';
 
 const PAGE_SIZE = 10;
-
-const money = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const VARIANTS = {
   out_of_stock: { title: 'Out of stock', empty: 'No items are out of stock.', badge: 'app-badge-danger' },
@@ -21,6 +21,7 @@ const VARIANTS = {
 /** Dashboard tab listing items that are out of stock or running low. */
 export default function StockAlerts({ status, onTotal }) {
   const rolePath = useRolePath();
+  const currency = useCurrency();
   const variant = VARIANTS[status];
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ loading: true, error: '', rows: [], meta: null });
@@ -93,10 +94,10 @@ export default function StockAlerts({ status, onTotal }) {
                         </td>
                         <td data-label="Name"><span className="item-name" title={item.item_name}>{item.item_name}</span></td>
                         <td data-label="Category">{item.category_name || 'Uncategorized'}</td>
-                        <td data-label="Price" className="text-end">{money(item.price)}</td>
+                        <td data-label="Price" className="text-end item-price">{formatPrice(item.price, currency)}</td>
                         <td data-label="In stock" className="text-end"><span className={`app-badge ${variant.badge}`}>{Number(item.stock_quantity).toLocaleString()}</span></td>
                         <td data-label="Last supplier">{item.last_supplier || '—'}</td>
-                        <td data-label="Last cost" className="text-end">{item.last_unit_cost == null ? '—' : money(item.last_unit_cost)}</td>
+                        <td data-label="Last cost" className="text-end text-nowrap">{item.last_unit_cost == null ? '—' : formatPrice(item.last_unit_cost, currency)}</td>
                         <td data-label="Last restocked">{item.last_restocked_at ? String(item.last_restocked_at).slice(0, 10) : 'Never'}</td>
                       </tr>
                     ))}
