@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Reports;
 
 use App\Models\Item;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,6 +19,7 @@ class ReportStockResource extends JsonResource
         return [
             'id' => $this->id,
             'item_name' => $this->item_name,
+            'image_url' => app(ImageService::class)->url($this->image_path),
             'category_name' => $this->category_name,
             'stock_quantity' => $quantity,
             'status' => $quantity <= 0

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ChevronRight } from 'lucide-react';
+import { Boxes, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import LogoImage from '../../../components/common/LogoImage';
 import { Link } from 'react-router-dom';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
@@ -77,7 +78,16 @@ export default function StockAlerts({ status, onTotal }) {
                     {rows.map((item, index) => (
                       <tr key={item.id}>
                         <td data-label="No">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                        <td data-label="Item"><span className="dash-item-name">{item.item_name}</span></td>
+                        <td data-label="Item">
+                          <div className="dash-item">
+                            <LogoImage
+                              src={item.image_url}
+                              className="dash-thumb"
+                              fallback={<span className="dash-thumb dash-thumb-empty" aria-hidden="true"><ImageIcon size={16} /></span>}
+                            />
+                            <span className="dash-item-name" title={item.item_name}>{item.item_name}</span>
+                          </div>
+                        </td>
                         <td data-label="Category">{item.category_name || 'Uncategorized'}</td>
                         <td data-label="Status"><span className={`app-badge ${variant.badge}`}>{variant.title.split(' (')[0]}</span></td>
                         <td data-label="Units remaining" className="text-end fw-semibold">{Number(item.stock_quantity).toLocaleString()}</td>

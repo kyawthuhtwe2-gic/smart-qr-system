@@ -207,7 +207,7 @@ class ReportsService
 
         $query = (clone $base)
             ->leftJoin('categories', 'categories.id', '=', 'items.category_id')
-            ->select('items.id', 'items.name as item_name', 'categories.name as category_name', 'items.stock_quantity')
+            ->select('items.id', 'items.name as item_name', 'items.image_path', 'categories.name as category_name', 'items.stock_quantity')
             ->orderBy('items.stock_quantity')
             ->orderBy('items.name');
 
