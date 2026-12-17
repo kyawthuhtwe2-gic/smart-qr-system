@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ChartNoAxesCombined, LayoutDashboard, Tags, Wallet } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, Tags, Wallet } from 'lucide-react';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
 import Alert from '../../../components/common/Alert';
@@ -107,7 +107,7 @@ export default function SalesDashboard() {
                 icon: Wallet,
                 content: (
                   <>
-                    <div className="dash-stats-wrap mb-3">
+                    <div className="dash-stats-wrap sd-stat-tiles mb-3">
                       <div className="dash-stats">
                         <div className="dash-stat">
                           <StatCard label="Net revenue" value={money(revenueTotal)} icon={Wallet} />
@@ -160,7 +160,6 @@ export default function SalesDashboard() {
 
       <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales metrics">
         <div className="card-header dash-card-head sd-overview-head">
-          <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
           <h2 className="dash-card-title visually-hidden">Sales report</h2>
           <ul className="nav settings-tabs settings-page-tabs sd-head-tabs" role="tablist" aria-label="Sales report">
             {chartTabs.map(({ id, label, icon: Icon }) => (
@@ -189,16 +188,6 @@ export default function SalesDashboard() {
           </div>
         </div>
       </section>
-
-      {loading && !data && !error && (
-        <div className="dash-stats-wrap mb-3" aria-busy="true">
-          <div className="dash-stats">
-            {[0, 1].map((i) => (
-              <div key={i} className="dash-stat"><span className="sidebar-skel sd-stat-skel" /></div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {chartCurrent && (
         <div id="panel-charts" role="tabpanel" aria-labelledby={`tab-charts-${chartCurrent.id}`} className="mb-3">

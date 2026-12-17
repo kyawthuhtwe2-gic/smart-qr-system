@@ -705,11 +705,47 @@
   flex-wrap: wrap;
 }
 
-/* Chart tabs live in the card header, beside the date filter. */
+/* Chart tabs live in the card header, beside the date filter: no tray background. */
 .sd-head-tabs {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Net revenue / Profit tiles: full width, label on one line. */
+.sd-stat-tiles {
+  width: 100%;
+}
+
+.sd-stat-tiles .dash-stats {
+  padding: 0;
+  gap: 0.75rem;
+}
+
+.sd-stat-tiles .stat-card .card-body {
+  min-height: 84px;
+  padding: 0.9rem 1.1rem;
+}
+
+.sd-stat-tiles .stat-card .stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sd-stat-tiles .stat-card .stat-value {
+  font-size: 1.6rem;
+}
+
+@media (max-width: 575.98px) {
+  .sd-stat-tiles .dash-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 991.98px) {
