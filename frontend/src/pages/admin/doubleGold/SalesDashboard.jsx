@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, ChevronRight, CircleX, LayoutDashboard, Package, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getReport } from '../../../api/reports';
 import { parseApiError } from '../../../api/client';
@@ -7,6 +7,7 @@ import Alert from '../../../components/common/Alert';
 import EmptyState from '../../../components/common/EmptyState';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import Pagination from '../../../components/common/Pagination';
+import StatCard from '../../../components/common/StatCard';
 import { ChartTypeToggle, PieChart, TrendChart } from '../../../components/common/ReportCharts';
 import useRolePath from '../../../hooks/useRolePath';
 import { buildReportParams } from '../../../utils/reportFilters';
@@ -130,23 +131,27 @@ export default function SalesDashboard() {
       {empty && <EmptyState title="No sales in this period">Choose a wider date range to see charts.</EmptyState>}
 
       {data && stockState.summary && (
-        <section className="reports-summary sd-key-metrics" aria-label="Key sales and stock metrics">
-          <article className="card reports-stat">
-            <span>Net revenue</span>
-            <strong>{money(revenueTotal)}</strong>
-          </article>
-          <article className="card reports-stat">
-            <span>Profit</span>
-            <strong className={Number(profitTotal) < 0 ? 'text-danger' : undefined}>{money(profitTotal)}</strong>
-          </article>
-          <article className="card reports-stat">
-            <span>Out of stock</span>
-            <strong className="text-danger">{stockState.summary ? Number(stockSummary.out_of_stock_items || 0).toLocaleString() : '—'}</strong>
-          </article>
-          <article className="card reports-stat">
-            <span>Low stock (5 or fewer)</span>
-            <strong className="text-warning-emphasis">{stockState.summary ? Number(stockSummary.low_stock_items || 0).toLocaleString() : '—'}</strong>
-          </article>
+        <section className="card dash-card sd-overview-stats mb-3" aria-label="Key sales and stock metrics">
+          <div className="card-header dash-card-head">
+            <span className="dash-card-icon"><LayoutDashboard size={18} aria-hidden="true" /></span>
+            <h2 className="dash-card-title">Overview</h2>
+          </div>
+          <div className="dash-stats-wrap">
+            <div className="dash-stats">
+              <div className="dash-stat">
+                <StatCard label="Net revenue" value={money(revenueTotal)} icon={Wallet} />
+              </div>
+              <div className="dash-stat">
+                <StatCard label="Profit" value={money(profitTotal)} icon={ChartNoAxesCombined} tone={Number(profitTotal) < 0 ? 'danger' : 'success'} />
+              </div>
+              <div className="dash-stat">
+                <StatCard label="Out of stock" value={Number(stockSummary.out_of_stock_items || 0).toLocaleString()} icon={CircleX} tone="danger" />
+              </div>
+              <div className="dash-stat">
+                <StatCard label="Low stock (5 or fewer)" value={Number(stockSummary.low_stock_items || 0).toLocaleString()} icon={Package} tone="warning" />
+              </div>
+            </div>
+          </div>
         </section>
       )}
 
