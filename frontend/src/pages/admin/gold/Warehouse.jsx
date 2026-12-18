@@ -766,11 +766,12 @@ export default function Warehouse() {
                 <div className="dg-product-body">
                   <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
                   <h2 className="dg-product-name">{itemName(item)}</h2>
-                  {mode === 'purchase' && (
-                    <div className="text-secondary small mt-1">
-                      Last purchase: {item.last_unit_cost == null ? '—' : formatPrice(item.last_unit_cost, currency)}
-                    </div>
-                  )}
+                  <div className="text-secondary small mt-1">
+                    Price: {formatPrice(item.price, currency)}
+                  </div>
+                  <div className="text-secondary small mt-1">
+                    Last purchase: {item.last_unit_cost == null ? '—' : formatPrice(item.last_unit_cost, currency)}
+                  </div>
                   <div className="dg-product-footer">
                     <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity > 0 ? `${item.stock_quantity} in stock` : 'Out of stock'}</span>
                   </div>
