@@ -83,7 +83,7 @@ function QuickActionsMenu() {
   );
 }
 
-function WarningAccountsTable({ title, shops, emptyMessage }) {
+function WarningAccountsTable({ title, shops, emptyMessage, count = shops.length }) {
   return (
     <div className="card dash-card">
       <div className="card-header dash-card-head">
@@ -276,19 +276,19 @@ export default function MainAdminDashboard() {
 
       {activeTab === 'warnings' && (
         <div id="main-admin-panel-warnings" role="tabpanel" aria-labelledby="main-admin-tab-warnings" tabIndex={0}>
-          <WarningAccountsTable title="Warning accounts" shops={warnings.shops} emptyMessage="No warning accounts." />
+          <WarningAccountsTable title="Warning accounts" shops={warnings.shops} count={warningCount} emptyMessage="No warning accounts." />
         </div>
       )}
 
       {activeTab === 'expired' && (
         <div id="main-admin-panel-expired" role="tabpanel" aria-labelledby="main-admin-tab-expired" tabIndex={0}>
-          <WarningAccountsTable title="Expired accounts" shops={expiredShops} emptyMessage="No expired accounts." />
+          <WarningAccountsTable title="Expired accounts" shops={expiredShops} count={warnings.expired} emptyMessage="No expired accounts." />
         </div>
       )}
 
       {activeTab === 'suspended' && (
         <div id="main-admin-panel-suspended" role="tabpanel" aria-labelledby="main-admin-tab-suspended" tabIndex={0}>
-          <WarningAccountsTable title="Suspended accounts" shops={suspendedShops} emptyMessage="No suspended accounts." />
+          <WarningAccountsTable title="Suspended accounts" shops={suspendedShops} count={warnings.suspended} emptyMessage="No suspended accounts." />
         </div>
       )}
       {openStat && <MainAdminStatDialog stat={openStat} expiringDays={warnings.expiring_days} onClose={closeStat} />}

@@ -84,11 +84,6 @@ export default function PackageTab() {
   return (
     <div className="pkg-wrap">
       <PageHeader title="Package" subtitle="Review your current package and available plans." />
-      {packageLoaded && (
-        <div className="pkg-expiry">
-          <ExpiryCountdown expiresAt={expiresAt} compact />
-        </div>
-      )}
       <div className="pkg-grid">
         {PACKAGES.map(({ key, label, blurb }) => {
           const mine = info.package === key;
@@ -139,6 +134,11 @@ export default function PackageTab() {
           );
         })}
       </div>
+      {packageLoaded && (
+        <div className="pkg-expiry mt-4">
+          <ExpiryCountdown expiresAt={expiresAt} compact />
+        </div>
+      )}
     </div>
   );
 }
