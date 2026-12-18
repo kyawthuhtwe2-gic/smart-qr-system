@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { Mail, User } from 'lucide-react';
 import { updateEmployee } from '../../../api/employees';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import Alert from '../../../components/common/Alert';
 import FormDialog from '../../../components/common/FormDialog';
-import { normalizePermissions, PERMISSION_OPTIONS } from '../../../utils/permissions';
+import { normalizePermissions, PERMISSION_OPTIONS, PERMISSION_PRESETS } from '../../../utils/permissions';
 
 /** Edit an employee's view, insert, update, and delete access. Cancel discards changes. */
 export default function EmployeePermissionsDialog({ employee, onClose, onSaved }) {
@@ -62,8 +63,33 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
   };
 
   return (
-    <FormDialog title="Employee permissions" subtitle={employee.name} submitLabel="Apply" showSubmitIcon={false} size="lg" submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog title="Employee permissions" submitLabel="Apply" showSubmitIcon={false} size="lg" submitting={submitting} onSubmit={handleSubmit} onClose={onClose}>
       {error && <Alert>{error}</Alert>}
+      <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-3 bg-body-tertiary">
+        <span className="d-inline-flex align-items-center gap-2 text-secondary small">
+          <User size={16} aria-hidden="true" />
+          Employee
+        </span>
+        <span className="fw-semibold text-break text-end">{employee.name}</span>
+      </div>
+      {employee.email && (
+        <div className="d-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 mb-3 bg-body-tertiary">
+          <span className="d-inline-flex align-items-center gap-2 text-secondary small">
+            <Mail size={16} aria-hidden="true" />
+            Account
+          </span>
+          <span className="fw-semibold text-break text-end">{employee.email}</span>
+        </div>
+      )}
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-3" role="group" aria-label="Recommended roles">
+        <span className="text-secondary small me-1">Recommended:</span>
+        {PERMISSION_PRESETS.map((preset) => (
+          <button key={preset.id} type="button" className="btn btn-sm btn-outline-primary" onClick={() => setPermissions(preset.permissions)}>
+            {preset.label}
+          </button>
+        ))}
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setPermissions([])}>Clear</button>
+      </div>
       <div className="table-responsive">
         <table className="table app-table responsive-table employee-permissions-table align-middle mb-0">
           <thead>

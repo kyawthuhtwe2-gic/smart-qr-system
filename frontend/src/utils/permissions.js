@@ -22,6 +22,57 @@ export const PERMISSION_OPTIONS = [
 
 const ACTIONS = ['insert', 'update', 'delete'];
 
+/** Feature key -> actions granted ('view' is implied). 'all' grants every action the feature has. */
+const ROLE_PRESETS = [
+  {
+    id: 'cashier',
+    label: 'Cashier',
+    grants: { sales: ['insert'], sales_history: [], items: [] },
+  },
+  {
+    id: 'manager',
+    label: 'Manager',
+    grants: {
+      dashboard: [], sales: 'all', sales_all: [], sales_history: 'all', refunds: 'all', categories: 'all', items: 'all',
+      warehouse: 'all', expenses: 'all', reports: 'all',
+    },
+  },
+  {
+    id: 'warehouse',
+    label: 'Warehouse keeper',
+    grants: { dashboard: [], items: [], warehouse: 'all' },
+  },
+  {
+    id: 'accountant',
+    label: 'Accountant',
+    grants: { dashboard: [], sales_all: [], sales_history: [], expenses: 'all', reports: 'all' },
+  },
+  {
+    id: 'full',
+    label: 'Full access',
+    grants: Object.fromEntries(PERMISSION_OPTIONS.map((option) => [option.key, 'all'])),
+  },
+];
+
+/** Role shortcuts for the permissions dialog; each carries the full list of permission keys it selects. */
+export const PERMISSION_PRESETS = ROLE_PRESETS.map(({ id, label, grants }) => {
+  const keys = new Set();
+  PERMISSION_OPTIONS.forEach((option) => {
+    const granted = grants[option.key];
+    if (!granted) {
+      return;
+    }
+    keys.add(option.key);
+    ACTIONS.forEach((action) => {
+      const actionKey = option[`${action}Key`];
+      if (actionKey && (granted === 'all' || granted.includes(action))) {
+        keys.add(actionKey);
+      }
+    });
+  });
+  return { id, label, permissions: [...keys] };
+});
+
 /** Converts old combined edit permissions to the CRUD keys shown in the dialog. */
 export function normalizePermissions(permissions = []) {
   const held = new Set(permissions);
