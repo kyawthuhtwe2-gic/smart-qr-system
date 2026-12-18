@@ -356,8 +356,6 @@ export default function Warehouse() {
     </button>
   );
   const isAdjust = mode === 'adjust';
-  const adjustAddedUnits = adjustCart.reduce((sum, line) => sum + Math.max(0, Number.parseInt(line.change, 10) || 0), 0);
-  const adjustRemovedUnits = adjustCart.reduce((sum, line) => sum + Math.min(0, Number.parseInt(line.change, 10) || 0), 0);
   const clearCart = () => {
     if (isAdjust) {
       setAdjustCart([]);
@@ -367,14 +365,14 @@ export default function Warehouse() {
     }
   };
   const lineCount = isAdjust ? adjustCart.length : cart.length;
+  const cartUnitCount = isAdjust ? adjustCart.length : cartQuantity;
 
   const onCartModeChange = (nextMode) => {
     setMode(nextMode);
   };
 
-  const completedAdjustmentItems = completed?.type === 'adjustment' ? completed.record.items || [] : [];
-  const completedAddedUnits = completedAdjustmentItems.reduce((sum, item) => sum + Math.max(0, Number(item.quantity_change)), 0);
-  const completedRemovedUnits = completedAdjustmentItems.reduce((sum, item) => sum + Math.min(0, Number(item.quantity_change)), 0);
+  const completedPurchaseItems = completed?.type === 'purchase' ? completed.record.items || [] : [];
+  const completedPurchaseUnits = completedPurchaseItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
 
   const startNewTransaction = (type) => {
     setMode(type === 'purchase' ? 'purchase' : 'adjust');
@@ -405,8 +403,10 @@ export default function Warehouse() {
           <h2>{isAdjust ? <SlidersHorizontal size={19} aria-hidden="true" /> : <ShoppingBasket size={19} aria-hidden="true" />} {isAdjust ? 'Adjust stock' : 'Purchase'}</h2>
           <p>
             {completed
-              ? `${completed.record.items?.length ?? completed.record.items_count ?? 0} items saved`
-              : `${lineCount} product${lineCount === 1 ? '' : 's'}`}
+              ? `${completed.type === 'purchase' ? completedPurchaseUnits : (completed.record.items?.length ?? completed.record.items_count ?? 0)} ${completed.type === 'purchase' ? 'units' : 'items'} saved`
+              : isAdjust
+                ? `${lineCount} product${lineCount === 1 ? '' : 's'}`
+                : `${cartQuantity} unit${cartQuantity === 1 ? '' : 's'}`}
           </p>
         </div>
         {!completed && lineCount > 0 && (
@@ -426,8 +426,8 @@ export default function Warehouse() {
               : `Adjustment #${completed.record.id} · ${completed.record.adjusted_at}`}
           </p>
           <div className="dg-total-row">
-            <span>{completed.type === 'purchase' ? 'Items' : 'Items adjusted'}</span>
-            <strong>{completed.record.items?.length ?? completed.record.items_count ?? 0}</strong>
+            <span>{completed.type === 'purchase' ? 'Units' : 'Items adjusted'}</span>
+            <strong>{completed.type === 'purchase' ? completedPurchaseUnits : (completed.record.items?.length ?? completed.record.items_count ?? 0)}</strong>
           </div>
           {completed.type === 'purchase' ? (
             <div className="dg-total-row grand">
@@ -436,8 +436,6 @@ export default function Warehouse() {
             </div>
           ) : (
             <>
-              <div className="dg-total-row"><span>Stock added</span><strong>+{completedAddedUnits}</strong></div>
-              <div className="dg-total-row"><span>Stock removed</span><strong>{completedRemovedUnits}</strong></div>
               <p>{completed.record.reason}</p>
             </>
           )}
@@ -556,9 +554,6 @@ export default function Warehouse() {
               <div className="dg-server-totals" aria-label="Adjustment totals">
                 <h3 className="dg-cart-section-subtitle">Adjustment Summary</h3>
                 <div className="dg-total-row"><span>Items</span><strong>{adjustCart.length}</strong></div>
-                <div className="dg-total-row"><span>Stock added</span><strong>+{adjustAddedUnits}</strong></div>
-                <div className="dg-total-row"><span>Stock removed</span><strong>{adjustRemovedUnits}</strong></div>
-                <div className="form-text">Use + to add stock, − to remove.</div>
               </div>
 
               <div className="dg-cash-entry">
@@ -588,7 +583,7 @@ export default function Warehouse() {
             <EmptyState icon={ShoppingBasket} title="Cart is empty">Press + on an item to restock it.</EmptyState>
           ) : (
             <>
-              <h3 className="dg-cart-section-subtitle">Purchase Items</h3>
+              <h3 className="dg-cart-section-subtitle">Purchase Units</h3>
               <div className="dg-cart-items">
                 {cart.map((line) => {
                   return (
@@ -657,14 +652,16 @@ export default function Warehouse() {
       <button
         type="button"
         className="btn btn-outline-secondary dg-cart-trigger"
-        aria-label={`Open cart with ${lineCount} product${lineCount === 1 ? '' : 's'}`}
+        aria-label={isAdjust
+          ? `Open cart with ${lineCount} product${lineCount === 1 ? '' : 's'}`
+          : `Open cart with ${cartUnitCount} unit${cartUnitCount === 1 ? '' : 's'}`}
         aria-haspopup="dialog"
         aria-expanded={cartOpen}
         aria-controls="purchase-cart-panel"
         onClick={() => setCartOpen((c) => !c)}
       >
         <ShoppingBasket size={19} aria-hidden="true" />
-        {lineCount > 0 && <span className="dg-cart-count">{lineCount}</span>}
+        {cartUnitCount > 0 && <span className="dg-cart-count">{cartUnitCount}</span>}
       </button>
       {cartOpen && cartPanel}
     </div>
