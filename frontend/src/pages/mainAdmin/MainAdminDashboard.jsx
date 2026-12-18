@@ -12,6 +12,7 @@ import LineChart from '../../components/charts/LineChart';
 import BarChart from '../../components/charts/BarChart';
 import DonutChart from '../../components/charts/DonutChart';
 import MainAdminStatDialog from './MainAdminStatDialog';
+import PackageOverview from './PackageOverview';
 
 const CARDS = [
   { key: 'total_shops', label: 'Total accounts', icon: Store },
@@ -152,6 +153,10 @@ export default function MainAdminDashboard() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-4">
+        <PackageOverview />
       </div>
 
       {warningTotal > 0 && (

@@ -7,7 +7,6 @@ import MainAdminLogo from '../components/common/MainAdminLogo';
 import MainAdminLogin from '../pages/mainAdmin/MainAdminLogin';
 import Account from '../pages/mainAdmin/Account';
 import MainAdminDashboard from '../pages/mainAdmin/MainAdminDashboard';
-import MainAdminPackage from '../pages/mainAdmin/MainAdminPackage';
 
 function LoginShell() {
   return (
@@ -42,7 +41,7 @@ export default function MainAdminApp() {
             <Route index element={<MainAdminDashboard />} />
             <Route path="shops" element={<Account />} />
             <Route path="shop-admins" element={<Navigate to="/main-admin/shops" replace />} />
-            <Route path="packages" element={<MainAdminPackage />} />
+            <Route path="packages" element={<Navigate to="/main-admin" replace />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/main-admin" replace />} />
