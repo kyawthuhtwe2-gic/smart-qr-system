@@ -593,12 +593,15 @@ export default function Warehouse() {
                 {cart.map((line) => {
                   const cost = toCents(line.unit_cost);
                   return (
-                    <div className="dg-cart-line" key={line.item.id}>
+                    <div className="dg-cart-line dg-purchase-cart-line" key={line.item.id}>
                       <div className="dg-cart-line-info">
                         <strong>{line.item.name}</strong>
                         <span>{line.item.stock_quantity} in stock</span>
+                        {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * validQuantity(line.quantity)) / 100).toFixed(2), currency)}</span>}
+                      </div>
+                      <div className="dg-purchase-line-controls">
                         <input
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm dg-purchase-cost-input"
                           type="number"
                           min="0"
                           step="0.01"
@@ -607,22 +610,21 @@ export default function Warehouse() {
                           value={line.unit_cost}
                           onChange={(e) => changeLine(line.item.id, { unit_cost: e.target.value })}
                         />
-                        {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * validQuantity(line.quantity)) / 100).toFixed(2), currency)}</span>}
-                      </div>
-                      <div className="dg-quantity-controls">
-                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Decrease ${line.item.name}`} onClick={() => stepPurchaseQuantity(line.item.id, -1)}><Minus size={14} /></button>
-                        <input
-                          type="number"
-                          min="1"
-                          step="1"
-                          className="form-control form-control-sm text-center"
-                          style={{ width: 64 }}
-                          aria-label={`Quantity for ${line.item.name}`}
-                          value={line.quantity}
-                          onChange={(e) => changeLine(line.item.id, { quantity: e.target.value })}
-                        />
-                        <button type="button" className="btn btn-sm btn-outline-success" aria-label={`Increase ${line.item.name}`} onClick={() => stepPurchaseQuantity(line.item.id, 1)}><Plus size={14} /></button>
-                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => removePurchaseLine(line.item.id)}><Trash2 size={14} /></button>
+                        <div className="dg-quantity-controls">
+                          <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Decrease ${line.item.name}`} onClick={() => stepPurchaseQuantity(line.item.id, -1)}><Minus size={14} /></button>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            className="form-control form-control-sm text-center"
+                            style={{ width: 64 }}
+                            aria-label={`Quantity for ${line.item.name}`}
+                            value={line.quantity}
+                            onChange={(e) => changeLine(line.item.id, { quantity: e.target.value })}
+                          />
+                          <button type="button" className="btn btn-sm btn-outline-success" aria-label={`Increase ${line.item.name}`} onClick={() => stepPurchaseQuantity(line.item.id, 1)}><Plus size={14} /></button>
+                          <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => removePurchaseLine(line.item.id)}><Trash2 size={14} /></button>
+                        </div>
                       </div>
                     </div>
                   );

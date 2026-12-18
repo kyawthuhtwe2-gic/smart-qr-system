@@ -260,6 +260,26 @@
   border-bottom: 1px solid var(--app-border);
 }
 
+.dg-cart-line.dg-purchase-cart-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.dg-purchase-line-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.dg-purchase-cost-input {
+  flex: 1 1 100px;
+  width: 100px;
+  min-width: 80px;
+  max-width: 140px;
+}
+
 .dg-cart-line-info {
   display: grid;
   min-width: 0;
