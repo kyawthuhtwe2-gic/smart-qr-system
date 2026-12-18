@@ -46,6 +46,10 @@ export function AdjustmentDetails({ adjustment, onClose }) {
     };
   }, [onClose]);
 
+  const items = adjustment.items || [];
+  const addedUnits = items.reduce((sum, line) => sum + Math.max(0, Number(line.quantity_change)), 0);
+  const removedUnits = items.reduce((sum, line) => sum + Math.min(0, Number(line.quantity_change)), 0);
+
   return (
     <>
       <div className='modal d-block' tabIndex='-1' role='dialog' aria-modal='true' aria-labelledby='adjustment-details-title' onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -70,7 +74,7 @@ export function AdjustmentDetails({ adjustment, onClose }) {
                         </tr>
                       </thead>
                       <tbody>
-                        {(adjustment.items || []).map((line) => (
+                        {items.map((line) => (
                           <tr key={line.id}>
                             <td>{line.item_name || '—'}</td>
                             <td className='text-end'>{line.quantity_before}</td>
@@ -86,8 +90,9 @@ export function AdjustmentDetails({ adjustment, onClose }) {
                 <aside className='card dg-panel'>
                   <h2>Adjustment summary</h2>
                   <div className='dg-total-row'><span>Adjustment date</span><strong>{adjustment.adjusted_at}</strong></div>
-                  <div className='dg-total-row'><span>Items</span><strong>{(adjustment.items || []).length}</strong></div>
-                  <div className='dg-total-row grand'><span>Net change</span><strong>{signed(adjustment.net_change)}</strong></div>
+                  <div className='dg-total-row'><span>Items</span><strong>{items.length}</strong></div>
+                  <div className='dg-total-row'><span>Stock added</span><strong>+{addedUnits}</strong></div>
+                  <div className='dg-total-row grand'><span>Stock removed</span><strong>{signed(removedUnits)}</strong></div>
                   <h3 className='dg-section-title'>Reason</h3>
                   <div>{adjustment.reason || 'No reason given.'}</div>
                 </aside>

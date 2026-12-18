@@ -318,11 +318,16 @@ export default function Warehouse() {
     }
   };
 
-  const addItem = (item) => (mode === 'purchase' ? addToCart(item) : addToAdjust(item));
+  const modeCanAdd = mode === 'purchase' ? canInsert : canAdjust;
+  const addItem = (item) => {
+    if (!modeCanAdd) return;
+    if (mode === 'purchase') addToCart(item);
+    else addToAdjust(item);
+  };
   const filtered = Boolean(debouncedSearch.trim() || categoryIds.length > 0 || stockStatus);
   const showCart = canInsert || canAdjust;
 
-  const canAdd = canInsert || canAdjust;
+  const canAdd = modeCanAdd;
   const rowActions = (item) => canAdd && (
     <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to ${mode === 'purchase' ? 'purchase' : 'adjustment'}`} title={mode === 'purchase' ? 'Add to purchase' : 'Add to adjustment'} onClick={() => addItem(item)}>
       <Plus size={18} aria-hidden="true" />
@@ -343,6 +348,10 @@ export default function Warehouse() {
   const onCartModeChange = (nextMode) => {
     setMode(nextMode);
   };
+
+  const completedAdjustmentItems = completed?.type === 'adjustment' ? completed.record.items || [] : [];
+  const completedAddedUnits = completedAdjustmentItems.reduce((sum, item) => sum + Math.max(0, Number(item.quantity_change)), 0);
+  const completedRemovedUnits = completedAdjustmentItems.reduce((sum, item) => sum + Math.min(0, Number(item.quantity_change)), 0);
 
   const startNewTransaction = () => {
     setCompleted(null);
@@ -399,10 +408,8 @@ export default function Warehouse() {
             </div>
           ) : (
             <>
-              <div className="dg-total-row grand">
-                <span>Net change</span>
-                <strong>{Number(completed.record.net_change) > 0 ? `+${completed.record.net_change}` : completed.record.net_change}</strong>
-              </div>
+              <div className="dg-total-row"><span>Stock added</span><strong>+{completedAddedUnits}</strong></div>
+              <div className="dg-total-row grand"><span>Stock removed</span><strong>{completedRemovedUnits}</strong></div>
               <p>{completed.record.reason}</p>
             </>
           )}
@@ -415,7 +422,7 @@ export default function Warehouse() {
               <Eye size={16} aria-hidden="true" />
               View
             </button>
-            <button type="button" className="btn btn-primary" onClick={startNewTransaction}>
+            <button type="button" className="btn btn-primary" onClick={startNewTransaction} disabled={!modeCanAdd}>
               {completed.type === 'purchase' ? 'New purchase' : 'New adjustment'}
             </button>
           </div>
