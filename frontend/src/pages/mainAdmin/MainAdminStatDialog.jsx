@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { CircleCheck, CircleX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { listShopAdmins } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
@@ -44,6 +45,7 @@ const formatDate = (value) => (value ? new Date(value).toLocaleString('en-GB', {
 
 export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
   const isAlerts = stat.key === 'package_alerts';
+  const showAccountStatus = ['total_shops', 'active_shops', 'inactive_shops'].includes(stat.key);
   const titleId = useId();
   const [state, setState] = useState({ loading: true, error: '', shops: [] });
   const details = CARD_DETAILS[stat.key];
@@ -103,7 +105,8 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                         <th className="st-no">No</th>
                         <th>Account</th>
                         <th>Admin</th>
-                        <th>Status</th>
+                        {showAccountStatus && <th>Account status</th>}
+                        <th>{showAccountStatus ? 'Package status' : 'Status'}</th>
                         <th>Expires</th>
                         {isAlerts && <th>Warning</th>}
                       </tr>
@@ -114,6 +117,14 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                           <td className="text-secondary">{index + 1}</td>
                           <td className="fw-semibold">{shop.name}</td>
                           <td>{shop.admin_email || '-'}</td>
+                          {showAccountStatus && (
+                            <td>
+                              <span className={`app-badge ${shop.is_active ? 'app-badge-success' : 'app-badge-muted'}`}>
+                                {shop.is_active ? <CircleCheck size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
+                                {shop.is_active ? 'Active' : 'Inactive'}
+                              </span>
+                            </td>
+                          )}
                           <td><StatusPill shop={shop} /></td>
                           <td>{formatDate(shop.package_expires_at)}</td>
                           {isAlerts && (
