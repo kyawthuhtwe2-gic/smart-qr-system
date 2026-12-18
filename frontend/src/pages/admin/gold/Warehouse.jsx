@@ -18,7 +18,6 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
-import ToggleSwitch from '../../../components/common/ToggleSwitch';
 import { newIdempotencyKey } from './cash';
 import { AdjustmentDetails, PurchaseDetails } from './WarehouseHistory';
 import { WAREHOUSE_SUBTITLES } from './warehouseSubtitles';
@@ -65,7 +64,6 @@ export default function Warehouse() {
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [cartSlot, setCartSlot] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartVisible, setCartVisible] = useState(false);
   const cartPopupRef = useRef(null);
 
   const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
@@ -172,7 +170,6 @@ export default function Warehouse() {
 
   const addToCart = (item) => {
     touch();
-    setCartVisible(true);
     setCartOpen(true);
     setCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
@@ -263,7 +260,6 @@ export default function Warehouse() {
 
   const addToAdjust = (item) => {
     touchAdjust();
-    setCartVisible(true);
     setCartOpen(true);
     setAdjustCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
@@ -384,7 +380,6 @@ export default function Warehouse() {
     setMode(type === 'purchase' ? 'purchase' : 'adjust');
     setCompleted(null);
     setCartOpen(false);
-    setCartVisible(false);
     setCart([]);
     setForm({ supplier_id: '', reference: '', purchased_at: today(), notes: '' });
     setErrors({});
@@ -678,7 +673,7 @@ export default function Warehouse() {
   );
 
   return (
-    <div className="dg-sales" style={showCart && cartVisible ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
+    <div className="dg-sales" style={showCart ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <div className="dg-sales-main">
         <PageHeader
           className="dg-sales-header"
@@ -700,15 +695,6 @@ export default function Warehouse() {
                 <History size={18} aria-hidden="true" />
                 <span className="d-none d-sm-inline">History</span>
               </Link>
-              {showCart && (
-                <ToggleSwitch
-                  on={cartVisible}
-                  label="Cart visibility"
-                  title={cartVisible ? 'Hide cart' : 'Show cart'}
-                  labels={['Shown', 'Hidden']}
-                  onClick={() => setCartVisible((visible) => !visible)}
-                />
-              )}
             </div>
           )}
         />
@@ -824,7 +810,7 @@ export default function Warehouse() {
         <Pagination meta={result.meta} onPage={setPage} />
       </div>
 
-      {showCart && cartVisible && !compactLayout && cartPanel}
+      {showCart && !compactLayout && cartPanel}
       {viewingPurchase && <PurchaseDetails purchase={viewingPurchase} currency={currency} onClose={() => setViewingPurchase(null)} />}
       {viewingAdjustment && <AdjustmentDetails adjustment={viewingAdjustment} onClose={() => setViewingAdjustment(null)} />}
 
