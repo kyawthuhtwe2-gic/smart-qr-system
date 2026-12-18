@@ -141,42 +141,58 @@ export default function PackageOverview() {
           <span className="dash-card-icon"><Gem size={18} aria-hidden="true" /></span>
           <h2 className="dash-card-title">Available packages</h2>
         </div>
-        <div className="pkg-dashboard-grid">
-          {PACKAGES.map(({ key, label, blurb, icon: Icon }) => {
-            const accountCount = (info.shops || []).filter((shop) => shop.package_key === key).length;
+        <div className="table-responsive">
+          <table className="table app-table responsive-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th className="col-no">No</th>
+                <th>Package</th>
+                <th>Description</th>
+                <th>Accounts</th>
+                <th>Features</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PACKAGES.map(({ key, label, blurb, icon: Icon }, index) => {
+                const accountCount = (info.shops || []).filter((shop) => shop.package_key === key).length;
 
-            return (
-              <article key={key} className={`card pkg-card pkg-summary-card${key === 'gold' ? ' pkg-summary-gold' : ''}`}>
-                <div className="card-body">
-                  <div className="pkg-summary-heading">
-                    <span className={`pkg-summary-icon pkg-summary-icon-${key}`}><Icon size={20} aria-hidden="true" /></span>
-                    <h3 className="h5 mb-0">{label}</h3>
-                    <div className="pkg-summary-actions">
+                return (
+                  <tr key={key}>
+                    <td data-label="No">{index + 1}</td>
+                    <td data-label="Package">
+                      <span className="d-inline-flex align-items-center gap-2 fw-semibold">
+                        <span className={`pkg-summary-icon pkg-summary-icon-${key}`}><Icon size={18} aria-hidden="true" /></span>
+                        {label}
+                      </span>
+                    </td>
+                    <td data-label="Description">{blurb}</td>
+                    <td data-label="Accounts">
                       <button
                         type="button"
-                        className="pkg-summary-account-trigger"
+                        className="btn btn-sm btn-outline-secondary btn-ic"
                         aria-label={`View ${label} accounts`}
                         onClick={() => setSelectedStat({ key: `${key}_shops`, label: `${label} accounts`, icon: Icon })}
                       >
-                        <UsersRound size={14} aria-hidden="true" />
-                        <span className="small text-secondary">{accountCount} {accountCount === 1 ? 'account' : 'accounts'}</span>
+                        <UsersRound size={15} aria-hidden="true" />
+                        {accountCount} {accountCount === 1 ? 'account' : 'accounts'}
                       </button>
+                    </td>
+                    <td data-label="Features">
                       <button
                         type="button"
                         className="btn btn-sm btn-outline-secondary btn-ic"
                         aria-label={`View ${label} package features`}
-                        title={`View ${label} package features`}
                         onClick={() => setSelectedPackage({ key, label, icon: Icon })}
                       >
-                        <Info size={17} aria-hidden="true" />
+                        <Info size={15} aria-hidden="true" />
+                        View features
                       </button>
-                    </div>
-                  </div>
-                  <p className="small text-secondary mt-3 mb-2">{blurb}</p>
-                </div>
-              </article>
-            );
-          })}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
       {selectedPackage && (

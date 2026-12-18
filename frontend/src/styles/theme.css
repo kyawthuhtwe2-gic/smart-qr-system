@@ -1103,6 +1103,10 @@ button.app-badge:hover {
   color: #1f1f1f;
 }
 
+.dash-tab-badge-muted {
+  background: var(--app-muted);
+}
+
 /* Sidebar loading placeholders, shown until shop branding has loaded. */
 .sidebar-skel {
   display: block;

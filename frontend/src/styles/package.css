@@ -30,65 +30,6 @@
   margin-bottom: 0;
 }
 
-.pkg-dashboard-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  padding: 1rem;
-}
-
-@media (min-width: 576px) {
-  .pkg-dashboard-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.pkg-summary-card {
-  overflow: hidden;
-  border-top: 3px solid #94a3b8;
-}
-
-.pkg-summary-gold {
-  border-top-color: #d4a017;
-}
-
-.pkg-dashboard-grid .pkg-summary-card .card-body {
-  padding: 1rem 1.1rem;
-}
-
-.pkg-summary-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.pkg-summary-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.pkg-summary-account-trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  color: inherit;
-  background: transparent;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.pkg-summary-account-trigger:focus-visible {
-  outline: 2px solid var(--app-primary);
-  outline-offset: 4px;
-}
-
 .pkg-summary-icon {
   display: grid;
   place-items: center;
@@ -231,13 +172,5 @@
 @media (max-width: 575.98px) {
   .pkg-card .card-body {
     padding: 1rem;
-  }
-
-  .pkg-dashboard-grid {
-    padding: 0.75rem;
-  }
-
-  .pkg-dashboard-grid .pkg-card .card-body {
-    padding: 0.9rem;
   }
 }

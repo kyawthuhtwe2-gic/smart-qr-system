@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, LayoutDashboard, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, LayoutDashboard, Package, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -23,6 +23,11 @@ const CARDS = [
 const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
 const PACKAGE_LABELS = { silver: 'Silver', gold: 'Gold' };
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '-');
+const DASHBOARD_TABS = [
+  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'packages', label: 'Available packages', icon: Package },
+  { key: 'warnings', label: 'Warning accounts', icon: TriangleAlert },
+];
 
 const QUICK_ACTIONS = [
   { to: '/main-admin/shops', label: 'Manage accounts', icon: Plus, tone: 'primary' },
@@ -73,6 +78,7 @@ function QuickActionsMenu() {
 export default function MainAdminDashboard() {
   const [state, setState] = useState({ loading: true, error: '', data: null });
   const [openStat, setOpenStat] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
   const closeStat = useCallback(() => setOpenStat(null), []);
 
   const load = useCallback(async () => {
@@ -105,7 +111,7 @@ export default function MainAdminDashboard() {
   const growth = monthly.map((m) => ({ label: m.label, value: m.total_shops }));
   const added = monthly.map((m) => ({ label: m.label, value: m.new_shops }));
   const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 14, shops: [] };
-  const warningTotal = warnings.expired + warnings.expiring_soon + warnings.suspended;
+  const warningCount = warnings.shops.length;
   const cardValue = (key) => {
     if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);
     return data[key];
@@ -119,7 +125,7 @@ export default function MainAdminDashboard() {
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle="Overview of all accounts"
+        subtitle="Manage accounts, packages, and warnings"
         nowrap
         actions={
           <div className="dashboard-actions d-flex gap-2">
@@ -131,84 +137,117 @@ export default function MainAdminDashboard() {
           </div>
         }
       />
-      <div className="dash-top">
-        <div className="dash-stats-wrap">
-          <div className="card dash-card">
-            <div className="card-header dash-card-head">
-              <span className="dash-card-icon">
-                <LayoutDashboard size={18} aria-hidden="true" />
-              </span>
-              <h2 className="dash-card-title">Overview</h2>
-            </div>
-            <div className="dash-stats">
-              {CARDS.map(({ key, label, icon, tone }) => (
-                <div className="dash-stat" key={key}>
-                  <StatCard onClick={() => setOpenStat({ key, label, icon })} label={label} value={cardValue(key)} icon={icon} tone={tone} />
+      <ul className="nav settings-tabs mb-4" role="tablist" aria-label="Dashboard sections">
+        {DASHBOARD_TABS.map(({ key, label, icon: Icon }) => (
+          <li key={key} className="nav-item">
+            <button
+              type="button"
+              role="tab"
+              id={`main-admin-tab-${key}`}
+              aria-selected={activeTab === key}
+              aria-controls={`main-admin-panel-${key}`}
+              className={`nav-link btn-ic d-flex ${activeTab === key ? 'active' : ''}`}
+              onClick={() => setActiveTab(key)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
+              {key === 'warnings' && (
+                <span className={`dash-tab-badge ${warningCount > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`} aria-label={`${warningCount} warning accounts`}>
+                  {warningCount}
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {activeTab === 'overview' && (
+        <div id="main-admin-panel-overview" role="tabpanel" aria-labelledby="main-admin-tab-overview" tabIndex={0}>
+          <div className="dash-top">
+            <div className="dash-stats-wrap">
+              <div className="card dash-card">
+                <div className="card-header dash-card-head">
+                  <span className="dash-card-icon">
+                    <LayoutDashboard size={18} aria-hidden="true" />
+                  </span>
+                  <h2 className="dash-card-title">Overview</h2>
                 </div>
-              ))}
+                <div className="dash-stats">
+                  {CARDS.map(({ key, label, icon, tone }) => (
+                    <div className="dash-stat" key={key}>
+                      <StatCard onClick={() => setOpenStat({ key, label, icon })} label={label} value={cardValue(key)} icon={icon} tone={tone} />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="mt-4">
-        <PackageOverview />
-      </div>
-
-      {warningTotal > 0 && (
-        <div className="card dash-card mt-4">
-          <div className="card-header dash-card-head">
-            <span className="dash-card-icon">
-              <TriangleAlert size={18} aria-hidden="true" />
-            </span>
-            <h2 className="dash-card-title">Package warnings</h2>
-            <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View accounts</Link>
-          </div>
-          <div className="table-responsive">
-            <table className="table app-table responsive-table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th className="col-no">No</th>
-                  <th>Account</th>
-                  <th>Admin</th>
-                  <th>Package</th>
-                  <th>Expires</th>
-                  <th className="col-status">Warning</th>
-                </tr>
-              </thead>
-              <tbody>
-                {warnings.shops.map((shop, index) => (
-                  <tr key={shop.id}>
-                    <td data-label="No">{index + 1}</td>
-                    <td data-label="Account" className="fw-semibold">{shop.name}</td>
-                    <td data-label="Admin">{shop.admin_email || '-'}</td>
-                    <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>
-                    <td data-label="Expires">{fmtDate(shop.expires_at)}</td>
-                    <td data-label="Warning">
-                      <span className={`app-badge ${shop.kind === 'expiring' ? 'app-badge-warning' : 'app-badge-danger'}`}>
-                        {shop.kind === 'expiring' ? <Clock size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
-                        {KIND_LABELS[shop.kind]}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="dash-charts mt-4">
+            <ChartCard icon={ChartLine} title="Account growth" subtitle="Total accounts, last 6 months" columns={['Month', 'Total accounts']} rows={monthly.map((m) => [m.label, m.total_shops])}>
+              <LineChart points={growth} seriesLabel="Total accounts" />
+            </ChartCard>
+            <ChartCard icon={ChartColumn} title="New accounts" subtitle="Added per month" columns={['Month', 'New accounts']} rows={monthly.map((m) => [m.label, m.new_shops])}>
+              <BarChart points={added} seriesLabel="New accounts" />
+            </ChartCard>
+            <ChartCard icon={ChartPie} title="Packages" subtitle="Accounts by package" columns={['Package', 'Accounts']} rows={packages.map((p) => [p.name, p.value])}>
+              <DonutChart slices={packages} centerLabel="Accounts" />
+            </ChartCard>
           </div>
         </div>
       )}
 
-      <div className="dash-charts mt-4">
-        <ChartCard icon={ChartLine} title="Account growth" subtitle="Total accounts, last 6 months" columns={['Month', 'Total accounts']} rows={monthly.map((m) => [m.label, m.total_shops])}>
-          <LineChart points={growth} seriesLabel="Total accounts" />
-        </ChartCard>
-        <ChartCard icon={ChartColumn} title="New accounts" subtitle="Added per month" columns={['Month', 'New accounts']} rows={monthly.map((m) => [m.label, m.new_shops])}>
-          <BarChart points={added} seriesLabel="New accounts" />
-        </ChartCard>
-        <ChartCard icon={ChartPie} title="Packages" subtitle="Accounts by package" columns={['Package', 'Accounts']} rows={packages.map((p) => [p.name, p.value])}>
-          <DonutChart slices={packages} centerLabel="Accounts" />
-        </ChartCard>
-      </div>
+      {activeTab === 'packages' && (
+        <div id="main-admin-panel-packages" role="tabpanel" aria-labelledby="main-admin-tab-packages" tabIndex={0}>
+          <PackageOverview />
+        </div>
+      )}
+
+      {activeTab === 'warnings' && (
+        <div id="main-admin-panel-warnings" role="tabpanel" aria-labelledby="main-admin-tab-warnings" tabIndex={0}>
+          <div className="card dash-card">
+            <div className="card-header dash-card-head">
+              <span className="dash-card-icon"><TriangleAlert size={18} aria-hidden="true" /></span>
+              <h2 className="dash-card-title">Warning accounts</h2>
+              <span className={`dash-tab-badge ms-2 ${warningCount > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`}>{warningCount}</span>
+              <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View accounts</Link>
+            </div>
+            <div className="table-responsive">
+              <table className="table app-table responsive-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th className="col-no">No</th>
+                    <th>Account</th>
+                    <th>Admin</th>
+                    <th>Package</th>
+                    <th>Expires</th>
+                    <th className="col-status">Warning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {warningCount === 0 ? (
+                    <tr><td colSpan={6} className="text-center text-secondary py-4">No warning accounts.</td></tr>
+                  ) : warnings.shops.map((shop, index) => (
+                    <tr key={shop.id}>
+                      <td data-label="No">{index + 1}</td>
+                      <td data-label="Account" className="fw-semibold">{shop.name}</td>
+                      <td data-label="Admin">{shop.admin_email || '-'}</td>
+                      <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>
+                      <td data-label="Expires">{fmtDate(shop.expires_at)}</td>
+                      <td data-label="Warning">
+                        <span className={`app-badge ${shop.kind === 'expiring' ? 'app-badge-warning' : 'app-badge-danger'}`}>
+                          {shop.kind === 'expiring' ? <Clock size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
+                          {KIND_LABELS[shop.kind]}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
       {openStat && <MainAdminStatDialog stat={openStat} expiringDays={warnings.expiring_days} onClose={closeStat} />}
     </div>
   );
