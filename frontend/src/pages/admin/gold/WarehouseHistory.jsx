@@ -92,7 +92,7 @@ export function AdjustmentDetails({ adjustment, onClose }) {
                   <div className='dg-total-row'><span>Adjustment date</span><strong>{adjustment.adjusted_at}</strong></div>
                   <div className='dg-total-row'><span>Items</span><strong>{items.length}</strong></div>
                   <div className='dg-total-row'><span>Stock added</span><strong>+{addedUnits}</strong></div>
-                  <div className='dg-total-row grand'><span>Stock removed</span><strong>{signed(removedUnits)}</strong></div>
+                  <div className='dg-total-row'><span>Stock removed</span><strong>{signed(removedUnits)}</strong></div>
                   <h3 className='dg-section-title'>Reason</h3>
                   <div>{adjustment.reason || 'No reason given.'}</div>
                 </aside>

@@ -320,7 +320,7 @@ export default function Warehouse() {
 
   const modeCanAdd = mode === 'purchase' ? canInsert : canAdjust;
   const addItem = (item) => {
-    if (!modeCanAdd) return;
+    if (completed) return;
     if (mode === 'purchase') addToCart(item);
     else addToAdjust(item);
   };
@@ -329,7 +329,7 @@ export default function Warehouse() {
 
   const canAdd = modeCanAdd;
   const rowActions = (item) => canAdd && (
-    <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to ${mode === 'purchase' ? 'purchase' : 'adjustment'}`} title={mode === 'purchase' ? 'Add to purchase' : 'Add to adjustment'} onClick={() => addItem(item)}>
+    <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to ${mode === 'purchase' ? 'purchase' : 'adjustment'}`} title={mode === 'purchase' ? 'Add to purchase' : 'Add to adjustment'} onClick={() => addItem(item)} disabled={Boolean(completed)}>
       <Plus size={18} aria-hidden="true" />
     </button>
   );
@@ -354,7 +354,8 @@ export default function Warehouse() {
   const completedAddedUnits = completedAdjustmentItems.reduce((sum, item) => sum + Math.max(0, Number(item.quantity_change)), 0);
   const completedRemovedUnits = completedAdjustmentItems.reduce((sum, item) => sum + Math.min(0, Number(item.quantity_change)), 0);
 
-  const startNewTransaction = () => {
+  const startNewTransaction = (type) => {
+    setMode(type === 'purchase' ? 'purchase' : 'adjust');
     setCompleted(null);
     setCartOpen(false);
     setCart([]);
@@ -380,9 +381,13 @@ export default function Warehouse() {
       <div className="dg-cart-heading">
         <div>
           <h2>{isAdjust ? <SlidersHorizontal size={19} aria-hidden="true" /> : <ShoppingBasket size={19} aria-hidden="true" />} {isAdjust ? 'Adjust stock' : 'Purchase'}</h2>
-          <p>{lineCount} product{lineCount === 1 ? '' : 's'}</p>
+          <p>
+            {completed
+              ? `${completed.record.items?.length ?? completed.record.items_count ?? 0} items saved`
+              : `${lineCount} product${lineCount === 1 ? '' : 's'}`}
+          </p>
         </div>
-        {lineCount > 0 && (
+        {!completed && lineCount > 0 && (
           <button type="button" className="btn btn-sm btn-outline-secondary btn-ic" aria-label="Clear cart" title="Clear cart" onClick={clearCart}>
             <Trash2 size={14} aria-hidden="true" />
             <span>Clear</span>
@@ -410,7 +415,7 @@ export default function Warehouse() {
           ) : (
             <>
               <div className="dg-total-row"><span>Stock added</span><strong>+{completedAddedUnits}</strong></div>
-              <div className="dg-total-row grand"><span>Stock removed</span><strong>{completedRemovedUnits}</strong></div>
+              <div className="dg-total-row"><span>Stock removed</span><strong>{completedRemovedUnits}</strong></div>
               <p>{completed.record.reason}</p>
             </>
           )}
@@ -423,7 +428,7 @@ export default function Warehouse() {
               <Eye size={16} aria-hidden="true" />
               View
             </button>
-            <button type="button" className="btn btn-primary" onClick={startNewTransaction} disabled={!modeCanAdd}>
+            <button type="button" className="btn btn-primary" onClick={() => startNewTransaction(completed.type)}>
               {completed.type === 'purchase' ? 'New purchase' : 'New adjustment'}
             </button>
           </div>
@@ -530,7 +535,7 @@ export default function Warehouse() {
                 <h3 className="dg-cart-section-subtitle">Adjustment Summary</h3>
                 <div className="dg-total-row"><span>Items</span><strong>{adjustCart.length}</strong></div>
                 <div className="dg-total-row"><span>Stock added</span><strong>+{adjustAddedUnits}</strong></div>
-                <div className="dg-total-row grand"><span>Stock removed</span><strong>{adjustRemovedUnits}</strong></div>
+                <div className="dg-total-row"><span>Stock removed</span><strong>{adjustRemovedUnits}</strong></div>
                 <div className="form-text">Use + to add stock, − to remove.</div>
               </div>
 
@@ -706,7 +711,7 @@ export default function Warehouse() {
                 <div className="dg-product-media">
                   <LogoImage src={item.image_url} className="dg-product-image" fallback={<div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>} />
                   {canAdd && (
-                    <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addItem(item)}>
+                    <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addItem(item)} disabled={Boolean(completed)}>
                       <Plus size={18} aria-hidden="true" />
                     </button>
                   )}
