@@ -334,7 +334,8 @@ export default function Warehouse() {
     </button>
   );
   const isAdjust = mode === 'adjust';
-  const adjustUnits = adjustCart.reduce((sum, l) => sum + (Number.parseInt(l.change, 10) || 0), 0);
+  const adjustAddedUnits = adjustCart.reduce((sum, line) => sum + Math.max(0, Number.parseInt(line.change, 10) || 0), 0);
+  const adjustRemovedUnits = adjustCart.reduce((sum, line) => sum + Math.min(0, Number.parseInt(line.change, 10) || 0), 0);
   const clearCart = () => {
     if (isAdjust) {
       setAdjustCart([]);
@@ -528,7 +529,8 @@ export default function Warehouse() {
               <div className="dg-server-totals" aria-label="Adjustment totals">
                 <h3 className="dg-cart-section-subtitle">Adjustment Summary</h3>
                 <div className="dg-total-row"><span>Items</span><strong>{adjustCart.length}</strong></div>
-                <div className="dg-total-row grand"><span>Net change</span><strong>{adjustUnits > 0 ? `+${adjustUnits}` : adjustUnits}</strong></div>
+                <div className="dg-total-row"><span>Stock added</span><strong>+{adjustAddedUnits}</strong></div>
+                <div className="dg-total-row grand"><span>Stock removed</span><strong>{adjustRemovedUnits}</strong></div>
                 <div className="form-text">Use + to add stock, − to remove.</div>
               </div>
 
