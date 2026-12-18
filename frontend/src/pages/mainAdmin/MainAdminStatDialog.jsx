@@ -4,13 +4,12 @@ import { listShopAdmins } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
 import { LoadingBlock } from '../../components/common/Spinner';
-import { LABELS, StatusPill } from './ShopPackage';
+import { StatusPill } from './ShopPackage';
 
 const CARD_DETAILS = {
   total_shops: { title: 'Total accounts', filter: () => true },
   active_shops: { title: 'Active accounts', filter: (shop) => shop.is_active },
   inactive_shops: { title: 'Inactive accounts', filter: (shop) => !shop.is_active },
-  package_accounts: { title: 'Package accounts', filter: (shop) => shop.package_key === 'silver' || shop.package_key === 'gold' },
   silver_shops: { title: 'Silver accounts', filter: (shop) => shop.package_key === 'silver' },
   gold_shops: { title: 'Gold accounts', filter: (shop) => shop.package_key === 'gold' },
   package_alerts: { filter: (shop, expiringDays) => getWarnings(shop, expiringDays).length > 0 },
@@ -45,7 +44,6 @@ const formatDate = (value) => (value ? new Date(value).toLocaleString('en-GB', {
 
 export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
   const isAlerts = stat.key === 'package_alerts';
-  const isPackageOverview = stat.key === 'package_accounts';
   const titleId = useId();
   const [state, setState] = useState({ loading: true, error: '', shops: [] });
   const details = CARD_DETAILS[stat.key];
@@ -105,7 +103,6 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                         <th className="st-no">No</th>
                         <th>Account</th>
                         <th>Admin</th>
-                        {isPackageOverview && <th>Package</th>}
                         <th>Status</th>
                         <th>Expires</th>
                         {isAlerts && <th>Warning</th>}
@@ -117,7 +114,6 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                           <td className="text-secondary">{index + 1}</td>
                           <td className="fw-semibold">{shop.name}</td>
                           <td>{shop.admin_email || '-'}</td>
-                          {isPackageOverview && <td>{LABELS[shop.package_key] || '-'}</td>}
                           <td><StatusPill shop={shop} /></td>
                           <td>{formatDate(shop.package_expires_at)}</td>
                           {isAlerts && (

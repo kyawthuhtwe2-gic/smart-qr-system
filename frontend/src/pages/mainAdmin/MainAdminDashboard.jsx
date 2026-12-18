@@ -18,7 +18,7 @@ const CARDS = [
   { key: 'total_shops', label: 'Total accounts', icon: Store },
   { key: 'active_shops', label: 'Active accounts', icon: CircleCheck, tone: 'success' },
   { key: 'inactive_shops', label: 'Inactive accounts', icon: CircleX, tone: 'danger' },
-  { key: 'package_accounts', label: 'Package accounts', icon: Package },
+  { key: 'available_packages', label: 'Available packages', icon: Package },
   { key: 'silver_shops', label: 'Silver packages', icon: Gem, tone: 'warning' },
   { key: 'gold_shops', label: 'Gold packages', icon: Crown },
   { key: 'package_alerts', label: 'Warning accounts', icon: TriangleAlert, tone: 'danger' },
@@ -175,7 +175,7 @@ export default function MainAdminDashboard() {
   const tabCounts = { warnings: warningCount, expired: warnings.expired, suspended: warnings.suspended };
   const cardValue = (key) => {
     if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);
-    if (key === 'package_accounts') return data.silver_shops + data.gold_shops;
+    if (key === 'available_packages') return 2;
     if (key === 'package_alerts') return warningCount;
     if (key === 'expired_accounts') return warnings.expired;
     if (key === 'suspended_accounts') return warnings.suspended;
@@ -240,7 +240,13 @@ export default function MainAdminDashboard() {
                 <div className="dash-stats">
                   {CARDS.map(({ key, label, icon, tone }) => (
                     <div className="dash-stat" key={key}>
-                      <StatCard onClick={() => setOpenStat({ key, label, icon })} label={label} value={cardValue(key)} icon={icon} tone={tone} />
+                      <StatCard
+                        onClick={() => (key === 'available_packages' ? setActiveTab('packages') : setOpenStat({ key, label, icon }))}
+                        label={label}
+                        value={cardValue(key)}
+                        icon={icon}
+                        tone={tone}
+                      />
                     </div>
                   ))}
                 </div>
