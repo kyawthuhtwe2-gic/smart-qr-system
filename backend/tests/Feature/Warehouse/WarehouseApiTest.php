@@ -237,7 +237,7 @@ class WarehouseApiTest extends TestCase
 
         $response->assertJsonPath('data.total_cost', '15005.00');
         $this->getJson('/api/v1/warehouse/stock')->assertOk()
-            ->assertJsonFragment(['id' => $item->id, 'last_unit_cost' => '1500.50']);
+            ->assertJsonFragment(['id' => $item->id, 'name' => $item->name, 'last_unit_cost' => '1500.50']);
         $this->assertSame(15, $item->fresh()->stock_quantity);
         $this->assertDatabaseHas('stock_movements', [
             'item_id' => $item->id,

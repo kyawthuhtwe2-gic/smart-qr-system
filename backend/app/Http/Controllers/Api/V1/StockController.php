@@ -23,7 +23,7 @@ class StockController extends Controller
     public function index(IndexStockRequest $request): JsonResponse
     {
         $filters = $request->validated();
-        $query = Item::query()->with('category');
+        $query = Item::query()->select('items.*')->with('category');
 
         if (filled($filters['search'] ?? null)) {
             $query->whereLike('name', '%'.addcslashes(trim($filters['search']), '%_\\').'%');
