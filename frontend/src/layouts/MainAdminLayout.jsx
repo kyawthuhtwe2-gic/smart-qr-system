@@ -84,9 +84,6 @@ export default function MainAdminLayout() {
           >
             <MainAdminLogo size={54} />
           </button>
-          <div className="brand-text">
-            <div className="brand-name">Smart QR System</div>
-          </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
           <IconButton
             icon={PanelLeftClose}
