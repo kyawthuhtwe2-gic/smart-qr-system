@@ -168,7 +168,7 @@ export default function Warehouse() {
     setCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
       if (existing) return current.map((l) => (l.item.id === item.id ? { ...l, quantity: l.quantity + 1 } : l));
-      return [...current, { item, quantity: 1, unit_cost: '' }];
+      return [...current, { item, quantity: 1, unit_cost: item.last_unit_cost ?? '' }];
     });
   };
 
@@ -719,6 +719,11 @@ export default function Warehouse() {
                 <div className="dg-product-body">
                   <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
                   <h2 className="dg-product-name">{item.name}</h2>
+                  {mode === 'purchase' && (
+                    <div className="text-secondary small mt-1">
+                      Last purchase: {item.last_unit_cost == null ? '—' : formatPrice(item.last_unit_cost, currency)}
+                    </div>
+                  )}
                   <div className="dg-product-footer">
                     <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity > 0 ? `${item.stock_quantity} in stock` : 'Out of stock'}</span>
                   </div>
@@ -738,6 +743,7 @@ export default function Warehouse() {
                     <th>Name</th>
                     <th>Category</th>
                     <th className="col-price text-end">Price</th>
+                    <th className="text-end">Last purchase</th>
                     <th className="col-count text-end">In Stock</th>
                     {canAdd && <th className="col-actions text-end">Add</th>}
                   </tr>
@@ -752,6 +758,9 @@ export default function Warehouse() {
                       <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
                       <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
                       <td data-label="Price" className="text-end">{formatPrice(item.price, currency)}</td>
+                      <td data-label="Last purchase" className="text-end text-nowrap">
+                        {item.last_unit_cost == null ? '—' : formatPrice(item.last_unit_cost, currency)}
+                      </td>
                       <td data-label="In Stock" className="text-end">
                         <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity}</span>
                       </td>

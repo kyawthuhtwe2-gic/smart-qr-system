@@ -7,6 +7,7 @@ use App\Http\Requests\Stock\IndexStockRequest;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\StockMovementResource;
 use App\Models\Item;
+use App\Models\PurchaseItem;
 use App\Models\StockMovement;
 use App\Services\StockService;
 use App\Support\ApiResponse;
@@ -39,6 +40,15 @@ class StockController extends Controller
         }
 
         $query->orderBy($filters['sort_by'] ?? 'name', $filters['sort_dir'] ?? 'asc')->orderBy('id');
+
+        $lastPurchaseCost = PurchaseItem::query()
+            ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->whereColumn('purchase_items.item_id', 'items.id')
+            ->orderByDesc('purchases.purchased_at')
+            ->orderByDesc('purchases.id')
+            ->limit(1)
+            ->select('purchase_items.unit_cost');
+        $query->selectSub($lastPurchaseCost, 'last_unit_cost');
 
         return ApiResponse::paginated($query->paginate($filters['per_page'] ?? 15), ItemResource::class, 'Stock retrieved successfully');
     }

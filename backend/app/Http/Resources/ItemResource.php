@@ -27,6 +27,9 @@ class ItemResource extends JsonResource
             'price' => $this->price,
             'image_url' => app(ImageService::class)->url($this->image_path),
             'stock_quantity' => (int) $this->stock_quantity,
+            ...$this->mergeWhen(array_key_exists('last_unit_cost', $this->resource->getAttributes()), [
+                'last_unit_cost' => $this->last_unit_cost,
+            ]),
             'is_available' => $this->is_available,
             'is_featured' => $this->is_featured,
             'sort_order' => $this->sort_order,
