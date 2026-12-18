@@ -152,10 +152,10 @@ export default function PackageOverview() {
 
   return (
     <>
-      <section className="card dash-card pkg-dashboard">
-        <div className="card-header dash-card-head">
+      <section className="pkg-dashboard" aria-labelledby="available-packages-title">
+        <div className="pkg-dashboard-head dash-card-head">
           <span className="dash-card-icon"><Gem size={18} aria-hidden="true" /></span>
-          <h2 className="dash-card-title">Available packages</h2>
+          <h2 className="dash-card-title" id="available-packages-title">Available packages</h2>
         </div>
         <div className="pkg-dashboard-grid">
           {PACKAGES.map(({ key, label, blurb, icon: Icon }) => {

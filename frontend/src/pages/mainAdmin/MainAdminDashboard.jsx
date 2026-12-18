@@ -151,12 +151,9 @@ export default function MainAdminDashboard() {
                 </div>
               ))}
             </div>
+            <PackageOverview />
           </div>
         </div>
-      </div>
-
-      <div className="mt-4">
-        <PackageOverview />
       </div>
 
       {warningTotal > 0 && (
