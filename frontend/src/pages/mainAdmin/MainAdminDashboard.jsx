@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, LayoutDashboard, Package, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, Crown, Gem, LayoutDashboard, Package, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -18,6 +18,11 @@ const CARDS = [
   { key: 'total_shops', label: 'Total accounts', icon: Store },
   { key: 'active_shops', label: 'Active accounts', icon: CircleCheck, tone: 'success' },
   { key: 'inactive_shops', label: 'Inactive accounts', icon: CircleX, tone: 'danger' },
+  { key: 'silver_shops', label: 'Silver packages', icon: Gem, tone: 'warning' },
+  { key: 'gold_shops', label: 'Gold packages', icon: Crown },
+  { key: 'package_alerts', label: 'Warning accounts', icon: TriangleAlert, tone: 'danger' },
+  { key: 'expired_accounts', label: 'Expired accounts', icon: Clock, tone: 'danger' },
+  { key: 'suspended_accounts', label: 'Suspended accounts', icon: CircleX, tone: 'danger' },
 ];
 
 const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
@@ -170,6 +175,9 @@ export default function MainAdminDashboard() {
   const tabCounts = { warnings: warningCount, expired: warnings.expired, suspended: warnings.suspended };
   const cardValue = (key) => {
     if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);
+    if (key === 'package_alerts') return warningCount;
+    if (key === 'expired_accounts') return warnings.expired;
+    if (key === 'suspended_accounts') return warnings.suspended;
     return data[key];
   };
   const packages = [

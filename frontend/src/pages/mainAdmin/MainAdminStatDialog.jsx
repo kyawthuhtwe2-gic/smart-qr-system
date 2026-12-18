@@ -13,6 +13,8 @@ const CARD_DETAILS = {
   silver_shops: { title: 'Silver accounts', filter: (shop) => shop.package_key === 'silver' },
   gold_shops: { title: 'Gold accounts', filter: (shop) => shop.package_key === 'gold' },
   package_alerts: { filter: (shop, expiringDays) => getWarnings(shop, expiringDays).length > 0 },
+  expired_accounts: { filter: (shop) => shop.is_expired },
+  suspended_accounts: { filter: (shop) => shop.package_status === 'suspended' },
 };
 
 const getWarnings = (shop, expiringDays = 7) => {
