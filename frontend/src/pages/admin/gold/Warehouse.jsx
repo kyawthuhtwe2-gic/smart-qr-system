@@ -591,13 +591,11 @@ export default function Warehouse() {
               <h3 className="dg-cart-section-subtitle">Purchase Items</h3>
               <div className="dg-cart-items">
                 {cart.map((line) => {
-                  const cost = toCents(line.unit_cost);
                   return (
                     <div className="dg-cart-line dg-purchase-cart-line" key={line.item.id}>
                       <div className="dg-cart-line-info">
                         <strong>{line.item.name}</strong>
                         <span>{line.item.stock_quantity} in stock</span>
-                        {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * validQuantity(line.quantity)) / 100).toFixed(2), currency)}</span>}
                       </div>
                       <div className="dg-purchase-line-controls">
                         <input
