@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { CircleCheck, Crown, Gem, Info, Lock, RefreshCw, UsersRound } from 'lucide-react';
+import { CircleCheck, Crown, Gem, Info, Lock, RefreshCw, UserRound } from 'lucide-react';
 import { listPackages } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -184,7 +184,7 @@ export default function PackageOverview() {
                       <span className="min-w-0">
                         <span className="h5 mb-0 d-block">{label}</span>
                         <span className="small text-secondary pkg-summary-account-count">
-                          <UsersRound size={14} aria-hidden="true" />
+                          <UserRound size={14} aria-hidden="true" />
                           {accountCount} {accountCount === 1 ? 'account' : 'accounts'}
                         </span>
                       </span>
