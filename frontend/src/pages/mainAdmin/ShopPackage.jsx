@@ -14,17 +14,21 @@ export const LABELS = { silver: 'Silver', gold: 'Gold' };
 
 export const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : 'Never');
 const toIso = (dateStr) => new Date(`${dateStr}T23:59:59`).toISOString();
-
-/** Package warning pill, matching the warning badge shown in the accounts table. */
-export function StatusPill({ shop, onClick }) {
+const packageStatusMeta = (shop) => {
   const expiresAt = shop.package_expires_at ? Date.parse(shop.package_expires_at) : NaN;
-  const warning = shop.is_expired
+  const now = Date.now();
+  return shop.is_expired
     ? { className: 'app-badge-danger', text: 'Expired', icon: CircleX }
     : shop.package_status === 'suspended'
       ? { className: 'app-badge-danger', text: 'Suspended', icon: CircleX }
-      : Number.isFinite(expiresAt) && expiresAt >= Date.now() && expiresAt <= Date.now() + 7 * 86400000
+      : Number.isFinite(expiresAt) && expiresAt >= now && expiresAt <= now + 7 * 86400000
         ? { className: 'app-badge-warning', text: 'Expiring soon', icon: Clock }
         : { className: 'app-badge-success', text: 'Active', icon: CircleCheck };
+};
+
+/** Package warning pill, matching the warning badge shown in the accounts table. */
+export function StatusPill({ shop, onClick }) {
+  const warning = packageStatusMeta(shop);
   const Icon = warning.icon;
 
   if (onClick) {
