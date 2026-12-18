@@ -545,7 +545,7 @@ export default function Sales() {
   );
 
   return (
-    <div className="dg-sales">
+    <div className="dg-sales" style={canInsert ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <div className="dg-sales-main">
         <PageHeader
           className="dg-sales-header"
@@ -614,9 +614,9 @@ export default function Sales() {
               <Bell size={18} aria-hidden="true" />
               {unavailableCount > 0 && <span className="dg-unavailable-badge">{unavailableCount > 99 ? '99+' : unavailableCount}</span>}
             </button>
-            {compactLayout && !cartSlot && cartMenu}
+            {canInsert && compactLayout && !cartSlot && cartMenu}
           </FilterBar>
-          {compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}
+          {canInsert && compactLayout && cartSlot && createPortal(cartMenu, cartSlot)}
         </div>
 
         {catalogError && <Alert action={<button type="button" className="btn btn-sm btn-outline-danger" onClick={retryCatalog}>Retry</button>}>{catalogError}</Alert>}
@@ -659,7 +659,7 @@ export default function Sales() {
                           <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity}</span>
                         </td>
                         <td data-label="" className="text-end cell-actions">
-                          {isSellable(item) ? (
+                          {!canInsert ? null : isSellable(item) ? (
                             <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale || completed)}>
                               <Plus size={18} aria-hidden="true" />
                             </button>
@@ -677,7 +677,7 @@ export default function Sales() {
                 <article className={`dg-product-card card${isSellable(item) ? '' : ' unavailable'}`} key={item.id}>
                   <div className="dg-product-media">
                     <LogoImage src={item.image_url} className="dg-product-image" fallback={<div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>} />
-                    {isSellable(item) && (
+                    {canInsert && isSellable(item) && (
                       <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale || completed)}>
                         <Plus size={18} aria-hidden="true" />
                       </button>
@@ -699,7 +699,7 @@ export default function Sales() {
         <Pagination meta={productMeta} onPage={setProductPage} />
       </div>
 
-      {!compactLayout && cartPanel}
+      {canInsert && !compactLayout && cartPanel}
 
       {confirmPayment && (
         <ConfirmModal
