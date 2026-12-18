@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import useBranding from '../hooks/useBranding';
 import ThemeToggle from '../components/common/ThemeToggle';
 import IconButton from '../components/common/IconButton';
-import LogoImage from '../components/common/LogoImage';
+import MainAdminLogo from '../components/common/MainAdminLogo';
 import ConfirmModal from '../components/common/ConfirmModal';
 import { rolePrefixFor } from '../utils/rolePaths';
 import { hasAnyPermission } from '../utils/permissions';
@@ -134,7 +134,6 @@ export default function AdminLayout() {
 
   const cancelLogout = useCallback(() => setConfirmLogout(false), []);
 
-  const initial = branding.name.charAt(0).toUpperCase();
 
   return (
     <>
@@ -149,11 +148,8 @@ export default function AdminLayout() {
             tabIndex={collapsed ? 0 : -1}
             onClick={() => collapsed && setCollapsed(false)}
           >
-            {branding.loaded ? <LogoImage src={branding.logoUrl} fallback={initial} /> : <span className="sidebar-skel sidebar-skel-logo" />}
+            <MainAdminLogo size={54} />
           </button>
-          <div className="brand-text">
-            {branding.loaded ? <div className="brand-name">{branding.name}</div> : <span className="sidebar-skel sidebar-skel-name" />}
-          </div>
           <IconButton icon={X} label="Close menu" variant="outline-secondary" className="sidebar-close d-lg-none" onClick={() => setOpen(false)} />
           <IconButton
             icon={PanelLeftClose}
