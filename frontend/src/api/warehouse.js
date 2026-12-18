@@ -7,13 +7,14 @@ export const updateSupplier = (id, payload) => client.put(`/suppliers/${id}`, pa
 export const deleteSupplier = (id) => client.delete(`/suppliers/${id}`).then((r) => r.data);
 
 export const listStock = (params) => client.get('/warehouse/stock', { params }).then((r) => r.data);
-export const adjustStock = (itemId, payload) => client.post(`/warehouse/stock/${itemId}/adjust`, payload).then((r) => r.data.data);
 export const listStockMovements = (itemId, params) => client.get(`/warehouse/stock/${itemId}/movements`, { params }).then((r) => r.data);
 
 export const listPurchases = (params) => client.get('/warehouse/purchases', { params }).then((r) => r.data);
 export const getPurchase = (id) => client.get(`/warehouse/purchases/${id}`).then((r) => r.data.data);
 export const createPurchase = (payload) => client.post('/warehouse/purchases', payload).then((r) => r.data.data);
 export const listAdjustments = (params) => client.get('/warehouse/adjustments', { params }).then((r) => r.data);
+export const getAdjustment = (id) => client.get(`/warehouse/adjustments/${id}`).then((r) => r.data.data);
+export const createAdjustment = (payload) => client.post('/warehouse/adjustments', payload).then((r) => r.data.data);
 
 export const listExpenses = (params) => client.get('/warehouse/expenses', { params }).then((r) => r.data);
 export const listExpenseCategories = () => client.get('/warehouse/expenses/categories').then((r) => r.data.data);

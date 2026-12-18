@@ -25,12 +25,84 @@ const SORTS = [
   { value: 'total_cost:asc', label: 'Cost low–high' },
 ];
 const ADJUSTMENT_SORTS = [
-  { value: 'created_at:desc', label: 'Newest first' },
-  { value: 'created_at:asc', label: 'Oldest first' },
-  { value: 'quantity_change:desc', label: 'Change high–low' },
-  { value: 'quantity_change:asc', label: 'Change low–high' },
+  { value: 'adjusted_at:desc', label: 'Newest first' },
+  { value: 'adjusted_at:asc', label: 'Oldest first' },
+  { value: 'net_change:desc', label: 'Change high–low' },
+  { value: 'net_change:asc', label: 'Change low–high' },
 ];
 const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) || 10;
+
+const signed = (n) => (Number(n) > 0 ? `+${n}` : String(n));
+const changeClass = (n) => (Number(n) > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold');
+
+function AdjustmentDetails({ adjustment, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('modal-open');
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('modal-open');
+    };
+  }, [onClose]);
+
+  return (
+    <>
+      <div className='modal d-block' tabIndex='-1' role='dialog' aria-modal='true' aria-labelledby='adjustment-details-title' onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div className='modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl'>
+          <div className='modal-content'>
+            <div className='modal-header'>
+              <h2 className='modal-title h5' id='adjustment-details-title'>Adjustment #{adjustment.id}</h2>
+              <button type='button' className='btn-close' aria-label='Close' onClick={onClose} />
+            </div>
+            <div className='modal-body'>
+              <div className='dg-detail-grid'>
+                <section className='card dg-panel'>
+                  <h2>Items</h2>
+                  <div className='table-responsive'>
+                    <table className='table app-table align-middle mb-0'>
+                      <thead>
+                        <tr>
+                          <th>Item</th>
+                          <th className='text-end'>Before</th>
+                          <th className='text-end'>Change</th>
+                          <th className='text-end'>After</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(adjustment.items || []).map((line) => (
+                          <tr key={line.id}>
+                            <td>{line.item_name || '—'}</td>
+                            <td className='text-end'>{line.quantity_before}</td>
+                            <td className='text-end'><span className={changeClass(line.quantity_change)}>{signed(line.quantity_change)}</span></td>
+                            <td className='text-end'>{line.quantity_after}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <aside className='card dg-panel'>
+                  <h2>Adjustment summary</h2>
+                  <div className='dg-total-row'><span>Adjustment date</span><strong>{adjustment.adjusted_at}</strong></div>
+                  <div className='dg-total-row'><span>Items</span><strong>{(adjustment.items || []).length}</strong></div>
+                  <div className='dg-total-row grand'><span>Net change</span><strong>{signed(adjustment.net_change)}</strong></div>
+                  <h3 className='dg-section-title'>Reason</h3>
+                  <div>{adjustment.reason || 'No reason given.'}</div>
+                </aside>
+              </div>
+            </div>
+            <div className='modal-footer'>
+              <button type='button' className='btn btn-outline-secondary' onClick={onClose}>Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className='modal-backdrop show' />
+    </>
+  );
+}
 
 function PurchaseDetails({ purchase, currency, onClose }) {
   useEffect(() => {
@@ -112,7 +184,7 @@ export default function WarehouseHistory() {
   const [adjustmentFilters, setAdjustmentFilters] = useState({
     search: '',
     direction: '',
-    sort: 'created_at:desc',
+    sort: 'adjusted_at:desc',
   });
   const [purchasePage, setPurchasePage] = useState(1);
   const [adjustmentPage, setAdjustmentPage] = useState(1);
@@ -124,6 +196,7 @@ export default function WarehouseHistory() {
   const [purchaseError, setPurchaseError] = useState('');
   const [adjustmentError, setAdjustmentError] = useState('');
   const [viewing, setViewing] = useState(null);
+  const [viewingAdjustment, setViewingAdjustment] = useState(null);
   const rolePath = useRolePath();
   const debouncedPurchaseSearch = useDebounce(purchaseFilters.search);
   const debouncedAdjustmentSearch = useDebounce(adjustmentFilters.search);
@@ -185,6 +258,7 @@ export default function WarehouseHistory() {
   }, [loadAdjustments]);
 
   const closeDetails = useCallback(() => setViewing(null), []);
+  const closeAdjustmentDetails = useCallback(() => setViewingAdjustment(null), []);
   const purchaseFiltered = Boolean(debouncedPurchaseSearch.trim() || supplierId);
   const adjustmentFiltered = Boolean(debouncedAdjustmentSearch.trim() || direction);
 
@@ -310,7 +384,7 @@ export default function WarehouseHistory() {
                 { value: 'decrease', label: 'Decrease' },
               ],
             },
-            { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: 'created_at:desc', options: ADJUSTMENT_SORTS },
+            { key: 'sort', label: 'Sort by', icon: ArrowUpDown, type: 'select', empty: 'adjusted_at:desc', options: ADJUSTMENT_SORTS },
           ]}
           values={adjustmentFilters}
           onChange={(key, v) => {
@@ -335,25 +409,25 @@ export default function WarehouseHistory() {
                   <tr>
                     <th className="col-no">No</th>
                     <th>Date</th>
-                    <th>Name</th>
-                    <th className="text-end">Change</th>
-                    <th className="text-end">Stock after</th>
                     <th>Reason</th>
+                    <th className="text-end">Items</th>
+                    <th className="text-end">Net change</th>
+                    <th className="col-actions text-end">Details</th>
                   </tr>
                 </thead>
                 <tbody>
                   {adjustmentResult.data.map((adjustment, index) => (
                     <tr key={adjustment.id}>
                       <td data-label="No">{(adjustmentPage - 1) * PAGE_SIZE + index + 1}</td>
-                      <td data-label="Date">{adjustment.created_at}</td>
-                      <td data-label="Name"><span className="fw-semibold">{adjustment.item_name || '—'}</span></td>
-                      <td data-label="Change" className="text-end">
-                        <span className={adjustment.quantity_change > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold'}>
-                          {adjustment.quantity_change > 0 ? '+' : ''}{adjustment.quantity_change}
-                        </span>
+                      <td data-label="Date">{adjustment.adjusted_at}</td>
+                      <td data-label="Reason"><span className="fw-semibold">{adjustment.reason || '—'}</span></td>
+                      <td data-label="Items" className="text-end">{adjustment.items_count}</td>
+                      <td data-label="Net change" className="text-end">
+                        <span className={changeClass(adjustment.net_change)}>{signed(adjustment.net_change)}</span>
                       </td>
-                      <td data-label="Stock after" className="text-end">{adjustment.quantity_after}</td>
-                      <td data-label="Reason">{adjustment.note || '—'}</td>
+                      <td data-label="" className="text-end cell-actions">
+                        <IconButton icon={Eye} label={`View adjustment ${adjustment.id}`} onClick={() => setViewingAdjustment(adjustment)} variant="outline-primary" />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -364,6 +438,7 @@ export default function WarehouseHistory() {
         <Pagination meta={adjustmentResult.meta} onPage={setAdjustmentPage} />
       </div>
 
+      {viewingAdjustment && <AdjustmentDetails adjustment={viewingAdjustment} onClose={closeAdjustmentDetails} />}
       {viewing && <PurchaseDetails purchase={viewing} currency={currency} onClose={closeDetails} />}
     </div>
   );

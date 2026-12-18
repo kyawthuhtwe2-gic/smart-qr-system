@@ -19,7 +19,7 @@ class IndexAdjustmentRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'direction' => ['nullable', 'in:increase,decrease'],
-            'sort_by' => ['nullable', 'in:created_at,quantity_change'],
+            'sort_by' => ['nullable', 'in:adjusted_at,net_change'],
             'sort_dir' => ['nullable', 'in:asc,desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1', 'max:10000'],

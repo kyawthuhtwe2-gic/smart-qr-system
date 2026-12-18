@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 class StockService
 {
     /**
-     * @param  array{purchase_id?: int|null, sale_id?: int|null, note?: string|null, created_by?: int|null}  $context
+     * @param  array{purchase_id?: int|null, sale_id?: int|null, stock_adjustment_id?: int|null, note?: string|null, created_by?: int|null}  $context
      */
     public function change(Item $item, string $type, int $quantityChange, array $context = []): StockMovement
     {
@@ -50,6 +50,7 @@ class StockService
             'quantity_after' => $after,
             'purchase_id' => $context['purchase_id'] ?? null,
             'sale_id' => $context['sale_id'] ?? null,
+            'stock_adjustment_id' => $context['stock_adjustment_id'] ?? null,
             'note' => $context['note'] ?? null,
             'created_by' => $context['created_by'] ?? null,
         ]);

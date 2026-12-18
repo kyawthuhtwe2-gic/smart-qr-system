@@ -6,10 +6,12 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Purchase;
 use App\Models\Shop;
+use App\Models\StockAdjustment;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -117,15 +119,25 @@ class WarehouseApiTest extends TestCase
     {
         $item = Item::factory()->create(['stock_quantity' => 3, 'is_available' => true]);
 
-        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => -3, 'note' => 'sold out'])->assertCreated();
+        $this->adjustStock($item, -3, 'sold out')->assertCreated();
         $this->assertFalse($item->fresh()->is_available);
 
-        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => 5, 'note' => 'restock'])->assertCreated();
+        $this->adjustStock($item, 5, 'restock')->assertCreated();
         $this->assertTrue($item->fresh()->is_available);
 
         $hidden = Item::factory()->create(['stock_quantity' => 5, 'is_available' => false]);
-        $this->postJson("/api/v1/warehouse/stock/{$hidden->id}/adjust", ['quantity_change' => 1, 'note' => 'x'])->assertCreated();
+        $this->adjustStock($hidden, 1, 'x')->assertCreated();
         $this->assertFalse($hidden->fresh()->is_available);
+    }
+
+    private function adjustStock(Item $item, int $change, string $reason): TestResponse
+    {
+        return $this->postJson('/api/v1/warehouse/adjustments', [
+            'idempotency_key' => 'adj-'.uniqid(),
+            'adjusted_at' => now()->toDateString(),
+            'reason' => $reason,
+            'items' => [['item_id' => $item->id, 'quantity_change' => $change]],
+        ]);
     }
 
     public function test_zero_stock_items_cannot_be_available_and_sync_command_hides_them(): void
@@ -276,42 +288,84 @@ class WarehouseApiTest extends TestCase
     {
         $item = Item::factory()->create(['stock_quantity' => 3]);
 
-        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => -5, 'note' => 'Damaged'])
-            ->assertUnprocessable();
+        $this->adjustStock($item, -5, 'Damaged')->assertUnprocessable();
         $this->assertSame(3, $item->fresh()->stock_quantity);
+        $this->assertSame(0, StockAdjustment::query()->count());
 
-        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", ['quantity_change' => -2, 'note' => 'Damaged'])
+        $this->adjustStock($item, -2, 'Damaged')
             ->assertCreated()
-            ->assertJsonPath('data.quantity_after', 1);
+            ->assertJsonPath('data.items.0.quantity_before', 3)
+            ->assertJsonPath('data.items.0.quantity_after', 1);
 
         $this->getJson("/api/v1/warehouse/stock/{$item->id}/movements")->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_adjustment_with_several_lines_is_saved_together_and_rolls_back_on_failure(): void
+    {
+        $first = Item::factory()->create(['name' => 'Iced Coffee', 'stock_quantity' => 5]);
+        $second = Item::factory()->create(['name' => 'Green Tea', 'stock_quantity' => 1]);
+
+        $this->postJson('/api/v1/warehouse/adjustments', [
+            'idempotency_key' => 'adj-bad',
+            'adjusted_at' => now()->toDateString(),
+            'reason' => 'Stock count',
+            'items' => [
+                ['item_id' => $first->id, 'quantity_change' => 2],
+                ['item_id' => $second->id, 'quantity_change' => -4],
+            ],
+        ])->assertUnprocessable();
+        $this->assertSame(5, $first->fresh()->stock_quantity);
+        $this->assertSame(0, StockAdjustment::query()->count());
+
+        $created = $this->postJson('/api/v1/warehouse/adjustments', [
+            'idempotency_key' => 'adj-good',
+            'adjusted_at' => now()->toDateString(),
+            'reason' => 'Stock count',
+            'items' => [
+                ['item_id' => $first->id, 'quantity_change' => 2],
+                ['item_id' => $second->id, 'quantity_change' => -1],
+            ],
+        ])->assertCreated()
+            ->assertJsonPath('data.net_change', 1)
+            ->assertJsonPath('data.items_count', 2)
+            ->assertJsonCount(2, 'data.items');
+
+        $this->assertSame(7, $first->fresh()->stock_quantity);
+        $this->assertSame(0, $second->fresh()->stock_quantity);
+
+        $this->postJson('/api/v1/warehouse/adjustments', [
+            'idempotency_key' => 'adj-good',
+            'adjusted_at' => now()->toDateString(),
+            'reason' => 'Stock count',
+            'items' => [
+                ['item_id' => $first->id, 'quantity_change' => 2],
+                ['item_id' => $second->id, 'quantity_change' => -1],
+            ],
+        ])->assertOk()->assertJsonPath('data.id', $created->json('data.id'));
+        $this->assertSame(7, $first->fresh()->stock_quantity);
+
+        $this->getJson('/api/v1/warehouse/adjustments/'.$created->json('data.id'))->assertOk()
+            ->assertJsonPath('data.reason', 'Stock count');
     }
 
     public function test_adjustment_history_lists_and_filters_manual_adjustments(): void
     {
         $item = Item::factory()->create(['name' => 'Iced Coffee', 'stock_quantity' => 5]);
 
-        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", [
-            'quantity_change' => 3,
-            'note' => 'Found in storeroom',
-        ])->assertCreated();
-
-        $this->postJson("/api/v1/warehouse/stock/{$item->id}/adjust", [
-            'quantity_change' => -2,
-            'note' => 'Damaged cups',
-        ])->assertCreated();
+        $this->adjustStock($item, 3, 'Found in storeroom')->assertCreated();
+        $this->adjustStock($item, -2, 'Damaged cups')->assertCreated();
 
         $this->getJson('/api/v1/warehouse/adjustments')->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.item_name', 'Iced Coffee');
+            ->assertJsonPath('data.0.items.0.item_name', 'Iced Coffee');
 
         $this->getJson('/api/v1/warehouse/adjustments?direction=increase')->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.quantity_change', 3);
+            ->assertJsonPath('data.0.net_change', 3);
 
         $this->getJson('/api/v1/warehouse/adjustments?direction=decrease&search=damaged')->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.quantity_change', -2);
+            ->assertJsonPath('data.0.net_change', -2);
     }
 
     public function test_stock_list_filters_by_status(): void

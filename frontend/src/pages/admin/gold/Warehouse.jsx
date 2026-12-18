@@ -4,7 +4,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowUpDown, Boxes, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import LogoImage from '../../../components/common/LogoImage';
 import { listCategories } from '../../../api/categories';
-import { adjustStock, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
+import { createAdjustment, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
 import { parseApiError } from '../../../api/client';
 import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
@@ -82,6 +82,8 @@ export default function Warehouse() {
   const [mode, setMode] = useState(canInsert ? 'purchase' : 'adjust');
   const [adjustCart, setAdjustCart] = useState([]);
   const [adjustNote, setAdjustNote] = useState('');
+  const [adjustDate, setAdjustDate] = useState(today);
+  const adjustKey = useRef(newIdempotencyKey());
   const [adjustErrors, setAdjustErrors] = useState({});
   const [adjustError, setAdjustError] = useState('');
   const [adjustBusy, setAdjustBusy] = useState(false);
@@ -226,7 +228,10 @@ export default function Warehouse() {
   };
 
   // ---- Stock adjustment cart ----
+  const touchAdjust = () => { adjustKey.current = newIdempotencyKey(); };
+
   const addToAdjust = (item) => {
+    touchAdjust();
     setAdjustCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
       if (existing) {
@@ -237,14 +242,17 @@ export default function Warehouse() {
   };
 
   const changeAdjustLine = (itemId, change) => {
+    touchAdjust();
     setAdjustCart((current) => current.map((l) => (l.item.id === itemId ? { ...l, change } : l)));
   };
 
   const stepAdjustLine = (itemId, delta) => {
+    touchAdjust();
     setAdjustCart((current) => current.map((l) => (l.item.id === itemId ? { ...l, change: String((Number.parseInt(l.change, 10) || 0) + delta) } : l)));
   };
 
   const removeAdjustLine = (itemId) => {
+    touchAdjust();
     setAdjustCart((current) => current.filter((l) => l.item.id !== itemId));
   };
 
@@ -273,28 +281,33 @@ export default function Warehouse() {
       return;
     }
 
-    setAdjustBusy(true);
-    const failed = [];
-    for (const line of adjustCart) {
-      try {
-        // eslint-disable-next-line no-await-in-loop
-        await adjustStock(line.item.id, { quantity_change: Number(line.change), note: adjustNote.trim() });
-      } catch (err) {
-        failed.push({ line, message: parseApiError(err).message });
-      }
+    if (!adjustDate) {
+      setAdjustErrors({ adjusted_at: ['Choose the adjustment date.'] });
+      return;
     }
-    setAdjustBusy(false);
-    if (failed.length === 0) {
-      toast.success('Stock updated.');
+
+    setAdjustBusy(true);
+    try {
+      await createAdjustment({
+        idempotency_key: adjustKey.current,
+        adjusted_at: adjustDate,
+        reason: adjustNote.trim(),
+        items: adjustCart.map((l) => ({ item_id: l.item.id, quantity_change: Number(l.change) })),
+      });
+      toast.success('Stock adjustment recorded. Stock updated.');
       setAdjustCart([]);
       setAdjustNote('');
+      setAdjustDate(today());
       setCartOpen(false);
-    } else {
-      setAdjustCart(failed.map((f) => f.line));
-      setAdjustError(`${failed[0].line.item.name}: ${failed[0].message}`);
-      toast.error(`${failed.length} adjustment${failed.length === 1 ? '' : 's'} failed.`);
+      adjustKey.current = newIdempotencyKey();
+      await load();
+    } catch (err) {
+      const parsed = parseApiError(err);
+      setAdjustErrors({ note: parsed.errors?.reason, adjusted_at: parsed.errors?.adjusted_at });
+      setAdjustError(parsed.errors?.items?.[0] || (Object.keys(parsed.errors || {}).length > 0 ? '' : parsed.message));
+    } finally {
+      setAdjustBusy(false);
     }
-    await load();
   };
 
   const addItem = (item) => (mode === 'purchase' ? addToCart(item) : addToAdjust(item));
@@ -401,6 +414,9 @@ export default function Warehouse() {
 
       {isAdjust ? (
         <>
+          <div className="mb-3">
+            <FormField label="Date" name="adjusted_at" type="date" max={today()} value={adjustDate} onChange={(e) => { touchAdjust(); setAdjustDate(e.target.value); setAdjustErrors((c) => ({ ...c, adjusted_at: undefined })); }} errors={adjustErrors} />
+          </div>
           {adjustCart.length === 0 ? (
             <EmptyState icon={SlidersHorizontal} title="Cart is empty">Press + on an item to change its stock.</EmptyState>
           ) : (
@@ -444,7 +460,7 @@ export default function Warehouse() {
               </div>
 
               <div className="dg-cash-entry">
-                <FormField as="textarea" label="Reason" name="note" rows="2" placeholder="Why is the stock changing?" value={adjustNote} errors={adjustErrors} onChange={(e) => { setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
+                <FormField as="textarea" label="Reason" name="note" rows="2" placeholder="Why is the stock changing?" value={adjustNote} errors={adjustErrors} onChange={(e) => { touchAdjust(); setAdjustNote(e.target.value); setAdjustErrors((c) => ({ ...c, note: undefined })); }} required />
                 {adjustError && <Alert>{adjustError}</Alert>}
                 <div className="dg-cart-summary">
                   <button type="button" className="btn btn-primary w-100" disabled={adjustBusy} onClick={submitAdjustments}>

@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\SaleItemsController;
 use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\ShopSettingsController;
 use App\Http\Controllers\Api\V1\ShopTableController;
+use App\Http\Controllers\Api\V1\StockAdjustmentController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TableQrController;
@@ -152,9 +153,10 @@ Route::prefix('v1')->middleware('throttle:global')->group(function () {
 
         Route::prefix('warehouse')->middleware(['package.feature:warehouse'])->group(function () {
             Route::get('stock', [StockController::class, 'index']);
-            Route::post('stock/{item}/adjust', [StockController::class, 'adjust'])->middleware('can.edit:warehouse_update');
             Route::get('stock/{item}/movements', [StockController::class, 'movements']);
-            Route::get('adjustments', [StockController::class, 'adjustments']);
+            Route::get('adjustments', [StockAdjustmentController::class, 'index']);
+            Route::post('adjustments', [StockAdjustmentController::class, 'store'])->middleware('can.edit:warehouse_update');
+            Route::get('adjustments/{adjustment}', [StockAdjustmentController::class, 'show']);
             Route::get('purchases', [PurchaseController::class, 'index']);
             Route::post('purchases', [PurchaseController::class, 'store'])->middleware('can.edit:warehouse_insert');
             Route::get('purchases/{purchase}', [PurchaseController::class, 'show']);
