@@ -487,11 +487,19 @@ export default function Warehouse() {
 
       {!isAdjust ? (
         <>
-          <div className="d-flex align-items-stretch gap-2 mb-2">
-            <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-body-tertiary flex-grow-1 min-w-0">
-              <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />
+          <div className="d-flex align-items-stretch rounded-3 border bg-body-tertiary mb-2 overflow-hidden">
+            <Link
+              to={rolePath('/suppliers')}
+              className="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none border-end flex-shrink-0"
+              aria-label="Manage suppliers"
+              title="Manage suppliers"
+            >
+              <Truck size={16} aria-hidden="true" />
+              <span className="fw-semibold">Supplier</span>
+            </Link>
+            <div className="d-flex align-items-center flex-grow-1 min-w-0">
               <select
-                className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none${errors.supplier_id ? ' is-invalid' : ''}`}
+                className={`form-select form-select-sm border-0 bg-transparent fw-semibold shadow-none rounded-0${errors.supplier_id ? ' is-invalid' : ''}`}
                 name="supplier_id"
                 aria-label="Supplier"
                 value={form.supplier_id}
@@ -501,10 +509,6 @@ export default function Warehouse() {
                 {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
-            <Link to={rolePath('/suppliers')} className="btn btn-outline-secondary btn-ic flex-shrink-0" aria-label="Manage suppliers" title="Manage suppliers">
-              <Truck size={16} aria-hidden="true" />
-              Supplier
-            </Link>
           </div>
           {errors.supplier_id && <div className="text-danger small mb-2">{errors.supplier_id[0]}</div>}
         </>
