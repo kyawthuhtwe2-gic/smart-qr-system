@@ -642,7 +642,7 @@ export default function Sales() {
                       <th>Category</th>
                       <th className="col-price text-end">Price</th>
                       <th className="col-count text-end">Stock</th>
-                      <th className="col-actions text-end">Add</th>
+                      {canInsert && <th className="col-actions text-end">Add</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -658,13 +658,13 @@ export default function Sales() {
                         <td data-label="Stock" className="text-end">
                           <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity}</span>
                         </td>
-                        <td data-label="" className="text-end cell-actions">
-                          {!canInsert ? null : isSellable(item) ? (
+                        {canInsert && <td data-label="" className="text-end cell-actions">
+                          {isSellable(item) ? (
                             <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to cart`} onClick={() => addToCart(item)} disabled={Boolean(sale || completed)}>
                               <Plus size={18} aria-hidden="true" />
                             </button>
                           ) : <span className="badge text-bg-secondary">{item.is_available ? 'Out of stock' : 'Unavailable'}</span>}
-                        </td>
+                        </td>}
                       </tr>
                     ))}
                   </tbody>

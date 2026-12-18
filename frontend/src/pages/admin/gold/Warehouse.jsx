@@ -641,7 +641,7 @@ export default function Warehouse() {
                     <th>Category</th>
                     <th className="col-price text-end">Price</th>
                     <th className="col-count text-end">In Stock</th>
-                    <th className="col-actions text-end">Add</th>
+                    {canAdd && <th className="col-actions text-end">Add</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -657,7 +657,7 @@ export default function Warehouse() {
                       <td data-label="In Stock" className="text-end">
                         <span className={`app-badge ${item.stock_quantity > 0 ? 'app-badge-success' : 'app-badge-muted'}`}>{item.stock_quantity}</span>
                       </td>
-                      <td data-label="" className="text-end cell-actions">{rowActions(item)}</td>
+                      {canAdd && <td data-label="" className="text-end cell-actions">{rowActions(item)}</td>}
                     </tr>
                   ))}
                 </tbody>
