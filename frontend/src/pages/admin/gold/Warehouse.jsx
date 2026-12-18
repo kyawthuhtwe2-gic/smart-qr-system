@@ -625,7 +625,7 @@ export default function Warehouse() {
 
               <div className="dg-server-totals" aria-label="Purchase totals">
                 <h3 className="dg-cart-section-subtitle">Purchase Summary</h3>
-                <div className="dg-total-row"><span>Units</span><strong>{cartQuantity}</strong></div>
+                <div className="dg-total-row"><span>Items</span><strong>{cartQuantity}</strong></div>
                 <div className="dg-total-row grand"><span>Total cost</span><strong>{formatPrice((totalCents / 100).toFixed(2), currency)}</strong></div>
               </div>
 
