@@ -43,25 +43,6 @@ const FEATURE_GROUPS = [
 
 const TOTAL_FEATURES = FEATURE_GROUPS.reduce((sum, group) => sum + group.features.length, 0);
 
-function priceLabel(pricing) {
-  if (!pricing || pricing.amount === null || pricing.amount === undefined) {
-    return null;
-  }
-  try {
-    const main = new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency: pricing.currency,
-      maximumFractionDigits: 2,
-    }).format(pricing.amount);
-    return { main, sub: pricing.period ? `per ${pricing.period}` : '' };
-  } catch {
-    return {
-      main: `${pricing.amount} ${pricing.currency}`,
-      sub: pricing.period ? `per ${pricing.period}` : '',
-    };
-  }
-}
-
 function PackageFeaturesDialog({ selected, included, onClose }) {
   const titleId = useId();
 
@@ -162,13 +143,7 @@ export default function PackageOverview() {
         </div>
         <div className="pkg-dashboard-grid">
           {PACKAGES.map(({ key, label, blurb, icon: Icon }) => {
-            const included = new Set(info.packages[key] || []);
-            const price = priceLabel(info.pricing?.[key]);
             const accountCount = (info.shops || []).filter((shop) => shop.package_key === key).length;
-            const includedCount = FEATURE_GROUPS.reduce(
-              (count, group) => count + group.features.filter((feature) => included.has(feature.key)).length,
-              0,
-            );
 
             return (
               <article key={key} className={`card pkg-card pkg-summary-card${key === 'gold' ? ' pkg-summary-gold' : ''}`}>
@@ -176,32 +151,28 @@ export default function PackageOverview() {
                   <div className="pkg-summary-heading">
                     <span className={`pkg-summary-icon pkg-summary-icon-${key}`}><Icon size={20} aria-hidden="true" /></span>
                     <h3 className="h5 mb-0">{label}</h3>
-                  </div>
-                  <div className="pkg-summary-actions">
-                    <button
-                      type="button"
-                      className="pkg-summary-account-trigger"
-                      aria-label={`View ${label} accounts`}
-                      onClick={() => setSelectedStat({ key: `${key}_shops`, label: `${label} accounts`, icon: Icon })}
-                    >
-                      <UsersRound size={14} aria-hidden="true" />
-                      <span className="small text-secondary">{accountCount} {accountCount === 1 ? 'account' : 'accounts'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-secondary btn-ic"
-                      aria-label={`View ${label} package features`}
-                      title={`View ${label} package features`}
-                      onClick={() => setSelectedPackage({ key, label, icon: Icon })}
-                    >
-                      <Info size={17} aria-hidden="true" />
-                    </button>
+                    <div className="pkg-summary-actions">
+                      <button
+                        type="button"
+                        className="pkg-summary-account-trigger"
+                        aria-label={`View ${label} accounts`}
+                        onClick={() => setSelectedStat({ key: `${key}_shops`, label: `${label} accounts`, icon: Icon })}
+                      >
+                        <UsersRound size={14} aria-hidden="true" />
+                        <span className="small text-secondary">{accountCount} {accountCount === 1 ? 'account' : 'accounts'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary btn-ic"
+                        aria-label={`View ${label} package features`}
+                        title={`View ${label} package features`}
+                        onClick={() => setSelectedPackage({ key, label, icon: Icon })}
+                      >
+                        <Info size={17} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                   <p className="small text-secondary mt-3 mb-2">{blurb}</p>
-                  <div className="pkg-summary-meta">
-                    <span className="pkg-summary-price">{price ? <>{price.main}{price.sub && <small> {price.sub}</small>}</> : 'Contact us'}</span>
-                    <span className="pkg-count mb-0"><strong>{includedCount}</strong> of {TOTAL_FEATURES} features</span>
-                  </div>
                 </div>
               </article>
             );
