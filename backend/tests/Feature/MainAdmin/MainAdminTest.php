@@ -140,6 +140,7 @@ class MainAdminTest extends TestCase
             ->assertJsonPath('data.package_warnings.expired', 2)
             ->assertJsonPath('data.package_warnings.expiring_soon', 1)
             ->assertJsonPath('data.package_warnings.suspended', 2)
+            ->assertJsonPath('data.package_warnings.account_count', 4)
             ->assertJsonPath('data.package_warnings.expiring_days', 14);
 
         $list = collect($res->json('data.package_warnings.shops'));

@@ -31,7 +31,7 @@ class DashboardController extends Controller
      * Expired, expiring-soon and suspended packages. A shop in several states is listed once
      * (expired, then suspended, then expiring), but counted in each state.
      *
-     * @return array{expiring_days: int, expired: int, expiring_soon: int, suspended: int, shops: list<array<string, mixed>>}
+     * @return array{expiring_days: int, expired: int, expiring_soon: int, suspended: int, account_count: int, shops: list<array<string, mixed>>}
      */
     private function packageWarnings(): array
     {
@@ -71,6 +71,7 @@ class DashboardController extends Controller
             'expired' => Shop::query()->where($expired)->count(),
             'expiring_soon' => Shop::query()->where($expiring)->count(),
             'suspended' => Shop::query()->where($suspended)->count(),
+            'account_count' => $shops->count(),
             'shops' => $shops->take(self::ALERT_LIMIT)->all(),
         ];
     }
