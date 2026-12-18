@@ -43,6 +43,10 @@ const readStoredView = () => {
 
 const today = () => new Date().toISOString().slice(0, 10);
 const itemName = (item) => item.name || item.item_name || 'Unnamed item';
+const validQuantity = (value) => {
+  const quantity = Number(value);
+  return Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 0;
+};
 
 const toCents = (value) => {
   const match = /^\s*(\d{1,10})(?:\.(\d{1,2}))?\s*$/.exec(String(value ?? ''));
@@ -168,14 +172,30 @@ export default function Warehouse() {
     touch();
     setCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
-      if (existing) return current.map((l) => (l.item.id === item.id ? { ...l, quantity: l.quantity + 1 } : l));
+      if (existing) return current.map((l) => (
+        l.item.id === item.id ? { ...l, quantity: validQuantity(l.quantity) + 1 } : l
+      ));
       return [...current, { item, quantity: 1, unit_cost: item.last_unit_cost ?? '' }];
     });
   };
 
   const changeLine = (itemId, changes) => {
     touch();
-    setCart((current) => current.map((l) => (l.item.id === itemId ? { ...l, ...changes } : l)).filter((l) => l.quantity > 0));
+    setCart((current) => current.map((l) => (l.item.id === itemId ? { ...l, ...changes } : l)));
+  };
+
+  const stepPurchaseQuantity = (itemId, delta) => {
+    touch();
+    setCart((current) => current.flatMap((line) => {
+      if (line.item.id !== itemId) return [line];
+      const quantity = validQuantity(line.quantity) + delta;
+      return quantity > 0 ? [{ ...line, quantity }] : [];
+    }));
+  };
+
+  const removePurchaseLine = (itemId) => {
+    touch();
+    setCart((current) => current.filter((line) => line.item.id !== itemId));
   };
 
   const changeForm = (e) => {
@@ -186,10 +206,10 @@ export default function Warehouse() {
 
   const totalCents = useMemo(() => cart.reduce((sum, l) => {
     const cost = toCents(l.unit_cost);
-    return cost === null ? sum : sum + cost * l.quantity;
+    return cost === null ? sum : sum + cost * validQuantity(l.quantity);
   }, 0), [cart]);
-  const cartQuantity = cart.reduce((q, l) => q + l.quantity, 0);
-  const inCart = (item) => cart.find((l) => l.item.id === item.id)?.quantity || 0;
+  const cartQuantity = cart.reduce((quantity, line) => quantity + validQuantity(line.quantity), 0);
+  const inCart = (item) => validQuantity(cart.find((l) => l.item.id === item.id)?.quantity);
 
   const submitPurchase = async () => {
     setCheckoutError('');
@@ -201,7 +221,7 @@ export default function Warehouse() {
       setCheckoutError('Add at least one item.');
       return;
     }
-    if (cart.some((l) => !(l.quantity > 0) || toCents(l.unit_cost) === null)) {
+    if (cart.some((l) => validQuantity(l.quantity) === 0 || toCents(l.unit_cost) === null)) {
       setCheckoutError('Each item needs a quantity above zero and a valid unit cost.');
       return;
     }
@@ -215,7 +235,7 @@ export default function Warehouse() {
         reference: form.reference || undefined,
         purchased_at: form.purchased_at,
         notes: form.notes || undefined,
-        items: cart.map((l) => ({ item_id: l.item.id, quantity: l.quantity, unit_cost: l.unit_cost })),
+        items: cart.map((l) => ({ item_id: l.item.id, quantity: validQuantity(l.quantity), unit_cost: l.unit_cost })),
       });
       toast.success('Purchase recorded. Stock updated.');
       setCompleted({ type: 'purchase', record: purchase });
@@ -587,13 +607,22 @@ export default function Warehouse() {
                           value={line.unit_cost}
                           onChange={(e) => changeLine(line.item.id, { unit_cost: e.target.value })}
                         />
-                        {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * line.quantity) / 100).toFixed(2), currency)}</span>}
+                        {cost !== null && <span className="dg-cart-line-total">{formatPrice(((cost * validQuantity(line.quantity)) / 100).toFixed(2), currency)}</span>}
                       </div>
                       <div className="dg-quantity-controls">
-                        <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Decrease ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: line.quantity - 1 })}><Minus size={14} /></button>
-                        <span aria-label={`${line.quantity} in cart`}>{line.quantity}</span>
-                        <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`Increase ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: line.quantity + 1 })}><Plus size={14} /></button>
-                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => changeLine(line.item.id, { quantity: 0 })}><Trash2 size={14} /></button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Decrease ${line.item.name}`} onClick={() => stepPurchaseQuantity(line.item.id, -1)}><Minus size={14} /></button>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          className="form-control form-control-sm text-center"
+                          style={{ width: 64 }}
+                          aria-label={`Quantity for ${line.item.name}`}
+                          value={line.quantity}
+                          onChange={(e) => changeLine(line.item.id, { quantity: e.target.value })}
+                        />
+                        <button type="button" className="btn btn-sm btn-outline-success" aria-label={`Increase ${line.item.name}`} onClick={() => stepPurchaseQuantity(line.item.id, 1)}><Plus size={14} /></button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${line.item.name}`} onClick={() => removePurchaseLine(line.item.id)}><Trash2 size={14} /></button>
                       </div>
                     </div>
                   );
