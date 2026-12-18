@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, Crown, Gem, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, CircleCheck, CirclePause, CircleX, Clock, Crown, Gem, History as HistoryIcon, PackageCheck, RefreshCw, Mail, Store, TrendingDown, TrendingUp } from 'lucide-react';
 import { assignPackage, fetchPackageHistory, renewPackage, updatePackageExpiry } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -15,23 +15,23 @@ export const LABELS = { silver: 'Silver', gold: 'Gold' };
 export const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : 'Never');
 const toIso = (dateStr) => new Date(`${dateStr}T23:59:59`).toISOString();
 
-/** Package status pill. Pass `onClick` to make it a suspend/activate toggle button. */
+/** Package warning pill, matching the warning badge shown in the accounts table. */
 export function StatusPill({ shop, onClick }) {
-  const suspended = shop.package_status === 'suspended';
-  const [className, text] = suspended
-    ? ['app-badge-muted', 'Suspended']
-    : shop.is_expired
-      ? ['app-badge-muted', 'Expired']
-      : ['app-badge-success', 'Active'];
+  const expiresAt = shop.package_expires_at ? Date.parse(shop.package_expires_at) : NaN;
+  const warning = shop.is_expired
+    ? { className: 'app-badge-danger', text: 'Expired', icon: CircleX }
+    : shop.package_status === 'suspended'
+      ? { className: 'app-badge-danger', text: 'Suspended', icon: CircleX }
+      : Number.isFinite(expiresAt) && expiresAt >= Date.now() && expiresAt <= Date.now() + 7 * 86400000
+        ? { className: 'app-badge-warning', text: 'Expiring soon', icon: Clock }
+        : { className: 'app-badge-success', text: 'Active', icon: CircleCheck };
+  const Icon = warning.icon;
 
   if (onClick) {
-    return (
-      <button type="button" className={`app-badge ${className}`} onClick={onClick} title={suspended ? 'Click to activate package' : 'Click to suspend package'} aria-pressed={!suspended}>
-        {text}
-      </button>
-    );
+    const suspended = shop.package_status === 'suspended';
+    return <button type="button" className={`app-badge ${warning.className}`} onClick={onClick} title={suspended ? 'Click to activate package' : 'Click to suspend package'} aria-pressed={!suspended}>{warning.text}</button>;
   }
-  return <span className={`app-badge ${className}`}>{text}</span>;
+  return <span className={`app-badge ${warning.className}`}><Icon size={14} aria-hidden="true" />{warning.text}</span>;
 }
 
 /** Package, expiry date (set or renew) in one dialog. mode: 'package' | 'expiry' | 'renew'. */
