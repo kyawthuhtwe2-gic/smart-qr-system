@@ -487,7 +487,6 @@ export default function Warehouse() {
 
       {!isAdjust ? (
         <>
-          <h3 className="dg-cart-section-subtitle">Supplier</h3>
           <div className="d-flex align-items-stretch gap-2 mb-2">
             <div className="d-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-body-tertiary flex-grow-1 min-w-0">
               <Truck size={16} className="text-secondary flex-shrink-0" aria-hidden="true" />
