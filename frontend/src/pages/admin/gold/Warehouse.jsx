@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpDown, Boxes, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Eye, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import LogoImage from '../../../components/common/LogoImage';
 import { listCategories } from '../../../api/categories';
 import { createAdjustment, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
@@ -19,6 +19,7 @@ import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
 import { newIdempotencyKey } from './cash';
+import { AdjustmentDetails, PurchaseDetails } from './WarehouseHistory';
 import { WAREHOUSE_SUBTITLES } from './warehouseSubtitles';
 import '../../../styles/sales.css';
 
@@ -77,6 +78,9 @@ export default function Warehouse() {
   const [checkoutError, setCheckoutError] = useState('');
   const [busy, setBusy] = useState(false);
   const requestKey = useRef(newIdempotencyKey());
+  const [completed, setCompleted] = useState(null);
+  const [viewingPurchase, setViewingPurchase] = useState(null);
+  const [viewingAdjustment, setViewingAdjustment] = useState(null);
 
   const canAdjust = canUpdate;
   const [mode, setMode] = useState(canInsert ? 'purchase' : 'adjust');
@@ -204,7 +208,7 @@ export default function Warehouse() {
 
     setBusy(true);
     try {
-      await createPurchase({
+      const purchase = await createPurchase({
         idempotency_key: requestKey.current,
         supplier_id: Number(form.supplier_id),
         reference: form.reference || undefined,
@@ -213,9 +217,11 @@ export default function Warehouse() {
         items: cart.map((l) => ({ item_id: l.item.id, quantity: l.quantity, unit_cost: l.unit_cost })),
       });
       toast.success('Purchase recorded. Stock updated.');
+      setCompleted({ type: 'purchase', record: purchase });
       setCart([]);
       setForm({ supplier_id: '', reference: '', purchased_at: today(), notes: '' });
-      setCartOpen(false);
+      setErrors({});
+      setCheckoutError('');
       requestKey.current = newIdempotencyKey();
       await load();
     } catch (err) {
@@ -288,17 +294,19 @@ export default function Warehouse() {
 
     setAdjustBusy(true);
     try {
-      await createAdjustment({
+      const adjustment = await createAdjustment({
         idempotency_key: adjustKey.current,
         adjusted_at: adjustDate,
         reason: adjustNote.trim(),
         items: adjustCart.map((l) => ({ item_id: l.item.id, quantity_change: Number(l.change) })),
       });
       toast.success('Stock adjustment recorded. Stock updated.');
+      setCompleted({ type: 'adjustment', record: adjustment });
       setAdjustCart([]);
       setAdjustNote('');
       setAdjustDate(today());
-      setCartOpen(false);
+      setAdjustErrors({});
+      setAdjustError('');
       adjustKey.current = newIdempotencyKey();
       await load();
     } catch (err) {
@@ -336,6 +344,22 @@ export default function Warehouse() {
     setMode(nextMode);
   };
 
+  const startNewTransaction = () => {
+    setCompleted(null);
+    setCartOpen(false);
+    setCart([]);
+    setForm({ supplier_id: '', reference: '', purchased_at: today(), notes: '' });
+    setErrors({});
+    setCheckoutError('');
+    setAdjustCart([]);
+    setAdjustNote('');
+    setAdjustDate(today());
+    setAdjustErrors({});
+    setAdjustError('');
+    requestKey.current = newIdempotencyKey();
+    adjustKey.current = newIdempotencyKey();
+  };
+
   const cartPanel = (
     <aside
       id="purchase-cart-panel"
@@ -356,6 +380,48 @@ export default function Warehouse() {
         )}
       </div>
 
+      {completed ? (
+        <div className="dg-complete" role="status">
+          <h3>{completed.type === 'purchase' ? 'Purchase saved' : 'Adjustment saved'}</h3>
+          <p>
+            {completed.type === 'purchase'
+              ? `Purchase #${completed.record.id} · ${completed.record.supplier_name || 'Supplier'}`
+              : `Adjustment #${completed.record.id} · ${completed.record.adjusted_at}`}
+          </p>
+          <div className="dg-total-row">
+            <span>{completed.type === 'purchase' ? 'Items' : 'Items adjusted'}</span>
+            <strong>{completed.record.items?.length ?? completed.record.items_count ?? 0}</strong>
+          </div>
+          {completed.type === 'purchase' ? (
+            <div className="dg-total-row grand">
+              <span>Total cost</span>
+              <strong>{formatPrice(completed.record.total_cost, currency)}</strong>
+            </div>
+          ) : (
+            <>
+              <div className="dg-total-row grand">
+                <span>Net change</span>
+                <strong>{Number(completed.record.net_change) > 0 ? `+${completed.record.net_change}` : completed.record.net_change}</strong>
+              </div>
+              <p>{completed.record.reason}</p>
+            </>
+          )}
+          <div className="dg-payment-actions mt-3">
+            <button
+              type="button"
+              className="btn btn-outline-primary btn-ic"
+              onClick={() => completed.type === 'purchase' ? setViewingPurchase(completed.record) : setViewingAdjustment(completed.record)}
+            >
+              <Eye size={16} aria-hidden="true" />
+              View
+            </button>
+            <button type="button" className="btn btn-primary" onClick={startNewTransaction}>
+              {completed.type === 'purchase' ? 'New purchase' : 'New adjustment'}
+            </button>
+          </div>
+        </div>
+      ) : (
+      <>
       {canInsert && canAdjust ? (
         <fieldset className="dg-cart-mode mb-3">
           <legend className="visually-hidden">Cart type</legend>
@@ -537,6 +603,8 @@ export default function Warehouse() {
           )}
         </>
       )}
+      </>
+      )}
     </aside>
   );
   const cartMenu = (
@@ -686,7 +754,8 @@ export default function Warehouse() {
       </div>
 
       {showCart && !compactLayout && cartPanel}
-
+      {viewingPurchase && <PurchaseDetails purchase={viewingPurchase} currency={currency} onClose={() => setViewingPurchase(null)} />}
+      {viewingAdjustment && <AdjustmentDetails adjustment={viewingAdjustment} onClose={() => setViewingAdjustment(null)} />}
 
     </div>
   );

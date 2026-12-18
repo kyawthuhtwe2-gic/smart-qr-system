@@ -35,7 +35,7 @@ const PAGE_SIZE = Number.parseInt(import.meta.env.VITE_WAREHOUSE_PAGE_SIZE, 10) 
 const signed = (n) => (Number(n) > 0 ? `+${n}` : String(n));
 const changeClass = (n) => (Number(n) > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold');
 
-function AdjustmentDetails({ adjustment, onClose }) {
+export function AdjustmentDetails({ adjustment, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -104,7 +104,7 @@ function AdjustmentDetails({ adjustment, onClose }) {
   );
 }
 
-function PurchaseDetails({ purchase, currency, onClose }) {
+export function PurchaseDetails({ purchase, currency, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
