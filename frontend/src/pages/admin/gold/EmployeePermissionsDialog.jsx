@@ -89,6 +89,7 @@ export default function EmployeePermissionsDialog({ employee, onClose, onSaved }
           </button>
         ))}
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setPermissions([])}>Clear</button>
+        <button type="button" className="btn btn-sm btn-outline-secondary ms-auto" onClick={() => setPermissions(normalizePermissions(employee.permissions || []))}>Reset</button>
       </div>
       <div className="table-responsive">
         <table className="table app-table responsive-table employee-permissions-table align-middle mb-0">
