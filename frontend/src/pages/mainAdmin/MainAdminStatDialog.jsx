@@ -106,7 +106,7 @@ export default function MainAdminStatDialog({ stat, expiringDays, onClose }) {
                         <th>Account</th>
                         <th>Admin</th>
                         {showAccountStatus && <th>Account status</th>}
-                        <th>{showAccountStatus ? 'Package status' : 'Status'}</th>
+                        <th>Package status</th>
                         <th>Expires</th>
                         {isAlerts && <th>Warning</th>}
                       </tr>
