@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LogoImage from '../../../components/common/LogoImage';
-import { ArrowUpDown, Bell, Eye, EyeOff, Image as ImageIcon, History, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
+import { ArrowUpDown, Bell, Image as ImageIcon, History, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -16,6 +16,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import FilterBar from '../../../components/common/FilterBar';
 import Pagination from '../../../components/common/Pagination';
 import { LoadingBlock } from '../../../components/common/Spinner';
+import ToggleSwitch from '../../../components/common/ToggleSwitch';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import useCurrency from '../../../hooks/useCurrency';
@@ -69,7 +70,7 @@ export default function Sales() {
   const [productMeta, setProductMeta] = useState(null);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartVisible, setCartVisible] = useState(true);
+  const [cartVisible, setCartVisible] = useState(false);
   const [cartSlot, setCartSlot] = useState(null);
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState([]);
@@ -278,6 +279,8 @@ export default function Sales() {
       return;
     }
     saleKey.current = newIdempotencyKey();
+    setCartVisible(true);
+    setCartOpen(true);
     setCart((current) => {
       const existing = current.find((line) => line.item.id === item.id);
       if (existing) {
@@ -291,6 +294,7 @@ export default function Sales() {
   const startNewSale = () => {
     setCompleted(null);
     setCartOpen(false);
+    setCartVisible(false);
   };
 
   const updateQuantity = (itemId, quantity) => {
@@ -564,17 +568,14 @@ export default function Sales() {
                     <span className="d-none d-sm-inline">List</span>
                   </button>
                 </div>
-                {canInsert && !compactLayout && (
-                  <button
-                    type="button"
-                    className="btn btn-ic btn-outline-secondary fb-trigger"
-                    aria-pressed={cartVisible}
-                    aria-label={cartVisible ? 'Hide cart' : 'Show cart'}
+                {canInsert && (
+                  <ToggleSwitch
+                    on={cartVisible}
+                    label="Cart visibility"
                     title={cartVisible ? 'Hide cart' : 'Show cart'}
+                    labels={['Shown', 'Hidden']}
                     onClick={() => setCartVisible((visible) => !visible)}
-                  >
-                    {cartVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                  </button>
+                  />
                 )}
                 {canViewHistory && (
                   <Link to={rolePath('/sales_history')} className="btn btn-ic btn-outline-secondary fb-trigger dg-history-btn" aria-label="Sales history" title="Sales history">

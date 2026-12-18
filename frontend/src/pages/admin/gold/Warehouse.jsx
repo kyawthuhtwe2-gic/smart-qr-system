@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpDown, Boxes, Eye, EyeOff, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Eye, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import LogoImage from '../../../components/common/LogoImage';
 import { listCategories } from '../../../api/categories';
 import { createAdjustment, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
@@ -18,6 +18,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import Pagination from '../../../components/common/Pagination';
 import FormField from '../../../components/forms/FormField';
 import { LoadingBlock } from '../../../components/common/Spinner';
+import ToggleSwitch from '../../../components/common/ToggleSwitch';
 import { newIdempotencyKey } from './cash';
 import { AdjustmentDetails, PurchaseDetails } from './WarehouseHistory';
 import { WAREHOUSE_SUBTITLES } from './warehouseSubtitles';
@@ -64,7 +65,7 @@ export default function Warehouse() {
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [cartSlot, setCartSlot] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartVisible, setCartVisible] = useState(true);
+  const [cartVisible, setCartVisible] = useState(false);
   const cartPopupRef = useRef(null);
 
   const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
@@ -171,6 +172,8 @@ export default function Warehouse() {
 
   const addToCart = (item) => {
     touch();
+    setCartVisible(true);
+    setCartOpen(true);
     setCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
       if (existing) return current.map((l) => (
@@ -260,6 +263,8 @@ export default function Warehouse() {
 
   const addToAdjust = (item) => {
     touchAdjust();
+    setCartVisible(true);
+    setCartOpen(true);
     setAdjustCart((current) => {
       const existing = current.find((l) => l.item.id === item.id);
       if (existing) {
@@ -379,6 +384,7 @@ export default function Warehouse() {
     setMode(type === 'purchase' ? 'purchase' : 'adjust');
     setCompleted(null);
     setCartOpen(false);
+    setCartVisible(false);
     setCart([]);
     setForm({ supplier_id: '', reference: '', purchased_at: today(), notes: '' });
     setErrors({});
@@ -694,17 +700,14 @@ export default function Warehouse() {
                 <History size={18} aria-hidden="true" />
                 <span className="d-none d-sm-inline">History</span>
               </Link>
-              {showCart && !compactLayout && (
-                <button
-                  type="button"
-                  className="btn btn-ic btn-outline-secondary fb-trigger"
-                  aria-pressed={cartVisible}
-                  aria-label={cartVisible ? 'Hide cart' : 'Show cart'}
+              {showCart && (
+                <ToggleSwitch
+                  on={cartVisible}
+                  label="Cart visibility"
                   title={cartVisible ? 'Hide cart' : 'Show cart'}
+                  labels={['Shown', 'Hidden']}
                   onClick={() => setCartVisible((visible) => !visible)}
-                >
-                  {cartVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                </button>
+                />
               )}
             </div>
           )}
