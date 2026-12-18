@@ -307,9 +307,11 @@ export default function Dashboard() {
   const branding = useBranding();
   const rolePath = useRolePath();
   const hasSales = packageKey === 'gold' && can(['reports']);
+  const hasStock = packageKey === 'gold' && can(['dashboard']);
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
-  const tab = hasSales && SALES_TABS.includes(requested) ? requested : 'overview';
+  const allowedTabs = [...(hasSales ? ['sales'] : []), ...(hasStock ? ['out_of_stock', 'low_stock'] : [])];
+  const tab = allowedTabs.includes(requested) ? requested : 'overview';
   const [visited, setVisited] = useState({ [tab]: true });
 
   const [refreshKey, setRefreshKey] = useState(0);
@@ -317,7 +319,7 @@ export default function Dashboard() {
 
   // Tab badges: the stock report summary carries both counts, so one tiny request covers them.
   useEffect(() => {
-    if (!hasSales) return undefined;
+    if (!hasStock) return undefined;
     const controller = new AbortController();
     getReport('stock', { per_page: 1 }, controller.signal)
       .then((r) => setStockCounts({ out_of_stock: Number(r.summary?.out_of_stock_items || 0), low_stock: Number(r.summary?.low_stock_items || 0) }))
@@ -325,7 +327,7 @@ export default function Dashboard() {
         if (!controller.signal.aborted) console.warn('Stock tab counts failed to load', err);
       });
     return () => controller.abort();
-  }, [hasSales, refreshKey]);
+  }, [hasStock, refreshKey]);
 
   const updateStockCount = useCallback((id, total) => setStockCounts((c) => ({ out_of_stock: 0, low_stock: 0, ...c, [id]: total })), []);
 
@@ -352,15 +354,17 @@ export default function Dashboard() {
     />
   );
 
-  if (!hasSales) {
+  if (!hasSales && !hasStock) {
     return <>{header}<ShopOverview key={refreshKey} /></>;
   }
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'sales', label: 'Sales breakdown', icon: ChartNoAxesCombined },
-    { id: 'out_of_stock', label: 'Out of stock', icon: CircleX },
-    { id: 'low_stock', label: 'Low stock', icon: Package },
+    ...(hasSales ? [{ id: 'sales', label: 'Sales breakdown', icon: ChartNoAxesCombined }] : []),
+    ...(hasStock ? [
+      { id: 'out_of_stock', label: 'Out of stock', icon: CircleX },
+      { id: 'low_stock', label: 'Low stock', icon: Package },
+    ] : []),
   ];
 
   return (
@@ -396,14 +400,14 @@ export default function Dashboard() {
           <ShopOverview key={refreshKey} />
         </div>
       )}
-      {visited.sales && (
+      {hasSales && visited.sales && (
         <div id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden={tab !== 'sales'}>
           <Suspense fallback={<TabCardSkeleton title="Sales breakdown" />}>
             <SalesReport key={refreshKey} />
           </Suspense>
         </div>
       )}
-      {['out_of_stock', 'low_stock'].map((id) => visited[id] && (
+      {hasStock && ['out_of_stock', 'low_stock'].map((id) => visited[id] && (
         <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={tab !== id}>
           <Suspense fallback={<TabCardSkeleton title={id === 'out_of_stock' ? 'Out of stock' : 'Low stock (5 or fewer)'} />}>
             <StockAlerts key={refreshKey} status={id} onTotal={updateStockCount} />
