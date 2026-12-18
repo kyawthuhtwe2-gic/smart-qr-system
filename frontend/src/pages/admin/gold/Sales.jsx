@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LogoImage from '../../../components/common/LogoImage';
-import { ArrowUpDown, Bell, Image as ImageIcon, History, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
+import { ArrowUpDown, Bell, Eye, EyeOff, Image as ImageIcon, History, LayoutGrid, List, Minus, Plus, ShoppingCart, Tags, Trash2, Printer } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import useRolePath from '../../../hooks/useRolePath';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -69,6 +69,7 @@ export default function Sales() {
   const [productMeta, setProductMeta] = useState(null);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartVisible, setCartVisible] = useState(true);
   const [cartSlot, setCartSlot] = useState(null);
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState([]);
@@ -545,7 +546,7 @@ export default function Sales() {
   );
 
   return (
-    <div className="dg-sales" style={canInsert ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
+    <div className="dg-sales" style={canInsert && cartVisible ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <div className="dg-sales-main">
         <PageHeader
           className="dg-sales-header"
@@ -563,6 +564,18 @@ export default function Sales() {
                     <span className="d-none d-sm-inline">List</span>
                   </button>
                 </div>
+                {canInsert && !compactLayout && (
+                  <button
+                    type="button"
+                    className="btn btn-ic btn-outline-secondary fb-trigger"
+                    aria-pressed={cartVisible}
+                    aria-label={cartVisible ? 'Hide cart' : 'Show cart'}
+                    title={cartVisible ? 'Hide cart' : 'Show cart'}
+                    onClick={() => setCartVisible((visible) => !visible)}
+                  >
+                    {cartVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </button>
+                )}
                 {canViewHistory && (
                   <Link to={rolePath('/sales_history')} className="btn btn-ic btn-outline-secondary fb-trigger dg-history-btn" aria-label="Sales history" title="Sales history">
                     <History size={18} aria-hidden="true" />
@@ -699,7 +712,7 @@ export default function Sales() {
         <Pagination meta={productMeta} onPage={setProductPage} />
       </div>
 
-      {canInsert && !compactLayout && cartPanel}
+      {canInsert && cartVisible && !compactLayout && cartPanel}
 
       {confirmPayment && (
         <ConfirmModal

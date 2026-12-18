@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpDown, Boxes, Eye, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { ArrowUpDown, Boxes, Eye, EyeOff, History, Image as ImageIcon, LayoutGrid, List, Minus, Plus, ShoppingBasket, SlidersHorizontal, Tags, Trash2, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import LogoImage from '../../../components/common/LogoImage';
 import { listCategories } from '../../../api/categories';
 import { createAdjustment, createPurchase, listStock, listSuppliers } from '../../../api/warehouse';
@@ -64,6 +64,7 @@ export default function Warehouse() {
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia('(max-width: 991.98px)').matches);
   const [cartSlot, setCartSlot] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartVisible, setCartVisible] = useState(true);
   const cartPopupRef = useRef(null);
 
   const [filters, setFilters] = useState({ search: '', category_ids: [], stock_status: '', sort: DEFAULT_SORT });
@@ -487,10 +488,10 @@ export default function Warehouse() {
 
       {!isAdjust ? (
         <>
-          <div className="d-flex align-items-stretch rounded-3 border bg-body-tertiary mb-2 overflow-hidden">
+          <div className="dg-supplier-control d-flex align-items-stretch rounded-3 border bg-body-tertiary mb-2 overflow-hidden">
             <Link
               to={rolePath('/suppliers')}
-              className="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none border-end flex-shrink-0"
+              className="dg-supplier-link d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none border-end flex-shrink-0"
               aria-label="Manage suppliers"
               title="Manage suppliers"
             >
@@ -671,7 +672,7 @@ export default function Warehouse() {
   );
 
   return (
-    <div className="dg-sales" style={showCart ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
+    <div className="dg-sales" style={showCart && cartVisible ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <div className="dg-sales-main">
         <PageHeader
           className="dg-sales-header"
@@ -693,6 +694,18 @@ export default function Warehouse() {
                 <History size={18} aria-hidden="true" />
                 <span className="d-none d-sm-inline">History</span>
               </Link>
+              {showCart && !compactLayout && (
+                <button
+                  type="button"
+                  className="btn btn-ic btn-outline-secondary fb-trigger"
+                  aria-pressed={cartVisible}
+                  aria-label={cartVisible ? 'Hide cart' : 'Show cart'}
+                  title={cartVisible ? 'Hide cart' : 'Show cart'}
+                  onClick={() => setCartVisible((visible) => !visible)}
+                >
+                  {cartVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              )}
             </div>
           )}
         />
@@ -807,7 +820,7 @@ export default function Warehouse() {
         <Pagination meta={result.meta} onPage={setPage} />
       </div>
 
-      {showCart && !compactLayout && cartPanel}
+      {showCart && cartVisible && !compactLayout && cartPanel}
       {viewingPurchase && <PurchaseDetails purchase={viewingPurchase} currency={currency} onClose={() => setViewingPurchase(null)} />}
       {viewingAdjustment && <AdjustmentDetails adjustment={viewingAdjustment} onClose={() => setViewingAdjustment(null)} />}
 

@@ -328,6 +328,37 @@
   font-weight: 650;
 }
 
+.dg-supplier-control {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dg-supplier-control:focus-within {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 0.2rem rgb(var(--app-primary-rgb) / 12%);
+}
+
+.dg-supplier-link {
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.dg-supplier-link svg {
+  transition: transform 150ms ease;
+}
+
+.dg-supplier-link:hover,
+.dg-supplier-link:focus-visible,
+.dg-supplier-link:active {
+  color: var(--app-primary) !important;
+  background: rgb(var(--app-primary-rgb) / 8%);
+  outline: none;
+}
+
+.dg-supplier-link:hover svg,
+.dg-supplier-link:focus-visible svg,
+.dg-supplier-link:active svg {
+  transform: scale(1.08);
+}
+
 .dg-cart-mode {
   padding: 0;
   border: 0;
