@@ -82,13 +82,12 @@ function QuickActionsMenu() {
   );
 }
 
-function WarningAccountsTable({ title, count, shops, emptyMessage }) {
+function WarningAccountsTable({ title, shops, emptyMessage }) {
   return (
     <div className="card dash-card">
       <div className="card-header dash-card-head">
         <span className="dash-card-icon"><TriangleAlert size={18} aria-hidden="true" /></span>
         <h2 className="dash-card-title">{title}</h2>
-        <span className={`dash-tab-badge ms-2 ${count > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`}>{count}</span>
         <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View accounts</Link>
       </div>
       <div className="table-responsive">
@@ -269,19 +268,19 @@ export default function MainAdminDashboard() {
 
       {activeTab === 'warnings' && (
         <div id="main-admin-panel-warnings" role="tabpanel" aria-labelledby="main-admin-tab-warnings" tabIndex={0}>
-          <WarningAccountsTable title="Warning accounts" count={warningCount} shops={warnings.shops} emptyMessage="No warning accounts." />
+          <WarningAccountsTable title="Warning accounts" shops={warnings.shops} emptyMessage="No warning accounts." />
         </div>
       )}
 
       {activeTab === 'expired' && (
         <div id="main-admin-panel-expired" role="tabpanel" aria-labelledby="main-admin-tab-expired" tabIndex={0}>
-          <WarningAccountsTable title="Expired accounts" count={warnings.expired} shops={expiredShops} emptyMessage="No expired accounts." />
+          <WarningAccountsTable title="Expired accounts" shops={expiredShops} emptyMessage="No expired accounts." />
         </div>
       )}
 
       {activeTab === 'suspended' && (
         <div id="main-admin-panel-suspended" role="tabpanel" aria-labelledby="main-admin-tab-suspended" tabIndex={0}>
-          <WarningAccountsTable title="Suspended accounts" count={warnings.suspended} shops={suspendedShops} emptyMessage="No suspended accounts." />
+          <WarningAccountsTable title="Suspended accounts" shops={suspendedShops} emptyMessage="No suspended accounts." />
         </div>
       )}
       {openStat && <MainAdminStatDialog stat={openStat} expiringDays={warnings.expiring_days} onClose={closeStat} />}
