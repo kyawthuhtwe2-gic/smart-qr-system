@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { CircleCheck, Crown, Gem, Info, Lock, RefreshCw } from 'lucide-react';
+import { CircleCheck, Crown, Gem, Info, Lock, RefreshCw, UsersRound } from 'lucide-react';
 import { listPackages } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
 import { LoadingBlock } from '../../components/common/Spinner';
+import MainAdminStatDialog from './MainAdminStatDialog';
 import '../../styles/package.css';
 
 const PACKAGES = [
@@ -124,7 +125,9 @@ export default function PackageOverview() {
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const [selectedPackage, setSelectedPackage] = useState(null);
+  const [selectedStat, setSelectedStat] = useState(null);
   const closeDetails = useCallback(() => setSelectedPackage(null), []);
+  const closeStat = useCallback(() => setSelectedStat(null), []);
 
   const load = useCallback(() => {
     setError('');
@@ -171,11 +174,21 @@ export default function PackageOverview() {
               <article key={key} className={`card pkg-card pkg-summary-card${key === 'gold' ? ' pkg-summary-gold' : ''}`}>
                 <div className="card-body">
                   <div className="pkg-summary-heading">
-                    <span className={`pkg-summary-icon pkg-summary-icon-${key}`}><Icon size={20} aria-hidden="true" /></span>
-                    <div className="min-w-0">
-                      <h3 className="h5 mb-0">{label}</h3>
-                      <span className="small text-secondary">{accountCount} {accountCount === 1 ? 'account' : 'accounts'}</span>
-                    </div>
+                    <button
+                      type="button"
+                      className="pkg-summary-account-trigger"
+                      aria-label={`View ${label} accounts`}
+                      onClick={() => setSelectedStat({ key: `${key}_shops`, label: `${label} accounts`, icon: Icon })}
+                    >
+                      <span className={`pkg-summary-icon pkg-summary-icon-${key}`}><Icon size={20} aria-hidden="true" /></span>
+                      <span className="min-w-0">
+                        <span className="h5 mb-0 d-block">{label}</span>
+                        <span className="small text-secondary pkg-summary-account-count">
+                          <UsersRound size={14} aria-hidden="true" />
+                          {accountCount} {accountCount === 1 ? 'account' : 'accounts'}
+                        </span>
+                      </span>
+                    </button>
                     <button
                       type="button"
                       className="btn btn-sm btn-outline-secondary btn-ic ms-auto"
@@ -200,6 +213,7 @@ export default function PackageOverview() {
       {selectedPackage && (
         <PackageFeaturesDialog selected={selectedPackage} included={includedForSelected} onClose={closeDetails} />
       )}
+      {selectedStat && <MainAdminStatDialog stat={selectedStat} expiringDays={14} onClose={closeStat} />}
     </>
   );
 }

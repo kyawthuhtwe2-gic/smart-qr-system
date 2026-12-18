@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, Crown, Gem, LayoutDashboard, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
+import { ChartColumn, ChartLine, ChartPie, ChevronRight, CircleCheck, CircleX, Clock, LayoutDashboard, Plus, RefreshCw, Store, TriangleAlert, Zap } from 'lucide-react';
 import { fetchDashboard } from '../../api/mainAdmin';
 import { parseApiError } from '../../api/client';
 import Alert from '../../components/common/Alert';
@@ -18,9 +18,6 @@ const CARDS = [
   { key: 'total_shops', label: 'Total accounts', icon: Store },
   { key: 'active_shops', label: 'Active accounts', icon: CircleCheck, tone: 'success' },
   { key: 'inactive_shops', label: 'Inactive accounts', icon: CircleX, tone: 'danger' },
-  { key: 'silver_shops', label: 'Silver accounts', icon: Gem, tone: 'warning' },
-  { key: 'gold_shops', label: 'Gold accounts', icon: Crown },
-  { key: 'package_alerts', label: 'Package alerts', icon: TriangleAlert, tone: 'danger' },
 ];
 
 const KIND_LABELS = { expired: 'Expired', suspended: 'Suspended', expiring: 'Expiring soon' };
@@ -111,7 +108,6 @@ export default function MainAdminDashboard() {
   const warningTotal = warnings.expired + warnings.expiring_soon + warnings.suspended;
   const cardValue = (key) => {
     if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);
-    if (key === 'package_alerts') return warningTotal;
     return data[key];
   };
   const packages = [

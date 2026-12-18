@@ -62,6 +62,30 @@
   gap: 0.75rem;
 }
 
+.pkg-summary-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+.pkg-summary-account-trigger:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 4px;
+}
+
+.pkg-summary-account-count {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 .pkg-summary-icon {
   display: grid;
   place-items: center;
