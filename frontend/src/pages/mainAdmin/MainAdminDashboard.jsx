@@ -27,6 +27,8 @@ const DASHBOARD_TABS = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'packages', label: 'Available packages', icon: Package },
   { key: 'warnings', label: 'Warning accounts', icon: TriangleAlert },
+  { key: 'expired', label: 'Expired accounts', icon: Clock },
+  { key: 'suspended', label: 'Suspended accounts', icon: CircleX },
 ];
 
 const QUICK_ACTIONS = [
@@ -75,6 +77,57 @@ function QuickActionsMenu() {
   );
 }
 
+function WarningAccountsTable({ title, count, shops, emptyMessage }) {
+  return (
+    <div className="card dash-card">
+      <div className="card-header dash-card-head">
+        <span className="dash-card-icon"><TriangleAlert size={18} aria-hidden="true" /></span>
+        <h2 className="dash-card-title">{title}</h2>
+        <span className={`dash-tab-badge ms-2 ${count > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`}>{count}</span>
+        <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View accounts</Link>
+      </div>
+      <div className="table-responsive">
+        <table className="table app-table responsive-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th className="col-no">No</th>
+              <th>Account</th>
+              <th>Admin</th>
+              <th>Package</th>
+              <th>Expires</th>
+              <th className="col-status">Warning</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shops.length === 0 ? (
+              <tr><td colSpan={6} className="text-center text-secondary py-4">{emptyMessage}</td></tr>
+            ) : shops.map((shop, index) => (
+              <tr key={shop.id}>
+                <td data-label="No">{index + 1}</td>
+                <td data-label="Account" className="fw-semibold">{shop.name}</td>
+                <td data-label="Admin">{shop.admin_email || '-'}</td>
+                <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>
+                <td data-label="Expires">{fmtDate(shop.expires_at)}</td>
+                <td data-label="Warning">
+                  <span className={`app-badge ${shop.kind === 'expiring' ? 'app-badge-warning' : 'app-badge-danger'}`}>
+                    {shop.kind === 'expiring' ? <Clock size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
+                    {KIND_LABELS[shop.kind]}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {count > shops.length && (
+        <div className="card-footer text-secondary small">
+          Showing {shops.length} of {count} accounts.
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function MainAdminDashboard() {
   const [state, setState] = useState({ loading: true, error: '', data: null });
   const [openStat, setOpenStat] = useState(null);
@@ -110,8 +163,11 @@ export default function MainAdminDashboard() {
   const monthly = data.monthly || [];
   const growth = monthly.map((m) => ({ label: m.label, value: m.total_shops }));
   const added = monthly.map((m) => ({ label: m.label, value: m.new_shops }));
-  const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 7, account_count: 0, shops: [] };
+  const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 7, account_count: 0, shops: [], expired_shops: [], suspended_shops: [] };
   const warningCount = warnings.account_count ?? warnings.shops.length;
+  const expiredShops = warnings.expired_shops ?? warnings.shops.filter((shop) => shop.kind === 'expired');
+  const suspendedShops = warnings.suspended_shops ?? warnings.shops.filter((shop) => shop.package_status === 'suspended' || shop.kind === 'suspended');
+  const tabCounts = { warnings: warningCount, expired: warnings.expired, suspended: warnings.suspended };
   const cardValue = (key) => {
     if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);
     return data[key];
@@ -151,9 +207,9 @@ export default function MainAdminDashboard() {
             >
               <Icon size={16} aria-hidden="true" />
               <span>{label}</span>
-              {key === 'warnings' && (
-                <span className={`dash-tab-badge ${warningCount > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`} aria-label={`${warningCount} warning accounts`}>
-                  {warningCount}
+              {tabCounts[key] !== undefined && (
+                <span className={`dash-tab-badge ${tabCounts[key] > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`} aria-label={`${tabCounts[key]} accounts`}>
+                  {tabCounts[key]}
                 </span>
               )}
             </button>
@@ -205,52 +261,19 @@ export default function MainAdminDashboard() {
 
       {activeTab === 'warnings' && (
         <div id="main-admin-panel-warnings" role="tabpanel" aria-labelledby="main-admin-tab-warnings" tabIndex={0}>
-          <div className="card dash-card">
-            <div className="card-header dash-card-head">
-              <span className="dash-card-icon"><TriangleAlert size={18} aria-hidden="true" /></span>
-              <h2 className="dash-card-title">Warning accounts</h2>
-              <span className={`dash-tab-badge ms-2 ${warningCount > 0 ? 'dash-tab-badge-danger' : 'dash-tab-badge-muted'}`}>{warningCount}</span>
-              <Link to="/main-admin/shops" className="btn btn-sm btn-outline-secondary ms-auto">View accounts</Link>
-            </div>
-            <div className="table-responsive">
-              <table className="table app-table responsive-table align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th className="col-no">No</th>
-                    <th>Account</th>
-                    <th>Admin</th>
-                    <th>Package</th>
-                    <th>Expires</th>
-                    <th className="col-status">Warning</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {warningCount === 0 ? (
-                    <tr><td colSpan={6} className="text-center text-secondary py-4">No warning accounts.</td></tr>
-                  ) : warnings.shops.map((shop, index) => (
-                    <tr key={shop.id}>
-                      <td data-label="No">{index + 1}</td>
-                      <td data-label="Account" className="fw-semibold">{shop.name}</td>
-                      <td data-label="Admin">{shop.admin_email || '-'}</td>
-                      <td data-label="Package">{PACKAGE_LABELS[shop.package_key] || '-'}</td>
-                      <td data-label="Expires">{fmtDate(shop.expires_at)}</td>
-                      <td data-label="Warning">
-                        <span className={`app-badge ${shop.kind === 'expiring' ? 'app-badge-warning' : 'app-badge-danger'}`}>
-                          {shop.kind === 'expiring' ? <Clock size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
-                          {KIND_LABELS[shop.kind]}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {warningCount > warnings.shops.length && (
-              <div className="card-footer text-secondary small">
-                Showing {warnings.shops.length} of {warningCount} warning accounts.
-              </div>
-            )}
-          </div>
+          <WarningAccountsTable title="Warning accounts" count={warningCount} shops={warnings.shops} emptyMessage="No warning accounts." />
+        </div>
+      )}
+
+      {activeTab === 'expired' && (
+        <div id="main-admin-panel-expired" role="tabpanel" aria-labelledby="main-admin-tab-expired" tabIndex={0}>
+          <WarningAccountsTable title="Expired accounts" count={warnings.expired} shops={expiredShops} emptyMessage="No expired accounts." />
+        </div>
+      )}
+
+      {activeTab === 'suspended' && (
+        <div id="main-admin-panel-suspended" role="tabpanel" aria-labelledby="main-admin-tab-suspended" tabIndex={0}>
+          <WarningAccountsTable title="Suspended accounts" count={warnings.suspended} shops={suspendedShops} emptyMessage="No suspended accounts." />
         </div>
       )}
       {openStat && <MainAdminStatDialog stat={openStat} expiringDays={warnings.expiring_days} onClose={closeStat} />}

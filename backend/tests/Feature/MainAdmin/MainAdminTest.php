@@ -152,6 +152,14 @@ class MainAdminTest extends TestCase
         $this->assertEqualsCanonicalizing([$expired->id, $both->id], $list->where('kind', 'expired')->pluck('id')->all());
         $this->assertSame([$suspended->id], $list->where('kind', 'suspended')->pluck('id')->all());
         $this->assertEqualsCanonicalizing([$soon->id, $lastDay->id], $list->where('kind', 'expiring')->pluck('id')->all());
+        $this->assertEqualsCanonicalizing(
+            [$expired->id, $both->id],
+            collect($res->json('data.package_warnings.expired_shops'))->pluck('id')->all(),
+        );
+        $this->assertEqualsCanonicalizing(
+            [$suspended->id, $both->id],
+            collect($res->json('data.package_warnings.suspended_shops'))->pluck('id')->all(),
+        );
         $this->assertNotContains($outsideWindow->id, $list->pluck('id')->all());
         $this->assertNotContains($far->id, $list->pluck('id')->all());
     }

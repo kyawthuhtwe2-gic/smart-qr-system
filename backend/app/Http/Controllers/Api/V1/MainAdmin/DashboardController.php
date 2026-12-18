@@ -31,7 +31,7 @@ class DashboardController extends Controller
      * Expired, expiring-soon and suspended packages. A shop in several states is listed once
      * (expired, then suspended, then expiring), but counted in each state.
      *
-     * @return array{expiring_days: int, expired: int, expiring_soon: int, suspended: int, account_count: int, shops: list<array<string, mixed>>}
+     * @return array{expiring_days: int, expired: int, expiring_soon: int, suspended: int, account_count: int, shops: list<array<string, mixed>>, expired_shops: list<array<string, mixed>>, suspended_shops: list<array<string, mixed>>}
      */
     private function packageWarnings(): array
     {
@@ -57,6 +57,7 @@ class DashboardController extends Controller
                     'admin_email' => $shop->admin?->email,
                     'package_key' => $shop->package_key,
                     'kind' => $kind,
+                    'package_status' => $shop->package_status,
                     'expires_at' => $at?->toISOString(),
                 ];
             })
@@ -73,6 +74,13 @@ class DashboardController extends Controller
             'suspended' => Shop::query()->where($suspended)->count(),
             'account_count' => $shops->count(),
             'shops' => $shops->take(self::ALERT_LIMIT)->all(),
+            'expired_shops' => $shops->where('kind', 'expired')->take(self::ALERT_LIMIT)->values()->all(),
+            'suspended_shops' => $shops
+                ->where('package_status', Shop::PACKAGE_STATUS_SUSPENDED)
+                ->map(fn (array $shop) => array_merge($shop, ['kind' => 'suspended']))
+                ->take(self::ALERT_LIMIT)
+                ->values()
+                ->all(),
         ];
     }
 
