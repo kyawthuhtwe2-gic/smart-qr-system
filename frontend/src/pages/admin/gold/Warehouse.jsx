@@ -42,6 +42,7 @@ const readStoredView = () => {
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
+const itemName = (item) => item.name || item.item_name || 'Unnamed item';
 
 const toCents = (value) => {
   const match = /^\s*(\d{1,10})(?:\.(\d{1,2}))?\s*$/.exec(String(value ?? ''));
@@ -321,15 +322,16 @@ export default function Warehouse() {
   const modeCanAdd = mode === 'purchase' ? canInsert : canAdjust;
   const addItem = (item) => {
     if (completed) return;
-    if (mode === 'purchase') addToCart(item);
-    else addToAdjust(item);
+    const normalizedItem = { ...item, name: itemName(item) };
+    if (mode === 'purchase') addToCart(normalizedItem);
+    else addToAdjust(normalizedItem);
   };
   const filtered = Boolean(debouncedSearch.trim() || categoryIds.length > 0 || stockStatus);
   const showCart = canInsert || canAdjust;
 
   const canAdd = modeCanAdd;
   const rowActions = (item) => canAdd && (
-    <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${item.name} to ${mode === 'purchase' ? 'purchase' : 'adjustment'}`} title={mode === 'purchase' ? 'Add to purchase' : 'Add to adjustment'} onClick={() => addItem(item)} disabled={Boolean(completed)}>
+    <button type="button" className="dg-add-circle dg-add-inline" aria-label={`Add ${itemName(item)} to ${mode === 'purchase' ? 'purchase' : 'adjustment'}`} title={mode === 'purchase' ? 'Add to purchase' : 'Add to adjustment'} onClick={() => addItem(item)} disabled={Boolean(completed)}>
       <Plus size={18} aria-hidden="true" />
     </button>
   );
@@ -711,14 +713,14 @@ export default function Warehouse() {
                 <div className="dg-product-media">
                   <LogoImage src={item.image_url} className="dg-product-image" fallback={<div className="dg-product-image dg-product-placeholder" aria-hidden="true"><ImageIcon size={28} /></div>} />
                   {canAdd && (
-                    <button type="button" className="dg-add-circle" aria-label={`Add ${item.name} to cart`} onClick={() => addItem(item)} disabled={Boolean(completed)}>
+                    <button type="button" className="dg-add-circle" aria-label={`Add ${itemName(item)} to cart`} onClick={() => addItem(item)} disabled={Boolean(completed)}>
                       <Plus size={18} aria-hidden="true" />
                     </button>
                   )}
                 </div>
                 <div className="dg-product-body">
                   <div className="dg-product-meta">{item.category?.name || 'Uncategorized'}</div>
-                  <h2 className="dg-product-name">{item.name}</h2>
+                  <h2 className="dg-product-name">{itemName(item)}</h2>
                   {mode === 'purchase' && (
                     <div className="text-secondary small mt-1">
                       Last purchase: {item.last_unit_cost == null ? '—' : formatPrice(item.last_unit_cost, currency)}
@@ -755,7 +757,7 @@ export default function Warehouse() {
                       <td data-label="">
                         <LogoImage src={item.image_url} className="thumb" fallback={<span className="thumb" aria-hidden="true"><ImageIcon size={20} /></span>} />
                       </td>
-                      <td data-label="Name"><span className="fw-semibold">{item.name}</span></td>
+                      <td data-label="Name"><span className="fw-semibold">{itemName(item)}</span></td>
                       <td data-label="Category">{item.category?.name || 'Uncategorized'}</td>
                       <td data-label="Price" className="text-end">{formatPrice(item.price, currency)}</td>
                       <td data-label="Last purchase" className="text-end text-nowrap">
