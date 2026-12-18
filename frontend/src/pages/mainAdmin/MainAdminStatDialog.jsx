@@ -15,7 +15,7 @@ const CARD_DETAILS = {
   package_alerts: { filter: (shop, expiringDays) => getWarnings(shop, expiringDays).length > 0 },
 };
 
-const getWarnings = (shop, expiringDays = 14) => {
+const getWarnings = (shop, expiringDays = 7) => {
   const warnings = [];
   if (shop.is_expired) warnings.push({ label: 'Expired', tone: 'danger' });
   if (shop.package_status === 'suspended') warnings.push({ label: 'Suspended', tone: 'muted' });

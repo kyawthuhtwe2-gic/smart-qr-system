@@ -74,7 +74,7 @@ const FILTERS = [
 const FAR = Number.MAX_SAFE_INTEGER;
 const expiry = (r) => (r.shop?.package_expires_at ? Date.parse(r.shop.package_expires_at) : FAR);
 const packageState = (shop) => (shop?.package_status === 'suspended' ? 'suspended' : shop?.is_expired ? 'expired' : 'active');
-const EXPIRING_DAYS = 14;
+const EXPIRING_DAYS = 7;
 const WARNINGS = {
   expired: { label: 'Expired', badge: 'app-badge-danger', icon: CircleX },
   suspended: { label: 'Suspended', badge: 'app-badge-danger', icon: CircleX },

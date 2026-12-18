@@ -110,7 +110,7 @@ export default function MainAdminDashboard() {
   const monthly = data.monthly || [];
   const growth = monthly.map((m) => ({ label: m.label, value: m.total_shops }));
   const added = monthly.map((m) => ({ label: m.label, value: m.new_shops }));
-  const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 14, shops: [] };
+  const warnings = data.package_warnings || { expired: 0, expiring_soon: 0, suspended: 0, expiring_days: 7, account_count: 0, shops: [] };
   const warningCount = warnings.account_count ?? warnings.shops.length;
   const cardValue = (key) => {
     if (key === 'inactive_shops') return Math.max(0, data.total_shops - data.active_shops);

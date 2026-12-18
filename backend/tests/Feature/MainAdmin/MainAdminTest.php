@@ -125,12 +125,16 @@ class MainAdminTest extends TestCase
     {
         $expired = $this->shop();
         $soon = $this->shop();
+        $lastDay = $this->shop();
+        $outsideWindow = $this->shop();
         $far = $this->shop();
         $suspended = $this->shop();
         $both = $this->shop();
         $this->shop();
         $expired->forceFill(['package_expires_at' => now()->subDays(3)])->save();
         $soon->forceFill(['package_expires_at' => now()->addDays(5)])->save();
+        $lastDay->forceFill(['package_expires_at' => now()->addDays(7)])->save();
+        $outsideWindow->forceFill(['package_expires_at' => now()->addDays(8)])->save();
         $far->forceFill(['package_expires_at' => now()->addDays(90)])->save();
         $suspended->forceFill(['package_status' => Shop::PACKAGE_STATUS_SUSPENDED])->save();
         $both->forceFill(['package_status' => Shop::PACKAGE_STATUS_SUSPENDED, 'package_expires_at' => now()->subDay()])->save();
@@ -138,16 +142,17 @@ class MainAdminTest extends TestCase
 
         $res = $this->withToken($token)->getJson('/api/v1/main-admin/dashboard')->assertOk()
             ->assertJsonPath('data.package_warnings.expired', 2)
-            ->assertJsonPath('data.package_warnings.expiring_soon', 1)
+            ->assertJsonPath('data.package_warnings.expiring_soon', 2)
             ->assertJsonPath('data.package_warnings.suspended', 2)
-            ->assertJsonPath('data.package_warnings.account_count', 4)
-            ->assertJsonPath('data.package_warnings.expiring_days', 14);
+            ->assertJsonPath('data.package_warnings.account_count', 5)
+            ->assertJsonPath('data.package_warnings.expiring_days', 7);
 
         $list = collect($res->json('data.package_warnings.shops'));
-        $this->assertSame(['expired', 'expired', 'suspended', 'expiring'], $list->pluck('kind')->all());
+        $this->assertSame(['expired', 'expired', 'suspended', 'expiring', 'expiring'], $list->pluck('kind')->all());
         $this->assertEqualsCanonicalizing([$expired->id, $both->id], $list->where('kind', 'expired')->pluck('id')->all());
         $this->assertSame([$suspended->id], $list->where('kind', 'suspended')->pluck('id')->all());
-        $this->assertSame([$soon->id], $list->where('kind', 'expiring')->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$soon->id, $lastDay->id], $list->where('kind', 'expiring')->pluck('id')->all());
+        $this->assertNotContains($outsideWindow->id, $list->pluck('id')->all());
         $this->assertNotContains($far->id, $list->pluck('id')->all());
     }
 

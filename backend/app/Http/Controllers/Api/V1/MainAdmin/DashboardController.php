@@ -23,7 +23,7 @@ class DashboardController extends Controller
     }
 
     /** Packages expiring within this many days count as "expiring soon". */
-    private const EXPIRING_DAYS = 14;
+    private const EXPIRING_DAYS = 7;
 
     private const ALERT_LIMIT = 10;
 

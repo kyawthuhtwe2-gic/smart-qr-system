@@ -198,7 +198,7 @@ export default function PackageOverview() {
       {selectedPackage && (
         <PackageFeaturesDialog selected={selectedPackage} included={includedForSelected} onClose={closeDetails} />
       )}
-      {selectedStat && <MainAdminStatDialog stat={selectedStat} expiringDays={14} onClose={closeStat} />}
+      {selectedStat && <MainAdminStatDialog stat={selectedStat} expiringDays={7} onClose={closeStat} />}
     </>
   );
 }
