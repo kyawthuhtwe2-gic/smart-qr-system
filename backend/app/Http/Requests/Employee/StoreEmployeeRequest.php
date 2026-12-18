@@ -16,6 +16,23 @@ class StoreEmployeeRequest extends FormRequest
     }
 
     /**
+     * Drops permission keys that no longer exist, so employees saved with an old key can still be updated.
+     */
+    protected function prepareForValidation(): void
+    {
+        $permissions = $this->input('permissions');
+
+        if (is_array($permissions)) {
+            $this->merge([
+                'permissions' => array_values(array_filter(
+                    $permissions,
+                    fn ($permission): bool => is_string($permission) && array_key_exists($permission, PackageFeatures::PERMISSIONS),
+                )),
+            ]);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
